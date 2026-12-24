@@ -1,0 +1,234 @@
+/* Cart and checkout extend the original square, hairline panel language.
+   Shared colours, type and controls stay owned by the foundations. */
+.rf-cart-title {
+  @apply font-display text-3xl font-semibold tracking-tight small:text-5xl;
+}
+
+.rf-summary-title {
+  @apply font-display text-title font-semibold tracking-tight;
+}
+
+.rf-cart-summary {
+  @apply min-w-0 rounded-panel border border-hairline p-4 small:p-6;
+}
+
+.rf-cart-summary.rf-cart-summary--compact {
+  @apply p-4;
+}
+
+.rf-cart-sign-in {
+  @apply rounded-panel border border-hairline p-4;
+}
+
+.rf-cart-page table {
+  @apply w-full;
+}
+
+.rf-cart-page th {
+  @apply text-micro font-medium uppercase tracking-[0.15em];
+}
+
+.rf-cart-page td {
+  @apply border-hairline;
+}
+
+.rf-cart-totals [data-testid="cart-total"] {
+  @apply font-display text-2xl font-medium tracking-tight tabular-nums;
+}
+
+.rf-cart-totals > div > div {
+  @apply gap-4;
+}
+
+.rf-cart-totals [data-value] {
+  @apply shrink-0 tabular-nums;
+}
+
+.rf-cart-sheet [data-testid="bag-items"] > li + li {
+  @apply border-t border-hairline;
+}
+
+.rf-cart-sheet h3 {
+  @apply font-medium tracking-tight;
+}
+
+.rf-cart-sheet [data-testid="cart-item-price"] {
+  @apply font-display text-lg font-medium tracking-tight;
+}
+
+.rf-cart-sheet [data-testid="compliance-notice"] strong {
+  @apply font-medium;
+}
+
+.rf-cart-footer {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.rf-cart-phone-bar {
+  @apply rounded-btn shadow-none;
+}
+
+.rf-cart-shipping p:first-child {
+  @apply text-note font-medium;
+}
+
+.rf-checkout-page {
+  @apply items-start;
+}
+
+.rf-checkout-step {
+  @apply min-w-0 rounded-panel border border-hairline bg-panel p-4 small:p-6;
+}
+
+.rf-step-title {
+  @apply font-display text-title font-semibold tracking-tight;
+}
+
+.rf-checkout-step > div:first-child {
+  @apply gap-3;
+}
+
+.rf-checkout-step .rf-step-divider {
+  display: none;
+}
+
+.rf-checkout-edit {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center font-ui text-button font-medium underline-offset-4;
+}
+
+.rf-checkout-choice {
+  @apply border-hairline-strong bg-panel shadow-none;
+}
+
+.rf-checkout-choice:focus-visible,
+.rf-checkout-layout :is(a, button, input, select):focus-visible,
+.rf-cart-page :is(a, button, input, select):focus-visible {
+  outline: 2px solid oklch(var(--rf-action-text));
+  outline-offset: 2px;
+}
+
+.rf-checkout-summary {
+  @apply w-full;
+}
+
+.rf-checkout-summary .rf-summary-title {
+  @apply mb-2;
+}
+
+.rf-checkout-code button,
+.rf-checkout-credit button {
+  @apply min-h-11;
+}
+
+.rf-payment-instructions h3,
+.rf-payment-instructions h2 {
+  @apply font-display text-xl font-medium tracking-tight;
+}
+
+.rf-payment-instructions [data-testid="crypto-amount"] {
+  @apply break-all font-display text-2xl font-medium tracking-tight;
+}
+
+.rf-payment-instructions [data-testid="crypto-options"] button {
+  @apply uppercase tracking-[0.1em];
+}
+
+.rf-checkout-error {
+  @apply break-words;
+}
+
+@media (max-width: 1023px) {
+  .rf-checkout-step button[type="submit"],
+  .rf-cart-summary [data-testid="checkout-button"] {
+    @apply w-full;
+  }
+}
+
+
+@media (max-width: 1023px) {
+  .rf-cart-page:has(.rf-cart-checkout-dock) {
+    padding-bottom: calc(var(--rf-btn-h-lg) + 2rem);
+  }
+
+  .rf-cart-checkout-dock {
+    @apply fixed inset-x-0 z-bag-footer border-t border-hairline bg-panel px-4 py-3;
+    bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
+  }
+
+  .rf-cart-page:has(input:focus) .rf-cart-checkout-dock {
+    @apply static border-0 p-0;
+  }
+}
+
+
+@media (min-width: 1024px) {
+  .rf-checkout-page {
+    grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "heading heading"
+      "task totals"
+      "task items";
+  }
+
+  .rf-checkout-heading { grid-area: heading; }
+  .rf-checkout-totals { grid-area: totals; }
+  .rf-checkout-task { grid-area: task; }
+  .rf-checkout-summary { grid-area: items; }
+}
+
+/* Checkout step 4: compact receipt and numbered task headings. */
+.rf-checkout-page .rf-checkout-task-title {
+  @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 break-words;
+}
+
+.rf-checkout-page .rf-checkout-task-number {
+  @apply shrink-0 font-mono text-micro font-semibold tabular-nums text-action-text;
+}
+
+.rf-checkout-page .rf-checkout-step[data-open] > div:first-child {
+  @apply mb-3 small:mb-4;
+}
+
+.rf-checkout-page .rf-checkout-step[data-open="false"] > div:first-child:last-child {
+  @apply mb-0;
+}
+
+.rf-checkout-totals .rf-cart-totals > div:first-child {
+  @apply gap-1;
+}
+
+.rf-checkout-totals .rf-cart-totals > :is(.my-4, .mt-4) {
+  @apply my-2;
+}
+
+.rf-checkout-totals .rf-cart-totals > div:last-child {
+  @apply mb-0;
+}
+/* End checkout step 4. */
+
+/* Checkout address controls need enough room for labels and the country disclosure. */
+@media (max-width: 575.98px) {
+  .rf-checkout-step form .grid-cols-2:has([name^="shipping_address."], [name^="billing_address."]) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  }
+}
+
+/* Shared storefront surfaces */
+.rf-cart-summary,
+.rf-cart-sign-in {
+  background: oklch(var(--rf-panel));
+}
+
+.rf-checkout-choice[aria-checked="true"] {
+  background: oklch(var(--rf-panel-sunken));
+}
+
+.rf-cart-summary:has(.rf-cart-checkout-dock),
+.rf-checkout-page .rf-checkout-totals {
+  border-top-color: oklch(var(--rf-hairline-strong));
+}
+
+.rf-checkout-step[data-open="true"] {
+  border-left-color: oklch(var(--rf-hairline-strong));
+}

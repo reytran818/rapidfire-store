@@ -1,0 +1,1070 @@
+/* Catalog presentation uses the foundations palette and preserves the catalog's controls. */
+.rf-catalog-eyebrow {
+  margin-bottom: 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+}
+.rf-catalog-hero {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+.rf-catalog-hero h1,
+.rf-category-hero h1 {
+  letter-spacing: -0.05em;
+}
+.rf-category-hero {
+  min-block-size: 16rem;
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+.rf-catalog-card {
+  box-shadow: 0 1px 2px oklch(var(--rf-fg) / 0.06);
+}
+.rf-catalog-card-body {
+  min-block-size: 9rem;
+}
+.rf-catalog-card [data-testid="tile-price"] {
+  letter-spacing: -0.05em;
+}
+.rf-catalog-card
+  [data-testid="tile-price"]
+  > span:not(.sr-only)
+  > span:first-child {
+  font-size: 1.4rem;
+}
+.rf-catalog-card button.rf-card-bar {
+  padding-block: 0.75rem;
+  font-weight: 500;
+}
+.rf-catalog-card [data-testid="tile-sizes"] {
+  gap: 0.25rem;
+}
+/* Slide widths follow the original's 2.05 / 2.5 / 3.25 / 4 / 5 rhythm.
+   Controls retain 44px targets, so size chips may wrap on narrow slides. */
+.rf-catalog-rail-page .snap-rail > li,
+.snap-rail.rf-catalog-rail-page > li {
+  width: calc((100% - 1rem) / 2.05);
+}
+.rf-catalog-rail-page .rf-rail-fade {
+  display: none;
+}
+.rf-catalog-rail-page {
+  position: relative;
+}
+.rf-catalog-rail-page [data-testid="rail-footer"] {
+  min-block-size: 3rem;
+  margin-top: 0.75rem;
+  padding-inline-end: 6.5rem;
+}
+.rf-catalog-rail-page [data-testid="rail-next"],
+.rf-catalog-rail-page [data-testid="rail-prev"] {
+  top: auto;
+  bottom: -3.75rem;
+  min-block-size: 3rem;
+  width: 3rem;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  transform: none;
+  opacity: 1;
+}
+.rf-catalog-rail-page [data-testid="rail-next"] {
+  right: 0;
+}
+.rf-catalog-rail-page [data-testid="rail-prev"] {
+  left: auto;
+  right: 3.25rem;
+}
+.rf-catalog-rail-page [data-testid="rail-next"] > span,
+.rf-catalog-rail-page [data-testid="rail-prev"] > span {
+  border: 1px solid oklch(var(--rf-hairline-strong));
+  background: oklch(var(--rf-panel));
+  color: oklch(var(--rf-fg));
+  box-shadow: none;
+}
+.rf-category-tiers > .content-container {
+  @apply mt-2;
+  gap: 0.5rem;
+}
+.rf-category-tiers [data-testid="menu-section"] {
+  margin-top: 3.5rem;
+}
+.rf-category-tiers > .content-container + [data-testid="menu-section"] {
+  @apply mt-6;
+}
+.rf-catalog-tier-heading {
+  letter-spacing: 0.15em;
+}
+.rf-catalog-layout {
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.rf-catalog-filters {
+  width: 100%;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+.rf-filter-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.rf-filter-dropdown {
+  position: relative;
+  min-width: 0;
+}
+.rf-filter-dropdown[open] {
+  z-index: 12;
+}
+.rf-filter-dropdown > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+}
+.rf-filter-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+.rf-filter-dropdown > summary::after {
+  content: "";
+  width: 0.375rem;
+  min-width: 0.375rem;
+  block-size: 0.375rem;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.rf-filter-dropdown[open] > summary::after {
+  transform: rotate(225deg);
+}
+.rf-filter-options {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  width: min(22rem, 75vw);
+  max-block-size: 22rem;
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid oklch(var(--rf-hairline-strong));
+  box-shadow: 0 4px 12px oklch(var(--rf-fg) / 0.1);
+}
+.rf-filter-dropdown:nth-child(even) .rf-filter-options {
+  right: 0;
+  left: auto;
+}
+.rf-filter-chip-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.rf-filter-chip-groups fieldset {
+  flex: 1 1 16rem;
+}
+.rf-filter-chip-groups fieldset > div {
+  gap: 0.5rem;
+}
+.rf-catalog-results {
+  width: 100%;
+}
+.rf-catalog-results [data-testid="result-count"] {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+}
+.rf-brand-hero {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+}
+.rf-brand-hero .rf-catalog-eyebrow:last-child {
+  margin: 0;
+}
+.rf-brand-preview {
+  display: none;
+}
+.rf-brand-grid > li {
+  min-width: 0;
+}
+.rf-brand-tile {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 2.1;
+}
+[data-testid="deal-card"] h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+[data-testid="deal-builder"] {
+  padding: 1rem;
+}
+[data-testid="deal-builder"] [role="radiogroup"] {
+  justify-content: flex-end;
+}
+[data-testid="deal-products"] {
+  display: grid;
+  gap: 0.5rem 1rem;
+  max-block-size: 32rem;
+  border-block: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+[data-testid="deal-products"] > li {
+  border: 0;
+}
+[data-testid="deal-add"] {
+  background: oklch(var(--rf-deal));
+  color: oklch(var(--rf-badge-fg));
+}
+[data-testid="deal-add"]:not(:disabled):hover {
+  background: oklch(var(--rf-deal) / 0.85);
+}
+@media (min-width: 576px) {
+  .rf-catalog-rail-page .snap-rail > li,
+  .snap-rail.rf-catalog-rail-page > li {
+    width: calc((100% - 1.5rem) / 2.5);
+  }
+}
+@media (min-width: 768px) {
+  .rf-catalog-hero {
+    padding-top: 4rem;
+    padding-bottom: 4.5rem;
+  }
+  .rf-category-hero {
+    min-block-size: 29rem;
+  }
+  .rf-catalog-rail-page .snap-rail > li,
+  .snap-rail.rf-catalog-rail-page > li {
+    width: calc((100% - 2.25rem) / 3.25);
+  }
+  .rf-filter-panel-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rf-filter-dropdown:nth-child(even) .rf-filter-options {
+    left: 0;
+    right: auto;
+  }
+  .rf-filter-dropdown:nth-child(4n) .rf-filter-options {
+    right: 0;
+    left: auto;
+  }
+  .rf-brand-hero {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .rf-brand-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 2.5rem;
+    padding: 2rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  [data-testid="deal-products"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 992px) {
+  .rf-catalog-rail-page .snap-rail > li,
+  .snap-rail.rf-catalog-rail-page > li {
+    width: calc((100% - 3rem) / 4);
+  }
+}
+@media (min-width: 1200px) {
+  .rf-catalog-rail-page .snap-rail > li,
+  .snap-rail.rf-catalog-rail-page > li {
+    width: calc((100% - 4rem) / 5);
+  }
+  [data-testid="deal-products"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .rf-catalog-filters {
+    padding: 1rem;
+  }
+  .rf-catalog-filters [data-testid="filter-groups"],
+  .rf-catalog-filters > div:last-child {
+    display: none;
+  }
+  .rf-catalog-filters > div:first-child {
+    margin-bottom: 0;
+  }
+  .rf-catalog-filters:not(:has([data-testid="catalog-search"])) {
+    display: none;
+  }
+}
+
+.rf-brand-tile > span {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.rf-catalog-clear {
+  @apply flex min-h-[3.125rem] items-center gap-1 rounded-btn text-body font-bold text-action-text hover:underline;
+}
+.rf-catalog-open {
+  @apply min-h-[2.8125rem] rounded-btn border border-hairline-strong bg-panel px-[22px] text-body font-bold uppercase text-fg hover:bg-panel-raised small:hidden;
+}
+.rf-catalog-filters .rf-catalog-clear,
+.rf-catalog-filters .text-action-text {
+  color: oklch(var(--rf-price-pink));
+}
+
+/* Deals step 5: the product list scrolls inside the builder's decision panel. */
+.rf-deal-selection {
+  @apply grid min-w-0 overflow-hidden rounded-panel border border-hairline;
+}
+
+.rf-deal-product-list {
+  @apply overflow-y-auto px-3;
+  max-block-size: min(26.25rem, 48svh);
+}
+
+.rf-deal-product-list:focus-visible {
+  outline-offset: -2px;
+}
+
+.rf-deal-product-row {
+  @apply grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-3 small:grid-cols-[auto_minmax(0,1fr)_auto];
+}
+
+.rf-deal-product-quantity {
+  @apply col-span-2 justify-self-end small:col-span-1;
+}
+
+.rf-deal-decision {
+  @apply sticky bottom-0 grid min-w-0 items-center gap-3 border-t-2 bg-panel p-4
+    desktop:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] desktop:gap-6;
+}
+/* End deals step 5. */
+
+/* Deals picker: keep the photo, price and controls grouped while the list scrolls. */
+.rf-deal-product-list,
+[data-testid="deal-products"].rf-deal-product-list {
+  @apply grid grid-cols-1 content-start gap-3 border-0 p-3
+    desktop:grid-cols-2;
+  max-block-size: min(26.25rem, 48svh);
+}
+
+.rf-deal-product-list > .rf-deal-product-row,
+[data-testid="deal-products"].rf-deal-product-list > .rf-deal-product-row {
+  @apply rounded-panel border border-hairline bg-panel p-3;
+}
+
+.rf-deal-decision [data-testid="deal-price"] {
+  background: transparent;
+}
+
+.rf-deal-decision [data-testid="deal-add"]:not(:disabled) {
+  @apply bg-action text-action-fg;
+}
+
+.rf-deal-decision [data-testid="deal-add"]:not(:disabled):hover {
+  @apply bg-action-hover;
+}
+
+.rf-deal-decision [data-testid="deal-add"]:not(:disabled):active {
+  @apply bg-action-pressed;
+}
+/* End deals picker. */
+
+/* Brand tiles (home grid and brand wall). Light is the default with no attribute and no
+   device query: a white tile with black marks, like the original site. Dark styles apply
+   only under the explicit [data-theme="dark"] choice: the black tile with white marks.
+   Light mode inverts white artwork. Full-colour marks keep their original palette. */
+.rf-brand-card {
+  border: 0.0625rem solid oklch(var(--rf-hairline-strong));
+  background: oklch(var(--rf-panel));
+  color: oklch(var(--rf-fg));
+}
+.rf-brand-card:hover {
+  background: oklch(var(--rf-panel-raised));
+}
+.rf-brand-card span {
+  color: oklch(var(--rf-fg));
+}
+.rf-brand-card img {
+  filter: invert(1);
+}
+.rf-brand-card img[src*="-full-colour"] {
+  filter: none;
+}
+:root[data-theme="dark"] .rf-brand-card {
+  border-color: oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  background: oklch(var(--rf-band));
+  color: white;
+}
+:root[data-theme="dark"] .rf-brand-card:hover {
+  background: oklch(var(--rf-band-chip));
+}
+:root[data-theme="dark"] .rf-brand-card span {
+  color: inherit;
+}
+:root[data-theme="dark"] .rf-brand-card img {
+  filter: none;
+}
+
+/* Shop all keeps the category controls in a compact toolbar above the products. */
+.rf-store-hero { padding-block: 1.5rem; }
+.rf-catalog-browser[data-compact] .rf-catalog-filters {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.rf-catalog-search {
+  @apply mb-4 flex items-stretch;
+  max-width: 40rem;
+  border: 1px solid oklch(var(--rf-hairline-strong));
+  border-radius: var(--rf-radius-btn);
+  background: oklch(var(--rf-panel));
+}
+.rf-catalog-search label { @apply relative block min-w-0 flex-1; }
+.rf-catalog-search label > svg {
+  @apply pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted;
+}
+.rf-catalog-search input {
+  @apply w-full rounded-btn pl-10 pr-3 text-base text-fg placeholder:text-fg-muted;
+  min-height: 3rem;
+  border: 0;
+  background: transparent;
+}
+.rf-catalog-search button {
+  @apply min-h-11 rounded-btn bg-action text-body font-medium text-action-fg hover:bg-action-hover;
+  margin: 0.1875rem;
+  padding-inline: 1rem;
+}
+.rf-catalog-browser[data-compact] .rf-filter-panel-grid {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+}
+.rf-catalog-browser[data-compact] .rf-filter-dropdown > summary,
+.rf-catalog-browser[data-compact] [data-testid="sort-select"] {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid oklch(var(--rf-hairline-strong));
+  font-size: var(--rf-fs-body);
+  line-height: 1.5;
+}
+.rf-catalog-browser[data-compact] .rf-filter-dropdown .rf-filter-options {
+  left: 0;
+  right: auto;
+  width: min(16rem, calc(100vw - 2rem));
+  overflow-wrap: anywhere;
+}
+.rf-catalog-browser[data-compact] [data-testid="sort-select"] + [role="listbox"] { border-color: oklch(var(--rf-hairline-strong)); }
+.rf-catalog-browser[data-compact] [data-testid="open-filters"] {
+  border-color: oklch(var(--rf-hairline-strong));
+  padding-inline: 0.75rem;
+  font-weight: 500;
+  text-transform: none;
+}
+@media (min-width: 48rem) {
+  .rf-store-hero { padding-block: 2rem 1.5rem; }
+  .rf-catalog-browser[data-compact] .rf-catalog-filter-row {
+    align-items: flex-start;
+    padding-block: 1rem;
+    border-block: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  }
+  .rf-catalog-browser[data-compact] .rf-catalog-layout { gap: 0.75rem; }
+  .rf-catalog-browser[data-compact] .rf-catalog-results > div:first-child { min-height: 0; }
+  .rf-catalog-browser[data-compact] .rf-catalog-results > div:first-child:not(:has([data-testid="result-count"]:not(.sr-only))):not(:has([role="status"])) {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 47.999rem) {
+  .rf-catalog-search { margin-bottom: 0; }
+  .rf-catalog-browser[data-compact] .rf-catalog-layout { gap: 0.75rem; }
+  .rf-catalog-browser[data-compact] .rf-catalog-results > div:first-child { margin-bottom: 1rem; }
+}
+
+/* Deals builder v2: editorial list and in-place card heading. */
+.rf-deals-v2 .rf-deal-v2-masthead {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 desktop:gap-8;
+}
+
+.rf-deals-v2 .rf-deal-v2-count {
+  @apply grid justify-items-end gap-1 border-l border-hairline-strong pl-4;
+}
+
+.rf-deals-v2 .rf-deal-v2-cards {
+  @apply grid items-start gap-6 desktop:grid-cols-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading {
+  @apply grid min-w-0 gap-4;
+  grid-template-areas: "photo" "details" "sizes" "toggle";
+  scroll-margin-block-start: var(--rf-header-measured, var(--rf-header-h));
+}
+
+.rf-deals-v2 .rf-deal-v2-photos {
+  @apply grid auto-cols-fr grid-flow-col items-center gap-2 bg-panel-sunken p-6;
+  grid-area: photo;
+}
+
+.rf-deals-v2 .rf-deal-v2-details {
+  @apply grid min-w-0 justify-items-start gap-2 px-4 pt-4 small:px-6 small:pt-6;
+  grid-area: details;
+}
+
+.rf-deals-v2 :is(.rf-deal-v2-description, .rf-deal-v2-category) {
+  @apply text-fg-muted;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading:is([data-preview], [data-open]) h2 {
+  @apply text-display;
+  text-wrap: balance;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading[data-preview]:not([data-open]) h2 {
+  @apply max-w-sm;
+}
+
+.rf-deals-v2 .rf-deal-v2-sizes {
+  @apply mx-4 small:mx-6;
+  grid-area: sizes;
+}
+
+.rf-deals-v2 .rf-deal-v2-toggle {
+  @apply mx-4 mb-4 min-h-11 justify-start whitespace-normal rounded-btn border-t border-hairline-strong px-0 text-fg small:mx-6 small:mb-6;
+  grid-area: toggle;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading:not([data-preview]) {
+  grid-template-areas: "details" "sizes" "toggle";
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading[data-open] {
+  @apply grid-cols-[minmax(0,1fr)_auto] items-start gap-3 bg-band p-4 text-white small:p-6;
+  grid-template-areas: "details toggle";
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading[data-open] .rf-deal-v2-details {
+  @apply p-0;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading[data-open] :is(.rf-deal-v2-description, .rf-deal-v2-category) {
+  @apply text-white;
+}
+
+.rf-deals-v2 .rf-deal-v2-card-heading[data-open] .rf-deal-v2-toggle {
+  @apply m-0 justify-center rounded-btn border-hairline-strong bg-band px-3 text-white hover:bg-band-chip;
+}
+
+@media (min-width: 1024px) {
+  .rf-deals-v2 .rf-deal-v2-cards > li:first-child,
+  .rf-deals-v2 .rf-deal-v2-cards > li:has(.rf-deal-v2-card-heading[data-open]) {
+    grid-column: 1 / -1;
+  }
+
+  .rf-deals-v2 .rf-deal-v2-card-heading[data-preview]:not([data-open]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "details photo" "sizes photo" "toggle photo";
+  }
+
+}
+/* End Deals builder v2 list. */
+
+/* Deals builder v2: one product tray and one receipt, both in document flow. */
+.rf-deals-v2 .rf-deal-v2-builder {
+  @apply grid min-w-0 gap-6 p-4 small:p-6 desktop:gap-8;
+}
+
+.rf-deals-v2 .rf-deal-v2-tray {
+  @apply grid min-w-0 content-start gap-3;
+}
+
+.rf-deals-v2 .rf-deal-v2-variation {
+  @apply min-h-11 min-w-[min(100%,7rem)] flex-1 basis-0 rounded-chip bg-band-chip px-2 py-1 text-white focus-visible:outline-white;
+  overflow-wrap: anywhere;
+}
+
+.rf-deals-v2 .rf-deal-v2-variation[aria-pressed="true"] {
+  @apply bg-white text-magenta-deep;
+}
+
+.rf-deals-v2 .rf-deal-v2-variation[aria-pressed="false"]:hover:not(:disabled) {
+  @apply brightness-125;
+}
+
+.rf-deals-v2 .rf-deal-v2-filters {
+  @apply flex min-w-0 flex-wrap items-end gap-3;
+}
+
+.rf-deals-v2 .rf-deal-v2-search {
+  @apply grid min-w-0 gap-2;
+  flex: 1 1 9rem;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-options[open],
+.rf-deals-v2 .rf-deal-v2-filters:has(.rf-deal-v2-filter-options[open]) .rf-deal-v2-search {
+  flex-basis: 100%;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-toggle,
+.rf-deals-v2 .rf-deal-v2-filter-chip {
+  @apply flex min-h-11 cursor-pointer items-center rounded-btn border border-hairline-strong bg-panel px-3 py-1 text-note font-bold hover:bg-panel-raised;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-toggle::after {
+  content: "+";
+  @apply ml-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-options[open] .rf-deal-v2-filter-toggle::after {
+  content: "−";
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-fields {
+  @apply mt-3 grid gap-4 rounded-panel border border-hairline p-4;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-chip {
+  overflow-wrap: anywhere;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-chip[aria-pressed="true"] {
+  @apply border-fg bg-fg text-canvas;
+}
+
+.rf-deals-v2 .rf-deal-v2-results {
+  @apply flex flex-wrap items-baseline justify-between gap-x-3 border-t border-hairline-strong pt-3;
+}
+
+.rf-deals-v2 .rf-deal-v2-results,
+.rf-deals-v2 .rf-deal-v2-receipt,
+.rf-deals-v2 .rf-deal-v2-product :is(button, a) {
+  scroll-margin-block-start: calc(var(--rf-header-measured, var(--rf-header-h)) + 1rem);
+}
+
+.rf-deals-v2 .rf-deal-v2-jump {
+  @apply inline-flex min-h-11 items-center text-note font-bold text-action-text underline underline-offset-4;
+}
+
+.rf-deals-v2 .rf-deal-v2-products {
+  @apply grid min-w-0 content-start gap-3 large:grid-cols-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-product {
+  @apply grid min-w-0 grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-3 p-3;
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  border-inline-start-width: 2px;
+}
+
+.rf-deals-v2 .rf-deal-v2-product[data-picked] {
+  border-inline-start-color: oklch(var(--rf-brand));
+}
+
+.rf-deals-v2 .rf-deal-v2-photo {
+  @apply relative flex aspect-square w-20 shrink-0 rounded-panel bg-panel-sunken small:w-24;
+}
+
+.rf-deals-v2 .rf-deal-v2-product-controls {
+  @apply col-span-2 flex flex-wrap items-center justify-between gap-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-receipt {
+  @apply relative bottom-auto grid-cols-1 self-start gap-3 border border-hairline-strong bg-panel p-4;
+}
+
+.rf-deals-v2 .rf-deal-v2-ready {
+  @apply mb-2 border-b border-hairline pb-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-progress {
+  @apply relative h-1.5 rounded-chip bg-panel-raised;
+}
+
+.rf-deals-v2 .rf-deal-v2-progress-marker {
+  @apply absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center;
+}
+
+.rf-deals-v2 .rf-deal-v2-progress-bolt,
+.rf-deals-v2 .rf-deal-v2-receipt-icon {
+  @apply inline-flex;
+}
+
+@media (max-width: 767.98px) {
+  .rf-deals-v2 .rf-deal-v2-cards > li:has(.rf-deal-v2-card-heading[data-open]) {
+    margin-inline: calc(-1 * var(--rf-gutter));
+  }
+
+  .rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits] {
+    position: sticky;
+    bottom: var(--rf-bottom-offset);
+    z-index: var(--rf-z-bag-footer);
+  }
+
+  .rf-deals-v2 .rf-deal-v2-receipt {
+    @apply gap-2;
+  }
+
+  .rf-deals-v2 .rf-deal-v2-ready,
+  .rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits] .rf-deal-v2-jump:not(:focus),
+  .rf-deals-v2 .rf-deal-v2-builder:has([data-dock-fits]) .rf-deal-v2-review:not(:focus) {
+    @apply sr-only;
+  }
+
+  body:has(.rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits][data-dock-visible]) {
+    --rf-bottom-lift: 0rem;
+  }
+
+  body:has(.rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits][data-dock-visible]) .rf-mini-cart {
+    visibility: hidden;
+  }
+
+  .rf-deals-v2 .rf-deal-v2-builder:has(.rf-deal-v2-receipt[data-dock-fits]) .rf-deal-v2-product button {
+    scroll-margin-block-end: calc(50svh + var(--rf-bottom-offset));
+  }
+
+}
+
+@media (min-width: 1024px) {
+  .rf-deals-v2 .rf-deal-v2-builder {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .rf-deals-v2 .rf-deal-v2-receipt {
+    position: sticky;
+    top: calc(var(--rf-header-measured, var(--rf-header-h)) + 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf-deals-v2 :is(.rf-deal-v2-toggle, .rf-deal-v2-variation, [data-testid="deal-add"]):active:not(:disabled) {
+    transform: scale(0.98);
+    transition: transform var(--rf-dur-instant) var(--rf-ease-standard);
+  }
+
+  .rf-deals-v2 [data-rf-arcade="2"][data-added] .rf-deal-v2-progress-bolt {
+    animation: rf-deal-v2-bolt-burst var(--rf-dur-base) var(--rf-ease-standard);
+  }
+
+  .rf-deals-v2 [data-rf-arcade="2"][data-added] .rf-deal-v2-receipt-icon {
+    animation: rf-deal-v2-receipt-settle var(--rf-dur-base) var(--rf-ease-standard);
+  }
+}
+
+@keyframes rf-deal-v2-bolt-burst {
+  50% { transform: translateX(0.375rem); }
+}
+
+@keyframes rf-deal-v2-receipt-settle {
+  from { transform: translateX(0.125rem); }
+}
+/* End Deals builder v2 tray and receipt. */
+
+/* Deals builder controls and receipt typography. */
+.rf-deals-v2 .rf-deal-v2-products {
+  /* The legacy list cap ends the tray before its product rows end. */
+  max-block-size: none;
+}
+
+.rf-deals-v2 .rf-deal-v2-search input,
+.rf-deals-v2 .rf-deal-v2-filter-fields select {
+  @apply min-h-11 rounded-btn border border-hairline-strong bg-panel px-3 text-body text-fg;
+}
+
+.rf-deals-v2 .rf-deal-v2-search input {
+  @apply w-full placeholder:text-fg-muted;
+}
+
+.rf-deals-v2 .rf-deal-v2-filter-fields select {
+  @apply max-w-full font-normal;
+}
+
+.rf-deals-v2 .rf-deal-v2-load-error,
+.rf-deals-v2 .rf-deal-v2-no-results {
+  @apply grid justify-items-start gap-2 text-note;
+}
+
+.rf-deals-v2 .rf-deal-v2-load-error {
+  @apply rounded-panel border border-hairline-strong p-4 text-danger;
+}
+
+.rf-deals-v2 .rf-deal-v2-no-results {
+  @apply border-t border-hairline py-4 text-fg-muted;
+}
+
+.rf-deals-v2 .rf-deal-v2-meter {
+  @apply grid gap-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-meter-labels {
+  @apply flex flex-wrap items-center justify-between gap-x-3;
+}
+
+.rf-deals-v2 .rf-deal-v2-meter-labels :is(h3, p) {
+  @apply font-display text-body font-bold;
+}
+
+.rf-deals-v2 .rf-deal-v2-meter-labels h3 {
+  @apply flex items-center gap-2;
+}
+
+.rf-deals-v2 .rf-deal-v2-meter-labels p,
+.rf-deals-v2 .rf-deal-v2-quote dd {
+  @apply tabular-nums;
+}
+
+.rf-deals-v2 .rf-deal-v2-progress-fill {
+  @apply block h-full bg-action;
+}
+
+.rf-deals-v2 .rf-deal-v2-quote {
+  @apply grid gap-1 text-note;
+}
+
+.rf-deals-v2 .rf-deal-v2-quote > div {
+  @apply flex flex-wrap justify-between gap-x-3;
+}
+
+.rf-deals-v2 .rf-deal-v2-quote dd {
+  @apply font-bold;
+}
+
+.rf-deals-v2 .rf-deal-v2-comparison {
+  @apply text-fg-muted;
+}
+
+.rf-deals-v2 .rf-deal-v2-total {
+  @apply items-baseline font-display font-bold;
+}
+
+.rf-deals-v2 .rf-deal-v2-total dt {
+  @apply text-body;
+}
+
+.rf-deals-v2 .rf-deal-v2-total dd {
+  @apply text-section-title;
+}
+
+.rf-deals-v2 .rf-deal-v2-savings {
+  @apply text-action-text;
+}
+
+.rf-deals-v2 .rf-deal-v2-receipt-error {
+  @apply flex flex-wrap items-center gap-x-3 rounded-panel border border-hairline-strong px-3 py-2 text-note text-danger;
+}
+/* End Deals builder controls and receipt typography. */
+
+/* Brand Wall preview: a compact logo grid beside the title, so the A-Z directory starts in the first desktop view. */
+@media (min-width: 768px) {
+  .rf-brand-hero {
+    gap: 2rem;
+  }
+  .rf-brand-preview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    font-size: 1rem;
+  }
+}
+/* End Brand Wall preview. */
+
+/* Shared level 2 mastheads. Keep the real catalog's words and image slots;
+   the editorial band supplies the emphasis, with one magenta action. */
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) :is(.rf-category-hero, .rf-brand-hero) > div:first-child {
+  --rf-fg-muted: var(--rf-action-fg);
+  --rf-fg-muted-a: 0.8;
+  color: oklch(var(--rf-action-fg));
+  background: oklch(var(--rf-band));
+  @apply p-6;
+  box-shadow: inset 0 calc(var(--rf-arcade-rule) * -1) 0 oklch(var(--rf-brand));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) :is(.rf-catalog-hero, .rf-category-hero) h1 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) :is(.rf-category-hero, .rf-brand-hero) > div:first-child {
+    @apply p-8;
+  }
+}
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-brand-hero .bg-panel-raised {
+  --rf-fg-muted: var(--rf-fg);
+  color: oklch(var(--rf-fg));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-store-hero {
+  --rf-fg-muted: var(--rf-action-fg);
+  --rf-fg-muted-a: 0.8;
+  color: oklch(var(--rf-action-fg));
+  background: oklch(var(--rf-band));
+  box-shadow: inset 0 calc(var(--rf-arcade-rule) * -1) 0 oklch(var(--rf-brand));
+  @apply mb-6;
+}
+/* Shared storefront surfaces */
+.rf-catalog-rail-page [data-testid="rail-next"] > span,
+.rf-catalog-rail-page [data-testid="rail-prev"] > span {
+  border-radius: var(--rf-radius-btn);
+}
+
+.rf-catalog-filters {
+  border-radius: var(--rf-radius-tile);
+  background: oklch(var(--rf-panel));
+}
+
+.rf-filter-options {
+  border-radius: var(--rf-radius-tile);
+  background: oklch(var(--rf-panel-raised));
+}
+
+[data-testid="deal-card"],
+[data-testid="deal-price"] {
+  border-radius: var(--rf-radius-tile);
+}
+
+[data-testid="deal-price"] {
+  background: oklch(var(--rf-panel));
+}
+
+.rf-deal-decision {
+  border-top-color: oklch(var(--rf-hairline-strong));
+}
+
+.rf-deal-product-list,
+[data-testid="deal-products"].rf-deal-product-list {
+  background: oklch(var(--rf-panel-sunken));
+}
+
+/* Category picture band (owner 2026-12-11: "shouldn't it be full width"; review rounds 1 to 3): the category's own
+   picture fills the title band and the eyebrow, title, tagline and controls sit on it. The band's height is reserved
+   here and never depends on the picture, so the plain black band (no picture, a refused address, a picture that fails)
+   has the same height.
+   ONE shape rule at every width, no per-category values: the sharp picture's box is the band's height at the picture's
+   OWN aspect ratio (the component writes it inline from the picture's real size), on the content's right edge, never
+   wider than the band. A square is shown whole and sharp; a wide picture is shown wide (on a phone, trimmed at its
+   sides). From 768px, beside a square, the band is covered by a blurred, darkened continuation of the same download
+   (the fill); phones never draw the fill (review round 3, findings 1 and 2).
+   The heights are kept in step with PHONE_BAND_* and DESKTOP_BAND_REM in category-hero.tsx by its test. */
+.rf-cat-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  /* Owner switch (owner question on the category band fill): "block" draws the blurred continuation beside a square
+     picture, "none" leaves the plain black band (and the lazy fill never loads). */
+  --cat-hero-fill: block;
+  /* Phones (DECISIONS.md "phone category band height", the one variable the owner can change): the band leaves
+     --cat-hero-phone-room of the screen for the 3.5rem header, the controls under the band (Vapes, the tallest: about
+     19rem of subcategory and brand chips and a rail heading), the first product row and the 3.5rem tab bar. 30rem keeps
+     at least a third of the first product photo above the tab bar on every category at 375 x 667 and taller (measured,
+     lane category-hero-full-width-fix3); the band grows with taller phones up to 24rem. A smaller value gives the
+     picture more room and the products less. */
+  --cat-hero-phone-room: 30rem;
+  min-block-size: clamp(10rem, calc(100svh - var(--cat-hero-phone-room)), 24rem);
+}
+.rf-cat-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+.rf-cat-hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.rf-cat-hero-photo {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: max(0px, calc((100% - var(--rf-content-max)) / 2));
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  /* aspect-ratio comes from the element (the picture's real size); cover only trims the sides of a wide picture on a
+     band narrower than it. */
+  object-fit: cover;
+  object-position: 50% 50%;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+/* The fill (768px and wider only; display:none on phones): the same candidate as the sharp picture (no second
+   download), laid out at four times the band plus a bleed and scaled to a quarter. Its layout box is then far larger
+   than the file, so the browser's LCP rule (area x natural / displayed) counts a small fraction of it; 64px of layout blur
+   is a 16px blur on screen. Measured in Chromium (lane category-hero-full-width-fix3): no extra compositor layer; tile memory within -0.8 to +3.2 MB (rounded, fill on vs off, 1440 and 1920 at DPR 1 and 2); the filter's working surface, WebKit and real devices not measured. */
+.rf-cat-hero-fill {
+  display: none;
+  position: absolute;
+  top: -2rem;
+  left: -2rem;
+  width: calc((100% + 4rem) * 4);
+  height: calc((100% + 4rem) * 4);
+  max-width: none;
+  transform: scale(0.25);
+  transform-origin: 0 0;
+  object-fit: cover;
+  object-position: 50% 45%;
+  filter: blur(64px) brightness(0.5);
+  contain: strict;
+  pointer-events: none;
+}
+/* The scrim follows the text, not the band: it fades in over the 2rem above the first line and is 0.6 band from there
+   down, so a line never sits on the unshaded picture at any text size (the band clips it). 0.6 is what AA needs over
+   the lightest possible pixel: pure white under a 0.6 band shade still gives white text about 4.9:1, so the shade is
+   no darker than any picture can require. On phones the text block is only as wide as its widest line and the shade
+   ends 2.5rem past it (a soft right edge), so the product, which stands in the picture's centre and upper part, stays
+   unshaded beside or above the text (review round 3, finding 4). */
+.rf-cat-hero-text {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 0.5rem;
+  align-self: flex-start;
+  max-inline-size: 100%;
+}
+.rf-cat-hero-text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2rem -2.5rem -100vh -100vw;
+  background: linear-gradient(to bottom, oklch(var(--rf-band) / 0) 0, oklch(var(--rf-band) / 0.6) 2rem, oklch(var(--rf-band) / 0.6) 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent, black 2.5rem);
+  mask-image: linear-gradient(to left, transparent, black 2.5rem);
+}
+@media (min-width: 768px) {
+  .rf-cat-hero {
+    min-block-size: 22rem;
+  }
+  .rf-cat-hero-copy {
+    justify-content: center;
+    padding-block: 2.5rem;
+  }
+  .rf-cat-hero-fill {
+    display: var(--cat-hero-fill);
+  }
+  .rf-cat-hero-text {
+    align-self: stretch;
+    max-inline-size: 30rem;
+    gap: 1rem;
+  }
+  /* Desktop: shaded from the band's left edge to the text column's right edge, then a 6rem fade onto the picture. A
+     separate pseudo element from the phone shade, so each shade has its own guard entry. */
+  .rf-cat-hero-text::before {
+    content: none;
+  }
+  .rf-cat-hero-text::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -100vh -6rem -100vh -100vw;
+    background: linear-gradient(to left, oklch(var(--rf-band) / 0) 0, oklch(var(--rf-band) / 0.6) 6rem, oklch(var(--rf-band) / 0.6) 100%);
+  }
+}
+/* End category picture band */

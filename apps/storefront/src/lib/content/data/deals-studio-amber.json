@@ -1,0 +1,558 @@
+{
+ "schema": 1,
+ "name": "deals-studio-amber",
+ "minimumSsim": 0.97,
+ "approval": "pending-owner-and-counsel",
+ "images": {
+  "desktop": {
+   "width": 1440,
+   "height": 810,
+   "avif": "assets/studio/deals-studio-amber-desktop.avif",
+   "avifBytes": 83245,
+   "webp": "assets/studio/deals-studio-amber-desktop.webp",
+   "webpBytes": 86732
+  },
+  "landscape": {
+   "width": 828,
+   "height": 621,
+   "avif": "assets/studio/deals-studio-amber-landscape.avif",
+   "avifBytes": 46525,
+   "webp": "assets/studio/deals-studio-amber-landscape.webp",
+   "webpBytes": 47108
+  },
+  "mobile": {
+   "width": 828,
+   "height": 1240,
+   "textFrom": 0.535,
+   "avif": "assets/studio/deals-studio-amber-mobile.avif",
+   "avifBytes": 64427,
+   "webp": "assets/studio/deals-studio-amber-mobile.webp",
+   "webpBytes": 64694
+  },
+  "mobileMid": {
+   "width": 828,
+   "height": 1327,
+   "textFrom": 0.56,
+   "avif": "assets/studio/deals-studio-amber-mobile-mid.avif",
+   "avifBytes": 66157,
+   "webp": "assets/studio/deals-studio-amber-mobile-mid.webp",
+   "webpBytes": 68388
+  },
+  "mobileUpper": {
+   "width": 828,
+   "height": 1423,
+   "textFrom": 0.585,
+   "avif": "assets/studio/deals-studio-amber-mobile-upper.avif",
+   "avifBytes": 66411,
+   "webp": "assets/studio/deals-studio-amber-mobile-upper.webp",
+   "webpBytes": 66034
+  },
+  "mobileTall": {
+   "width": 828,
+   "height": 1530,
+   "textFrom": 0.61,
+   "avif": "assets/studio/deals-studio-amber-mobile-tall.avif",
+   "avifBytes": 67336,
+   "webp": "assets/studio/deals-studio-amber-mobile-tall.webp",
+   "webpBytes": 63946
+  }
+ },
+ "files": [
+  {
+   "file": "deals-studio-amber-desktop.avif",
+   "viewport": "desktop",
+   "format": "avif",
+   "width": 1440,
+   "height": 810,
+   "bytes": 83245,
+   "sha256": "0db656fd53dddd8b28e02bbea3f6370eb616f7e6471db1868ef7a64a8b92b1eb",
+   "window": {
+    "left": 0,
+    "top": 70,
+    "width": 1536,
+    "height": 864
+   },
+   "uncompressedSha256": "b910c1abf0c3b24abdcd12233c7fececd6186ccf9a219661ff139060823ff102",
+   "quality": 60,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 301,
+      "width": 389,
+      "height": 310
+     },
+     "ssim": 0.9786447944909782
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 762,
+      "top": 185,
+      "width": 378,
+      "height": 423
+     },
+     "ssim": 0.9826803434880271
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-desktop.webp",
+   "viewport": "desktop",
+   "format": "webp",
+   "width": 1440,
+   "height": 810,
+   "bytes": 86732,
+   "sha256": "a26dd06fb94c64727d6573ed8df730a2919f6a8b7ac088105eda0049fa4cc120",
+   "window": {
+    "left": 0,
+    "top": 70,
+    "width": 1536,
+    "height": 864
+   },
+   "uncompressedSha256": "b910c1abf0c3b24abdcd12233c7fececd6186ccf9a219661ff139060823ff102",
+   "quality": 73,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 301,
+      "width": 389,
+      "height": 310
+     },
+     "ssim": 0.9739828311777464
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 762,
+      "top": 185,
+      "width": 378,
+      "height": 423
+     },
+     "ssim": 0.9739853090595441
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-landscape.avif",
+   "viewport": "landscape",
+   "format": "avif",
+   "width": 828,
+   "height": 621,
+   "bytes": 46525,
+   "sha256": "0acbab2a286834c990af2dde8263ae810e050ce8636420a6330d0c1bb287ca9e",
+   "window": {
+    "left": 86,
+    "top": 0,
+    "width": 1365,
+    "height": 1024
+   },
+   "uncompressedSha256": "26f541b4dd3ca13239deb04695f0950c5cf55a3eecd8c81330e3d95bb26dcc62",
+   "quality": 62,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 126,
+      "top": 237,
+      "width": 252,
+      "height": 201
+     },
+     "ssim": 0.9760867093111241
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 440,
+      "top": 162,
+      "width": 245,
+      "height": 274
+     },
+     "ssim": 0.9762507637219712
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-landscape.webp",
+   "viewport": "landscape",
+   "format": "webp",
+   "width": 828,
+   "height": 621,
+   "bytes": 47108,
+   "sha256": "8e111d124e4d06e4f9a11c60d1a6e10d77f3ee7aabbeedeaa37ed9e2b0f4e51d",
+   "window": {
+    "left": 86,
+    "top": 0,
+    "width": 1365,
+    "height": 1024
+   },
+   "uncompressedSha256": "26f541b4dd3ca13239deb04695f0950c5cf55a3eecd8c81330e3d95bb26dcc62",
+   "quality": 81,
+   "backgroundBlur": 0.75,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 126,
+      "top": 237,
+      "width": 252,
+      "height": 201
+     },
+     "ssim": 0.9766464731335806
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 440,
+      "top": 162,
+      "width": 245,
+      "height": 274
+     },
+     "ssim": 0.9772813892327578
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile.avif",
+   "viewport": "mobile",
+   "format": "avif",
+   "width": 828,
+   "height": 1240,
+   "bytes": 64427,
+   "sha256": "0310fdb6f06a8216e058f525b9f2d47b57eb24e0b720b2b1ab4cb8551352cb8a",
+   "window": {
+    "left": 31,
+    "top": 98,
+    "width": 960,
+    "height": 1438
+   },
+   "uncompressedSha256": "37c0f915497d69c9d9cce6c8773e17ebc00cee0c33fa0381b465dfa9afbf9714",
+   "quality": 64,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 7.802656034004582,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 100,
+      "top": 390,
+      "width": 269,
+      "height": 217
+     },
+     "ssim": 0.9753308258786706
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 449,
+      "top": 270,
+      "width": 278,
+      "height": 315
+     },
+     "ssim": 0.980810306626756
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile.webp",
+   "viewport": "mobile",
+   "format": "webp",
+   "width": 828,
+   "height": 1240,
+   "bytes": 64694,
+   "sha256": "71529ce7c4a4760e8c5951fdad3cb6bbbd7bfbfb1e5a81bfab99e39c14b01795",
+   "window": {
+    "left": 31,
+    "top": 98,
+    "width": 960,
+    "height": 1438
+   },
+   "uncompressedSha256": "37c0f915497d69c9d9cce6c8773e17ebc00cee0c33fa0381b465dfa9afbf9714",
+   "quality": 75,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 7.675497638016004,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 100,
+      "top": 390,
+      "width": 269,
+      "height": 217
+     },
+     "ssim": 0.97094427918154
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 449,
+      "top": 270,
+      "width": 278,
+      "height": 315
+     },
+     "ssim": 0.9708432712608668
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-mid.avif",
+   "viewport": "mobileMid",
+   "format": "avif",
+   "width": 828,
+   "height": 1327,
+   "bytes": 66157,
+   "sha256": "9db50daa3f786766c77273d45cdec26caa5ae0d5a46be67ca038ded8d0a5c7e3",
+   "window": {
+    "left": 32,
+    "top": 1,
+    "width": 958,
+    "height": 1535
+   },
+   "uncompressedSha256": "392feba8fc951951587287812202f9827964ae6dab936ab7056fae038e15301f",
+   "quality": 64,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 6.29876604561053,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 99,
+      "top": 475,
+      "width": 270,
+      "height": 217
+     },
+     "ssim": 0.9772943900394633
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 449,
+      "top": 355,
+      "width": 278,
+      "height": 315
+     },
+     "ssim": 0.9812281823797493
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-mid.webp",
+   "viewport": "mobileMid",
+   "format": "webp",
+   "width": 828,
+   "height": 1327,
+   "bytes": 68388,
+   "sha256": "3570b5f0ede70448857dc6eeaa3c22b618c92e654f34412155fe3e23f00d1410",
+   "window": {
+    "left": 32,
+    "top": 1,
+    "width": 958,
+    "height": 1535
+   },
+   "uncompressedSha256": "392feba8fc951951587287812202f9827964ae6dab936ab7056fae038e15301f",
+   "quality": 76,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 6.18872949303703,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 99,
+      "top": 475,
+      "width": 270,
+      "height": 217
+     },
+     "ssim": 0.971964097216879
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 449,
+      "top": 355,
+      "width": 278,
+      "height": 315
+     },
+     "ssim": 0.9715691642211484
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-upper.avif",
+   "viewport": "mobileUpper",
+   "format": "avif",
+   "width": 828,
+   "height": 1423,
+   "bytes": 66411,
+   "sha256": "6a0183e5471bb86ee2b37c60e85ae8a102878caa3d13e8ad9f8687578b8aa301",
+   "window": {
+    "left": 65,
+    "top": 1,
+    "width": 893,
+    "height": 1535
+   },
+   "uncompressedSha256": "6c7a72c0071f3d95b1a520c0644ded5d871674d1bd9ef369f0d13ed2d04196f9",
+   "quality": 64,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 12.193706288794012,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 76,
+      "top": 509,
+      "width": 289,
+      "height": 233
+     },
+     "ssim": 0.9759068823187885
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 451,
+      "top": 381,
+      "width": 299,
+      "height": 338
+     },
+     "ssim": 0.9808374551148964
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-upper.webp",
+   "viewport": "mobileUpper",
+   "format": "webp",
+   "width": 828,
+   "height": 1423,
+   "bytes": 66034,
+   "sha256": "d754671b6568709f65d5c4318346298390c86faa17be3a36d6f00b9bdb54e07c",
+   "window": {
+    "left": 65,
+    "top": 1,
+    "width": 893,
+    "height": 1535
+   },
+   "uncompressedSha256": "6c7a72c0071f3d95b1a520c0644ded5d871674d1bd9ef369f0d13ed2d04196f9",
+   "quality": 75,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 12.253580614344413,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 76,
+      "top": 509,
+      "width": 289,
+      "height": 233
+     },
+     "ssim": 0.9723355729485643
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 451,
+      "top": 381,
+      "width": 299,
+      "height": 338
+     },
+     "ssim": 0.9701834539589138
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-tall.avif",
+   "viewport": "mobileTall",
+   "format": "avif",
+   "width": 828,
+   "height": 1530,
+   "bytes": 67336,
+   "sha256": "24a2dd9e955eb302556ef56de18fee2c9bc57e10e529b9061bc8979599192257",
+   "window": {
+    "left": 96,
+    "top": 0,
+    "width": 831,
+    "height": 1536
+   },
+   "uncompressedSha256": "abf122b39ff6f5618bfd4b1b5e20ae10552059f34e7b5f631276531180b72c37",
+   "quality": 64,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 16.297191803328737,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 50,
+      "top": 548,
+      "width": 311,
+      "height": 250
+     },
+     "ssim": 0.977585006524705
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 454,
+      "top": 410,
+      "width": 321,
+      "height": 363
+     },
+     "ssim": 0.9819514241837167
+    }
+   ]
+  },
+  {
+   "file": "deals-studio-amber-mobile-tall.webp",
+   "viewport": "mobileTall",
+   "format": "webp",
+   "width": 828,
+   "height": 1530,
+   "bytes": 63946,
+   "sha256": "31fbd38b077aaa72e74d18fc084f61f0cd161e3d6202cf886a3e2498fc6b9ce6",
+   "window": {
+    "left": 96,
+    "top": 0,
+    "width": 831,
+    "height": 1536
+   },
+   "uncompressedSha256": "abf122b39ff6f5618bfd4b1b5e20ae10552059f34e7b5f631276531180b72c37",
+   "quality": 73,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 16.506875317992236,
+   "packs": [
+    {
+     "ref": "cbx-1-0.webp",
+     "box": {
+      "left": 50,
+      "top": 548,
+      "width": 311,
+      "height": 250
+     },
+     "ssim": 0.9717405370986222
+    },
+    {
+     "ref": "originals-0-0.webp",
+     "box": {
+      "left": 454,
+      "top": 410,
+      "width": 321,
+      "height": 363
+     },
+     "ssim": 0.9705248562458014
+    }
+   ]
+  }
+ ]
+}

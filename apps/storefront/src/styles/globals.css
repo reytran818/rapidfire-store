@@ -1,0 +1,1427 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* ==========================================================================
+   Rapid Fire design tokens (light, flat, delivery-app style).
+   RGB channel triplets so Tailwind can apply opacity modifiers.
+   Brief: DESIGN_DELIVERY_STYLE.md
+   ========================================================================== */
+/* ==========================================================================
+   Colour tokens, as oklch channel triplets (lightness chroma hue).
+   Original-theme values: DESIGN_DELIVERY_STYLE.md ("Look").
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Alpha lives in its own variable (see tok() in tailwind.config.js). */
+  --rf-hairline-a: 1;
+  --rf-fg-muted-a: 1;
+  --rf-fg-faint-a: 1;
+
+  --rf-canvas: 1 0 0; /* page */
+  --rf-panel: 1 0 0; /* cards, modals */
+  --rf-panel-raised: 0.985 0 0; /* raised layers sit visibly above the sunken wells */
+  --rf-panel-sunken: 0.9674 0.0013 286.4; /* #F4F4F5 image wells */
+  --rf-rail-surface: var(--rf-canvas);
+  --rf-hairline: 0.922 0 0; /* #E5E5E5 */
+  --rf-hairline-strong: 0.62 0.03 257; /* input and outline borders, 3.3:1 */
+  --rf-fg: 0.129 0.042 264.695; /* deep navy */
+  --rf-fg-muted: 0.446 0.03 256.8; /* 6.9:1 on wells */
+  --rf-fg-faint: 0.5 0.04 257; /* 5.4:1 on wells */
+
+  /* Original-layout card (docs/previous-app-ux.md, DECISIONS.md "Original layout"): pale body, dark size band,
+     grey size chips, deep magenta numbers. Each pairing is checked in tokens-contrast.unit.spec.ts. */
+  --rf-card: 0.955 0.004 270; /* pale card body */
+  --rf-card-well: 0.9674 0.0013 286.4; /* locked card photo well: the original image-well value, independent of panel-sunken */
+  --rf-band: 0 0 0; /* computed original size band: rgb(0, 0, 0) */
+  --rf-band-chip: 0.347502 0.021052 277.792; /* computed dark-table: lab(24.2 1.38825 -7.72526) */
+  --rf-magenta-deep: 0.53 0.19 347.09; /* magenta text on white or the pale card, 5.5:1 and 5:1 */
+  --rf-price-pink: 0.53 0.19 347.09; /* the magenta digits of a price on the card */
+  --rf-brand: 0.6146 0.189 347.09; /* #D1499B Rapid Fire magenta */
+  --rf-accent: 0.6627 0.189 347.09; /* hover, highlights */
+  /* Filled buttons: same hue and chroma, lightness lowered until white text
+     reaches 4.5:1 (4.9:1 at rest, 6:1 on hover). */
+  --rf-action: 0.57 0.189 347.09;
+  --rf-action-hover: 0.53 0.189 347.09;
+  --rf-action-pressed: 0.5 0.189 347.09;
+  --rf-action-fg: 1 0 0;
+  /* Action colour as TEXT on the page background (4.9:1 on white, 6:1+ on black). */
+  --rf-action-text: 0.57 0.189 347.09;
+  --rf-danger: 0.505 0.213 27.5;
+
+  /* strain labels (text), 4.8:1 or better on white and on wells */
+  --rf-indica: 0.5 0.23 277;
+  --rf-sativa: 0.54 0.15 50;
+  --rf-hybrid: 0.52 0.09 183;
+  --rf-cbd: 0.5 0.12 240;
+
+  /* badges (original theme fills, dark text) */
+  --rf-badge-featured: 0.755 0.153 231.64;
+  --rf-badge-limited: 0.931 0.228 122.86;
+  --rf-badge-rare: 0.585 0.204 277.12;
+  --rf-badge-deal: 0.704 0.123 182.5;
+  --rf-badge-flavors: 0.783 0.168 66.2;
+  --rf-badge-alum: 0.773 0.011 212.53;
+  --rf-badge-fg: 0.12 0.03 265;
+
+  --rf-strip-bg: 0.129 0.042 264.695; /* announcement bar */
+  --rf-strip-fg: 1 0 0;
+  --rf-overlay: 0.129 0.042 264.695; /* spec: rgba(55,56,56,.6) */
+  --rf-overlay-a: 0.6;
+  --rf-gate-tint-a: 0.65; /* white on the brightest possible picture exceeds 4.5:1 */
+
+  /* Semantic aliases for the later original-layout lanes. Uncaptured colours retain the reviewed palette. */
+  --rf-sidebar: var(--rf-card);
+  --rf-dark-table: var(--rf-band-chip);
+  --rf-chip: var(--rf-band-chip);
+  --rf-deal: var(--rf-badge-deal);
+  --rf-finder: var(--rf-indica);
+}
+
+/* Explicit dark mode, restored before first paint. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --rf-canvas: 0 0 0;
+  --rf-panel: 0.13 0.019 269.8;
+  --rf-panel-raised: 0.22 0.02 270;
+  --rf-panel-sunken: 0.17 0.018 270;
+  --rf-card: 0.2 0.02 270;
+  --rf-card-well: 0.19 0.02 270;
+  --rf-band: 0.11 0.012 270;
+  --rf-band-chip: 0.42 0.015 270;
+  --rf-price-pink: 0.76 0.15 347.09;
+
+  --rf-hairline: 0.585 0.204 277.12;
+  --rf-hairline-a: 0.14;
+  --rf-hairline-strong: 0.585 0.05 270;
+  --rf-fg: 0.973 0.007 268.55;
+  --rf-fg-muted: 0.973 0.007 268.55;
+  --rf-fg-muted-a: 0.72;
+  --rf-fg-faint: 0.973 0.007 268.55;
+  --rf-fg-faint-a: 0.6;
+
+  --rf-action: 0.57 0.189 347.09;
+  --rf-action-text: 0.68 0.19 347.09;
+  --rf-danger: 0.72 0.17 22;
+
+  --rf-indica: 0.72 0.14 277;
+  --rf-sativa: 0.78 0.14 55;
+  --rf-hybrid: 0.78 0.11 183;
+  --rf-cbd: 0.8 0.1 235;
+
+  --rf-strip-bg: 0.19 0.02 270;
+  --rf-overlay: 0 0 0;
+  --rf-overlay-a: 0.7;
+}
+
+/* The nearest background surface owns rail fades, including nested sheets
+   and cards. Keep both gradient endpoints the same colour to avoid a fringe. */
+@layer utilities {
+  .bg-canvas { --rf-rail-surface: var(--rf-canvas); }
+  .bg-panel { --rf-rail-surface: var(--rf-panel); }
+  .bg-panel-raised { --rf-rail-surface: var(--rf-panel-raised); }
+  .bg-panel-sunken { --rf-rail-surface: var(--rf-panel-sunken); }
+
+  .rf-rail-fade {
+    --tw-gradient-from: oklch(var(--rf-rail-surface) / 1) var(--tw-gradient-from-position);
+    --tw-gradient-to: oklch(var(--rf-rail-surface) / 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+
+  /* Fades are decorative surface layers. Keep every card, including its
+     text and actions, above them at every scroll offset; arrows stay on top. */
+  .rf-catalog-rail .snap-rail {
+    position: relative;
+    z-index: calc(var(--rf-z-fade) + 1);
+  }
+}
+
+@layer base {
+  :root {
+    /* ---- Layout metrics. Every measurement of the delivery-style UI lives
+       here (and in tailwind.config.js theme.extend) so it can be tuned in one
+       place. Values follow docs/eaze-ux-audit.md (measured reference spec);
+       where we deliberately differ (accessibility) it is noted inline.
+       Breakpoints: 376 tile, 576 xsmall, 768 small, 992 medium. ---- */
+    --rf-content-max: 80rem;
+    --rf-gutter: 1rem;
+    --rf-gutter-lg: 1.5rem; /* original sm:px-6 */
+    --rf-header-h: 3.5rem; /* original 56px base; shell markup is owned by the shell lane */
+    --rf-banner-h: 2.25rem;
+    --rf-minimum-bar-h: 3.5rem;
+    --rf-rule-h: 0.125rem; /* action-colour rule under the banner */
+    --rf-hero-h: 4.0625rem;
+    --rf-hero-stripe-h: 0.3125rem;
+    --rf-hero-mb: 1rem;
+
+    --rf-tile-w: 12rem; /* four 44px size chips fit on one row */
+    --rf-tile-gap: 1rem;
+    --rf-tile-gap-lg: 1rem;
+    --rf-tile-image-pad: 0.5rem; /* breathing room around the contained photo */
+    --rf-rail-gap: 1rem;
+    --rf-section-mt: 0.625rem;
+    --rf-section-mb: 3.125rem;
+    --rf-section-gap: 0rem; /* sections carry their own margins */
+    --rf-rail-fade-w: 4rem;
+    --rf-rail-arrow: 3.5rem; /* hit area; the visible disc is 40 */
+
+    --rf-radius-btn: 0.125rem;
+    --rf-radius-tile: 0.125rem;
+    --rf-radius-pill: 0.125rem;
+    --rf-radius-modal: 0.125rem;
+
+    --rf-btn-h-sm: 2.75rem;
+    --rf-btn-h-md: 2.75rem;
+    --rf-btn-h-lg: 3.5rem;
+    --rf-price-btn-h: 2.75rem;
+    --rf-stepper-h: 2.75rem;
+    --rf-icon-btn: 3.5rem;
+    --rf-pdp-add-h: 3.75rem;
+    --rf-bottom-bar-h: 3.5rem;
+    /* Space the mobile tab bar takes at the bottom (tab bar + safe area). The
+       mobile checkout bar and the toasts sit above it; pages with no tab bar
+       (checkout) reset it through body:has([data-no-tabbar]). */
+    --rf-tabbar-h: 0rem;
+    --rf-bottom-offset: 0rem;
+    --rf-bottom-lift: 0rem; /* extra height of the checkout bar, for toasts */
+
+    --rf-modal-product-w: 90rem;
+    --rf-modal-bag-w: 48rem;
+    --rf-modal-sm-w: 48rem; /* address modal is a wide sheet in the spec */
+    --rf-drawer-w: 100vw; /* a percentage resolves against the shrink-wrapped drawer wrapper and gave half the screen */
+    --rf-sidebar-w: 21.875rem;
+    --rf-modal-pad: 1.25rem;
+    --rf-sheet-gap: 1rem; /* strip of the page left above a phone sheet */
+    --rf-modal-max-h: 100dvh;
+
+    --rf-fs-banner: 0.875rem;
+    --rf-fs-section-title: 1.875rem;
+    --rf-fs-section-sub: 0.875rem;
+    --rf-fs-tile-name: 1.125rem;
+    --rf-fs-tile-meta: 0.75rem;
+    --rf-fs-chip: 0.75rem;
+    --rf-fs-tile-brand: 0.75rem;
+    --rf-fs-tile-price: 1.65rem;
+    --rf-fs-product-name: 1.125rem;
+    --rf-fs-product-price: 1.125rem;
+    --rf-fs-modal-title: 2rem;
+    --rf-fs-hero: 1rem;
+    --rf-fs-hero-sub: 0.875rem;
+    --rf-fs-body: 1rem;
+    --rf-fs-button: 0.875rem;
+    --rf-fs-nav: 1.125rem;
+    --rf-fs-title: 1.5rem;
+    --rf-fs-mono: 0.75rem;
+    --rf-fs-micro: 0.75rem;
+    --rf-fs-note: 0.875rem; /* a full sentence of small print (micro stays for short labels) */
+    --rf-fs-display: clamp(1.875rem, 1.2rem + 3.2vw, 3rem); /* big bold section and page titles */
+    --rf-fs-display-sub: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    --rf-fs-prose: 1rem;
+
+    /* z-index layers (spec 1.7) */
+    --rf-z-fade: 5;
+    --rf-z-arrow: 9;
+    --rf-z-bag-footer: 10;
+    --rf-z-header: 11;
+    --rf-z-close: 12;
+    --rf-z-overlay: 60; /* above the sticky product bar (50) so an open bag or sheet covers it; below drawer and toast */
+    --rf-z-pdp-close: 20;
+    --rf-z-pdp-bar: 50;
+    --rf-z-tabbar: 13;
+    --rf-z-drawer: 100;
+    --rf-z-toast: 200;
+    --rf-z-progress: 99999;
+
+    --rf-shadow-close: 0 4px 6px rgb(0 0 0 / 0.2);
+    --rf-shadow-arrow: 0 2.8px 14px rgb(0 0 0 / 0.2);
+    --rf-shadow-banner: 0 9.8px 19.6px rgb(0 0 0 / 0.15);
+    --rf-shadow-bottom-bar: 0 -12px 48px rgb(0 0 0 / 0.2);
+
+    --rf-ease-drawer: ease;
+    --rf-dur-drawer: 333ms;
+  }
+
+  @media (min-width: 376px) {
+    :root {
+      --rf-tile-w: 12rem;
+    }
+  }
+
+  @media (min-width: 576px) {
+    :root {
+      --rf-tile-w: 12.5rem;
+      --rf-hero-h: 8.125rem;
+      --rf-hero-mb: 1.25rem;
+      --rf-fs-hero: 1.5rem;
+      --rf-fs-hero-sub: 1rem;
+      --rf-drawer-w: 22.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --rf-tile-w: 13.5rem;
+      --rf-section-mt: 2rem;
+      --rf-fs-section-title: 3rem;
+      --rf-fs-product-name: 1.5rem;
+      --rf-fs-product-price: 1.375rem;
+    }
+  }
+
+  @media (min-width: 992px) {
+    :root {
+      --rf-fs-tile-name: 1rem;
+      --rf-header-h: 4rem;
+      --rf-minimum-bar-h: 4rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :root { --rf-header-h: 5rem; }
+  }
+  @media (min-width: 1536px) {
+    :root { --rf-header-h: 6rem; }
+  }
+
+  /* Phones: the bottom tab bar (below the 768 `small` step). */
+  @media (max-width: 767.98px) {
+    :root {
+      --rf-tabbar-h: 3.5rem;
+      --rf-bottom-offset: calc(var(--rf-tabbar-measured, var(--rf-tabbar-h)) + 1px + env(safe-area-inset-bottom, 0px));
+    }
+    body {
+      padding-bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
+    }
+  }
+
+  /* Keep the 44px control floor explicit on coarse pointers too. */
+  @media (pointer: coarse) {
+    :root {
+      --rf-price-btn-h: 2.75rem;
+      --rf-stepper-h: 2.75rem;
+      --rf-btn-h-sm: 2.75rem;
+    }
+  }
+
+  /* iOS focus zoom starts below 16px. Keep pinch zoom available. */
+  @media (max-width: 767.98px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: max(1rem, 1em) !important;
+    }
+  }
+  @media (any-pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      font-size: max(1rem, 1em) !important;
+      min-height: 44px;
+      min-width: 0;
+    }
+    button,
+    [data-testid="back-to-cart-link"],
+    [data-testid="store-link"] {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    footer a,
+    [data-testid="account-page"] a,
+    [data-testid="empty-cart-message"] a,
+    [data-testid="brands-page"] nav a,
+    [data-testid="reviews"] a,
+    [data-testid="nav-menu-popup"] a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    label:has(> input[type="checkbox"]),
+    label[for="checkbox"] {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .rf-mini-cart {
+      left: max(8px, env(safe-area-inset-left, 0px));
+      right: max(8px, env(safe-area-inset-right, 0px));
+      bottom: calc(var(--rf-bottom-offset) + 8px);
+    }
+    body:has(.rf-mini-cart) {
+      --rf-bottom-lift: calc(var(--rf-mini-cart-measured, var(--rf-bottom-bar-h)) + 1rem);
+    }
+    /* Also covers dialogs without URL state, such as the install prompt. */
+    body:has([role="dialog"][aria-modal="true"]:not(#age-gate)) .rf-mini-cart,
+    html:not([data-age-gate="ok"]) .rf-mini-cart {
+      display: none;
+    }
+    body:has([role="dialog"][aria-modal="true"]:not(#age-gate)),
+    html:not([data-age-gate="ok"]) body {
+      --rf-bottom-lift: 0rem;
+    }
+    .rf-site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    /* The sticky header is measured (MeasuredBlock), so the spacer matches it at any text size and with or
+       without the minimum bar. The rem sum is the fallback before the first measurement. */
+    .rf-header-space {
+      height: var(--rf-header-measured, calc(3.625rem + 1px + env(safe-area-inset-top, 0px)));
+    }
+    [data-sheet] > :last-child {
+      padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+    .rf-product-footer {
+      bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
+    }
+  }
+
+  :root {
+    /* ---- UI-kit tokens used by starter markup (text-ui-*, bg-ui-*),
+       mapped onto the colour tokens above so they follow the mode. ---- */
+    --bg-base: oklch(var(--rf-panel));
+    --bg-base-hover: oklch(var(--rf-panel-raised));
+    --bg-base-pressed: oklch(var(--rf-panel-raised));
+    --bg-subtle: oklch(var(--rf-panel-raised));
+    --bg-subtle-hover: oklch(var(--rf-panel-raised));
+    --bg-subtle-pressed: oklch(var(--rf-panel-raised));
+    --bg-component: oklch(var(--rf-panel-raised));
+    --bg-component-hover: oklch(var(--rf-panel-raised));
+    --bg-component-pressed: oklch(var(--rf-panel-raised));
+    --bg-field: oklch(var(--rf-panel));
+    --bg-field-hover: oklch(var(--rf-panel-raised));
+    --bg-field-component: oklch(var(--rf-panel));
+    --bg-field-component-hover: oklch(var(--rf-panel-raised));
+    --bg-disabled: oklch(var(--rf-panel-raised));
+    --bg-overlay: oklch(var(--rf-overlay) / var(--rf-overlay-a));
+    --bg-interactive: oklch(var(--rf-action));
+    --bg-highlight: oklch(var(--rf-panel-raised));
+    --bg-highlight-hover: oklch(var(--rf-panel-raised));
+    --border-base: oklch(var(--rf-hairline) / var(--rf-hairline-a));
+    --border-strong: oklch(var(--rf-hairline-strong));
+    --border-interactive: oklch(var(--rf-fg));
+    --border-menu-top: oklch(var(--rf-panel));
+    --border-menu-bot: oklch(var(--rf-hairline) / var(--rf-hairline-a));
+    --fg-base: oklch(var(--rf-fg));
+    --fg-subtle: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+    --fg-muted: oklch(var(--rf-fg-faint) / var(--rf-fg-faint-a));
+    --fg-disabled: oklch(var(--rf-fg-faint) / var(--rf-fg-faint-a));
+    --fg-interactive: oklch(var(--rf-fg));
+    --fg-interactive-hover: oklch(var(--rf-brand));
+    --fg-on-color: oklch(var(--rf-action-fg));
+    --fg-on-inverted: oklch(var(--rf-canvas));
+    --fg-error: oklch(var(--rf-danger));
+    --border-error: oklch(var(--rf-danger));
+    --button-neutral: oklch(var(--rf-panel-raised));
+    --button-neutral-hover: oklch(var(--rf-panel-raised));
+    --button-neutral-pressed: oklch(var(--rf-panel-raised));
+    --button-inverted: oklch(var(--rf-fg));
+    --button-inverted-hover: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+    --button-inverted-pressed: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+    --tag-neutral-bg: oklch(var(--rf-panel-raised));
+    --tag-neutral-text: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Focused flows (checkout) have no tab bar. */
+  body:has([data-no-tabbar]) {
+    --rf-bottom-offset: env(safe-area-inset-bottom, 0px);
+    padding-bottom: 0;
+  }
+
+  body {
+    @apply bg-canvas text-fg font-sans text-body font-normal antialiased;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100dvh;
+    letter-spacing: normal;
+  }
+
+  button,
+  input[type="submit"] {
+    @apply font-ui text-button font-medium;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono text-mono;
+  }
+
+  /* Hero pages carry their own title band; the thin announcement strip steps aside. */
+  body:has([data-hero]) [data-banner-strip] {
+    display: none;
+  }
+
+  ::selection {
+    background: oklch(var(--rf-brand) / 0.35);
+  }
+
+  /* Focus ring: brand magenta, 4.1:1 on white and 5:1 on black. */
+  :focus-visible {
+    outline: 2px solid oklch(var(--rf-brand));
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    line-height: 1.15;
+  }
+
+  /* Honor reduced motion everywhere: no smooth scroll, no decorative loops. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid oklch(var(--rf-hairline-strong));
+    -webkit-text-fill-color: oklch(var(--rf-fg));
+    -webkit-box-shadow: 0 0 0px 1000px oklch(var(--rf-panel)) inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-content w-full mx-auto px-4 sm:px-6;
+  }
+
+  /* Black title band with an action-colour stripe (spec 3.10): 130px, 65 on phones. */
+  .rf-hero {
+    color: oklch(1 0 0);
+    box-shadow: inset 0 calc(var(--rf-hero-stripe-h) * -1) 0 oklch(var(--rf-action));
+    min-height: var(--rf-hero-h);
+    margin-bottom: var(--rf-hero-mb);
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-hairline-strong rounded-btn hover:bg-fg hover:text-canvas ;
+  }
+
+  .text-xsmall-regular {
+    @apply text-note leading-5 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-note leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-note leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-body font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-body font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-title font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-title font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[1.875rem] leading-[3rem] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[1.875rem] leading-[3rem] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[2rem] leading-[2.75rem] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[2rem] leading-[2.75rem] font-semibold;
+  }
+
+  /* ---- Rapid Fire component helpers ---- */
+
+  /* Uppercase labels and compact technical values. */
+  .micro-label {
+    @apply font-ui text-micro font-medium uppercase text-fg-muted;
+  }
+
+  .micro-value {
+    @apply font-mono text-mono uppercase text-fg;
+  }
+
+  /* Skeleton shimmer: a highlight sweeping across, moved with transform only
+     (it used to animate background-position, which repaints). A 2s loop. */
+  .skeleton {
+    @apply relative overflow-hidden rounded-panel;
+    background-color: oklch(var(--rf-panel-raised));
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      to right,
+      transparent 20%,
+      oklch(var(--rf-hairline-strong) / 0.35) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+    animation: rf-shimmer 2s linear infinite;
+  }
+
+  @keyframes rf-shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Top route-change progress bar (spec 1.6): 4px, fg colour, glow. */
+  .rf-progress {
+    position: fixed;
+    inset: 0 auto auto 0;
+    height: 4px;
+    width: 100%;
+    transform-origin: left;
+    background: oklch(var(--rf-fg));
+    box-shadow: 0 0 10px oklch(var(--rf-fg)), 0 0 5px oklch(var(--rf-fg));
+    z-index: var(--rf-z-progress);
+    pointer-events: none;
+  }
+
+  /* Horizontal scroll rails (carousels, tabs). */
+  .snap-rail {
+    scroll-snap-type: x proximity;
+  }
+
+  .snap-rail > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* Age gate: html[data-age-gate] is set before first paint by an inline script. */
+html[data-age-gate="ok"] #age-gate,
+html[data-age-gate="exempt"] #age-gate {
+  display: none;
+}
+
+/* "exempt" = an email-link page in the bare layout (unsubscribe, confirm): no catalog, not an age confirmation. */
+html:not([data-age-gate="ok"]):not([data-age-gate="exempt"]) body {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   App feel (DESIGN_DELIVERY_STYLE.md, "Feels like a native app").
+   Only transform, opacity and clip-path animate. Durations and easings come
+   from motion.tokens.js through --rf-dur-* / --rf-ease-*. The reduced-motion
+   block in the base layer collapses every animation and transition to an
+   instant change, so nothing here needs its own opt-out.
+   ========================================================================== */
+@layer base {
+  /* Press state: individual `scale` property, so it composes with the
+     translate/rotate transforms components already use. */
+  button:not(:disabled),
+  [role="button"],
+  .rf-press {
+    transition: scale var(--rf-dur-instant) var(--rf-ease-standard);
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:active,
+  a.rf-press:active,
+  .rf-press:active {
+    scale: 0.97;
+  }
+
+  /* Size chips: the text colour flips halfway through the indicator's slide
+     (a delayed step, not an animated colour). */
+  button.rf-chip:not(:disabled) {
+    transition: scale var(--rf-dur-instant) var(--rf-ease-standard),
+      color 0s linear var(--rf-dur-instant);
+  }
+
+  /* Carousels and drag surfaces: vertical pan stays native, horizontal is ours. */
+  .snap-rail {
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+  }
+}
+
+@layer components {
+  @keyframes rf-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes rf-toast-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .rf-toast-in {
+    animation: rf-toast-in var(--rf-dur-base) var(--rf-ease-enter) both;
+  }
+  .rf-toast-out {
+    animation: rf-toast-out var(--rf-dur-fast) var(--rf-ease-exit) both;
+  }
+
+  /* Bag count bump: a short scale pop that settles without wobble. */
+  @keyframes rf-bump {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(1.35);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .rf-bump {
+    animation: rf-bump var(--rf-dur-slow) var(--rf-ease-spring);
+  }
+
+  /* The "$18 +" button morphing into the "- 1 +" stepper: the stepper grows
+     from the plus side by revealing itself with clip-path. */
+  @keyframes rf-morph-in {
+    from {
+      clip-path: inset(0 0 0 calc(100% - 44px) round 8px);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round 8px);
+    }
+  }
+  .rf-morph-in {
+    animation: rf-morph-in var(--rf-dur-base) var(--rf-ease-spring) both;
+  }
+
+  /* Numbers rolling: the new value slides in from below. */
+  @keyframes rf-roll-up {
+    from {
+      opacity: 0;
+      transform: translateY(40%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes rf-roll-down {
+    from {
+      opacity: 0;
+      transform: translateY(-40%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .rf-roll-up {
+    animation: rf-roll-up var(--rf-dur-base) var(--rf-ease-enter) both;
+  }
+  .rf-roll-down {
+    animation: rf-roll-down var(--rf-dur-base) var(--rf-ease-enter) both;
+  }
+
+  /* A row collapsing out of a list (grid-template-rows would animate height,
+     so the row fades and slides instead and the list reflows on removal). */
+  @keyframes rf-row-out {
+    to {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  .rf-row-out {
+    animation: rf-row-out var(--rf-dur-base) var(--rf-ease-exit) both;
+  }
+
+  /* Draw-in check mark for confirmations (promo applied, order placed). */
+  @keyframes rf-draw {
+    from {
+      stroke-dashoffset: 26;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .rf-check path {
+    stroke-dasharray: 26;
+    animation: rf-draw var(--rf-dur-slow) var(--rf-ease-enter) both;
+  }
+
+  /* Backdrop whose opacity follows a sheet drag (--rf-sheet-progress 0..1). */
+  /* At the half snap the sheet's content stays put: a pull up expands it. */
+  .rf-sheet[data-snap="half"] .overflow-y-auto {
+    overflow-y: hidden;
+  }
+
+  .rf-sheet-backdrop {
+    opacity: var(--rf-sheet-progress, 1);
+    will-change: opacity;
+  }
+
+  /* Page-level fallback fade for browsers without the View Transitions API. */
+  @keyframes rf-page-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Tab bar active indicator (a bar that slides under the active tab). */
+  .rf-slide {
+    transition: transform var(--rf-dur-base) var(--rf-ease-spring);
+  }
+
+  .rf-tab-indicator {
+    transition: transform var(--rf-dur-base) var(--rf-ease-spring);
+  }
+}
+
+/* ---- View Transitions ---------------------------------------------------
+   Same-document transitions are started by lib/motion/view-transition.ts.
+   html[data-vt] says what kind: "push" and "pop" (drill-down pages on phones,
+   a slide), "fade" (everything else) and "morph" (tile image into the product
+   sheet image, which carries view-transition-name: rf-product-image). The
+   header and tab bar keep their own names so they stay put. */
+::view-transition-group(root) {
+  animation-duration: var(--rf-dur-slow);
+  animation-timing-function: var(--rf-ease-standard);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--rf-dur-slow);
+  animation-timing-function: var(--rf-ease-standard);
+}
+::view-transition-group(rf-product-image) {
+  animation-duration: var(--rf-dur-slow);
+  animation-timing-function: var(--rf-ease-spring);
+}
+::view-transition-old(rf-product-image),
+::view-transition-new(rf-product-image) {
+  height: 100%;
+  object-fit: contain;
+}
+::view-transition-group(rf-header),
+::view-transition-group(rf-tabbar) {
+  animation-duration: 0s;
+}
+
+@keyframes rf-vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-24%);
+  }
+}
+@keyframes rf-vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24%);
+  }
+}
+@keyframes rf-vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(24%);
+  }
+}
+@keyframes rf-vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24%);
+  }
+}
+html[data-vt="push"]::view-transition-old(root) {
+  animation-name: rf-vt-out-left;
+}
+html[data-vt="push"]::view-transition-new(root) {
+  animation-name: rf-vt-in-right;
+}
+html[data-vt="pop"]::view-transition-old(root) {
+  animation-name: rf-vt-out-right;
+}
+html[data-vt="pop"]::view-transition-new(root) {
+  animation-name: rf-vt-in-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Social sign-in buttons ("Continue with Google" / "Continue with Apple").
+   Follow the providers' own button guidelines, so these are brand colours, not
+   Rapid Fire tokens: Google light (#FFFFFF, 1px #747775, text #1F1F1F) and dark
+   (#131314, 1px #8E918F, text #E3E3E3) themes with the four-colour G on both;
+   Apple black with the white logo, flipped to white with the black logo on the
+   dark canvas. Follows the same light/dark switch as the colour tokens above.
+   ========================================================================== */
+.rf-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+.rf-social:focus-visible {
+  outline: 2px solid oklch(var(--rf-action));
+  outline-offset: 2px;
+}
+.rf-social svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.rf-social--google {
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #ffffff;
+  border-color: #747775;
+  color: #1f1f1f;
+}
+.rf-social--google:hover {
+  background: #f2f2f2;
+}
+.rf-social--apple {
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+.rf-social--apple:hover {
+  background: #1a1a1a;
+}
+.rf-social--apple svg path {
+  fill: #ffffff;
+}
+:root[data-theme="dark"] .rf-social--google {
+  background: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+:root[data-theme="dark"] .rf-social--google:hover {
+  background: #2a2a2b;
+}
+:root[data-theme="dark"] .rf-social--apple {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+:root[data-theme="dark"] .rf-social--apple:hover {
+  background: #e6e6e6;
+}
+:root[data-theme="dark"] .rf-social--apple svg path {
+  fill: #000000;
+}
+
+/* Signed-in rails on the home page load after hydration (the page is one shared copy). A browser that was signed in on
+   its last visit (html[data-signed-in], set before first paint) keeps their room, so the menu below does not jump. */
+/* One rail section measured on the home page: 547 px (+ 10 top and 50 bottom margin) at 375 px, 584 px (+ 32 and 50) at 1440 px. */
+html[data-signed-in] [data-rails-pending] {
+  min-height: 610px;
+}
+@media (min-width: 768px) {
+  html[data-signed-in] [data-rails-pending] {
+    min-height: 670px;
+  }
+}
+
+/* ==========================================================================
+   Header over the home hero (original layout, DECISIONS.md "Original layout").
+   --rf-header-ink is the colour of the header icons and text: page ink normally, white while the header floats
+   transparent over the home hero picture (the page holds [data-home-hero]). HeroHeaderState sets
+   html[data-hero-header="solid"] once the hero has scrolled under the bar; before that, and without JavaScript, the
+   header is transparent at the top. Only colours change, so nothing shifts: the header is fixed in both states and
+   the hero runs under it.
+   ========================================================================== */
+.rf-site-header {
+  --rf-header-ink: oklch(var(--rf-fg));
+}
+.rf-header-btn {
+  color: var(--rf-header-ink);
+}
+.rf-header-btn:hover {
+  background: color-mix(in oklab, var(--rf-header-ink) 14%, transparent);
+}
+body:has([data-home-hero]) .rf-header-space {
+  display: none;
+}
+body:has([data-home-hero]) .rf-site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+}
+html:not([data-hero-header="solid"]) body:has([data-home-hero]) .rf-site-header {
+  --rf-header-ink: oklch(1 0 0);
+  background: linear-gradient(to bottom, oklch(0 0 0 / 0.55), oklch(0 0 0 / 0));
+}
+html:not([data-hero-header="solid"]) body:has([data-home-hero]) .rf-site-header .rf-header-bar {
+  border-color: transparent;
+}
+.rf-delivery-strip {
+  background: oklch(var(--rf-canvas));
+  border-bottom: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+.rf-delivery-strip button {
+  color: oklch(var(--rf-fg));
+}
+/* On the home page the strip floats under the transparent header, over the picture. */
+body:has([data-home-hero]) .rf-delivery-strip {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--rf-header-measured, calc(3.625rem + 1px + env(safe-area-inset-top, 0px)));
+  z-index: calc(var(--rf-z-header) - 1);
+  background: transparent;
+  border-bottom: 0;
+}
+@media (min-width: 992px) {
+  body:has([data-home-hero]) .rf-delivery-strip {
+    top: var(--rf-header-measured, calc(var(--rf-header-h) + 1px));
+  }
+}
+body:has([data-home-hero]) .rf-delivery-strip button {
+  color: oklch(1 0 0);
+  text-shadow: 0 1px 3px oklch(0 0 0 / 0.7);
+}
+body:has([data-home-hero]) .rf-delivery-strip button:hover {
+  background: oklch(1 0 0 / 0.14);
+}
+
+/* Card bars sit inside an overflow-hidden card: the focus ring goes inside the bar so it is not clipped. */
+.rf-card-bar:focus-visible,
+.rf-card-bar button:focus-visible {
+  outline: 2px solid oklch(1 0 0);
+  outline-offset: -4px;
+}
+
+/* Original hero: reserve the artwork band before decoding, independently of its intrinsic ratio.
+   The 98lvh portrait treatment and breakpoint heights come from the archived home markup. */
+.rf-home-hero {
+  min-height: 86lvh;
+}
+@media (orientation: portrait) and (max-width: 639.98px) {
+  .rf-home-hero { min-height: 98lvh; }
+}
+@media (min-width: 640px) { .rf-home-hero { min-height: 44vh; } }
+@media (min-width: 768px) { .rf-home-hero { min-height: 50vh; } }
+@media (min-width: 1024px) { .rf-home-hero { min-height: 58vh; } }
+@media (min-width: 1280px) { .rf-home-hero { min-height: 75vh; } }
+@media (min-width: 1536px) { .rf-home-hero { min-height: 100vh; } }
+.rf-gate-tint { background: rgb(0 0 0 / var(--rf-gate-tint-a)); }
+
+/* Stepper bounded mode (Deals builder; modules/design/components/stepper.tsx `minReached` plus this class).
+   A disabled end becomes a pale dashed well, a change of shape and colour instead of the shared opacity fade.
+   The selector outranks the stepper's disabled:opacity-40 and hover fill utilities. */
+.rf-stepper-bounded > button:disabled {
+  @apply border-2 border-dashed border-hairline-strong bg-panel text-fg-muted opacity-100;
+}
+/* The group clips the page focus ring (overflow-hidden), so the bounded stepper draws its own,
+   inside the button, in the button's own text colour, which contrasts with its fill. */
+.rf-stepper-bounded > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+/* Arcade route contract. Level 2 is a demo preview until counsel clears it.
+   Keep private route boundaries and portaled money sheets at level 1. */
+:root {
+  --rf-arcade-rule: 0.1875rem;
+  --rf-arcade-travel: 0.75rem;
+}
+
+.rf-arcade-sticker {
+  display: none;
+}
+
+/* Geometry stays fixed. Only the approved press response changes on chips. */
+#main-content[data-rf-arcade] :is(button, [role="button"], .rf-press):active,
+[data-rf-overlay] :is(button, [role="button"], .rf-press):active {
+  scale: 0.98;
+}
+
+/* Do not amplify the legacy optimistic count as a success signal. The confirmed
+   add boundary is documented in the arcade wiring handoff. */
+body:has(#main-content[data-rf-arcade]) :is(.rf-bump, .rf-morph-in) {
+  animation: none;
+}
+
+/* The legacy fly-to-bag owner appends this decorative image directly to body
+   before settlement. Keep it invisible until that owner moves it after success. */
+body:has(#main-content[data-rf-arcade]) > img[aria-hidden="true"][alt=""][decoding="async"] {
+  display: none;
+}
+
+[data-rf-overlay]:not([data-sheet]),
+.rf-overlay-backdrop {
+  transition-duration: var(--rf-dur-calm);
+  transition-property: transform, opacity;
+}
+
+/* The age gate is not an animated overlay, including its press states. */
+#age-gate,
+#age-gate *,
+#age-gate *::before,
+#age-gate *::after {
+  animation: none !important;
+  transition: none !important;
+  scale: none !important;
+}
+
+/* Calm page changes keep reading and money surfaces still. */
+html:has([data-rf-arcade])::view-transition-group(*),
+html:has([data-rf-arcade])::view-transition-old(rf-header),
+html:has([data-rf-arcade])::view-transition-new(rf-header),
+html:has([data-rf-arcade])::view-transition-old(rf-tabbar),
+html:has([data-rf-arcade])::view-transition-new(rf-tabbar) {
+  animation: none;
+}
+
+html:has([data-rf-arcade])::view-transition-old(root),
+html:has([data-rf-arcade])::view-transition-old(rf-product-image) {
+  animation: rf-arcade-fade-out var(--rf-dur-fast) var(--rf-ease-exit) both;
+}
+
+html:has([data-rf-arcade])::view-transition-new(root),
+html:has([data-rf-arcade])::view-transition-new(rf-product-image) {
+  animation: rf-arcade-fade-in var(--rf-dur-calm) var(--rf-ease-enter) both;
+}
+
+@keyframes rf-arcade-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rf-arcade-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"]))[data-vt="push"]::view-transition-new(root) {
+    animation: rf-arcade-page-in var(--rf-dur-base) var(--rf-ease-enter) both;
+  }
+
+  html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"]))[data-vt="push"]::view-transition-old(root) {
+    animation: rf-arcade-page-out var(--rf-dur-base) var(--rf-ease-exit) both;
+  }
+
+  html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"]))[data-vt="pop"]::view-transition-new(root) {
+    animation: rf-arcade-page-back-in var(--rf-dur-base) var(--rf-ease-enter) both;
+  }
+
+  html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"]))[data-vt="pop"]::view-transition-old(root) {
+    animation: rf-arcade-page-back-out var(--rf-dur-base) var(--rf-ease-exit) both;
+  }
+}
+
+@keyframes rf-arcade-page-in { from { opacity: 0; transform: translateX(var(--rf-arcade-travel)); } to { opacity: 1; transform: none; } }
+@keyframes rf-arcade-page-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes rf-arcade-page-back-in { from { opacity: 0; transform: translateX(calc(var(--rf-arcade-travel) * -1)); } to { opacity: 1; transform: none; } }
+@keyframes rf-arcade-page-back-out { from { opacity: 1; } to { opacity: 0; } }
+
+html:not([data-age-gate="ok"])::view-transition-group(*),
+html:not([data-age-gate="ok"])::view-transition-old(*),
+html:not([data-age-gate="ok"])::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main-content[data-rf-arcade] :is(button, [role="button"], .rf-press),
+  [data-rf-overlay] :is(button, [role="button"], .rf-press) {
+    scale: none !important;
+    transition: none !important;
+  }
+
+  [data-rf-overlay],
+  .rf-overlay-backdrop {
+    transition: none !important;
+  }
+}
+/* Confirmed-add primitive. The commerce owner supplies the successful result
+   and existing anchor geometry; this layer owns no cart state or event. */
+.rf-arcade-flight {
+  display: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  z-index: var(--rf-z-toast);
+  opacity: 0;
+}
+
+.rf-arcade-flight > svg {
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"], [data-rf-overlay][data-rf-arcade="1"])) .rf-arcade-flight[data-rf-add-confirmed="true"] {
+    display: block;
+    animation: rf-arcade-bolt-to-bag var(--rf-dur-arcade-flight) var(--rf-ease-spring) both;
+  }
+}
+
+@keyframes rf-arcade-bolt-to-bag {
+  from { transform: translate(var(--rf-flight-from-x), var(--rf-flight-from-y)); opacity: 1; }
+  75% { opacity: 1; }
+  to { transform: translate(var(--rf-flight-to-x), var(--rf-flight-to-y)); opacity: 0; }
+}
+
+#main-content[data-rf-arcade="1"],
+#main-content:has([data-rf-arcade-route="1"]),
+#main-content [data-rf-arcade="1"],
+.rf-checkout-layout[data-rf-arcade="1"],
+.original-bare[data-rf-arcade="1"],
+[data-rf-overlay][data-rf-arcade="1"],
+html:has(#main-content[data-rf-arcade="1"]) .rf-site-header,
+html:has([data-rf-arcade-route="1"]) .rf-site-header {
+  --rf-dur-slow: var(--rf-dur-calm);
+  --rf-dur-long: var(--rf-dur-calm);
+  --rf-dur-logo-ink: var(--rf-dur-calm);
+  --rf-dur-logo-leave: var(--rf-dur-calm);
+}
+
+/* Arcade browsing layer. A nested route boundary disables this entire layer,
+   including header and portal chrome. Footer and compliance slots are excluded. */
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-site-header {
+  box-shadow: inset 0 calc(var(--rf-arcade-rule) * -1) 0 oklch(var(--rf-brand));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) [data-testid="nav-menu-button"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-menu-masthead {
+  background: oklch(var(--rf-band));
+  color: oklch(var(--rf-action-fg));
+  box-shadow: inset 0 calc(var(--rf-arcade-rule) * -1) 0 oklch(var(--rf-brand));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-menu-masthead button {
+  color: inherit;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-menu-masthead button:hover {
+  background: oklch(var(--rf-band-chip));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-arcade-sticker {
+  display: block;
+  flex: none;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) [data-testid="nav-menu-popup"] nav[aria-label="Shop"] > ul:first-child {
+  border-color: oklch(var(--rf-hairline-strong));
+}
+
+/* A black heading band gives each catalog edit a clear beginning. The product
+   grid, approved chips and photographs retain their existing composition. */
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content :is([data-rf-accent="section"]:not(.rf-deal-v2-card-heading[data-open]), .rf-home [data-testid="menu-section"]) > :is(header, div:first-child:has(> :is(h1, h2, h3))) {
+  --rf-fg: var(--rf-action-fg);
+  --rf-fg-muted: var(--rf-action-fg);
+  --rf-fg-muted-a: 0.8;
+  position: relative;
+  background: oklch(var(--rf-band));
+  color: oklch(var(--rf-action-fg));
+  @apply p-4 gap-4;
+  flex-wrap: wrap;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-home [data-testid="menu-section"] > div:first-child :is(h2, h3, a) {
+  color: inherit;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content :is([data-rf-accent="hero"], [data-rf-accent="section"], [data-rf-accent="empty"], .rf-home [data-testid="menu-section"], .rf-home-hero) {
+  position: relative;
+}
+
+/* Absolute rules add no layout shift and never cover text or controls. */
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content :is([data-rf-accent="hero"], .rf-home-hero)::after,
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content :is([data-rf-accent="section"]:not(.rf-deal-v2-card-heading[data-open]), .rf-home [data-testid="menu-section"]) > :is(header, div:first-child:has(> :is(h1, h2, h3)))::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: var(--rf-arcade-rule);
+  background: oklch(var(--rf-brand));
+  transform-origin: left;
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content [data-rf-accent="empty"] {
+  box-shadow: inset var(--rf-arcade-rule) 0 0 oklch(var(--rf-brand));
+}
+
+/* Scroll changes only the small rule. Unsupported browsers show it complete;
+   headings, images and links are visible from the first paint in every browser. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-age-gate="ok"]:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) .rf-home [data-testid="menu-section"] > div:first-child::after {
+      animation: rf-arcade-rule-reveal var(--rf-dur-arcade-reveal) var(--rf-ease-standard) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes rf-arcade-rule-reveal {
+  from { transform: scaleX(0.2); opacity: 0.4; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@media (min-width: 768px) {
+  html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) #main-content :is([data-rf-accent="section"]:not(.rf-deal-v2-card-heading[data-open]), .rf-home [data-testid="menu-section"]) > :is(header, div:first-child:has(> :is(h1, h2, h3))) {
+    @apply p-6;
+  }
+}
+/* Keep item controls and amounts readable when phone text is enlarged. */
+@media (max-width: 1023px) {
+  :is(.rf-cart-page, .rf-checkout-summary) table,
+  :is(.rf-cart-page, .rf-checkout-summary) tbody {
+    display: block;
+    inline-size: 100%;
+  }
+  .rf-cart-page thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] {
+    @apply gap-4 py-4;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] > td {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: 0 !important;
+  }
+  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] > td:last-child {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+  .rf-cart-page [data-testid="product-row"] .w-28 {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+  }
+  .rf-checkout-summary { min-inline-size: 0; }
+}
+
+/* Shared storefront surfaces */
+@layer base {
+  :focus-visible {
+    border-radius: var(--rf-radius-btn);
+  }
+}
+
+@layer components {
+  .rf-hero {
+    background: oklch(var(--rf-band));
+  }
+}
+
+.rf-social {
+  border-radius: var(--rf-radius-btn);
+}
+
+.rf-home-hero {
+  background: oklch(var(--rf-band));
+}
+
+.rf-home-feelings {
+  border-radius: var(--rf-radius-tile);
+  background: oklch(var(--rf-panel));
+}

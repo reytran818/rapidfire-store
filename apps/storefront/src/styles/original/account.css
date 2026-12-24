@@ -1,0 +1,671 @@
+/* Order, account and informational surfaces share the original storefront's
+   square panels and label rhythm. Colours and control radii belong to foundations. */
+.original-account,
+.original-order,
+.original-content,
+.original-bare,
+.original-affiliate,
+.original-payment-return {
+  color: oklch(var(--rf-fg));
+}
+
+.original-account-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding-block: 2rem 3rem;
+}
+
+.original-account-guest {
+  padding-block: 2rem 3rem;
+}
+
+.original-account-body {
+  overflow-wrap: anywhere;
+}
+
+.original-account :is(h1, h2, h3),
+.original-order :is(h1, h2),
+.original-content :is(h1, h2),
+.original-email-panel h1,
+.original-auth-panel h1 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.original-account-body h1,
+.original-order-heading h1,
+.original-auth-panel h1,
+.original-email-panel h1 {
+  font-size: clamp(1.875rem, 4vw, 3rem);
+  line-height: 1.15;
+  margin-block: 0 1rem;
+  text-transform: none;
+}
+
+.original-account-nav {
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  border-radius: var(--rf-radius-tile);
+  padding: 1rem;
+}
+
+.original-account-nav-title,
+.original-account-help h2,
+.original-account-info > div:first-child > div:first-child > span,
+.original-content-jump > p,
+.original-affiliate-stat > span:first-child {
+  @apply font-ui text-micro font-medium uppercase;
+}
+
+.original-account-nav :is(a, button) {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.75rem;
+  @apply font-ui text-note;
+}
+
+.original-account-nav ul,
+.original-account-nav li {
+  width: 100%;
+}
+
+.original-account-nav ul {
+  gap: 0.25rem;
+}
+
+.original-account-nav-link[aria-current="page"] {
+  color: oklch(var(--rf-canvas));
+  background: oklch(var(--rf-fg));
+  border-radius: var(--rf-radius-btn);
+}
+
+.original-auth-panel,
+.original-email-panel {
+  max-width: 36rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  border-radius: var(--rf-radius-tile);
+  background: oklch(var(--rf-panel));
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.original-auth-panel :is(p, span).text-center {
+  text-align: left;
+}
+
+.original-auth-panel form > div:first-child {
+  gap: 1rem;
+}
+
+.original-auth-panel :is(button, a),
+.original-email-panel :is(button, a),
+.original-account-help a,
+.original-order-heading a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.original-account :is(button, a):focus-visible,
+.original-order :is(button, a):focus-visible,
+.original-content :is(summary, a):focus-visible,
+.original-bare :is(button, a):focus-visible,
+.original-affiliate :is(button, a):focus-visible {
+  outline: 2px solid oklch(var(--rf-action-text));
+  outline-offset: 3px;
+}
+
+.original-account-info {
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding: 1.25rem;
+  background: oklch(var(--rf-panel));
+}
+
+.original-account-info > div:first-child {
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.original-account-info > div:first-child > div:first-child {
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.original-order-card,
+.original-order-sheet,
+.original-affiliate-panel {
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  border-radius: var(--rf-radius-tile);
+  background: oklch(var(--rf-panel));
+  padding: 1.25rem;
+}
+
+.original-order-card > div:first-child {
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.75rem;
+}
+
+.original-order-title {
+  border-bottom: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-bottom: 1.5rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+.original-order-title > span:last-child {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.original-order-sheet h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.original-order-details {
+  border-bottom: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-block: 0.5rem 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.original-order-progress {
+  display: grid;
+  gap: 0;
+  counter-reset: order-step;
+  padding-top: 0.5rem;
+}
+
+.original-order-progress li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  counter-increment: order-step;
+}
+
+.original-order-progress li::before {
+  content: counter(order-step, decimal-leading-zero);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 2rem;
+  min-height: 2rem;
+  border: 1px solid oklch(var(--rf-hairline-strong));
+  border-radius: var(--rf-radius-btn);
+  background: oklch(var(--rf-panel));
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.original-order-progress li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: 0;
+  left: 1rem;
+  border-left: 1px solid oklch(var(--rf-hairline-strong));
+}
+
+.original-order-progress li.original-step-complete::before {
+  color: oklch(var(--rf-action-fg));
+  background: oklch(var(--rf-action));
+}
+
+.original-order-progress li > span {
+  padding-top: 0.25rem;
+  line-height: 1.5;
+}
+
+.original-order :is(.original-order-columns, .original-payment-columns) {
+  overflow-wrap: anywhere;
+}
+
+.original-content-header {
+  padding-block: 2.5rem 2rem;
+}
+
+.original-content-header h1 {
+  max-width: 56rem;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.1;
+}
+
+.original-content-header p {
+  max-width: 42rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+}
+
+.original-content-body {
+  max-width: 56rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+
+.original-content-section {
+  border-bottom: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-bottom: 2rem;
+}
+
+.original-content-section > h2,
+.original-faq > section > h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.original-content :is(p, li) {
+  overflow-wrap: anywhere;
+}
+
+.original-faq summary {
+  font-weight: 500;
+}
+
+.original-bare > header {
+  background: oklch(var(--rf-panel));
+  padding-block: 1rem;
+}
+
+.original-email-panel h1 {
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+}
+
+.original-email-panel > p {
+  line-height: 1.6;
+}
+
+.original-affiliate-stat > span:nth-child(2) {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.original-payment-return > * {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .original-auth-panel,
+  .original-email-panel,
+  .original-order-sheet,
+  .original-affiliate-panel {
+    padding: 2rem;
+  }
+
+  .original-content-header {
+    padding-block: 3.5rem 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .original-account-grid {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-block: 3rem 4rem;
+  }
+
+  .original-account-nav {
+    position: sticky;
+    top: 8rem;
+  }
+}
+
+.original-rewards dl > div {
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  border-radius: var(--rf-radius-tile);
+  padding: 1rem;
+}
+
+.original-order-sheet table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.original-order-sheet td {
+  overflow-wrap: anywhere;
+}
+
+.original-order-sheet td:first-child {
+  width: 4rem;
+  padding-right: 0.75rem;
+}
+
+.original-order-sheet td:last-child {
+  width: 7rem;
+}
+
+.original-order-sheet td:first-child > div {
+  width: 100%;
+}
+
+.original-transfer > div {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 48rem) {
+  .original-order-sheet td:first-child {
+    width: 6rem;
+  }
+
+  .original-order-sheet td:last-child {
+    width: 9rem;
+  }
+}
+
+.original-order-help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+/* UX plan 8: received and account order receipts. */
+.rf-editorial-masthead {
+  @apply min-w-0 border-b bg-band text-white;
+  overflow-wrap: anywhere;
+}
+
+.rf-order-masthead-inner {
+  @apply flex flex-wrap items-end justify-between gap-4 py-8 desktop:py-12;
+}
+
+.original-order .rf-order-masthead h1 {
+  @apply m-0 font-extrabold;
+}
+
+.rf-order-layout {
+  @apply grid min-w-0 items-start gap-6;
+  overflow-wrap: anywhere;
+}
+
+.original-order .rf-order-receipt {
+  @apply border-t p-4 small:p-6;
+}
+
+.rf-order-layout .original-order-details {
+  @apply border-0 p-0;
+}
+
+.rf-order-layout .original-order-sheet td:first-child {
+  @apply w-16;
+}
+
+.rf-order-layout .original-order-sheet td:last-child {
+  @apply w-auto;
+}
+
+@screen desktop {
+  .rf-order-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .rf-order-receipt {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+/* End UX plan 8. */
+
+/* UX plan 9: account entry and password reset. */
+.original-auth-panel.rf-auth-entry {
+  @apply grid w-full max-w-4xl border-t-0 p-0;
+}
+
+.rf-auth-intro {
+  @apply p-4 small:p-6;
+}
+
+.original-auth-panel .rf-auth-intro h1,
+.original-auth-panel.rf-auth-reset h1 {
+  @apply mb-3 text-display font-extrabold;
+}
+
+.rf-auth-intro > p {
+  @apply max-w-prose;
+}
+
+.rf-auth-form,
+.original-auth-panel.rf-auth-reset {
+  @apply min-w-0 p-4 small:p-6;
+}
+
+.original-auth-panel.rf-auth-reset {
+  @apply w-full max-w-lg;
+}
+
+.rf-auth-form input:not([type="checkbox"]),
+.rf-auth-reset input:not([type="hidden"]) {
+  @apply min-h-11 text-body;
+}
+
+.rf-auth-form :is(button, a),
+.rf-auth-reset a {
+  @apply min-w-11;
+}
+
+.rf-auth-alternatives {
+  @apply mt-6 flex flex-wrap gap-3 border-t border-hairline pt-4;
+}
+
+.rf-auth-alternatives button {
+  @apply whitespace-normal;
+}
+
+@screen desktop {
+  .rf-auth-entry {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .rf-auth-intro {
+    @apply border-b-0 border-r p-8;
+  }
+}
+/* End UX plan 9. */
+
+/* UX plan 10: account dashboard, orders and editors. */
+.original-account-grid {
+  @apply gap-6 py-8 desktop:py-12;
+}
+
+.rf-account-overview {
+  @apply grid gap-6;
+}
+
+.rf-account-masthead {
+  @apply p-4 small:p-6 desktop:p-8;
+}
+
+.original-account .rf-account-masthead h1 {
+  @apply mb-3 text-display font-extrabold;
+}
+
+@screen desktop {
+  .original-account-grid {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .original-account-grid > .original-account-body,
+  .rf-account-overview-body {
+    grid-column: 2;
+  }
+
+  .rf-account-overview-body {
+    grid-row: 2;
+  }
+
+  .original-account-grid > .rf-account-nav {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .original-account-grid > .original-account-body:has(> .rf-account-overview),
+  .original-account-grid .rf-account-overview {
+    display: contents;
+  }
+
+  .rf-account-masthead {
+    grid-column: 1 / -1;
+  }
+
+  .rf-account-overview > .rf-account-nav {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+.rf-address-dialog-form {
+  @apply min-h-0 overflow-y-auto overscroll-contain;
+  overflow-wrap: anywhere;
+}
+
+.rf-address-dialog-form :is(input:not([type="hidden"]), select, button) {
+  @apply min-h-11 text-body;
+}
+
+[data-testid="add-address-modal"],
+[data-testid="edit-address-modal"] {
+  @apply duration-base motion-reduce:transition-none;
+  max-block-size: min(75vh, calc(100dvh - 2rem));
+}
+
+.original-account-info.rf-profile-editor {
+  @apply border-0 border-t border-hairline bg-transparent px-0 py-4;
+}
+
+.rf-profile-editor .rf-profile-value {
+  @apply grid min-w-0 gap-2 desktop:grid-cols-[8rem_minmax(0,1fr)];
+}
+/* End UX plan 10. */
+
+.rf-order-layout .rf-cashapp-order-payment {
+  @apply border-l p-4 small:p-6;
+}
+
+/* UX plan 10: keep profile edit actions beside their form. */
+.rf-profile-editor {
+  @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3;
+}
+
+.rf-profile-editor > :not(.rf-profile-value, .rf-profile-actions) {
+  grid-column: 1 / -1;
+}
+
+.rf-profile-editor:not(.rf-profile-editor-open) .rf-profile-actions {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.rf-profile-editor-open :is(.rf-profile-value, .rf-profile-actions) {
+  grid-column: 1 / -1;
+}
+
+.rf-profile-editor-open .rf-profile-actions {
+  @apply mt-4 justify-end;
+}
+/* End profile action placement. */
+/* UX step 12: bare status panels and route-loading placeholders. */
+.original-email-panel.rf-ux-email-status {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem;
+}
+
+.original-email-panel.rf-ux-email-status [role="status"] svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .original-email-panel.rf-ux-email-status {
+    padding: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-ux-loading *,
+  .rf-ux-loading *::before,
+  .rf-ux-loading *::after {
+    animation: none;
+  }
+}
+
+/* UX step 12 review: extend the heading paint past the shared content grid. */
+.rf-ux-content-heading::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -100vmax;
+  z-index: -1;
+  background: oklch(var(--rf-band));
+}
+
+@screen desktop {
+  .rf-ux-content-split > .rf-ux-content-heading {
+    padding-inline-end: 2rem;
+  }
+
+  .rf-ux-content-split > .rf-ux-content-heading::before {
+    inset-inline-end: 0;
+  }
+}
+
+/* UX step 12 review: apply shared typography over the legacy content rules. */
+.original-content .rf-ux-content-heading > h1 {
+  @apply text-display font-bold;
+}
+
+.original-content .original-content-section > h2,
+.original-content .original-faq > section > h2 {
+  @apply text-section-title font-bold;
+}
+
+.original-content .original-faq summary {
+  @apply font-bold;
+}
+
+/* Shared storefront surfaces */
+.original-account-nav,
+.original-rewards dl > div,
+.original-faq details[open] {
+  background: oklch(var(--rf-panel));
+}
+
+.original-account-info:not(.rf-profile-editor) {
+  border-radius: var(--rf-radius-tile);
+}
+
+.original-auth-panel:not(.rf-auth-entry),
+.original-email-panel,
+.original-order .rf-order-receipt {
+  border-top-color: oklch(var(--rf-hairline-strong));
+}
+
+.rf-editorial-masthead {
+  border-color: oklch(var(--rf-hairline-strong));
+}
+
+.rf-order-layout .rf-cashapp-order-payment {
+  border-left-color: oklch(var(--rf-hairline-strong));
+}

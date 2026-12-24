@@ -1,0 +1,125 @@
+/* The approved card chips keep the normal-width Archivo bold used on main. */
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-normal-latin-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial");
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+  size-adjust: 98.70%;
+}
+
+/* Every size label (card, product page and sheet, deal bundle sizes, recommendation
+   cards, cart and order lines) uses this one rule through SIZE_LABEL_CLASS in
+   lib/util/size-label-class.ts, so a change to the body or display tokens cannot
+   move them. Consumers add no font family, size, weight or line-height utility. */
+.rf-size-label {
+  font-family: Archivo, "Archivo Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.875rem;
+  font-stretch: 100%;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Match the measured line metrics and sample widths of the original faces during swap. */
+@font-face {
+  font-family: "Okxs Fallback";
+  src: local("Arial");
+  size-adjust: 98.8%;
+  ascent-override: 94.13%;
+  descent-override: 23.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Clash Grotesk Fallback";
+  src: local("Arial");
+  size-adjust: 98.4%;
+  ascent-override: 90.45%;
+  descent-override: 25.41%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PolySans Fallback";
+  font-weight: 300;
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 79.21%;
+  descent-override: 20.59%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "PolySans Fallback";
+  font-weight: 500;
+  src: local("Helvetica Neue Bold"), local("Arial Bold");
+  size-adjust: 98%;
+  ascent-override: 81.63%;
+  descent-override: 21.22%;
+  line-gap-override: 0%;
+}
+
+/* Separate families let fallback continue when an installed face lacks the glyph.
+   Match Berkeley's 0.6em advance and its 95.6% ascent and 24.4% descent. */
+@font-face {
+  font-family: "Berkeley Mono Fallback";
+  src: local("Menlo");
+  size-adjust: 99.66%;
+  ascent-override: 95.93%;
+  descent-override: 24.48%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Berkeley Mono Consolas";
+  src: local("Consolas");
+  size-adjust: 109.13%;
+  ascent-override: 87.60%;
+  descent-override: 22.36%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Berkeley Mono DejaVu";
+  src: local("DejaVu Sans Mono");
+  size-adjust: 99.66%;
+  ascent-override: 95.93%;
+  descent-override: 24.48%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Berkeley Mono Liberation";
+  src: local("Liberation Mono");
+  size-adjust: 99.98%;
+  ascent-override: 95.62%;
+  descent-override: 24.40%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Berkeley Mono Droid";
+  src: local("Droid Sans Mono");
+  size-adjust: 99.98%;
+  ascent-override: 95.62%;
+  descent-override: 24.40%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-okxs: Okxs, "Okxs Fallback";
+  --font-clash: "Clash Grotesk", "Clash Grotesk Fallback";
+  --font-polysans: "PolySans", "PolySans Fallback";
+  --font-berkeley-mono: "Berkeley Mono", "Berkeley Mono Fallback", "Berkeley Mono Consolas",
+    "Berkeley Mono DejaVu", "Berkeley Mono Liberation", "Berkeley Mono Droid";
+}

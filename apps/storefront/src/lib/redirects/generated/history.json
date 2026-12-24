@@ -1,0 +1,3371 @@
+{
+  "/lobby/category/accessories": {
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/category/edibles": {
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/category/extracts": {
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/category/flower": {
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/category/pre-rolls": {
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/category/vapes": {
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-cake-crasher-35g": {
+    "legacy_id": "p573rdncbxfjq2v0cnc95awtm589r4nt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/710-labs-cold-creek-kush-35g": {
+    "legacy_id": "p577g294t5265s8ywr89cpcs7s89shpx",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/710-labs-sb36-1-35g": {
+    "legacy_id": "p5751kw1hssb4jd3vjj4nvesc589r6gm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-faux-fauna-f2-5": {
+    "legacy_id": "p57002dvm9ra6ge4syryxsmfg588xfwr",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-faux-fauna-f2-5-garlic-cocktail-7": {
+    "legacy_id": "p57a9zn8m0br9wrdadms94ssx588wsv0",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-gak-smoovie-5-sb36-1": {
+    "legacy_id": "p5751c9zgkt3v4ckxe56mnfwan88wyv9",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-ginger-tea-2-upside-down-frown-15": {
+    "legacy_id": "p57bknmchcb8ww3yseagb7qn1188w58t",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-grease-bucket-9-the-rucker-1": {
+    "legacy_id": "p5764ert1c71hrh9jt63anj73x88xrsw",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-1g-live-rosin-lovers-lane-12": {
+    "legacy_id": "p57amffjc8e8r6przbryz9qgms88xj0r",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-badder-garlic-cocktail-7-triangle-mints-1g": {
+    "legacy_id": "p574apegb9nwbsy6y6yyvgncw988wv8z",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-badder-gg4-ghost-hulk-25-1g": {
+    "legacy_id": "p574kxpyxe13hnscs2qfagj12x88x9x0",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-banana-punch-4-gg4-1g": {
+    "legacy_id": "p579znh0eajb39s2hqs1jzb1yn88wva5",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-persy-badder-banana-punch-4-1g": {
+    "legacy_id": "p57erkxvncfdwgwbx3336738s988wxzh",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-persy-badder-gak-smoovie-5-lemon-heads-4-1g": {
+    "legacy_id": "p5776ncd04sjf1zzbp2ass0gdd88xzwb",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-solventless-live-rosin-persy-badder-gak-smoovie-5-strawberry-guava-9-1g": {
+    "legacy_id": "p5718s2fcywyvze821qb7w23vn88xdt3",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/710-labs-super-runtz-35g": {
+    "legacy_id": "p578yysqyywh3gd1nfb61mxejh89rh9d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-dream--archived-1782415746887": {
+    "legacy_id": "p574zt3wwm6cd7dkg942e5mer588xv8s",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-dream-archived-1782415746887": {
+    "legacy_id": "p574zt3wwm6cd7dkg942e5mer588xv8s",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-mystic--archived-1784879187118": {
+    "legacy_id": "p57fzrv5t6nshxf7gmdvbzbm7h88w5g3",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-mystic-archived-1784879187118": {
+    "legacy_id": "p57fzrv5t6nshxf7gmdvbzbm7h88w5g3",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-nerds--archived-1782415746852": {
+    "legacy_id": "p574s165cjhpe2sh322pj4apks88w9xw",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blue-nerds-archived-1782415746852": {
+    "legacy_id": "p574s165cjhpe2sh322pj4apks88w9xw",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blueberry--archived-1782415746813": {
+    "legacy_id": "p57639t9859qqrvkw2qr6mwphs88w744",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-blueberry-archived-1782415746813": {
+    "legacy_id": "p57639t9859qqrvkw2qr6mwphs88w744",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-gush-mintz--archived-1784879209076": {
+    "legacy_id": "p57bkhfqb5z4g19p24e7bc12bx89s39n",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-gush-mintz-archived-1784879209076": {
+    "legacy_id": "p57bkhfqb5z4g19p24e7bc12bx89s39n",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-ice-cream-cake": {
+    "legacy_id": "p5782qr0w9mfjqmndh5fqj8k0n8e7pja",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-lemon-cherry-guava--archived-1782415746779": {
+    "legacy_id": "p576099zdyet2bpfcnb095r1xh88x3nx",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-lemon-cherry-guava-archived-1782415746779": {
+    "legacy_id": "p576099zdyet2bpfcnb095r1xh88x3nx",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-peak-112--archived-1782415746748": {
+    "legacy_id": "p570axtfzqgdkd3vnzwv5t7pcn88wakj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-peak-112-archived-1782415746748": {
+    "legacy_id": "p570axtfzqgdkd3vnzwv5t7pcn88wakj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-permanent-lee--archived-1782415746711": {
+    "legacy_id": "p575jhrspv4cs8yx0a6dbrxm6s88x41d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-permanent-lee-archived-1782415746711": {
+    "legacy_id": "p575jhrspv4cs8yx0a6dbrxm6s88x41d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/a-raspberry": {
+    "legacy_id": "p57axjwvd6js1m9ngnnmc98wm98e60vj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-alien-og": {
+    "legacy_id": "p57b3ej5zm0cgx5m61bxrv0gwx8e75a6",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-animal-face": {
+    "legacy_id": "p57e7d7fjg3v9jg0cpke8stwt58e6n2s",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-blueberry-lemon": {
+    "legacy_id": "p577sszk6typw00mr26xtwng1x8e6p7e",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-candy-zeclair--archived-1782416235363": {
+    "legacy_id": "p576n84xgta9j6yqypkmqfrqcs88wk4p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-candy-zeclair-archived-1782416235363": {
+    "legacy_id": "p576n84xgta9j6yqypkmqfrqcs88wk4p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-double-runtz": {
+    "legacy_id": "p574rvyg4312ap1vfxx3yz1wtd8e66hk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-double-runtz--archived-1782416235334": {
+    "legacy_id": "p57edz5n9zctwwzpb7k1xarx1988xrjm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-double-runtz-archived-1782416235334": {
+    "legacy_id": "p57edz5n9zctwwzpb7k1xarx1988xrjm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-girl-scout-cookies-smalls--archived-1789163306423": {
+    "legacy_id": "p5724yxheqtfxah4m4ck7e9yxs89rg2t",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-girl-scout-cookies-smalls-archived-1789163306423": {
+    "legacy_id": "p5724yxheqtfxah4m4ck7e9yxs89rg2t",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-gushers-smalls--archived-1784880025215": {
+    "legacy_id": "p570jadkapy54m1cy11w228n8989r0rj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-gushers-smalls-archived-1784880025215": {
+    "legacy_id": "p570jadkapy54m1cy11w228n8989r0rj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-hendrix--archived-1782416091901": {
+    "legacy_id": "p57ak1dj6qfgjzr8y995r73fs188wn21",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-hendrix-archived-1782416091901": {
+    "legacy_id": "p57ak1dj6qfgjzr8y995r73fs188wn21",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-jelly-cake--archived-1782416091868": {
+    "legacy_id": "p57dtyc5279r4mssawqcw1sar988xw3g",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-jelly-cake-archived-1782416091868": {
+    "legacy_id": "p57dtyc5279r4mssawqcw1sar988xw3g",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-lemon-cherry-runtz--archived-1782416091837": {
+    "legacy_id": "p570nh24cwe510n8kaae2zcb5s88wcf2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-lemon-cherry-runtz-archived-1782416091837": {
+    "legacy_id": "p570nh24cwe510n8kaae2zcb5s88wcf2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-lemonatti": {
+    "legacy_id": "p57dtb6jf8ncana03dfq87ga3h8e6fbh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-mango--archived-1784900532215": {
+    "legacy_id": "p57bmvkjf7mpkga75hsrqkad5189sh1v",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-mango-archived-1784900532215": {
+    "legacy_id": "p57bmvkjf7mpkga75hsrqkad5189sh1v",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-papaya": {
+    "legacy_id": "p57a7zqemwxste27kt7v99a8fx8e636d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-papaya--archived-1784900542708": {
+    "legacy_id": "p57f0f7syeee5m5tserpjkfn4189rmjz",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-papaya-archived-1784900542708": {
+    "legacy_id": "p57f0f7syeee5m5tserpjkfn4189rmjz",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-peanut-butter-breath": {
+    "legacy_id": "p57bdt0xmvs9a2whwnvne9x0z98e6ag9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-pink-panties--archived-1789157613074": {
+    "legacy_id": "p5770jazygr2kcgfw6sxyc37wd89szmk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-pink-panties-archived-1789157613074": {
+    "legacy_id": "p5770jazygr2kcgfw6sxyc37wd89szmk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-roswell-47--archived-1784900495952": {
+    "legacy_id": "p57b0k5xv7h0r3hfm167saqz5589srnz",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-roswell-47-archived-1784900495952": {
+    "legacy_id": "p57b0k5xv7h0r3hfm167saqz5589srnz",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-sharpie--archived-1782416091809": {
+    "legacy_id": "p578heq836nmyrvp7rjj6rdwqd88wmb1",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-sharpie-archived-1782416091809": {
+    "legacy_id": "p578heq836nmyrvp7rjj6rdwqd88wmb1",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-skunkz--archived-1782416091780": {
+    "legacy_id": "p57f6ydhvzafwb890qw2rjn2vh88xmm9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-skunkz-archived-1782416091780": {
+    "legacy_id": "p57f6ydhvzafwb890qw2rjn2vh88xmm9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-smartiez--archived-1782416091750": {
+    "legacy_id": "p57e1gbqyrxzhjvnr960gqc72x88wvrt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-smartiez-archived-1782416091750": {
+    "legacy_id": "p57e1gbqyrxzhjvnr960gqc72x88wvrt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-tropical-cherry": {
+    "legacy_id": "p5756w9geeknsh084dvmw11hnd8e6c17",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-warheads--archived-1784900517075": {
+    "legacy_id": "p571wgs92v8326akgepmkwrj7188x87f",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-warheads-archived-1784900517075": {
+    "legacy_id": "p571wgs92v8326akgepmkwrj7188x87f",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-white-runtz--archived-1782416091718": {
+    "legacy_id": "p571ab1tzdy0v5y6s41mwrqrrs88wws5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aa-white-runtz-archived-1782416091718": {
+    "legacy_id": "p571ab1tzdy0v5y6s41mwrqrrs88wws5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-black-runtz--archived-1782415964956": {
+    "legacy_id": "p578vrv4z9jwvfaz19bq98xnzs88w95z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-black-runtz-archived-1782415964956": {
+    "legacy_id": "p578vrv4z9jwvfaz19bq98xnzs88w95z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blue-andeze--archived-1789163409756": {
+    "legacy_id": "p577pta38znhr4b2wrfv39m6vh89s4b5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blue-andeze-archived-1789163409756": {
+    "legacy_id": "p577pta38znhr4b2wrfv39m6vh89s4b5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blue-runtz--archived-1789163409285": {
+    "legacy_id": "p574v7cbvtwbqzxmkara8vfkjx8b4qzj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blue-runtz-archived-1789163409285": {
+    "legacy_id": "p574v7cbvtwbqzxmkara8vfkjx8b4qzj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-buzzana--archived-1789163443243": {
+    "legacy_id": "p579xwpbt9mhghamgkmrdpjs5n8b56se",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-buzzana-archived-1789163443243": {
+    "legacy_id": "p579xwpbt9mhghamgkmrdpjs5n8b56se",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-drip": {
+    "legacy_id": "p573xyd5srdpt07cbqmyfd9e6n8e75f6",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-fanta--archived-1789163409232": {
+    "legacy_id": "p576t86tz7gr1nxw7ztx8mrd3h8b5p8b",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-fanta-archived-1789163409232": {
+    "legacy_id": "p576t86tz7gr1nxw7ztx8mrd3h8b5p8b",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-glaze": {
+    "legacy_id": "p573ghc1p8q8h27mmwq6ptbkgd8e7cr8",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-pancake-smalls--archived-1782415964845": {
+    "legacy_id": "p5718c28ade88d2t76cg5cc9pd88xtz8",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-blueberry-pancake-smalls-archived-1782415964845": {
+    "legacy_id": "p5718c28ade88d2t76cg5cc9pd88xtz8",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bolo-runtz-smalls--archived-1789163409980": {
+    "legacy_id": "p573tw92ys84frrf38vkbhw9wn88xsre",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bolo-runtz-smalls-archived-1789163409980": {
+    "legacy_id": "p573tw92ys84frrf38vkbhw9wn88xsre",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bolo-x-super-runtz--archived-1782415964930": {
+    "legacy_id": "p57eqazavb1qhcm18ebc93tt8188wtz7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bolo-x-super-runtz-archived-1782415964930": {
+    "legacy_id": "p57eqazavb1qhcm18ebc93tt8188wtz7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bubble-gum-runtz--archived-1789163409202": {
+    "legacy_id": "p57ege1c6mc9j8325saa48c2en8b5wec",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-bubble-gum-runtz-archived-1789163409202": {
+    "legacy_id": "p57ege1c6mc9j8325saa48c2en8b5wec",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-confessions": {
+    "legacy_id": "p573fnkbw48pzxp257mgaqm0gs8e6fmg",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-lemon-gelato--archived-1783401590488": {
+    "legacy_id": "p57f4a677tyq9kvsrk52120p9x89r7py",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-lemon-gelato-archived-1783401590488": {
+    "legacy_id": "p57f4a677tyq9kvsrk52120p9x89r7py",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-melon-taffy": {
+    "legacy_id": "p575mazakt7qysrx6qc2tqm4f98e6st0",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-shop": {
+    "legacy_id": "p573axvt45dzs0a93n1b4bjtah8e71x4",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-candy-vuitton": {
+    "legacy_id": "p574ze2n096rfp1745283cbc5n8e74v9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-crunch-berries-smalls--archived-1782415964816": {
+    "legacy_id": "p5718ge9avrc1rggfb0a21xeq588wf7s",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-crunch-berries-smalls-archived-1782415964816": {
+    "legacy_id": "p5718ge9avrc1rggfb0a21xeq588wf7s",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-33--archived-1789163409112": {
+    "legacy_id": "p57953jbcrnm3kwqp1gnv5gxnd8b4w4r",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-33-archived-1789163409112": {
+    "legacy_id": "p57953jbcrnm3kwqp1gnv5gxnd8b4w4r",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-41-smalls--archived-1789163409852": {
+    "legacy_id": "p57a53nw02p27mwhsr5f7z4qn989r4hc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-41-smalls-archived-1789163409852": {
+    "legacy_id": "p57a53nw02p27mwhsr5f7z4qn989r4hc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-47--archived-1789163409722": {
+    "legacy_id": "p574mxmyax7xnk0rnss53vs9d189s7jj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gelato-47-archived-1789163409722": {
+    "legacy_id": "p574mxmyax7xnk0rnss53vs9d189s7jj",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gorilla-glue-4--archived-1782415964903": {
+    "legacy_id": "p576xns3aeg51ye3y51p35dhws88w1ff",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-gorilla-glue-4-archived-1782415964903": {
+    "legacy_id": "p576xns3aeg51ye3y51p35dhws88w1ff",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-grape-gas--archived-1782415964874": {
+    "legacy_id": "p57b7tzaw7z6r8v3zarbw0gc2s88xgqh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-grape-gas-archived-1782415964874": {
+    "legacy_id": "p57b7tzaw7z6r8v3zarbw0gc2s88xgqh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-high-fructose-candy-syrup-smalls--archived-1789163409813": {
+    "legacy_id": "p571nhdksyw1yzd9g2q2dhxntd89sv7j",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-high-fructose-candy-syrup-smalls-archived-1789163409813": {
+    "legacy_id": "p571nhdksyw1yzd9g2q2dhxntd89sv7j",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-iced-out-cherries": {
+    "legacy_id": "p5791dw8na4z2dfzc1k4t0ykms8e7t53",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-indoor-mix-smalls--archived-1789163409013": {
+    "legacy_id": "p571nwd1yg75ygy9j5d7vc54bd8b4cac",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-indoor-mix-smalls-archived-1789163409013": {
+    "legacy_id": "p571nwd1yg75ygy9j5d7vc54bd8b4cac",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-jealousy-runtz--archived-1789163409613": {
+    "legacy_id": "p572ek6mr2g70vn0tjhfmgbb9n89ry8p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-jealousy-runtz-archived-1789163409613": {
+    "legacy_id": "p572ek6mr2g70vn0tjhfmgbb9n89ry8p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-kut-throat-kandy--archived-1789163409588": {
+    "legacy_id": "p57aeetjnk7h6xt1g6pxgja2jd89s2be",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-kut-throat-kandy-archived-1789163409588": {
+    "legacy_id": "p57aeetjnk7h6xt1g6pxgja2jd89s2be",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-cherry-runtz--archived-1789163475151": {
+    "legacy_id": "p5788p0afac7pfg68tartny9kh8b5q2z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-cherry-runtz-archived-1789163475151": {
+    "legacy_id": "p5788p0afac7pfg68tartny9kh8b5q2z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-cherry-zkittlez--archived-1783401285696": {
+    "legacy_id": "p570sepc4y7cbsbyh1rd4845qn89s1jb",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-cherry-zkittlez-archived-1783401285696": {
+    "legacy_id": "p570sepc4y7cbsbyh1rd4845qn89s1jb",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-skittles": {
+    "legacy_id": "p57dszw9t2e6fsbv5xjbqh88318e7z5v",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-skunk--archived-1789163409669": {
+    "legacy_id": "p57546ed2a2khtpsbjhban8sss89s97z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-lemon-skunk-archived-1789163409669": {
+    "legacy_id": "p57546ed2a2khtpsbjhban8sss89s97z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-pink-runtz--archived-1789163410024": {
+    "legacy_id": "p573f52b68rtgd1wg03phdvx2188x8ce",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-pink-runtz-archived-1789163410024": {
+    "legacy_id": "p573f52b68rtgd1wg03phdvx2188x8ce",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-purple-nerds-smalls--archived-1789163409952": {
+    "legacy_id": "p57ea0rxpecy786mbcdrvw4gnx88xdvs",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-purple-nerds-smalls-archived-1789163409952": {
+    "legacy_id": "p57ea0rxpecy786mbcdrvw4gnx88xdvs",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-purple-porcelain--archived-1789163409887": {
+    "legacy_id": "p579r3dr71pwh4sk2f5bfcrn7n89r63p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-purple-porcelain-archived-1789163409887": {
+    "legacy_id": "p579r3dr71pwh4sk2f5bfcrn7n89r63p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-razzle-dazzle-og-smalls--archived-1789163409783": {
+    "legacy_id": "p57cdkyebynzzbaxs14cm6d9d989rsy7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-razzle-dazzle-og-smalls-archived-1789163409783": {
+    "legacy_id": "p57cdkyebynzzbaxs14cm6d9d989rsy7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-sugar-addicts": {
+    "legacy_id": "p578hh1mjtyhnwt5xms4qc2m098e7hy8",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-super-runtz--archived-1789163409157": {
+    "legacy_id": "p57c5545extxb1ywsrq0tmmgh98b4x9c",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-super-runtz-archived-1789163409157": {
+    "legacy_id": "p57c5545extxb1ywsrq0tmmgh98b4x9c",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-tea-time--archived-1789163409467": {
+    "legacy_id": "p57aypm8kh9edszaw42wzwnz158b59jm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-tea-time-archived-1789163409467": {
+    "legacy_id": "p57aypm8kh9edszaw42wzwnz158b59jm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-thin-mint-gsc--archived-1789163409065": {
+    "legacy_id": "p573pg2kvcmgvdcpge10e4hp8d8b5gn9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-thin-mint-gsc-archived-1789163409065": {
+    "legacy_id": "p573pg2kvcmgvdcpge10e4hp8d8b5gn9",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-toad-venom": {
+    "legacy_id": "p57asfpzpqy5q1nm30jrt8g1t58e6zz3",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-versace--archived-1789163409436": {
+    "legacy_id": "p57cyr9prga967qztt7pj97vbh8b4e50",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-versace-archived-1789163409436": {
+    "legacy_id": "p57cyr9prga967qztt7pj97vbh8b4e50",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-watermelon-gelato--archived-1789163409329": {
+    "legacy_id": "p5791ntczgj7wj0afdnnvs75px8b4sz3",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-watermelon-gelato-archived-1789163409329": {
+    "legacy_id": "p5791ntczgj7wj0afdnnvs75px8b4sz3",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-watermelon-zkittlez--archived-1789163409643": {
+    "legacy_id": "p57evvfweyc5sndyqc780fyv3n89rfxe",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-watermelon-zkittlez-archived-1789163409643": {
+    "legacy_id": "p57evvfweyc5sndyqc780fyv3n89rfxe",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-white-cherry-runtz": {
+    "legacy_id": "p571f9fc0h1tfehrfwdr8kee1x8e60mt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-white-gumbo": {
+    "legacy_id": "p57fm8yygqf88b7ze013vg2nb58e6q4k",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-wutang-runtz--archived-1789163409379": {
+    "legacy_id": "p5785kbgtveve2sg2cbqc5smhx8b5qtq",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-wutang-runtz-archived-1789163409379": {
+    "legacy_id": "p5785kbgtveve2sg2cbqc5smhx8b5qtq",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-z-runtz-smalls--archived-1789163409918": {
+    "legacy_id": "p57bmrc4cg5bjb2dz5wmzgpd6188x760",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-z-runtz-smalls-archived-1789163409918": {
+    "legacy_id": "p57bmrc4cg5bjb2dz5wmzgpd6188x760",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-z-x-bioflux": {
+    "legacy_id": "p57c6bjgrx1c3975tjrck4che98e79zd",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-zip-tie-candy--archived-1789163409698": {
+    "legacy_id": "p5787mr26967c21sdpb2em5vsx89rz2q",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaa-zip-tie-candy-archived-1789163409698": {
+    "legacy_id": "p5787mr26967c21sdpb2em5vsx89rz2q",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-blue-lobster--archived-1789163409496": {
+    "legacy_id": "p57483qhb2gk32zcy40h6x2yd589r3zd",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-blue-lobster-archived-1789163409496": {
+    "legacy_id": "p57483qhb2gk32zcy40h6x2yd589r3zd",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-devils-den--archived-1782415964787": {
+    "legacy_id": "p578cxcqvr0etcp4c7a3nedzt588xt6m",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-devils-den-archived-1782415964787": {
+    "legacy_id": "p578cxcqvr0etcp4c7a3nedzt588xt6m",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-la-pop-rocks-x-purple-push-pop--archived-1789684693237": {
+    "legacy_id": "p57bxtnxprfw1cv59b50712sdn89rqkc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-la-pop-rocks-x-purple-push-pop-archived-1789684693237": {
+    "legacy_id": "p57bxtnxprfw1cv59b50712sdn89rqkc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-limon-berry--archived-1789163409554": {
+    "legacy_id": "p57eeremntvp3fsd7gxp1jp7rx89st2k",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-limon-berry-archived-1789163409554": {
+    "legacy_id": "p57eeremntvp3fsd7gxp1jp7rx89st2k",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-platinum-lemon-cherry-gelato--archived-1782415964758": {
+    "legacy_id": "p575kkrbdd60jp7rwwg4gbpv1988x0pv",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-platinum-lemon-cherry-gelato-archived-1782415964758": {
+    "legacy_id": "p575kkrbdd60jp7rwwg4gbpv1988x0pv",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-purple-gelato": {
+    "legacy_id": "p578seawy6323n5p9kyzzrb59h8b57jh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-rainbow-cotton-candy--archived-1789163696114": {
+    "legacy_id": "p575bqc785ygt2dad12j89pg6x8b4dj1",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-rainbow-cotton-candy-archived-1789163696114": {
+    "legacy_id": "p575bqc785ygt2dad12j89pg6x8b4dj1",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-rainbow-kotton-kandy--archived-1782415964729": {
+    "legacy_id": "p573dvr1ws17zr2hqey13zm1bd88wfby",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-rainbow-kotton-kandy-archived-1782415964729": {
+    "legacy_id": "p573dvr1ws17zr2hqey13zm1bd88wfby",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-the-rizz--archived-1789163409520": {
+    "legacy_id": "p57620c8ywkdnx8qt1tbex2s9s89svg5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-the-rizz-archived-1789163409520": {
+    "legacy_id": "p57620c8ywkdnx8qt1tbex2s9s89svg5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-zen--archived-1782415964696": {
+    "legacy_id": "p57dsra1yj4e9ka1k4hkdrvgvx88wvfk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-zen-archived-1782415964696": {
+    "legacy_id": "p57dsra1yj4e9ka1k4hkdrvgvx88wvfk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-zonutz--archived-1789163504141": {
+    "legacy_id": "p578j7af079e117bqmcrpajmr988x5cm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/aaaa-zonutz-archived-1789163504141": {
+    "legacy_id": "p578j7af079e117bqmcrpajmr988x5cm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-area-41-35g": {
+    "legacy_id": "p578gvbqj22c0km4d0dcmkar7988w6q4",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-atomic-apple-35g": {
+    "legacy_id": "p57cmkx7kk2bvj4f2s1g2jcydn89sk88",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-bk-satellite-35g": {
+    "legacy_id": "p57e845q1c8v5hfs8cdhwj07mh89s4bv",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-brainwash-35g": {
+    "legacy_id": "p5766bzh68x2tj5jrzvsykwc4n88wm0d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-gemini-35g": {
+    "legacy_id": "p577wwtxede2q90me0gne9azs589r85c",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-kryptidz-35g": {
+    "legacy_id": "p5787tedtdewan23gs5gq4g64988we6z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-kryptochronic-35g": {
+    "legacy_id": "p5704g795vjb6ftst8whqx56jd88xe4g",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-permanent-shade-35g": {
+    "legacy_id": "p5705ambwkhf45hn22pzr1q0hx89rmt5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-planetary-og-35g": {
+    "legacy_id": "p574dzp55na7jpbtsser071dfs88w9dv",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/alien-labs-xj-13-35g": {
+    "legacy_id": "p5725t43j799pe3caszt2be7v189rq0c",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/big-chief-distillate-1g-disposable-acapulco-gold": {
+    "legacy_id": "p5750xc3fh2gdb4kgcyhv1g6yn88x2c6",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/big-chief-distillate-1g-disposable-pineapple-express": {
+    "legacy_id": "p57dda0rgp2vzz8etpepybhp5588xdde",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/big-chief-distillate-1g-disposable-sour-diesel": {
+    "legacy_id": "p57c79wmpqkgp1720s7exfjx4x88xv7w",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/blinkers-fresh-frozen-2g-disposable-banana-mochi": {
+    "legacy_id": "p573rqkkhq0pfcdbzxm2x1g1ts88xvfh",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/blinkers-fresh-frozen-2g-disposable-blue-nerdz": {
+    "legacy_id": "p57ehsqsaq1b57jrx89qeehf4588wrcs",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/blinkers-fresh-frozen-2g-disposable-melon-burst": {
+    "legacy_id": "p570706yh51919pmmbqqsx1wqs88w3hy",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-bajaberry-x-x-41-x-daydream": {
+    "legacy_id": "p576ajs1a70phb816j66n4jf6s88w5v5",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-blinkerberry-x-pluto-x-bluemango": {
+    "legacy_id": "p5726k6ee43hzhyvj98w5t0wdx88wtsd",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-blue-crack-x-chemberry-x-honeycomb": {
+    "legacy_id": "p576t9pacehhnpjfhtr39p12f988wtcy",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-blue-matcha-x-acaiberry-x-sour-slush": {
+    "legacy_id": "p57bbsw3sz6s4j5681n1063xy188wnty",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-cherry-gelato-x-fruit-stripe-x-straw-tangie": {
+    "legacy_id": "p572z3w0h4tfmqcqn5taxkf21d88wjv5",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-grapeape-x-jelly-roll-x-rainbow-belts": {
+    "legacy_id": "p57899jh0nysa8vbc6aj5gnabs88xqte",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-lemon-stripes-x-ozk-x-mango-kush": {
+    "legacy_id": "p57apdqt0ch6x3wfnprw4xwywd88x0d9",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-mojito-x-kiwi-x-z-lime-slush": {
+    "legacy_id": "p575j87y2z88xkn937rjn07adx88wkfm",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-orange-slush-x-mango-runtz-x-guava-gelato": {
+    "legacy_id": "p57f0v7mnzvdfm6nm2dp03qwqs88xcdc",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-peach-kush-x-mangoberry-x-yellow-diesel": {
+    "legacy_id": "p575rx6vzsena1qc9wvmeaxpns88x1h1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/boutiq-distillate-2g-disposable-pink-haze-x-candyland-x-straw-haze": {
+    "legacy_id": "p57e5g4rtv91pzm6ymvzv1rhw988x0d3",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-blackberry-gelato": {
+    "legacy_id": "p577kydxtwp655yqqj9tagjgmd88w217",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-blueberry-stacks": {
+    "legacy_id": "p57f371yeewq5hrr9qr33j0bm188w1kz",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-dragon-ink": {
+    "legacy_id": "p576hj7f5rfvs6h4bha1hzjdwx88xfes",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-mango-runtz": {
+    "legacy_id": "p57c191xmcr2jx6z27nh06s56d88wk3j",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-peach-zkittles": {
+    "legacy_id": "p573ss82m2nhkmartse21bdd5n88wsgy",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-pineapple-og": {
+    "legacy_id": "p575tayydrk1vkq6spr7agatbx88x566",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-purple-melon": {
+    "legacy_id": "p571wmyrq56nps6dgne9axz0ps88wew1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-sherb-lime-blast": {
+    "legacy_id": "p572wspzd05cstg4zmmz20q12188x1gh",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-super-grape-boof": {
+    "legacy_id": "p57a4jq2sx8mhs0eg91d611k3988xvbb",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/buddah-bear-fresh-frozen-3g-disposable-unicorn-cherry-lemonade": {
+    "legacy_id": "p574vae56tq2npyy8azfp55vq988xrzx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/cali-honey-fresh-frozen-2g-disposable-honey-banana-og": {
+    "legacy_id": "p572djb0hrv5gh8s5zk911w94988wzcx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/cali-honey-fresh-frozen-2g-disposable-lemon-cherry-gelato": {
+    "legacy_id": "p57ey91wdpasj2dwtes0d2zf0n88x5jc",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/cali-honey-fresh-frozen-2g-disposable-permanent-marker": {
+    "legacy_id": "p57as8gpvvh58at3chyf57x50988xpx8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/cali-honey-fresh-frozen-2g-disposable-super-haze": {
+    "legacy_id": "p57a2kwj29zny8jds0mp7160qh88w4qg",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/candy-confessions--archived-1789743216788": {
+    "legacy_id": "p575h2h5y44ahmqrh16vkydk318e7xh2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/candy-confessions-archived-1789743216788": {
+    "legacy_id": "p575h2h5y44ahmqrh16vkydk318e7xh2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/canna-fizz-golden-hour--archived-1781978790451": {
+    "legacy_id": "p57029zq4an0zdhamg64hv1a3x88xs2v",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/canna-fizz-golden-hour-archived-1781978790451": {
+    "legacy_id": "p57029zq4an0zdhamg64hv1a3x88xs2v",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/cannabiotix-98-octane-35g": {
+    "legacy_id": "p574gv6pyyz4j3rcg2mpbwaj4x88wy2x",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-blue-flame-og-35g": {
+    "legacy_id": "p5724m255s7yy99b580x1f1t9d88x32m",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-casino-kush-35g": {
+    "legacy_id": "p5764by0vagn4hq7bzb1npdex988xt2f",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-cereal-milk-35g": {
+    "legacy_id": "p577b4ggn64cdrzqb85hxpxvd588whyf",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-dropane-35g": {
+    "legacy_id": "p576ne1vhq2se5qxvc5tr619p188xebc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-fresh-frozen-terp-sugar-blue-milk-og-1g": {
+    "legacy_id": "p575pqfcn3mh299ctxyhh8xx6588wwbf",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cannabiotix-fresh-frozen-terp-sugar-cereal-milk-1g": {
+    "legacy_id": "p575z1fpgpvd0d2q5znp1rz98d88xnje",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cannabiotix-gluetopia-35g": {
+    "legacy_id": "p573qnjjw1ms8m3grrrh4jej0588w0q7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-gm-uhoh-35g": {
+    "legacy_id": "p574eqm7xsax376fvpkj69tb7x88xr45",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-grand-master-35g": {
+    "legacy_id": "p572ffq6sa5b50g63m12k91zw588wgjx",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-grape-gasby-35g": {
+    "legacy_id": "p57d25bxce206qhhdsdcy863t589r4ms",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-mount-zereal-kush-35g": {
+    "legacy_id": "p57fc5cbxtwh0xefs8fr06a94n89rv4n",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-solventless-live-rosin-tier-1-macadelic-1g": {
+    "legacy_id": "p57e6h7xeac6ss8eqc737rnknx88xakx",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cannabiotix-wedding-cake-35g": {
+    "legacy_id": "p57c5qdvkq7e39ted5k4580w8589s55a",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cannabiotix-zatomic-35g": {
+    "legacy_id": "p57fx49b042q2h4ww2wz8arxn989ryzd",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-apple-drip": {
+    "legacy_id": "p57c6fbchaqr68qv8gbrddayfn88x4ym",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-blue-glue": {
+    "legacy_id": "p57294sykgd9eeme0zqc1ews4s88w5n9",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-cavi-land": {
+    "legacy_id": "p5763wawvdw5wjhh1k5shhac0n88wf00",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-cg58": {
+    "legacy_id": "p57989dnttx9a5zn7w6qe24y7x88w90s",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-cloud-chaser": {
+    "legacy_id": "p578r27qpq3c1bmb3mp1zkbjs988wkfd",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/caviar-gold-baby-cavi-multi-pack-25g-5pk-the-goat": {
+    "legacy_id": "p57b38j05cgm2d6jyb4006zs1h88xqb3",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/cbx-highatus-100mg-gummy-highatus-blueberry": {
+    "legacy_id": "p572yv490n8mx0rhzj070abw0588xjve",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/cbx-highatus-100mg-gummy-highatus-green-apple": {
+    "legacy_id": "p576b0bz2zk0w4fqmwdgz89df188wv0n",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/cbx-highatus-100mg-gummy-highatus-l-orange": {
+    "legacy_id": "p5760vq0s0503q4vcrme9836eh88xgfa",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/citrus-bloom-gummies--archived-1781978803562": {
+    "legacy_id": "p57dndrf6as5xt28kspye5qgsn88xd37",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/citrus-bloom-gummies-archived-1781978803562": {
+    "legacy_id": "p57dndrf6as5xt28kspye5qgsn88xd37",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-apple-fritter-x-jane-dough": {
+    "legacy_id": "p57cg90dnagjx8h6rcvsrqnnah89r8q7",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-badman-x-gludaz": {
+    "legacy_id": "p57fsc7pgbpvwrnn7sv0gq7dh588wmer",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-barry-bonds": {
+    "legacy_id": "p5702w96ffk6k3cqvexn9xf65h89rrpc",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-benanimals": {
+    "legacy_id": "p570q5rrw212gkd1kzhe6vcf6h89sc81",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-bluberi-x-lemon-ting": {
+    "legacy_id": "p57ea5xt7hs766f6t7an90qx4h89rqjk",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-blueberry-banana": {
+    "legacy_id": "p577nba6gtaca89m35ms8tpa2h88xq2d",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-bubbas-girl": {
+    "legacy_id": "p575aqqrq5brf441smaas6rrwn89rrxz",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-bussin-blueberry": {
+    "legacy_id": "p57a2zcmrqg6bh4e983mb3ksdx88xxyx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-capital-haze-runtz": {
+    "legacy_id": "p57e492cetaxw0x1j99980w23h88xn9e",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-coconut-horchata": {
+    "legacy_id": "p57dqg6r2hy9n1bgjm4r37ayzn88x1mf",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-mclaren": {
+    "legacy_id": "p574zgh7w1731wgk06hmg7r7p189rj3q",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-pb-and-jane": {
+    "legacy_id": "p57bebpv9t39vn6fvwqr9e3x0h89s2kn",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-peanut-butter-and-bananas": {
+    "legacy_id": "p574dpc6t9saxzhbwcz3d3nns989r3sr",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-scotties-cake": {
+    "legacy_id": "p5786dg0jg8bd5gxv9tbfrnwwh88wakb",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-starburst-36-x-amarelo": {
+    "legacy_id": "p575e27zfsma94y4yxns9f51ax89sn7w",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-tropical-sleigh-ride": {
+    "legacy_id": "p572h30ye84md4c4zv7d39h7mn88x57d",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-white-noise": {
+    "legacy_id": "p57b55zw5pv7za47b4mdsv6eq189s41p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-white-trufflez": {
+    "legacy_id": "p575vh9t6wy10bzekg539a3af988wfwg",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-zcg": {
+    "legacy_id": "p57cp01xczbya8wz0528dnepj988xmhe",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-1g-cartridge-zuava": {
+    "legacy_id": "p578fmqdhk12fpcbqh26xh596988w28y",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/coldfire-cured-resin-badder-alien-apple": {
+    "legacy_id": "p57djt37tqck0ren2epvpmtz7h88w0qg",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/coldfire-cured-resin-badder-bax-juice": {
+    "legacy_id": "p5724k53v8pcgesdrtdr6ek1a988xx84",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/coldfire-solventless-5g-disposable-jelly-donut": {
+    "legacy_id": "p57dh986e8na1w14e101d12qss88w7xh",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/connected-blowin-biscotti-35g": {
+    "legacy_id": "p570azfgvhb2w249jtxrgxmzc189s76n",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-chrome-35g": {
+    "legacy_id": "p576neb5y1rz6aa6jdzb3ptx2189rg7h",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-gascotti-35g": {
+    "legacy_id": "p5723f5q01g1j6xvrzaa738ay589s55r",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-gelato-41-35g": {
+    "legacy_id": "p571dsa00qr71ak4ds0ypcfg4989rxkm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-ghost-og-35g": {
+    "legacy_id": "p57bycd5rvp3wy0w3pn21x72q588wv6w",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-jack-of-diamonds-35g": {
+    "legacy_id": "p571rmm0sg8978hk99kp6wnakd88xpge",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-nightshade-35g": {
+    "legacy_id": "p57e998gdbnr9ben57rnr9q32h88ws3q",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-permanent-marker-35g": {
+    "legacy_id": "p579qhspe98jd1cvp1bdt1ybgn88xe6y",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/connected-silver-spoon-35g": {
+    "legacy_id": "p577znvnqqg04ndv91kxbrzdxx88x6pg",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/cured-resin-badder-apple-rock-candy": {
+    "legacy_id": "p571yskaa2b8y125vt379dxzpx8b9dc2",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-badder-citrus-punch": {
+    "legacy_id": "p57ec831rmgrte23jx916231bs8b86yq",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-badder-cream-punch": {
+    "legacy_id": "p57e9a6varz1e973ns7c97j39s8b82z2",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-badder-critical-jack": {
+    "legacy_id": "p5751zvh07ap1p11mf547cw0mh8b8ybg",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-badder-pine-candy": {
+    "legacy_id": "p5794x4ssk0y2e17whzzsdsh358b9kr3",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-badder-summer-melon": {
+    "legacy_id": "p57dzs0ze7mtkx92w1x8adw7dd8b81w6",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-airheadz": {
+    "legacy_id": "p572ngy8mrabfh7tg21zj5h72589r69e",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-black-cherry-pressure": {
+    "legacy_id": "p5764g96qfgtey6pbayhte7c5x89sk2b",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-bling-dough": {
+    "legacy_id": "p57b4n7kmktfg9eze23cyxaa1h89r240",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-blue-nerds": {
+    "legacy_id": "p5763nyqab372k7gb5zcpa5ht188xz76",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-curlato": {
+    "legacy_id": "p571abs67dx7x6n380cp06qhsn89rnkx",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-gumbo": {
+    "legacy_id": "p579skrc1hfb11kn7kng5909j189sqdk",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-gummy-bears": {
+    "legacy_id": "p57c3sbsex24mc69f9rfe520wn89r8gc",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-kush-mintz": {
+    "legacy_id": "p573fnr1749sdagvszdqngp9jx89ssy9",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-lcg": {
+    "legacy_id": "p5768gy4s7nqmgyf7fnta9qnx589rscd",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-lime-sorbet": {
+    "legacy_id": "p575npv431dzkxjs0186za2d4n89r63a",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-nerdz": {
+    "legacy_id": "p5791styp20mrbs82e8fqc3snn89r26c",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-orange-crush": {
+    "legacy_id": "p57akpmtdyw6491yxa3nsbdqss88xs3f",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-red-bull-runtz": {
+    "legacy_id": "p5736azpg1snanjv8czz75ybxd89sym2",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-badder-sherbanger": {
+    "legacy_id": "p57cx6a7x4m8cctdc71ppg8wvh89ry77",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-adlcg": {
+    "legacy_id": "p57acvd41h3wxytcew5kn8242h88xc4t",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-black-cherry-gelato": {
+    "legacy_id": "p57eh5273tkdstgfj1f2z2146x89rhv0",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-blue-garlic": {
+    "legacy_id": "p57dwdwtmm4c55zhea0j35wn7x89r45r",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-blue-nerds": {
+    "legacy_id": "p57awnsxp6z9sv1p8txtjvjvj988wmaz",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-gelato-33": {
+    "legacy_id": "p576w8pn5v6yzt65yyf2k4288x89sh2s",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-gumbo-runtz": {
+    "legacy_id": "p576cvdwtktjmgpgdtbc2f4nth89stf5",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-happy-hour-21": {
+    "legacy_id": "p577zdst5t5yc33wzd67jfdpf189sbbm",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-la-pop-rocks": {
+    "legacy_id": "p572mv9k6mrg9m4x2zw9qqt0rd89r61x",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-larry-og": {
+    "legacy_id": "p57edfm32ky20qtqnk815q0q3h88x1zb",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-lime-kush": {
+    "legacy_id": "p57f1evzxw6c0ddg5xfc1at4nn88x472",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-offendo": {
+    "legacy_id": "p570w6xgnmk6pp9efpn6pjk05588xr52",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-peach-runtz": {
+    "legacy_id": "p575k1akjv2tary7ek8wk287g189rs75",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-peanut-butter-breath": {
+    "legacy_id": "p5798ajaph21s17x1stc7rh2k989rts1",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-pink-runtz": {
+    "legacy_id": "p576w8cbdjey1ww48rj6ykxwys89rfr2",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-strawberry-cough": {
+    "legacy_id": "p573y0egq4e17bgj997addq6y589rvky",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-tangie-cookie-burger": {
+    "legacy_id": "p57cp47qa023h9aweqf6abdsnn89s59r",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-diamonds-the-lime": {
+    "legacy_id": "p574r79h6b485ctfk1anb7pahd89re1j",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-black-cherry-soda": {
+    "legacy_id": "p579w5hpt9pjbbff4dehsmnn5d89r8st",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-coochie-runtz": {
+    "legacy_id": "p57fhdjheh9p531d5h2b0r84pd89r179",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-garlic-cookies": {
+    "legacy_id": "p578c55nqyvsdfp78md177cdr589ra2a",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-glitterbomb": {
+    "legacy_id": "p5763nxmtsr2c5sh1feaehgksd88wbzz",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-grape-ape": {
+    "legacy_id": "p578qedagr8c623mn4ssj0qqan89rw9a",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-hp-21": {
+    "legacy_id": "p572613y28tkp0j5k4vef6vk0589r7gy",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-key-lime-cookies": {
+    "legacy_id": "p57b5k4qj00sx578nw3jdx7an189r39s",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-lcg": {
+    "legacy_id": "p578ne62ddf45d0x7ggb81g92h88xw02",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-lemon-cherry-zkittlez": {
+    "legacy_id": "p579eee26vk0wa1cf4a856jv2189r3vs",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-lime-skunk": {
+    "legacy_id": "p570nx1e2k92djxv7pg05g966h89s8wr",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-pablos-revenge": {
+    "legacy_id": "p57addwk7rppydfjtpxphdf30n89rwfk",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-pink-gumbo": {
+    "legacy_id": "p57b8sv137k4xe206pjw5ayhhd89rksx",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-hte-sugar-white-runtz": {
+    "legacy_id": "p5703gzp03e1hrw3d0mbbevz8n88xdcr",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/cured-resin-the-sugar-candy-fumez": {
+    "legacy_id": "p579msdpn5kfhe3kz4pbyjz5yh89spqr",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-banana-punch": {
+    "legacy_id": "p5709ddmhdhs5jbc92nd1bmqa188wnmr",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-birthday-cake": {
+    "legacy_id": "p57925c54bk0hzhqd31kvf2vd188wd37",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-cereal-milk": {
+    "legacy_id": "p5783nanfxqygqc061qrqf6yjd88x4k8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-grape-cake": {
+    "legacy_id": "p575g6dcbr5qnpmy9gmmvt021h88w3e8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-ice-cream-cake": {
+    "legacy_id": "p578np2svpkvqes12wsgengkch88xmfe",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-lemon-cookies": {
+    "legacy_id": "p57brkrddwy9bqh281ffvtxpkx88w439",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-mars-og": {
+    "legacy_id": "p57282t1z2n55zp0zza4dv6zws88xj9n",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-papaya": {
+    "legacy_id": "p577vg2kampahb1ka45d96g02188wkkw",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-paris-og": {
+    "legacy_id": "p57b31kjqgxgrgas10x1p8zjsd88wr63",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-pina-colada": {
+    "legacy_id": "p578exdkr6j86c5mqvyqs434th88wnym",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-presidential-og": {
+    "legacy_id": "p5738nzx8zx6hvae8dnr88v75s88wcxt",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-strawnana": {
+    "legacy_id": "p5751qysnczh6rbgevy69qccjs88x20t",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/dank-distillate-1g-cartridge-sunset-sherbet": {
+    "legacy_id": "p579kntnmthc3wdjj882n6wwx988weyb",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/devour-1000mg-beverage-syrup-cherry": {
+    "legacy_id": "p57frwt40w13ym2h9jr8tz0pen88w2e5",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1000mg-beverage-syrup-grape": {
+    "legacy_id": "p571zr6rxemy4s1brfaa640h5588wfbf",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1000mg-beverage-syrup-original": {
+    "legacy_id": "p57dtshfg02kg1aj2jxzx73pxd88wbdr",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1000mg-beverage-syrup-strawberry-kiwi": {
+    "legacy_id": "p576gaj9stn39at0ywj2pkmeq588waqs",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-devour-gummies-sour-mango": {
+    "legacy_id": "p57212477gy8sgbtssp372faqs88xt81",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-infused-gummies-high-crawler": {
+    "legacy_id": "p57arbpw5h6nkjte98feeyshm188w69p",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-infused-gummies-sweet-villians": {
+    "legacy_id": "p57dkxagbaczwsa5wtmamat0zd88wd5c",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-infused-gummies-watermelon-slices": {
+    "legacy_id": "p577171vkrbewzh9n30hphjf3n88x8zb",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-sour-rings-peach": {
+    "legacy_id": "p574emytmp4tdzjger72vscdgx88w78m",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-sour-rings-pink-lemonade": {
+    "legacy_id": "p572qk637k2bhfsxc9mxk2p56h88wwj2",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-sour-rings-sour-apple": {
+    "legacy_id": "p576bz829exfrp6wv386r1q1kh88w382",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-1500mg-gummy-sour-rings-watermelon": {
+    "legacy_id": "p5749dkq90wjqx6t9zk03zg92s88w6xx",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-blueberry": {
+    "legacy_id": "p57e38avbv7nya0anqxbww8g9s88xb6h",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-green-apple": {
+    "legacy_id": "p5774hsm9hxe875ayre5fn6qmx88xxam",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-mango": {
+    "legacy_id": "p5774vxgkpyj2583sv4fvcfa7588wt6t",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-pineapple": {
+    "legacy_id": "p57bjzmhmmca5k20825gkm1fzn88xr13",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-pink-lemonade": {
+    "legacy_id": "p578vdvwxn2c1zzm7btngbrfyh88wenr",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-rainbow": {
+    "legacy_id": "p57f1zr2wt0ct6cgf0km54mg0988xbyz",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-strawberry": {
+    "legacy_id": "p573qkbexccy3nmr6xsjxjttyx88x6hm",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-3000mg-gummy-sour-belts-watermelon": {
+    "legacy_id": "p570h08frgpd38ccneqn75s2jx88wr1q",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-500mg-nerds-rope-grape": {
+    "legacy_id": "p57bqnn2qzm52rxcw3wpjtdxzh89s294",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-500mg-nerds-rope-grape-strawberry": {
+    "legacy_id": "p576z8w91evmdtqwmqkj0k7d0h89rqbh",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-500mg-nerds-rope-lemon-wild-cherry": {
+    "legacy_id": "p5704y0hfzatzegfa1822tepr589r0yf",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-500mg-nerds-rope-rainbow": {
+    "legacy_id": "p5743pxj7bwvq93tck2wcpxh9189r230",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-500mg-nerds-rope-strawberry": {
+    "legacy_id": "p57611ftr8gd452sfg7m5w1t3n89szv0",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-cookies-and-cream": {
+    "legacy_id": "p574bppfydhgndsy2xa1vqzqch88xrg8",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-double-toffee": {
+    "legacy_id": "p574q28f7sjrn99gpemcjtakfx88w885",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-fruity-pebbles": {
+    "legacy_id": "p578dq82g64ew1w8pm2dz99pzh88wdvn",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-milk-chocolate": {
+    "legacy_id": "p575yfkqq0f9r9fx2e2ywea8ch88xw75",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-strawberries-and-cream": {
+    "legacy_id": "p570hfk1150a4jwrvt3dkweqbx88wdjd",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-chocolate-chocolate-bites-toast-crunch": {
+    "legacy_id": "p57ey20apqd8x9wkqk80bs7s6588xn4f",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-gummy-jelly-bites-cherry": {
+    "legacy_id": "p577qgsj1cexy459tc92t9e0as88wpmq",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-gummy-jelly-bites-grape": {
+    "legacy_id": "p57bavch2ftp8sk3dzsc4sb0d988w5zy",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-gummy-jelly-bites-lemonade": {
+    "legacy_id": "p577regexz4pj52anesjc1x4qx88w3hx",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-gummy-jelly-bites-strawberry": {
+    "legacy_id": "p57d02dtwqyr8yjkm0a3q77tpd88xptm",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-600mg-gummy-jelly-bites-strawberry-lemonade": {
+    "legacy_id": "p577gvj6p89zvq7nknnn3fpwzx88x3km",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-solventless-3000mg-gummy-stack-attack-strawberry-banana": {
+    "legacy_id": "p57ev2m9t03k4ccp507dsyr2nx88wtsj",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-solventless-3000mg-gummy-stack-attack-strawberry-blueberry": {
+    "legacy_id": "p576fzbsk2dq75avra20a8vyth88w44e",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/devour-solventless-3000mg-gummy-stack-attack-watermelon-lime": {
+    "legacy_id": "p570dk8rhs90sjbdx876fs3j4s88xhcc",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-100mg-gummy-infused-gummies-california-orange": {
+    "legacy_id": "p5799vqfnrcaf8v0ps4q02wchn88wmag",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-100mg-gummy-infused-gummies-sour-watermelon": {
+    "legacy_id": "p5799ef68ytztn7thassrq9n7s88w05x",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-100mg-gummy-infused-gummies-sparkling-pear": {
+    "legacy_id": "p570ecyke44khdakhax13bgk9588w0xc",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-100mg-gummy-infused-gummies-wild-berry": {
+    "legacy_id": "p579pr8xw3kzz2eatzmfk9e69188wykf",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-fresh-frozen-100mg-gummy-infused-gummies-blackberry-lime": {
+    "legacy_id": "p577tjgv65fjdcmx9f23qkkdqd88w13v",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-fresh-frozen-100mg-gummy-infused-gummies-boysenberry-lemonade": {
+    "legacy_id": "p575sk7mvjadvkpwcrjhhffrq188w05s",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-fresh-frozen-100mg-gummy-infused-gummies-raspberry-passionfruit": {
+    "legacy_id": "p57984890pkvnh6pj35qf6z31588xs2h",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-fresh-frozen-100mg-gummy-infused-gummies-spicy-chili-mango": {
+    "legacy_id": "p57av32x4hfh3prhny4006d6sh88xddv",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-solventless-100mg-gummy-infused-gummies-epic-elderberry": {
+    "legacy_id": "p576k70rt4mfgamz3af0yqn08x88xg6s",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-solventless-100mg-gummy-infused-gummies-galactic-grape": {
+    "legacy_id": "p5757mbzha2vkkv7er0z3eyp7n88xd18",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-solventless-100mg-gummy-infused-gummies-orange-orbit": {
+    "legacy_id": "p579n110fnvv1xg2rdbqss5mc988whz0",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/emerald-sky-solventless-100mg-gummy-infused-gummies-watermelon-wonder": {
+    "legacy_id": "p570bnxs2gqj4ftsfnne7cvtgd88xt9a",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-alien-dawg": {
+    "legacy_id": "p57ecp21w74vb6y8p9bdvx2k6188wyjj",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-cherry-limeade": {
+    "legacy_id": "p571y1nfeekaz4yf4zxkz247ps88w0a8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-cherry-payton": {
+    "legacy_id": "p570nmx5q0723cjya7y7cbwjgs89rvm1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-donny-burger": {
+    "legacy_id": "p57a5gha2vj35t1568qzyt59f188x3eg",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-fun-dip": {
+    "legacy_id": "p5766hqy9fhd3m911nymjjjk8188w95r",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-g33z": {
+    "legacy_id": "p57829rkb19tjwz26chkfpqxcd88w23p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-melonade": {
+    "legacy_id": "p570zcttc6sje58x3gzax7pxes88wqwe",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-papaya-runtz": {
+    "legacy_id": "p577yjsgtcz7t9qs83jnjbxzz989sy1t",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-pink-peanuts": {
+    "legacy_id": "p5706dscamgnmdk8zv53vsedyd89rtcp",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-plum-sauce": {
+    "legacy_id": "p572awjy25jwwjjpcw0gvt861188w8mq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-romulan": {
+    "legacy_id": "p5765wdh56ee7skpp8wwy6g1gd88wf8b",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-royal-dutch": {
+    "legacy_id": "p57dgxpynbfrr5xv9ax86qp10589s9aj",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-tropical-banana": {
+    "legacy_id": "p5750h2cfg5q2593a24axg3na988xym0",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-zelli-pie": {
+    "legacy_id": "p57b2gcjrm0kq24yshenjt93n189rk5x",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/flavorade-fresh-frozen-1g-cartridge-zour-apple": {
+    "legacy_id": "p579h7w12agr0jkddhj3q8drnd88x3q0",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/fresh-frozen-hte-badder-desert-lime": {
+    "legacy_id": "p579ka1mmhe9st575ckk3phbdd88ww0k",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-badder-tangie-burger": {
+    "legacy_id": "p579ff3qs4ndbnwqvmkybcy5sx88w394",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-candy-burger": {
+    "legacy_id": "p5747dk9qrwgwvqdjj3tb4t7bd88x51e",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-gas-face": {
+    "legacy_id": "p576rzjj4cs8vea4h5mtpzm90588x7fy",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-grape-chem-candy": {
+    "legacy_id": "p57a3zkkwjgcasjsz89cf1e6dx88x158",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-grape-cookies": {
+    "legacy_id": "p573spencdns4t085stdpbe72x88w7wm",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-hashburger": {
+    "legacy_id": "p57943dd5ajn76ry13jx7xsshn88x0c5",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-lime-fuel": {
+    "legacy_id": "p579g7gk5aq5g0p1e65ytrv1p188xxkf",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-permanent-gas": {
+    "legacy_id": "p57544z38f441k73bwwc9ev10188x5hj",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-sans-souci": {
+    "legacy_id": "p571wvzmbyxfy4nx20ah234pds88x2xq",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-slymer": {
+    "legacy_id": "p577ea1ch0wxbn7nyn6ng6cdzd88wggk",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-diamonds-sour-lemon-larry": {
+    "legacy_id": "p570btx5tk7d6cfrq1wayhyb7d88wf3a",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-sugar-cookie-butter": {
+    "legacy_id": "p57epm1fgzbr7dcrq7emwkxchs88xrj6",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-sugar-gas-face": {
+    "legacy_id": "p5799q7v8ymy38peb3myvq1jk988wqzz",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/fresh-frozen-hte-sugar-hashburger": {
+    "legacy_id": "p57746kmb43bef9w5a0m8hg2z188x6xh",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/froot-100mg-gummy-infused-gummy-blue-razz-dream": {
+    "legacy_id": "p572zf7dw31cetrbqh767qskxd88xzma",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/froot-100mg-gummy-infused-gummy-grape-ape": {
+    "legacy_id": "p573568y4jmpxq4hpfext9q22h88xxr7",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/froot-100mg-gummy-infused-gummy-orange-tangie": {
+    "legacy_id": "p577w8gspn95zcm9ejtvcawyxs88xkex",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/froot-100mg-gummy-infused-gummy-pineapple-express": {
+    "legacy_id": "p5789j3qr15rac8bbvqyrtzjxd88xv9h",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/froot-100mg-gummy-infused-gummy-strawberry": {
+    "legacy_id": "p57fqqd305r8rtsh39yhssk1jx88x0hx",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/glacier-cold-cure-rosin--archived-1781978885974": {
+    "legacy_id": "p579gcnabe2btrqhwnp7jww1dx88wva5",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/glacier-cold-cure-rosin-archived-1781978885974": {
+    "legacy_id": "p579gcnabe2btrqhwnp7jww1dx88wva5",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/glasshouse-live-resin--archived-1781978814801": {
+    "legacy_id": "p575fak0p0jmkvnf8gefc5n2mx88xbj9",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/glasshouse-live-resin-archived-1781978814801": {
+    "legacy_id": "p575fak0p0jmkvnf8gefc5n2mx88xbj9",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/jack-herer--archived-1789685687708": {
+    "legacy_id": "p5761q4y0hj8dkf6n5x2b01qz18e7919",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/jack-herer-archived-1789685687708": {
+    "legacy_id": "p5761q4y0hj8dkf6n5x2b01qz18e7919",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/jeeter-cannon-live-resin-multi-pack-2g-3pk-berry-chill": {
+    "legacy_id": "p5788d1baxdffphefzd12qqcth88xy1c",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-resin-multi-pack-2g-3pk-headspace": {
+    "legacy_id": "p571fhyfgz1fa6f382jdg2r5jn88w99y",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-resin-multi-pack-2g-3pk-kaleidos-dope": {
+    "legacy_id": "p578pyj9fqa1vtxnac54pvs8j988w2pp",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-resin-multi-pack-2g-3pk-lemonzilla": {
+    "legacy_id": "p573qbv5j09zyqbgc16p10c3rx88wwt1",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-rosin-multi-pack-2g-3pk-g-13": {
+    "legacy_id": "p5784yfpdxvnnyft94r7rxaxy988xeh5",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-rosin-multi-pack-2g-3pk-phantom-lemons": {
+    "legacy_id": "p57b4yb0c924qw0zptrz61pqh188w9va",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-rosin-multi-pack-2g-3pk-royal-gorilla": {
+    "legacy_id": "p5743f6z56z474796gj0agwjwn88wwy3",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-rosin-multi-pack-2g-3pk-slurricane": {
+    "legacy_id": "p578q1x14pd2a62ngbm0pf2es588xa9v",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-cannon-live-rosin-multi-pack-2g-3pk-wrecking-ball": {
+    "legacy_id": "p57avrbtrtyxxmb857jmg5rrmd88x9xp",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-acapulco-gold": {
+    "legacy_id": "p57b23dhrx6nt4kqeg97hqrjfx89sgg4",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-apples-and-bananas": {
+    "legacy_id": "p57ah2jeta8kp980083gec42px89s9xf",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-banana-peel": {
+    "legacy_id": "p57cr01skd8d93tdfq1wqvyrd189sh82",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-gelato": {
+    "legacy_id": "p5708pjsktk5zzd3646xgcbx6h88xksa",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-grapefruit-romulan": {
+    "legacy_id": "p5769d603asyzzqm9wy8cm0ybh88wfqh",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-iced-matcha": {
+    "legacy_id": "p57c17hgv1ff1wbpfsb8ff4cnd88whj1",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-island-papaya": {
+    "legacy_id": "p575b7js1rvatsy6d1ve0p08w589rn1a",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-kiwi-kush": {
+    "legacy_id": "p57e5vwt88y2ax2a84rvf99xbd89r79k",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-mango-sherbet": {
+    "legacy_id": "p573w4gy5t5rfkzjscw0h8p6dn89rej6",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-strawberry-sc": {
+    "legacy_id": "p5757dcwmzhen246hkf721ht0n89rc43",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-baby-jeeter-multi-pack-25g-5pk-watermelon": {
+    "legacy_id": "p57axn8n7b0ynszw73swxd5a8989ss3p",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/jeeter-infused-hash-hole-rolled-fresh-single-pack-2g-1pk-bluntmans-chronic": {
+    "legacy_id": "p5739atacqf5n8r07xbrkx4h4188w2pv",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/kanha-100mg-gummy-infused-gummies-cherry": {
+    "legacy_id": "p573q90ypwevz180kt7cnpmeqs88w3ge",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kanha-100mg-gummy-infused-gummies-mango": {
+    "legacy_id": "p578tqyrg29cs8epzkpa4ptp1n88wfjh",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kanha-100mg-gummy-infused-gummies-pink-guava": {
+    "legacy_id": "p5773tpx6b0efvj6cztbh051qn88w4tj",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kanha-100mg-gummy-infused-gummies-pink-lemonade": {
+    "legacy_id": "p5753309ew80sdfrkzg3vcq55188wznn",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kanha-100mg-gummy-infused-gummies-strawberry": {
+    "legacy_id": "p5721k5nzct5vmcqzx4mxtdsc588w2xe",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-chocolate-infused-chocolate-blackberry": {
+    "legacy_id": "p5746phpvfvare1mmx2tccx27h88wf41",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-chocolate-infused-chocolate-churro-milk-chocolate": {
+    "legacy_id": "p574cc45se68exejtw7fz1gpy988wvy4",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-chocolate-infused-chocolate-dark-chocolate": {
+    "legacy_id": "p572m35k9zyvgenk4qepck2prh88x1fs",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-chocolate-infused-chocolate-dark-chocolate-sea-salt": {
+    "legacy_id": "p573adeq3mr7jwrhemp1gwszgx88wpht",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-pineapple-habanero": {
+    "legacy_id": "p5725faw669ac9zp3zcrx022sd88xceg",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-raspberry-lemonade": {
+    "legacy_id": "p578nx1dhfk19x2ymm96z41p9588x53w",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-strawberry-sunset": {
+    "legacy_id": "p57f41ke2e1sr8v1n42p05t79188xbfm",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-watermelon-lemonade": {
+    "legacy_id": "p579198tgx7wymz6fg6ghgze5n88wy96",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-watermelon-spritz": {
+    "legacy_id": "p5715k32sygr044c8qheytssk988xz8j",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/kiva-100mg-gummy-camino-wild-berry": {
+    "legacy_id": "p573ah793t8tvxq4j59stf6e0s88w1ha",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/midnight-velvet-chocolates--archived-1781978847770": {
+    "legacy_id": "p57eyz9zmj88y527q65f8ahv1588wjs2",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/midnight-velvet-chocolates-archived-1781978847770": {
+    "legacy_id": "p57eyz9zmj88y527q65f8ahv1588wjs2",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/moonlit-indica-flower--archived-1781978900373": {
+    "legacy_id": "p57ajavc7xq48d6tn0eyrtem7n88whvb",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/moonlit-indica-flower-archived-1781978900373": {
+    "legacy_id": "p57ajavc7xq48d6tn0eyrtem7n88whvb",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-blue-slushie": {
+    "legacy_id": "p57fa9g4gdqwt7k9rf89apd7fx8b43aq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-bubblegum-burst": {
+    "legacy_id": "p573veetgyrg78jcsm4tbt7m158b4pp5",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-dragon-berry-runtz": {
+    "legacy_id": "p57bscmr8c7rg1yd98qefs8ezn8b4142",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-frozen-pomegranate": {
+    "legacy_id": "p57dhqsdxdgdd7x4jr3364drsx8b5c22",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-galactic-diesel": {
+    "legacy_id": "p57ed41v8v880ggjyk3abzfzjs8b53cq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-habibi": {
+    "legacy_id": "p574mjnhfxy8bavwdk9ce52yx18b4k7p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-horchata": {
+    "legacy_id": "p5773p2mqaxeevnxkynctaz9yx8b4h8p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-pineapple-paradise": {
+    "legacy_id": "p574x22revxxqz8dkj8r670z3s8b53k7",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-sweet-dreams-og": {
+    "legacy_id": "p5705xn5yzz6xxyz8vwy01ygvd8b5a2z",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/muha-meds-distillate-2g-disposable-watermelon-moonshine": {
+    "legacy_id": "p57bnhfec9z30e1sr4077gh1an8b4ptb",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/nameless-kaleidoscope-35g": {
+    "legacy_id": "p573b6vza39r94m8qah32k1cxx88xrcy",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-mega-black-cherry-35g": {
+    "legacy_id": "p570cztxexrn2v1taj1d5ypv3d88wdm2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-mega-diesel-35g": {
+    "legacy_id": "p572vjydrqb4hmw9aq5e0r0qss88w9fx",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-mega-wellness-og-35g": {
+    "legacy_id": "p57cc5bns1nvppz49qgw1er8dh88wxxg",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-raspberry-haze-35g": {
+    "legacy_id": "p5703ws6mtd5jzcrfpe4z9d7v588wcj8",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-sour-runtz-35g": {
+    "legacy_id": "p5798at3k6xty0ej4cktmtxhv188x79z",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/nameless-super-lemon-haze-35g": {
+    "legacy_id": "p57dfqbtxntjq2v3r0a115sdt988w01d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/originals-king-louie-35g": {
+    "legacy_id": "p57fwkdtpf7fgwn0a8gtjyezsn88xbm5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/originals-oakstradam-35g": {
+    "legacy_id": "p576z8wtcp9mj2tvz141myrtg588x816",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/originals-originals-jack-35g": {
+    "legacy_id": "p57e59jge1ps44fg4n12f0rjgd88xjvm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/originals-sfv-og-35g": {
+    "legacy_id": "p57714bq8tsgnfnm27cej9tjzs88w4yt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/originals-skywalker-35g": {
+    "legacy_id": "p579t0ef3x2bska2f8esx7th9n88xtnz",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/pacific-stone-regular-multi-pack-7g-14pk-cheetah-piss": {
+    "legacy_id": "p57ehn3zm37hehp2sj3ajahhm188x741",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-regular-multi-pack-7g-14pk-garlic-oz": {
+    "legacy_id": "p5736zeamcnrv23sxjfg8maxvn88xkds",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-regular-multi-pack-7g-14pk-gelato": {
+    "legacy_id": "p574h9ypc9ytv22nthh2rpwp1s88wv7w",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-regular-multi-pack-7g-14pk-wedding-cake": {
+    "legacy_id": "p576kbmzn86yxmenk9nhyfxpp588xa7y",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-light-multi-pack-7g-20pk-blue-dream": {
+    "legacy_id": "p577cgbe0jcnkgz5gz103mvnqn88xvwn",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-light-multi-pack-7g-20pk-gmo": {
+    "legacy_id": "p57csk03acze74hkvjzpdddrdd88x2hj",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-light-multi-pack-7g-20pk-wedding-cake": {
+    "legacy_id": "p57ex5t3n331yp9247s7pc74m188xvza",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-multi-pack-7g-20pk-garlic-oz": {
+    "legacy_id": "p57f7thsnq6vc43eyk4q2e433188x8nr",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-multi-pack-7g-20pk-hybrid-blend": {
+    "legacy_id": "p578tg3gyck3wykqbak0qachp988wpbx",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-multi-pack-7g-20pk-indica-blend": {
+    "legacy_id": "p575c1mvqshn157f0m1tp4z6nh88w815",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/pacific-stone-slims-multi-pack-7g-20pk-sativa-blend": {
+    "legacy_id": "p57d9bb9c09mrnk8s9rg4d41qx88xxdk",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/plug-play-distillate-1g-disposable-fire-og": {
+    "legacy_id": "p5743dkmskpc1678dbvy0j4vnh88w46d",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/plug-play-distillate-1g-disposable-kiwi-burst": {
+    "legacy_id": "p570ba0rmdr6tnyv60fhzx5xf188xty8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/plug-play-distillate-1g-disposable-melon-dew": {
+    "legacy_id": "p57esk03cf46jrg9kbge4yfe7188x4nm",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/plug-play-distillate-1g-pod-banana-mylk": {
+    "legacy_id": "p57f8r7j729r0d6swgjhwfkj7d88x3an",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/plug-play-distillate-1g-pod-bubblegum-kush": {
+    "legacy_id": "p57dj7whpbn82se0m32vk7j0rs88wtkx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/plug-play-distillate-1g-pod-guava-burst": {
+    "legacy_id": "p57cs1ek500whqtnayk39b026588wdnk",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/rainbow-runtz--archived-1781979202131": {
+    "legacy_id": "p57ckezw3634an2n2sxxa8vcg988wrem",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rainbow-runtz-archived-1781979202131": {
+    "legacy_id": "p57ckezw3634an2n2sxxa8vcg988wrem",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-blue-taffie": {
+    "legacy_id": "p57bh58axhfd3htqajd3bb6et18b5zg5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-blue-taffie-smalls": {
+    "legacy_id": "p5703fa0r7a16rdk15xfvwerph8b5e7n",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-dlish-x-fundip": {
+    "legacy_id": "p57bf9xmbq79rg0w0kkg7b43y18b4gtf",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-duck-fat-fries--archived-1782415964599": {
+    "legacy_id": "p57eq4k00c4gp729znhjzdtny988xgvn",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-duck-fat-fries-archived-1782415964599": {
+    "legacy_id": "p57eq4k00c4gp729znhjzdtny988xgvn",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-fun-dip": {
+    "legacy_id": "p574ggrr7022ym1dff0hqyna2h89s1f2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-guava-x-rs11": {
+    "legacy_id": "p572vkx6vk3gfm1cq8wx4dm1gd89rcj0",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-gum-drop--archived-1789164034644": {
+    "legacy_id": "p57dwem1ew4h0prfj7gydxzpa589r50x",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-gum-drop-archived-1789164034644": {
+    "legacy_id": "p57dwem1ew4h0prfj7gydxzpa589r50x",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-lemon-up--archived-1789163540425": {
+    "legacy_id": "p575bmte5xh2qp7vhvzt424vys8b5kn5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-lemon-up-archived-1789163540425": {
+    "legacy_id": "p575bmte5xh2qp7vhvzt424vys8b5kn5",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-neck-bonez--archived-1791302070710": {
+    "legacy_id": "p579pwhysfd5egq33bbg2z7p4x88xn6k",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-neck-bonez-archived-1791302070710": {
+    "legacy_id": "p579pwhysfd5egq33bbg2z7p4x88xn6k",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-neon-worms": {
+    "legacy_id": "p577gyzr14hhwc5c609e50t3hn89rwzw",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-nutter-butter--archived-1789163540462": {
+    "legacy_id": "p5731ba35ek6zmqkcqn85zgwgd8b5563",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-nutter-butter-archived-1789163540462": {
+    "legacy_id": "p5731ba35ek6zmqkcqn85zgwgd8b5563",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-peach-tree--archived-1782415964667": {
+    "legacy_id": "p575rdfk67w63nv6jv34dqsdxx88xheh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-peach-tree-archived-1782415964667": {
+    "legacy_id": "p575rdfk67w63nv6jv34dqsdxx88xheh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-red-paint--archived-1782415964637": {
+    "legacy_id": "p572aceqr3arbdqyg79qw77mz588xct4",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-red-paint-archived-1782415964637": {
+    "legacy_id": "p572aceqr3arbdqyg79qw77mz588xct4",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-tea-time--archived-1789163571898": {
+    "legacy_id": "p575d9dfhczn250nqk8gxb7p0188w24d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-tea-time-archived-1789163571898": {
+    "legacy_id": "p575d9dfhczn250nqk8gxb7p0188w24d",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-the-cure--archived-1789163593042": {
+    "legacy_id": "p57161cvtmjzkfzbe5z9qts78n88w3jt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-the-cure-archived-1789163593042": {
+    "legacy_id": "p57161cvtmjzkfzbe5z9qts78n88w3jt",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-tuna-belly--archived-1782415964566": {
+    "legacy_id": "p57086m4g6hspeg6mayat344qx88xp7b",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-tuna-belly-archived-1782415964566": {
+    "legacy_id": "p57086m4g6hspeg6mayat344qx88xp7b",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-z-41--archived-1789163634924": {
+    "legacy_id": "p57dbr9fps75mw6xdnv5zkhnm188wmjy",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-z-41-archived-1789163634924": {
+    "legacy_id": "p57dbr9fps75mw6xdnv5zkhnm188wmjy",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-znackz": {
+    "legacy_id": "p57br9r6mzn1yf425kynn14bzh88xgqr",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-zoza--archived-1782415964528": {
+    "legacy_id": "p5705tn3gwbhfy77jxhfqjrcfs88wj9j",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/rare-zoza-archived-1782415964528": {
+    "legacy_id": "p5705tn3gwbhfy77jxhfqjrcfs88wj9j",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-banana-punch": {
+    "legacy_id": "p570ag3nktmyz07vn5rgpse41988x80p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-carbon-fiber": {
+    "legacy_id": "p57c7fajqm9p377f9n7g75mbx588w51c",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-cherry-kush-breath": {
+    "legacy_id": "p57ecvcm7080xncmjtpwnk1ys188wrpm",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-citron-soda": {
+    "legacy_id": "p57eahmh3v0yktg1sgk2b3b06d88x0ra",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-gelato-slushy": {
+    "legacy_id": "p5759q30h4bf3ay4hn8eadyqx188w91s",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-grapefruit-gas": {
+    "legacy_id": "p577yagfdaaej844m4w7q2hcc588x2sp",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-green-crack": {
+    "legacy_id": "p571nrsenat375aa3mrnczcdph88xpqj",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-cartridge-weed-nap": {
+    "legacy_id": "p579zg1zzhefjrb14fdrghchcx88wmc9",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-disposable-orange-runtz": {
+    "legacy_id": "p57a8x8hnm9c86zc7fkt11mrgs88xxxq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-disposable-three-queens": {
+    "legacy_id": "p57cbknwfx574x10y5bazhvwcd88x5z9",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/raw-garden-fresh-frozen-1g-disposable-ze-chem": {
+    "legacy_id": "p572c1hy48ytgzngw3g7k9hy0h88x78e",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sherbinskis-fresh-frozen-2g-disposable-lemon-taffy-x-strawberry-mochi": {
+    "legacy_id": "p573agcc2bx2t5gr9fzpdd9stx88xew1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sherbinskis-fresh-frozen-2g-disposable-no-signal-x-white-mochi": {
+    "legacy_id": "p571zar2vdthe1k1agttrdm11s88wwbk",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sherbinskis-fresh-frozen-2g-disposable-perm41-x-panna-cotta": {
+    "legacy_id": "p57dw77cp15kg66ktrq757qkch88wk0x",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sherbinskis-fresh-frozen-2g-disposable-pink-cherry-x-cotton-candy": {
+    "legacy_id": "p5716bv2bmbk2x8dqbbm9n5hjx88x680",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sherbinskis-fresh-frozen-2g-disposable-rainbow-gello-x-acai": {
+    "legacy_id": "p57bxvs14wajrnwvhertennw1988w106",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/sluggers-infused-multi-pack-35g-5pk-coconut-horchata": {
+    "legacy_id": "p5764vazdj7r8zs293fmw1na0988wmm0",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/sluggers-infused-multi-pack-35g-5pk-long-island": {
+    "legacy_id": "p573ge750kxbhgjmppcbd7ps4x88x7vv",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/sluggers-infused-multi-pack-35g-5pk-rose": {
+    "legacy_id": "p576qq8wj5je2b9qct5yagx3n188xqwg",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/sluggers-infused-multi-pack-35g-5pk-temptation": {
+    "legacy_id": "p5745wr6k6d64bq1bcqdh8ax9x88wtgq",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/sluggers-infused-multi-pack-35g-5pk-watermelon-zkittles": {
+    "legacy_id": "p579aye4jza20e0710nc32yjs188x4ct",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/solventless-live-rosin-egyptian-gold": {
+    "legacy_id": "p57b1sf34tw95erynanwbw2f8x88wfhf",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-rosin-fez": {
+    "legacy_id": "p578w8v1m8mhqm0r43vnpp0vc588w0vt",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-rosin-garlic-juice": {
+    "legacy_id": "p573an2smjsnp24q93a3nsyb4d88wex8",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-rosin-han-solo-burger": {
+    "legacy_id": "p577mm3fn9aae5rw0sj0v0k2z988wgrb",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-rosin-strawberry-kiwi": {
+    "legacy_id": "p575m8vgw18yvt881ztrn4nrs988wyyq",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-rosin-tropical-punch": {
+    "legacy_id": "p571syvq22j0fjecyg4hzahj6h88xsz7",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/solventless-live-static-hash-nectarine-jelly": {
+    "legacy_id": "p575ka0e55bk7vdyh7hd9w5kc988x3jm",
+    "category_handle": "extracts",
+    "category_legacy_id": "k579nprhnx1jy4x6j9rv342q4s88xsmc"
+  },
+  "/lobby/products/space-club-fresh-frozen-2g-disposable-blueberry-runts-jack-berry-kush-sherberry-zaza": {
+    "legacy_id": "p57denhcpycwkrypfd1ycsvhfd88xzvq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/space-club-fresh-frozen-2g-disposable-granddaddy-purp-sugar-plum-grape-starburst": {
+    "legacy_id": "p574khr89yzz12hzjy0p0xjqx188xt9t",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/space-club-fresh-frozen-2g-disposable-sour-apple-diesel-miracle-candy-kiwi-manjaro": {
+    "legacy_id": "p57b62fekkfrb6df4w64xyzpgs88xhvj",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/space-club-fresh-frozen-2g-disposable-strawberry-pop-cherry-mojito-hazey-watermelon": {
+    "legacy_id": "p577qgy6p8hgkxdeysm0hkc3h588x8f0",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/space-club-fresh-frozen-2g-disposable-twisted-mango-juicy-peac-rings-pineapple-diesel": {
+    "legacy_id": "p57fkrzw19cgwbx8e82p3xw6kx88xw9t",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-100mg-gummy-stiiizy-edibles-blue-raspberry": {
+    "legacy_id": "p57894gvwnqsbvymd1bryhk7a588w1g4",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/stiiizy-100mg-gummy-stiiizy-edibles-blue-raspberry-blast": {
+    "legacy_id": "p572k3wgnk4q66aa1e4nccsqj988wnqr",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/stiiizy-100mg-gummy-stiiizy-edibles-lemon-lime": {
+    "legacy_id": "p579aj15te6b4xmxfg2nxt5dsh88wgt1",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/stiiizy-black-edition-battery-starter-kit": {
+    "legacy_id": "p57arc7eggk5t9tfhgfxberbn188w4hc",
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-apple-fritter": {
+    "legacy_id": "p5706qgd2akr19rq12tnerz00h88x7c1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-birthday-cake": {
+    "legacy_id": "p57dp4710p3r2t1eejafp73xzn88xscf",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-biscotti": {
+    "legacy_id": "p573qjbgrmy1ktc0tkhh9n3qts88xg5j",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-blue-burst": {
+    "legacy_id": "p577hp1acj1y0q120b0gpncqbx88xdcz",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-blue-dream": {
+    "legacy_id": "p57chvt79bgdqa5mt7qe74mqtd88xppb",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-do-si-dos": {
+    "legacy_id": "p5777aehkh4rdp1n3jnkg8yyan88x5xx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-gelato": {
+    "legacy_id": "p57dna81xta4rrfyyeab8y45qh88x0q1",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-granddaddy-purp": {
+    "legacy_id": "p577n117w90ha1sm79jn6yt68s88wvn9",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-hardcore-og": {
+    "legacy_id": "p573zccsvcjtepe3yb833bp1tn88wr17",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-king-louis-xiii": {
+    "legacy_id": "p57b1ehzwy0rbkrxs10vw8jc6188xh54",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-magic-melon": {
+    "legacy_id": "p571e4e5vfceeeqgytkkrcmzhs88xhnc",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-og-kush": {
+    "legacy_id": "p57e3p9jp9qtzepaadf4ate06988wvpx",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-orange-sunset": {
+    "legacy_id": "p57etn5b4pjhfw3x40dajge7e588wwx3",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-pineapple-runtz": {
+    "legacy_id": "p57av5470162rqjr8pbq997trx88x22p",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-pink-acai": {
+    "legacy_id": "p578pyn8r4np4xeeaxw7p184a188xfn6",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-premium-jack": {
+    "legacy_id": "p579327dx34v758tppzm8j3eqd88w7sq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-purple-punch": {
+    "legacy_id": "p577pdbvwagcq1m4yd0y7abvk588wcwv",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-sfv-og": {
+    "legacy_id": "p5717ytxbxkmtkd7pcdze4echh88wzf8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-skywalker-og": {
+    "legacy_id": "p57earjpnzjdpkzwk6bnfrx31588wjc7",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-distillate-1g-pod-sour-diesel": {
+    "legacy_id": "p57bady2d22tyyyzv1pqhsv8md88wc1r",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/stiiizy-gold-edition-battery-starter-kit": {
+    "legacy_id": "p5780tqeaw4wzt8d6q70emk38988xpxk",
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/products/stiiizy-green-edition-battery-starter-kit": {
+    "legacy_id": "p576b1r00pqwjc66tqwvj8p5vx88x28x",
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/products/stiiizy-orange-edition-battery-starter-kit": {
+    "legacy_id": "p57brj8g94j5ygdf3mf5vy3kb588w2kq",
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/products/stiiizy-rose-edition-battery-starter-kit": {
+    "legacy_id": "p57dacqt9a3gn9vm502k8j502588wbmc",
+    "category_handle": "accessories",
+    "category_legacy_id": "k57c8mpc3dxn1am2a6rgvf76s188wck6"
+  },
+  "/lobby/products/superdope-infused-single-pack-2g-1pk-mega-z-blue": {
+    "legacy_id": "p5712e6xrwvbjr0dsvx0qzssh188xe86",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/superdope-infused-single-pack-2g-1pk-mega-z-red": {
+    "legacy_id": "p57a2te3amq5sfqm44rwey908s88wcym",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/superdope-infused-single-pack-2g-1pk-plum-plumpers": {
+    "legacy_id": "p57bfcjys89n80d18a4vrat87x88xc1g",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/teds-budz-blue-shamu-35g": {
+    "legacy_id": "p57bv4pq8jsrg6wzm1pj8r672589sctk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-chicle-35g": {
+    "legacy_id": "p5785yybd7dxj2eqjx3egw2grn89rykh",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-crawdads-35g": {
+    "legacy_id": "p571fgr7y0fwzx5jkm4rcqae1s89rdfc",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-crunch-berries-35g": {
+    "legacy_id": "p5745svvh7fcvx28ck6hm23d7h89syv2",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-delicioso-35g": {
+    "legacy_id": "p57a2jha9jwwse41bgqm6vqwjh89snh0",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-gum-dumz-35g": {
+    "legacy_id": "p57aghvc4canawqyeqh4hdr8xh89s39p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-poison-boysen-35g": {
+    "legacy_id": "p5730y7766373qnrzr6023ehws89r1yb",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/teds-budz-tuna-belly-35g": {
+    "legacy_id": "p579sbs66ev29t20fgaxfmmc7189s3tv",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/test": {
+    "legacy_id": "p57c536s9p53v960g6y39yfn9x88waha",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/trailhead-micro-pre-rolls--archived-1781979263629": {
+    "legacy_id": "p577ay2qa3pakkj3917wr6nt8d88x48p",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/trailhead-micro-pre-rolls-archived-1781979263629": {
+    "legacy_id": "p577ay2qa3pakkj3917wr6nt8d88x48p",
+    "category_handle": "pre-rolls",
+    "category_legacy_id": "k578fkj004yjk68312n92kd2bd88xtj7"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-atomic-purple": {
+    "legacy_id": "p570pft08nk4791m5ay2fv315x88xdh0",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-budbuster": {
+    "legacy_id": "p57bpmj2anc9933gjwsdc7v6s188wne2",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-dark-void": {
+    "legacy_id": "p574pbs89b983hc9sfbd0a5nxn88x9cc",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-down-the-rabbit-hole": {
+    "legacy_id": "p5768krkhctk0ccq42xa6zkamx88wsw8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-good-fkn-milkshake": {
+    "legacy_id": "p574me69d58k3pmw63cy47vskn88xa81",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-malibu-dreamhouse": {
+    "legacy_id": "p570ryt2jnxcxhpcrvyezp805588xj6g",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-slime-time": {
+    "legacy_id": "p576vbmkrq0epqra15ngvqxjvh88wmhy",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-thriller-night": {
+    "legacy_id": "p576evqxfprtc8fng1dy4d8kx988x20g",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-turnagotchi": {
+    "legacy_id": "p57atwxj8fyv0c5w930g5qc1an88wjad",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/turn-fresh-frozen-2g-disposable-wanta": {
+    "legacy_id": "p57cdbrjcd7t6gnn4ma9yq0h8n88wek5",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/uncle-arnies-2fl-oz-beverage-infused-beverage-blueberry-night-cap": {
+    "legacy_id": "p570hk44wqxd1k44se75hmdxe988xs88",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-2fl-oz-beverage-infused-beverage-lemon-mint": {
+    "legacy_id": "p576ydvtztcq0zefra5bfqfyj988xg6d",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-2fl-oz-beverage-infused-beverage-strawberry-kiwi": {
+    "legacy_id": "p57c4d716p2dwvggvty3rydjm588wtrk",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-2fl-oz-beverage-infused-beverage-sunrise-orange": {
+    "legacy_id": "p57995n2j961jm9pcwfjwj5h9588w7fx",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-2fl-oz-beverage-infused-beverage-tahitian-drip": {
+    "legacy_id": "p574wxe5pg86abq08pj67n8kxs88xfkb",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-8fl-oz-beverage-infused-beverage-pineapple-paradise": {
+    "legacy_id": "p576j7dj327w6qte01wz2fwcrd88w91q",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-8fl-oz-beverage-infused-beverage-smackin-apple": {
+    "legacy_id": "p577xr14b2kjdpt63f0q2dgj5s88wt2x",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-8fl-oz-beverage-infused-beverage-watermelon-wave": {
+    "legacy_id": "p57c4s2gjs4b0xhxvf5tmnq3wn88w0p3",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-fresh-frozen-8fl-oz-beverage-infused-beverage-pacific-surge": {
+    "legacy_id": "p57ac9gy8qn8vmefa0d8fjsa3s88w9ty",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/uncle-arnies-fresh-frozen-8fl-oz-beverage-infused-beverage-raspberry-lemonade": {
+    "legacy_id": "p579va4s9w92qx6qky9cj7vja988xvx4",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/west-coast-cure-fresh-frozen-1g-cartridge-caramel-apple": {
+    "legacy_id": "p576stpg5vj4608353pqkr33qx88xv3a",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/west-coast-cure-fresh-frozen-1g-cartridge-guavamelon": {
+    "legacy_id": "p5780w6990z66ykajf7zg49nvd88xqkp",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/west-coast-cure-fresh-frozen-1g-cartridge-juicy-blue-berries": {
+    "legacy_id": "p57dz740p5gyc181kzbhsjzzrh88xxj8",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/west-coast-cure-fresh-frozen-1g-cartridge-peach-rings": {
+    "legacy_id": "p578pr9vc64axp75krxgqzq7k588xepq",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/west-coast-cure-fresh-frozen-1g-cartridge-vanilla-orange": {
+    "legacy_id": "p573kzcrggy2jthmq7pvpveecx88wdfk",
+    "category_handle": "vapes",
+    "category_legacy_id": "k57dskvyp15tzhjgg0dc8n23yx88x6jb"
+  },
+  "/lobby/products/west-coast-cure-solventless-100mg-gummy-smackz-cloudberry": {
+    "legacy_id": "p5779m2ppqhq0b0m95pxdtme6d88xxnd",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/west-coast-cure-solventless-100mg-gummy-smackz-rocket-fuel1": {
+    "legacy_id": "p573rpvbvyyc58xsbb9f4cpwhs88wmk3",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/wizard-trees-blue-magic-35g": {
+    "legacy_id": "p574r57kxxm2jpheq3f09wwnnd88w1fa",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-british-delight-35g": {
+    "legacy_id": "p5712em4cbbfnjvspp6j1pw4gn88wt4m",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-gas-gimlet-35g": {
+    "legacy_id": "p5709298ymssj3xnhvzafag5fd88wx63",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-m8-35g": {
+    "legacy_id": "p570bj9hg8epskv6449j3qw72989sxz7",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-new-yorker-35g": {
+    "legacy_id": "p575m6twt5g3fkm2nz62z2gab588xz9e",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-potion-35g": {
+    "legacy_id": "p5760k8g612w35egr2m3g6yzts88x9dq",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-smoothie-35g": {
+    "legacy_id": "p5710j6dhkjm82hgy6v9nmxfn189rtgk",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-tide-35g": {
+    "legacy_id": "p57c8f2mqxzem4p59d52gzybkx89srtm",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-wizard-og-35g": {
+    "legacy_id": "p575xp1gdw3y4rw9eq92xxxvjd88wga4",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-wizzy-35g": {
+    "legacy_id": "p5705pch0ka40e7a2ma5xmrsrx89sjsf",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wizard-trees-zang-banger-35g": {
+    "legacy_id": "p57d31wszcx55yeqgdhx022z0h89rn6p",
+    "category_handle": "flower",
+    "category_legacy_id": "k5751b87fcb2j7hzv3gxpqg88n88w7yy"
+  },
+  "/lobby/products/wyld-100mg-gummy-infused-gummies-huckleberry": {
+    "legacy_id": "p57f87x3v8vtc60m6gmg8eaebs88xf3v",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/wyld-100mg-gummy-infused-gummies-marionberry": {
+    "legacy_id": "p5739r87c1ssyvf4bz5p9mxx0188xpqe",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/wyld-100mg-gummy-infused-gummies-raspberry": {
+    "legacy_id": "p573yg8mapj16ktw7tvkhg506n88xtq9",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/wyld-100mg-gummy-infused-gummies-sour-apple": {
+    "legacy_id": "p5777r5kp6vwnjv5e0d84hgcrh88wsxy",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  },
+  "/lobby/products/wyld-100mg-gummy-infused-gummies-sour-cherry": {
+    "legacy_id": "p57ap04fgxqmp2h367455r775188xfwq",
+    "category_handle": "edibles",
+    "category_legacy_id": "k5775w7nw7vq9vkzpw5qgkdr2988w9q0"
+  }
+}

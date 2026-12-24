@@ -1,0 +1,76 @@
+"use client"
+
+import { useRequestGeneration } from "@lib/hooks/use-request-generation"
+
+import { useBag } from "@lib/context/bag-context"
+import { useToast } from "@lib/context/toast-context"
+import { reorderAction } from "@lib/bag/reorder"
+import { haptic } from "@lib/motion/tokens"
+import { useCallback, useState } from "react"
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+
+/**
+ * One-tap reorder. Calls the `reorderAction` server action (which revalidates
+ * the cart tag and sets the cart cookie), then tells the shopper what happened
+ * in a toast: what was added with a "View bag" action, what was skipped or
+ * lowered because of stock. Returns `{ reorder, pendingId }`.
+ */
+export function useReorder() {
+  const bag = useBag()
+  const toast = useToast()
+  const [pendingId, setPendingId] = useState<string | null>(null)
+
+  const requests = useRequestGeneration()
+  const reorder = useCallback(
+    async (orderId: string) => {
+      if (pendingId) return
+      const current = requests.begin()
+      setPendingId(orderId)
+      try {
+        const result = await reorderAction(orderId).catch(
+          () => ({ ok: false as const, status: 0, message: "Could not reach the store" })
+        )
+        if (!current()) return
+        if (!result.ok) {
+          toast.show({
+            tone: "error",
+            message: result.message || "Could not reorder. Please try again.",
+          })
+          return
+        }
+        const units = result.added.reduce((sum, l) => sum + l.quantity, 0)
+        if (units === 0) {
+          toast.show({
+            tone: "error",
+            message: "Nothing from that order is available right now.",
+          })
+          return
+        }
+        haptic()
+        toast.show({
+          message: `Added ${units} ${plural(units, "item", "items")} to your bag`,
+          action: { label: "View bag", onClick: bag.openBag },
+        })
+        const skipped = result.skipped.length
+        const lowered = result.adjusted.length
+        if (skipped > 0 || lowered > 0) {
+          const parts = [
+            skipped > 0
+              ? `${skipped} ${plural(skipped, "item is", "items are")} no longer available`
+              : null,
+            lowered > 0
+              ? `${lowered} ${plural(lowered, "quantity was", "quantities were")} lowered to what is in stock`
+              : null,
+          ].filter(Boolean)
+          toast.show({ message: `${parts.join(", ")}.`, duration: 7000 })
+        }
+      } finally {
+        if (current()) setPendingId(null)
+      }
+    },
+    [pendingId, bag.openBag, toast, requests]
+  )
+
+  return { reorder, pendingId }
+}

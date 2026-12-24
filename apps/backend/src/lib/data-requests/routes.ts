@@ -1,0 +1,121 @@
+import { authenticate, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
+import { MedusaError, Modules } from "@medusajs/framework/utils"
+import { assertIngestionAllowed, recordKey } from "./erasure-state"
+import type { ILockingModule } from "@medusajs/framework/types"
+
+export async function blockErasedCustomer(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  const auth = (req as MedusaRequest & { auth_context?: { actor_type?: string; actor_id?: string } }).auth_context
+  if (auth?.actor_type !== "customer" || !auth.actor_id) return next()
+  try {
+    const service = req.scope.resolve("emailLifecycle") as { listEmailSuppressions(filters: Record<string, unknown>, config: Record<string, unknown>): Promise<unknown[]> }
+    const rows = await service.listEmailSuppressions({ $or: [{ email: recordKey(auth.actor_id) }, { source: `data-request:${auth.actor_id}` }] }, { take: 1, withDeleted: true })
+    if (rows.length) return next(new MedusaError(MedusaError.Types.UNAUTHORIZED, "This customer account has been removed"))
+    return next()
+  } catch {
+    return next(new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Customer account status unavailable"))
+  }
+}
+
+// Store requests and erasure share customer/cart keys (per subject, never one global key). Wait for the handler to end before releasing the lock, so a
+// request admitted just before a tombstone cannot restore personal fields after the erasure has completed.
+export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const auth = (req as MedusaRequest & { auth_context?: { actor_type?: string; actor_id?: string } }).auth_context
+  let customerId = auth?.actor_type === "customer" ? auth.actor_id : undefined
+  const cartId = (req.originalUrl ?? req.url ?? "").split("?")[0].match(/^\/store\/carts\/(cart_[A-Za-z0-9]+)(?:\/|$)/)?.[1]
+  const keys: string[] = []
+  let handedOff = false
+  let acquired = false
+  if (cartId) keys.push(`cart-data:${cartId}`)
+  try {
+    if (cartId && !customerId) {
+      try {
+        const cart = await (req.scope.resolve(Modules.CART) as { retrieveCart(id: string, config: unknown): Promise<{ customer_id?: string }> }).retrieveCart(cartId, { select: ["id", "customer_id"] })
+        customerId = cart.customer_id
+      } catch (error) {
+        // Only the owner lookup itself, and only the module's NOT_FOUND type (never message text): a deleted cart and an
+        // id that never existed get the same plain 404. No lock, no handler. Every other failure stays fail closed below.
+        if (error instanceof MedusaError && error.type === MedusaError.Types.NOT_FOUND) {
+          handedOff = true
+          return next(new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found"))
+        }
+        throw error
+      }
+    }
+    if (customerId) keys.push(`customer-data:${customerId}`)
+    // Even guest writers may supply a verified application address or a report target.
+    // Their module mutations take the data writer boundary themselves; unscoped read handlers need no response lock.
+    if (!keys.length && ["GET", "HEAD", "OPTIONS"].includes(req.method)) return next()
+    const admit = async () => {
+      // Guest tracking uses atomic SQL upserts. The same boundary guards its visitor/order ids too.
+      if (req.body && typeof req.body === "object") {
+        // Module guards check submitted emails. This middleware only guards identifiers for SQL
+        // tracking paths, so a public application never reveals email-suppression membership.
+        const body = req.body as Record<string, unknown>
+        await assertIngestionAllowed(req.scope, Object.fromEntries(["id", "customer_id", "order_id", "cart_id", "affiliate_id", "target_id", "visitor_id"].map((field) => [field, body[field]])))
+        for (const raw of [body.visitor_id, body.vid]) {
+          const visitor = typeof raw === "string" ? raw.replace(/^vis_/, "") : ""
+          if (/^[a-f0-9]{32}$/.test(visitor)) await assertIngestionAllowed(req.scope, { visitor_id: `vis_${visitor}` })
+        }
+        const events = (req.body as { events?: unknown }).events
+        if (Array.isArray(events)) for (const event of events) if (event && typeof event === "object") await assertIngestionAllowed(req.scope, event)
+      }
+      if (customerId) {
+        const erased = await (req.scope.resolve("emailLifecycle") as { listEmailSuppressions(filters: unknown, config: unknown): Promise<unknown[]> }).listEmailSuppressions({ $or: [{ email: recordKey(customerId) }, { source: `data-request:${customerId}` }] }, { take: 1, withDeleted: true })
+        if (erased.length) { handedOff = true; return next(new MedusaError(MedusaError.Types.UNAUTHORIZED, "This customer account has been removed")) }
+      }
+      handedOff = true
+      next()
+    }
+    // A body-carrying write with no cart or customer (a beacon, an application) has no subject to fence:
+    // it takes no lock here. Its module writes take the shared writer boundary one write at a time.
+    if (!keys.length) return await admit()
+    const lock = req.scope.resolve(Modules.LOCKING) as ILockingModule
+    // Only the per-subject keys are held until the response ends. The global "data-requests" key is NOT taken
+    // here: it is an exclusive mutex, so holding it per request would serialise every shopper. Lock order is
+    // subject keys (customer-data, cart-data), then the global writer boundary, then recipient/record keys.
+    await lock.execute(keys.sort(), async () => {
+      acquired = true
+      await new Promise<void>((resolve) => {
+        const originalEnd = res.end
+        const done = () => {
+          clearTimeout(timer)
+          res.removeListener("finish", done)
+          if (typeof originalEnd === "function") res.end = originalEnd
+          resolve()
+        }
+        // A disconnect leaves the handler running. Keep the lock until its eventual end(), or the same
+        // 15-minute ceiling as the lock lease if an aborted handler never ends a response.
+        const timer = setTimeout(done, 900_000)
+        if (typeof originalEnd === "function") {
+          res.end = ((...args: any[]) => {
+            try { return (originalEnd as (...args: any[]) => any).apply(res, args) }
+            finally { if (res.destroyed) done() }
+          }) as typeof res.end
+        }
+        res.once("finish", done)
+        admit().catch(() => { done(); if (!handedOff) next(new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Customer account status unavailable")) })
+      })
+    }, { timeout: 10, expire: 900 })
+  } catch (error) {
+    // next() may itself have thrown synchronously: never call it a second time.
+    if (handedOff) return
+    // Another request on the same cart or customer still holds the keys after the full wait (three taps on Place order,
+    // a retry while completion runs). Answer the same retryable 409 Medusa's own cart lock gives, never an account claim.
+    if (!acquired && isLockWaitTimeout(error)) {
+      return next(new MedusaError(MedusaError.Types.CONFLICT, "Another request for this cart or account is still running. Please try again in a moment."))
+    }
+    return next(new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Customer account status unavailable"))
+  }
+}
+
+// The installed providers reject a wait that runs out with this fixed text (in-memory and Postgres a plain Error, Redis a
+// CONFLICT MedusaError). Any other failure (provider unreachable, cart read failed) stays a fail-closed 500.
+const LOCK_WAIT_TIMEOUT = "Timed-out acquiring lock."
+function isLockWaitTimeout(error: unknown): boolean {
+  return error instanceof Error && error.message === LOCK_WAIT_TIMEOUT
+}
+
+export const dataRequestStoreRoutes = [{
+  matcher: "/store/*",
+  middlewares: [authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true, allowUnregistered: true }), serialiseCustomerRequest],
+}]

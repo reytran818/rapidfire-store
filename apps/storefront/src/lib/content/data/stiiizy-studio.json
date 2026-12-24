@@ -1,0 +1,438 @@
+{
+ "schema": 1,
+ "name": "stiiizy-studio",
+ "minimumSsim": 0.97,
+ "approval": "pending-owner-and-counsel",
+ "images": {
+  "desktop": {
+   "width": 1440,
+   "height": 810,
+   "avif": "assets/studio/stiiizy-studio-desktop.avif",
+   "avifBytes": 63036,
+   "webp": "assets/studio/stiiizy-studio-desktop.webp",
+   "webpBytes": 61510
+  },
+  "landscape": {
+   "width": 828,
+   "height": 621,
+   "avif": "assets/studio/stiiizy-studio-landscape.avif",
+   "avifBytes": 35492,
+   "webp": "assets/studio/stiiizy-studio-landscape.webp",
+   "webpBytes": 34346
+  },
+  "mobile": {
+   "width": 828,
+   "height": 1240,
+   "textFrom": 0.535,
+   "avif": "assets/studio/stiiizy-studio-mobile.avif",
+   "avifBytes": 49183,
+   "webp": "assets/studio/stiiizy-studio-mobile.webp",
+   "webpBytes": 49572
+  },
+  "mobileMid": {
+   "width": 828,
+   "height": 1327,
+   "textFrom": 0.56,
+   "avif": "assets/studio/stiiizy-studio-mobile-mid.avif",
+   "avifBytes": 51812,
+   "webp": "assets/studio/stiiizy-studio-mobile-mid.webp",
+   "webpBytes": 51798
+  },
+  "mobileUpper": {
+   "width": 828,
+   "height": 1423,
+   "textFrom": 0.585,
+   "avif": "assets/studio/stiiizy-studio-mobile-upper.avif",
+   "avifBytes": 53088,
+   "webp": "assets/studio/stiiizy-studio-mobile-upper.webp",
+   "webpBytes": 52562
+  },
+  "mobileTall": {
+   "width": 828,
+   "height": 1530,
+   "textFrom": 0.61,
+   "avif": "assets/studio/stiiizy-studio-mobile-tall.avif",
+   "avifBytes": 56055,
+   "webp": "assets/studio/stiiizy-studio-mobile-tall.webp",
+   "webpBytes": 55614
+  }
+ },
+ "files": [
+  {
+   "file": "stiiizy-studio-desktop.avif",
+   "viewport": "desktop",
+   "format": "avif",
+   "width": 1440,
+   "height": 810,
+   "bytes": 63036,
+   "sha256": "1be20bf391a1e0c5eeb4b2950e74ac0a1cfa94c53ac947312c00abd877313dad",
+   "window": {
+    "left": 0,
+    "top": 0,
+    "width": 1672,
+    "height": 941
+   },
+   "uncompressedSha256": "11d66f6d1f9e66257704a8e2705146410dd099576583d2fc4d654ed51a8189e4",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 577,
+      "top": 119,
+      "width": 281,
+      "height": 453
+     },
+     "ssim": 0.9909564767234862
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-desktop.webp",
+   "viewport": "desktop",
+   "format": "webp",
+   "width": 1440,
+   "height": 810,
+   "bytes": 61510,
+   "sha256": "d9cd48b099e998fb419769cd2d3756830ab8a9f80670b62a1aced4ff42306541",
+   "window": {
+    "left": 0,
+    "top": 0,
+    "width": 1672,
+    "height": 941
+   },
+   "uncompressedSha256": "11d66f6d1f9e66257704a8e2705146410dd099576583d2fc4d654ed51a8189e4",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 577,
+      "top": 119,
+      "width": 281,
+      "height": 453
+     },
+     "ssim": 0.9882284912454645
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-landscape.avif",
+   "viewport": "landscape",
+   "format": "avif",
+   "width": 828,
+   "height": 621,
+   "bytes": 35492,
+   "sha256": "b4774497363843587981c9e5003efc0cb4bf962ef864ae2b5aa8600fc9fea2d6",
+   "window": {
+    "left": 209,
+    "top": 0,
+    "width": 1255,
+    "height": 941
+   },
+   "uncompressedSha256": "10395627e4d39b2e0a421254aaebe2cacda39d5dfca1459d2cc150414bf5dc73",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 304,
+      "top": 91,
+      "width": 216,
+      "height": 348
+     },
+     "ssim": 0.9908127907624852
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-landscape.webp",
+   "viewport": "landscape",
+   "format": "webp",
+   "width": 828,
+   "height": 621,
+   "bytes": 34346,
+   "sha256": "c6112506f0e1817225950ce38b457a781a1f4a4aef0f02f460d24b77fafda1c4",
+   "window": {
+    "left": 209,
+    "top": 0,
+    "width": 1255,
+    "height": 941
+   },
+   "uncompressedSha256": "10395627e4d39b2e0a421254aaebe2cacda39d5dfca1459d2cc150414bf5dc73",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 304,
+      "top": 91,
+      "width": 216,
+      "height": 348
+     },
+     "ssim": 0.9878477226999688
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile.avif",
+   "viewport": "mobile",
+   "format": "avif",
+   "width": 828,
+   "height": 1240,
+   "bytes": 49183,
+   "sha256": "19fa63d751df82af59db80107a1a5f02a2e703f58da19eb6a774d8f56b5d2345",
+   "window": {
+    "left": 6,
+    "top": 87,
+    "width": 936,
+    "height": 1402
+   },
+   "uncompressedSha256": "b80383159bb69d46eb420e12a9c5dc975e53d101c38bb05379c6276e9963205c",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 11.832081864935576,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 83,
+      "width": 309,
+      "height": 500
+     },
+     "ssim": 0.9904304671410682
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile.webp",
+   "viewport": "mobile",
+   "format": "webp",
+   "width": 828,
+   "height": 1240,
+   "bytes": 49572,
+   "sha256": "e323a01539bbfff452f591938f1721c32bea1dad456a8276541818e79a9f9424",
+   "window": {
+    "left": 6,
+    "top": 87,
+    "width": 936,
+    "height": 1402
+   },
+   "uncompressedSha256": "b80383159bb69d46eb420e12a9c5dc975e53d101c38bb05379c6276e9963205c",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 11.859289514443905,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 83,
+      "width": 309,
+      "height": 500
+     },
+     "ssim": 0.9867561358487325
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-mid.avif",
+   "viewport": "mobileMid",
+   "format": "avif",
+   "width": 828,
+   "height": 1327,
+   "bytes": 51812,
+   "sha256": "104d3d2f87782a218b0983c1c3f563894b315e12b18fe0a68c9f72f764369bd3",
+   "window": {
+    "left": 6,
+    "top": 3,
+    "width": 936,
+    "height": 1500
+   },
+   "uncompressedSha256": "8c0f971079a59261bd8837f809c15dcebd6de8357097bdf9dc564fdf4af6d66b",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 12.976827938098184,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 157,
+      "width": 309,
+      "height": 501
+     },
+     "ssim": 0.9905591341525587
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-mid.webp",
+   "viewport": "mobileMid",
+   "format": "webp",
+   "width": 828,
+   "height": 1327,
+   "bytes": 51798,
+   "sha256": "b5a6bdfbe0af5f3e7fb358031f008bf5302704b1f360c5043d232ca5c9f15c86",
+   "window": {
+    "left": 6,
+    "top": 3,
+    "width": 936,
+    "height": 1500
+   },
+   "uncompressedSha256": "8c0f971079a59261bd8837f809c15dcebd6de8357097bdf9dc564fdf4af6d66b",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 12.961262227305014,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 157,
+      "width": 309,
+      "height": 501
+     },
+     "ssim": 0.9871259645259574
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-upper.avif",
+   "viewport": "mobileUpper",
+   "format": "avif",
+   "width": 828,
+   "height": 1423,
+   "bytes": 53088,
+   "sha256": "2223e66dae24d04ee34b8610716d868fa1a5f4eb2dcba7d11e0b78686d781812",
+   "window": {
+    "left": 6,
+    "top": 0,
+    "width": 936,
+    "height": 1609
+   },
+   "uncompressedSha256": "34816219bc2a05e41e0221aea5a54899d3cd5f6902b82b768cf388fda4286c98",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 20.381370411830552,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 160,
+      "width": 309,
+      "height": 500
+     },
+     "ssim": 0.990935522306525
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-upper.webp",
+   "viewport": "mobileUpper",
+   "format": "webp",
+   "width": 828,
+   "height": 1423,
+   "bytes": 52562,
+   "sha256": "db9be5e707b8d24297f1c731f0417c63602b90a257a0f3b90461a8c7af3c98ce",
+   "window": {
+    "left": 6,
+    "top": 0,
+    "width": 936,
+    "height": 1609
+   },
+   "uncompressedSha256": "34816219bc2a05e41e0221aea5a54899d3cd5f6902b82b768cf388fda4286c98",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 20.381370411830552,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 259,
+      "top": 160,
+      "width": 309,
+      "height": 500
+     },
+     "ssim": 0.9871493373902495
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-tall.avif",
+   "viewport": "mobileTall",
+   "format": "avif",
+   "width": 828,
+   "height": 1530,
+   "bytes": 56055,
+   "sha256": "ff8b6ae2bfa99a038f16b0d0d4b290c904671681c4a93777ce75cbadc652beb0",
+   "window": {
+    "left": 26,
+    "top": 0,
+    "width": 897,
+    "height": 1658
+   },
+   "uncompressedSha256": "84bca8c18998387bc36cd0c54dd584cbaea05eee161803c9e0ffef1a00ede02e",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 20.62439635127884,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 252,
+      "top": 167,
+      "width": 323,
+      "height": 522
+     },
+     "ssim": 0.991349510525782
+    }
+   ]
+  },
+  {
+   "file": "stiiizy-studio-mobile-tall.webp",
+   "viewport": "mobileTall",
+   "format": "webp",
+   "width": 828,
+   "height": 1530,
+   "bytes": 55614,
+   "sha256": "f16fb02a8a90545a6d483745794ea3c36bc2bc0bd2462309fd0996f3d941f864",
+   "window": {
+    "left": 26,
+    "top": 0,
+    "width": 897,
+    "height": 1658
+   },
+   "uncompressedSha256": "84bca8c18998387bc36cd0c54dd584cbaea05eee161803c9e0ffef1a00ede02e",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 20.74809572362502,
+   "packs": [
+    {
+     "ref": "stiiizy-1-0.webp",
+     "box": {
+      "left": 252,
+      "top": 167,
+      "width": 323,
+      "height": 522
+     },
+     "ssim": 0.987820748012693
+    }
+   ]
+  }
+ ]
+}

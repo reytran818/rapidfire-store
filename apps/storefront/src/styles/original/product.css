@@ -1,0 +1,299 @@
+/* Product page and sheet share the catalog's surfaces, type and square controls. */
+.rf-product-page {
+  padding-inline: 0.5rem;
+}
+.rf-product-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  /* Start, never centre: Share stays level with the absolute Close when the breadcrumb wraps. */
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0 1rem;
+}
+
+.rf-product-breadcrumb {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: var(--rf-fs-note);
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+}
+
+.rf-product-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.rf-product-breadcrumb a:hover {
+  text-decoration: underline;
+}
+.rf-product-breadcrumb [aria-current] {
+  overflow-wrap: anywhere;
+}
+
+.rf-product-utility {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 0.0625rem solid oklch(var(--rf-hairline-strong));
+  border-radius: var(--rf-radius-btn);
+  background: oklch(var(--rf-panel));
+  color: oklch(var(--rf-fg));
+  font-size: var(--rf-fs-body);
+}
+.rf-product-utility:hover {
+  background: oklch(var(--rf-panel-raised));
+}
+/* Locked share look: icon left, uppercase spaced label, square bordered button. */
+.rf-product-share {
+  padding-inline: 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@media (max-width: 23.4375rem) {
+  .rf-product-share { padding-inline: 0.5rem; }
+  .rf-product-share-label { display: none; }
+}
+.rf-product-close {
+  top: 1rem;
+  right: 1rem;
+  width: 2.75rem;
+  padding: 0;
+}
+.rf-product-separator {
+  flex-shrink: 0;
+}
+
+.rf-product-grid {
+  display: grid;
+  min-width: 0;
+  gap: 1.5rem;
+}
+.rf-product-gallery {
+  align-self: start;
+}
+.rf-product-info {
+  align-self: start;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.rf-product-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.rf-product-heading [data-testid="product-title"] {
+  line-height: 1.25;
+}
+.rf-product-brands {
+  order: -1;
+  color: oklch(var(--rf-fg-muted) / var(--rf-fg-muted-a));
+}
+.rf-product-purchase {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+.rf-product-price {
+  margin-right: auto;
+}
+.rf-product-options {
+  min-width: 0;
+}
+.rf-product-options .rf-product-size {
+  min-height: 2.75rem;
+  padding: 0.75rem;
+}
+.rf-product-size {
+  @apply relative flex min-w-fit max-w-full flex-1 basis-0 flex-col items-center justify-center gap-1 rounded-chip bg-band-chip text-center font-display font-bold text-white focus-visible:outline-white;
+}
+.rf-product-size:not([aria-pressed="true"]):not(:disabled):hover {
+  @apply brightness-125;
+}
+.rf-product-size[aria-pressed="true"] {
+  @apply bg-white text-magenta-deep;
+}
+.rf-product-size:disabled {
+  @apply cursor-not-allowed;
+}
+.rf-product-size-label {
+  @apply block min-w-8 text-center [overflow-wrap:anywhere];
+}
+.rf-product-size:disabled .rf-product-size-label {
+  text-decoration: line-through;
+}
+.rf-product-size-price {
+  @apply text-body tabular-nums;
+}
+.rf-product-demo-action {
+  @apply flex min-h-pdp-add w-full cursor-not-allowed items-center justify-between gap-3 rounded-btn border border-hairline-strong bg-panel-raised px-6 py-3 text-body font-semibold text-fg-muted;
+}
+.rf-product-desktop-actions {
+  display: none;
+}
+.rf-product-sticky {
+  border-top: 0.0625rem solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.rf-product-modal-content {
+  padding: 1rem;
+}
+.rf-product-loading {
+  padding: 5.25rem 1rem 1rem;
+}
+/* Share sits a fixed 0.5rem before the square close button, both 2.75rem tall. */
+.rf-product-modal-content .rf-product-topbar {
+  padding-right: 3.25rem;
+}
+.rf-product-reviews {
+  border-top: 0.0625rem solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-top: 2rem;
+}
+.rf-product-reviews [data-testid="review-list"] {
+  max-width: none;
+}
+
+@media (min-width: 48rem) {
+  .rf-product-page { padding-inline: 0; }
+  .rf-product-grid {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+    gap: 2rem;
+  }
+  .rf-product-gallery {
+    padding-right: 0;
+  }
+  .rf-product-desktop-actions {
+    display: block;
+  }
+  .rf-product-desktop-actions [data-testid="add-product-button"] {
+    min-height: 3.25rem;
+  }
+  .rf-product-modal-content {
+    padding: 2rem;
+  }
+  .rf-product-loading {
+    padding: 6.25rem 2rem 2rem;
+  }
+  .rf-product-close { top: 2rem; right: 2rem; }
+}
+
+
+.rf-product-price [data-testid="product-price"] {
+  font-size: var(--rf-fs-modal-title);
+}
+.rf-product-price [data-testid="product-price"] {
+  letter-spacing: -0.04em;
+}
+.rf-product-info [data-testid="lab-stats"] > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+.rf-product-info [data-testid="lab-stats"] > div > div {
+  border: 0.0625rem solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding: 1rem;
+}
+.rf-product-info [data-testid="lab-info"] {
+  border-block: 0.0625rem solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  padding-block: 1rem;
+}
+
+.rf-product-desktop-actions
+  [data-testid="add-product-button"]
+  > span
+  > .font-mono {
+  display: none;
+}
+
+.rf-product-share-message {
+  flex-basis: 100%;
+}
+
+.rf-product-breadcrumb a,
+.rf-product-brands a {
+  min-width: 2.75rem;
+}
+.rf-product-breadcrumb a {
+  justify-content: center;
+}
+
+.rf-product-grid [data-testid="rail-prev"],
+.rf-product-grid [data-testid="rail-next"],
+[data-testid="related-products-container"] [data-testid="rail-prev"],
+[data-testid="related-products-container"] [data-testid="rail-next"] {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 48rem) {
+  .rf-product-desktop-actions [data-testid="add-product-button"] { @apply text-lg font-medium; }
+}
+
+/* The product owns its full-screen phone sheet; other overlays keep their geometry. */
+@media (max-width: 47.999rem) {
+  [data-testid="product-modal"][data-sheet] {
+    --rf-sheet-gap: 0rem;
+    border-radius: 0;
+  }
+  .rf-product-breadcrumb { gap: 0.375rem; }
+  .rf-product-breadcrumb [aria-current] { flex-basis: 100%; }
+  .rf-product-breadcrumb > .rf-product-separator:nth-last-child(2) { display: none; }
+}
+/* The shared arcade layer frames the product sheet without touching the picker,
+   its corner bolt, the catalog photograph or the purchase controls. */
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) [data-rf-overlay="product"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: var(--rf-arcade-rule);
+  background: oklch(var(--rf-brand));
+}
+
+html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])) [data-rf-overlay="product"]:not([data-sheet]) {
+  transition-duration: var(--rf-dur-arcade-sheet);
+}
+
+/* Let enlarged recommendation headings and links reflow without changing size chips. */
+[data-testid="menu-section"] > div:first-child {
+  flex-wrap: wrap;
+}
+[data-testid="menu-section-link"] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+[data-testid="menu-section-link"] > span {
+  min-inline-size: 0;
+}
+[data-testid="menu-section"] > div:first-child > :is(h1, h2, h3) {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+[data-testid^="rec-section-"] h2,
+.rf-product-heading [data-testid="product-title"],
+[data-testid="product-modal"] h2 {
+  overflow-wrap: anywhere;
+}

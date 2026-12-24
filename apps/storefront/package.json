@@ -1,0 +1,62 @@
+{
+  "name": "@dtc/storefront",
+  "version": "1.0.3",
+  "private": true,
+  "author": "Kasper Fabricius Kristensen <kasper@medusajs.com> & Victor Gerbrands <victor@medusajs.com> (https://www.medusajs.com)",
+  "description": "Next.js Starter to be used with Medusa V2",
+  "keywords": [
+    "medusa-storefront"
+  ],
+  "scripts": {
+    "dev": "next dev --turbopack -p 8000",
+    "prebuild": "node --test scripts/__tests__/route-js-budget.test.mjs scripts/__tests__/check-edge-routes-static.test.mjs",
+    "postbuild": "node scripts/route-js-budget.mjs && node scripts/check-edge-routes-static.mjs",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --require ./scripts/one-react.cjs\" next build",
+    "start": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --require ./scripts/one-react.cjs\" next start -p 8000",
+    "lint": "next lint",
+    "analyze": "ANALYZE=true next build",
+    "icons": "node scripts/generate-pwa-icons.mjs",
+    "lhci": "npx --yes @lhci/cli@0.15.x autorun --config=./lighthouserc.json",
+    "test:e2e": "node e2e/run.cjs"
+  },
+  "dependencies": {
+    "@fingerprintjs/fingerprintjs": "^5.3.0",
+    "@headlessui/react": "^2.2.0",
+    "@medusajs/icons": "2.21.2",
+    "@medusajs/js-sdk": "2.21.2",
+    "@medusajs/ui-preset": "2.21.2",
+    "@octopay/medusa-storefront": "file:../../stubs/octopay-medusa-storefront",
+    "@stripe/react-stripe-js": "^5.3.0",
+    "@stripe/stripe-js": "^8.2.0",
+    "clsx": "^2.1.1",
+    "lodash": "^4.17.21",
+    "next": "15.5.24",
+    "pg": "^8.11.3",
+    "qrcode.react": "^4.2.0",
+    "qs": "^6.12.1",
+    "react": "19.0.5",
+    "react-dom": "19.0.5",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "tailwindcss-radix": "^2.8.0"
+  },
+  "devDependencies": {
+    "@medusajs/types": "2.21.2",
+    "@playwright/test": "1.64.0",
+    "@types/lodash": "^4.14.195",
+    "@types/node": "17.0.21",
+    "@types/pg": "^8.11.0",
+    "@types/react": "19.0.5",
+    "@types/react-dom": "19.0.5",
+    "ansi-colors": "^4.1.3",
+    "autoprefixer": "^10.4.2",
+    "eslint": "^9.13.0",
+    "eslint-config-next": "15.5.24",
+    "jest-environment-jsdom": "^29.7.0",
+    "postcss": "^8.4.8",
+    "prettier": "^2.8.8",
+    "tailwindcss": "^3.0.23",
+    "typescript": "^5.3.2"
+  },
+  "packageManager": "npm@11.19.0"
+}

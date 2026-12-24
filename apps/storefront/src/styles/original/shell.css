@@ -1,0 +1,1209 @@
+/* Original storefront shell. Foundations owns the shared tokens and primitives. */
+.rf-site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  padding-top: env(safe-area-inset-top, 0rem);
+}
+
+.rf-header-inner {
+  min-height: var(--rf-header-h);
+}
+
+.rf-header-space {
+  min-height: var(--rf-header-measured, calc(var(--rf-header-h) + env(safe-area-inset-top, 0rem)));
+  height: auto;
+}
+
+.rf-shell-label {
+  @apply font-ui text-micro font-medium uppercase;
+}
+
+.rf-delivery-strip {
+  border-bottom: 0;
+}
+
+body:has([data-home-hero]) .rf-delivery-strip {
+  top: var(--rf-header-measured, calc(var(--rf-header-h) + env(safe-area-inset-top, 0rem)));
+}
+
+.rf-home-feelings {
+  padding-block: 2rem;
+  padding-inline: 2rem;
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+
+.rf-home-feelings h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.rf-home-feelings a {
+  border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+
+.rf-home-brands h2 {
+  font-weight: 600;
+}
+
+.rf-site-footer {
+  border-top: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+
+@media (max-width: 639px) {
+  .rf-home-feelings {
+    margin-inline: 1rem;
+    width: calc(100% - 2rem);
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .rf-home-feelings {
+    padding-block: 3rem;
+    padding-inline: 3rem;
+  }
+
+  .rf-home-feelings h2 {
+    font-size: 2.25rem;
+  }
+}
+
+/* The same masked monogram can sit on paper, a dark surface, or the home hero. */
+.rf-logo {
+  --rf-logo-ink: oklch(var(--rf-brand));
+  isolation: isolate;
+}
+
+:where(:root[data-theme="dark"], html:not([data-hero-header="solid"]) body:has([data-home-hero]) .rf-site-header) .rf-logo {
+  --rf-logo-ink: white;
+}
+
+.rf-logo-mark {
+  grid-area: 1 / 1;
+  background-color: var(--rf-logo-ink);
+  mask: url("/brand/android-icon-192x192.png") center / contain no-repeat;
+}
+
+@media (min-width: 768px) {
+  .rf-logo::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: oklch(var(--rf-brand));
+    opacity: 0;
+    transform: scale(0);
+    transition: transform var(--rf-dur-logo-leave) var(--rf-ease-exit),
+                opacity var(--rf-dur-logo-leave) var(--rf-ease-exit);
+  }
+
+  .rf-logo-mark {
+    position: relative;
+    transition: background-color var(--rf-dur-logo-ink) var(--rf-ease-standard);
+  }
+
+  .rf-logo:focus-visible {
+    --rf-logo-ink: white;
+  }
+
+  .rf-logo:focus-visible::before {
+    opacity: 1;
+    transform: scale(0.8);
+    transition: transform var(--rf-dur-long) var(--rf-ease-spring),
+                opacity var(--rf-dur-base) var(--rf-ease-enter);
+    transition-timing-function: var(--rf-ease-logo-spring), var(--rf-ease-enter);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rf-logo:hover {
+      --rf-logo-ink: white;
+    }
+
+    .rf-logo:hover::before {
+      opacity: 1;
+      transform: scale(0.8);
+      transition: transform var(--rf-dur-long) var(--rf-ease-spring),
+                  opacity var(--rf-dur-base) var(--rf-ease-enter);
+      transition-timing-function: var(--rf-ease-logo-spring), var(--rf-ease-enter);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rf-logo-mark,
+    .rf-logo.rf-logo::before {
+      transition: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .rf-logo-mark {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+
+  .rf-logo::before {
+    display: none;
+  }
+}
+
+.rf-home-brands h2,
+.rf-home [data-testid="menu-section"] h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+}
+
+@media (min-width: 640px) {
+  .rf-home-brands h2,
+  .rf-home [data-testid="menu-section"] h2 {
+    font-size: 3rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Footer sunset (modules/layout/components/footer-sunset). A level-2 arcade accent, footer only
+   (docs/owner-decisions.md questions 49 and 50). Original vector art above the footer's solid link band, drawn in the
+   site's own colours only: the black band for the sky and ground, the magenta tokens for the sun, grid and rim light,
+   white for stars and paper, and the two sticker colours (handed in by the sticker component) inside sticker art.
+   Every colour lives inside the artwork, never on page UI.
+
+   It is a 2.5D scene, not a 3D engine: one `perspective` box, each layer at its own depth (`--z`, positive is further
+   away) and scaled back to its drawn size, and a floor plane tilted back from the horizon. At rest the picture is the
+   flat composition; parallax comes from the perspective when the scene tilts (pointer) or dollies (scroll).
+   `--u` is one hundredth of the scene width, so the scene keeps its geometry at every size. The wrapper reserves its
+   height (no layout shift); the scene is always 3:1 and anchored to the bottom, so a phone shows its middle.
+   Only transform and opacity move. Base styles are the finished still. Two kinds of motion are added on top, both only
+   when the shopper has not asked for reduced motion: scroll-linked motion where scroll timelines exist, and ambient
+   loops (the scene alive on its own) only while the footer is near the viewport (`data-live`, set by pointer.ts).
+   Each loop runs on an element nested inside the scroll-linked one, so the two never fight over one transform.
+   --------------------------------------------------------------------------------------------------------------- */
+/* The art's height, shared with the pause control that sits on its lower corner. */
+.rf-sunset,
+.rf-sunset-pause {
+  --sunset-h: clamp(17rem, 33.333vw, 40rem);
+}
+
+.rf-sunset {
+  /* Pointer position, -1 to 1, written by pointer.ts. Not `--rf-` names: those are reserved for measured sizes. */
+  --sunset-x: 0;
+  --sunset-y: 0;
+  position: relative;
+  height: var(--sunset-h);
+  overflow: clip; /* clip, not hidden: a hidden box would become the scroll timeline's scroller */
+  background: oklch(var(--rf-band));
+  pointer-events: none;
+  contain: layout paint style;
+  container-type: size;
+  view-timeline: --rf-sunset block;
+}
+
+.rf-sunset-stage {
+  --u: max(1cqw, 3cqh);
+  --p: 30; /* camera distance, in --u */
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--u) * 100);
+  aspect-ratio: 3 / 1;
+  translate: -50% 0;
+  perspective: calc(var(--u) * var(--p));
+  perspective-origin: 50% 69.1667%; /* the vanishing point sits on the horizon */
+}
+
+.rf-sunset-tilt,
+.rf-sunset-world,
+.rf-sunset-depth,
+.rf-sunset-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rf-sunset-tilt,
+.rf-sunset-world {
+  transform-style: preserve-3d;
+  transform-origin: 50% 69.1667%;
+}
+
+/* Pushed back by its depth and made larger by the same perspective ratio, around the vanishing point: unchanged at
+   rest, parallax when the scene moves. A layer behind the horizon plane is laid out larger (never scaled up), and an
+   accent in front (.rf-sunset-float) is scaled down, so everything is drawn at full sharpness. */
+.rf-sunset-depth {
+  --k: calc(1 + var(--z) / var(--p));
+  top: calc(69.1667% * (1 - var(--k)));
+  left: calc(50% * (1 - var(--k)));
+  width: calc(100% * var(--k));
+  height: calc(100% * var(--k));
+  transform: translateZ(calc(var(--u) * var(--z) * -1));
+}
+
+.rf-sunset svg {
+  display: block;
+  overflow: visible;
+}
+
+.rf-sunset-star { fill: oklch(var(--rf-action-fg)); }
+.rf-sunset-pink { fill: oklch(var(--rf-brand)); }
+/* A star that twinkles is a dot of its own (a tiny layer), so dimming it repaints nothing. */
+.rf-sunset-twinkle {
+  position: absolute;
+  width: calc(var(--u) * 0.3);
+  aspect-ratio: 1;
+  margin: calc(var(--u) * -0.15) 0 0 calc(var(--u) * -0.15);
+  border-radius: 50%;
+  background: oklch(var(--rf-action-fg));
+  opacity: 0.9;
+}
+.rf-sunset-night { fill: oklch(var(--rf-band)); stop-color: oklch(var(--rf-band)); }
+/* Near-black with a little of the sun in it, so silhouettes read against the black sky. */
+.rf-sunset-bank { fill: color-mix(in oklab, oklch(var(--rf-band)) 78%, oklch(var(--rf-brand))); }
+.rf-sunset-rock { fill: color-mix(in oklab, oklch(var(--rf-band)) 92%, oklch(var(--rf-brand))); }
+.rf-sunset-lit { fill: color-mix(in oklab, oklch(var(--rf-band)) 76%, oklch(var(--rf-brand))); }
+.rf-sunset-pool { fill: oklch(var(--rf-action) / 0.15); }
+.rf-sunset-rim,
+.rf-sunset-grid {
+  fill: none;
+  stroke: oklch(var(--rf-brand));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rf-sunset-rim[data-soft] { opacity: 0.4; }
+.rf-sunset-grid { stroke-width: 1.2; stroke-linecap: butt; }
+
+/* The approved vector sun: one symbol, 28 back-to-front slices and a separate turning face. The orb owns a
+   local perspective so the scene's scroll/pointer transform and the mark's small turn compose independently.
+   Never clip or fade the preserve-3d mark: that would flatten its depth. Only the front face clips the cut bands. */
+.rf-sunset-orb,
+.rf-sunset-halo {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.rf-sunset-orb {
+  perspective: calc(var(--u) * 90);
+}
+.rf-sunset-defs { position: absolute; }
+.rf-sunset-mark {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(-14deg) rotateX(6deg);
+}
+.rf-sunset-slice,
+.rf-sunset-front,
+.rf-sunset-flicker,
+.rf-sunset-shine,
+.rf-sunset-sheen,
+.rf-sunset-comet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rf-sunset-slice {
+  transform: translateZ(calc(var(--u) * var(--slice) * -0.108));
+  fill: color-mix(in srgb, #a8287a calc((28 - var(--slice)) / 27 * 100%), #2c0820);
+}
+.rf-sunset-front {
+  transform: translateZ(calc(var(--u) * 0.04));
+  clip-path: circle(50%);
+}
+.rf-sunset-glow {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d1499b 0%, transparent 70%);
+  filter: blur(calc(var(--u) * 0.8));
+  opacity: 0.55;
+}
+.rf-sunset-shine { clip-path: url(#rf-sunset-shape); }
+.rf-sunset-sheen {
+  background: linear-gradient(110deg, transparent 35%, oklch(var(--rf-action-fg) / 0.75) 50%, transparent 65%);
+  transform: translateX(-125%);
+}
+.rf-sunset-comet { transform: rotate(-35deg); }
+/* The glow: two flat rings of the sun's own colour behind it. No gradient, no blur. */
+.rf-sunset-halo { background: oklch(var(--rf-action) / 0.2); }
+.rf-sunset-halo[data-ring="1"] { background: oklch(var(--rf-action) / 0.1); }
+/* A cut band: `--p` is how far it is on its way down (0 under the letters, 1 behind the ridge). It is thin where it
+   appears and full height where it sinks, and the live loop below moves it along this same path. */
+.rf-sunset-cut {
+  position: absolute;
+  top: 60%;
+  left: 0;
+  width: 100%;
+  height: 3.6%;
+  background: oklch(var(--rf-band));
+  transform-origin: 50% 0;
+  transform: translate3d(0, calc(var(--p) * 640%), 0) scaleY(calc(0.14 + var(--p) * 0.86));
+}
+
+/* The ground: a real plane hinged on the horizon and tilted back. The grid inside it is six cells longer than the
+   plane: sliding it by exactly five cells (scroll) ends on the same picture, and the sixth is the endless flow, which
+   slides one cell and starts over on the same picture. */
+.rf-sunset-floor {
+  position: absolute;
+  top: 69.1667%;
+  left: 50%;
+  /* Laid out at twice its size and scaled to half, so the lines nearest the viewer stay sharp when perspective enlarges them. */
+  width: calc(var(--u) * 264);
+  height: calc(var(--u) * 48);
+  margin-left: calc(var(--u) * -132);
+  overflow: clip;
+  background: oklch(var(--rf-band));
+  transform-origin: 50% 0;
+  transform: rotateX(75deg) scale(0.5);
+}
+
+/* The horizon: one fine pink line where the ground meets the sky, on the hinge of the floor. */
+.rf-sunset-horizon {
+  position: absolute;
+  top: calc(69.1667% - var(--u) * 0.1);
+  left: -25%;
+  width: 150%;
+  height: calc(var(--u) * 0.13);
+  background: oklch(var(--rf-brand));
+}
+
+.rf-sunset-glide {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+.rf-sunset-flow { width: 100%; }
+
+/* Bolts, leaves and the pre-roll are one sticker family: flat fill, thin dark outline, round joins, and a soft offset
+   shadow that falls on whatever part of the scene is behind them. */
+/* An accent's own plane: placed by numbers (percent of the scene), pulled toward the viewer and scaled back around
+   the vanishing point. A small plane above the horizon never intersects the floor plane, which full-size planes in
+   front of the hinge would. */
+.rf-sunset-float {
+  --x: var(--dx);
+  --y: var(--dy);
+  --w: var(--dw);
+  --k: calc(1 + var(--z) / var(--p));
+  position: absolute;
+  left: calc(var(--u) * var(--x));
+  top: calc(var(--u) * var(--y) / 3);
+  width: calc(var(--u) * var(--w));
+  transform-origin: calc(var(--u) * (50 - var(--x))) calc(var(--u) * (23.0556 - var(--y) / 3));
+  transform: translateZ(calc(var(--u) * var(--z) * -1)) scale(var(--k));
+}
+
+.rf-sunset-accent {
+  filter: drop-shadow(calc(var(--u) * 0.2) calc(var(--u) * 0.32) calc(var(--u) * 0.1) oklch(var(--rf-band) / 0.6));
+}
+
+.rf-sunset-accent svg {
+  width: 100%;
+  height: auto;
+}
+
+.rf-sunset-sticker path {
+  fill: var(--rf-sunset-yellow);
+  stroke: var(--rf-sunset-ink);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.rf-sunset-sticker[data-fill="pink"] path { fill: oklch(var(--rf-brand)); }
+.rf-sunset-sticker[data-fill="paper"] path { fill: oklch(var(--rf-action-fg)); }
+/* The pre-roll's crutch is the paper itself, a shade deeper (paper with a little of the outline ink): never a
+   coloured band. Its roll lines, the seam and the fold of the twist are fine, faint strokes of the same ink. */
+.rf-sunset-sticker path[data-part="crutch"] { fill: color-mix(in oklab, oklch(var(--rf-action-fg)) 88%, var(--rf-sunset-ink)); }
+.rf-sunset-sticker path[data-line] {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+/* A phone shows the middle of the scene: its accents get their own placement there and two are left out. */
+@media (max-width: 47.9375rem) {
+  .rf-sunset-float {
+    --x: var(--mx, var(--dx));
+    --y: var(--my, var(--dy));
+    --w: var(--mw, var(--dw));
+  }
+  .rf-sunset-float[data-phone="off"] { display: none; }
+}
+
+/* Desktop pointer: the whole scene leans a couple of degrees toward the pointer; depth does the rest. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rf-sunset-tilt {
+    transform: rotateX(calc(var(--sunset-y) * -1.4deg)) rotateY(calc(var(--sunset-x) * 2deg));
+    transition: transform var(--rf-dur-long) var(--rf-ease-enter);
+  }
+}
+
+/* Promoted only while the footer is near the viewport (pointer.ts sets data-live). */
+.rf-sunset[data-live] :is(.rf-sunset-tilt, .rf-sunset-world, .rf-sunset-sun, .rf-sunset-cloud, .rf-sunset-glide, .rf-sunset-accent, .rf-sunset-mark) {
+  will-change: transform;
+}
+
+/* Ambient motion: the scene alive on its own, with no input. Every rule needs `data-live`, so the loops exist only
+   while the footer is near the viewport (away from it there is no animation and no promoted layer), and never with
+   reduced motion (the initializer does not run then, and this block does not apply). Each part carries its own tempo
+   (`--sunset-t` seconds per loop, `--sunset-d` a negative delay), so nothing moves in step with its neighbour.
+   The bolts flicker once per loop of 7 seconds or more: far below three flashes a second, even if all three meet. */
+@media (prefers-reduced-motion: no-preference) {
+  .rf-sunset[data-live] .rf-sunset-mark { animation: rf-sunset-turn 12s ease-in-out infinite; }
+  .rf-sunset[data-live] .rf-sunset-comet { animation: rf-sunset-orbit 5s linear infinite; }
+  .rf-sunset[data-live] .rf-sunset-sheen { animation: rf-sunset-sweep 6s ease-in-out infinite; }
+  .rf-sunset[data-live] .rf-sunset-glow { animation: rf-sunset-glow 7s ease-in-out infinite alternate; }
+  .rf-sunset[data-live] .rf-sunset-flicker { animation: rf-sunset-flicker 17s linear infinite; }
+  .rf-sunset[data-live] .rf-sunset-cut { animation: rf-sunset-band 10s linear calc(var(--p) * -10s) infinite; }
+  .rf-sunset[data-live] .rf-sunset-halo { animation: rf-sunset-pulse 5s ease-in-out infinite alternate; }
+  .rf-sunset[data-live] .rf-sunset-halo[data-ring="1"] { animation-delay: -1.6s; }
+  .rf-sunset[data-live] .rf-sunset-flow { animation: rf-sunset-flow 2.8s linear infinite; }
+  .rf-sunset[data-live] .rf-sunset-twinkle { animation: rf-sunset-twinkle var(--sunset-t) ease-in-out var(--sunset-d) infinite; }
+  .rf-sunset[data-live] .rf-sunset-waft {
+    --sunset-waft: 1.1%;
+    animation: rf-sunset-waft var(--sunset-t) ease-in-out var(--sunset-d) infinite alternate;
+  }
+  .rf-sunset[data-live] .rf-sunset-cloud[data-side="right"] .rf-sunset-waft { --sunset-waft: -1.1%; }
+  .rf-sunset[data-live] .rf-sunset-cloud[data-near] .rf-sunset-waft { --sunset-waft: 2%; }
+  .rf-sunset[data-live] .rf-sunset-cloud[data-near][data-side="right"] .rf-sunset-waft { --sunset-waft: -2%; }
+  .rf-sunset[data-live] .rf-sunset-shimmer { animation: rf-sunset-shimmer 6s ease-in-out infinite alternate; }
+  .rf-sunset[data-live] .rf-sunset-drift { animation: rf-sunset-float var(--sunset-t) ease-in-out var(--sunset-d) infinite; }
+  .rf-sunset[data-live] .rf-sunset-accent[data-kind="bolt"] .rf-sunset-drift { animation-name: rf-sunset-strike; }
+}
+
+/* Reduced motion: the finished still, whatever else matches. */
+@media (prefers-reduced-motion: reduce) {
+  .rf-sunset * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Pause control (WCAG 2.2.2): a real checkbox, the art's earlier sibling in the footer, so it is outside the
+   aria-hidden artwork and the stylesheet alone reads its state (no script). Checked means paused: every ambient loop
+   holds its frame; the scroll-linked motion and the pointer lean are the shopper's own movement and stay. It is drawn
+   on the art's lower right corner, on the black ground, in line with the footer content's edge: a square 44 px button
+   in the close button's family, with pause bars that become a play triangle. Both glyphs are borders, so they survive
+   forced colours. With reduced motion nothing loops, so the control is not offered.
+   Owner decision 2026-12-03: the button is not shown on the art. It stays in the tab order and appears only while it
+   has keyboard focus (the skip-link pattern), so the mechanism WCAG 2.2.2 asks for remains; a pointer never meets it. */
+.rf-sunset-pause {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--sunset-h) - 3.5rem);
+  right: calc(max(0px, (100% - var(--rf-content-max)) / 2) + 1rem);
+  display: grid;
+  place-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: 0;
+  border: 1px solid oklch(var(--rf-action-fg) / 0.45);
+  border-radius: var(--rf-radius-btn);
+  background: oklch(var(--rf-band));
+  color: oklch(var(--rf-action-fg));
+  cursor: pointer;
+  transition: background-color var(--rf-dur-fast) var(--rf-ease-standard), scale var(--rf-dur-instant) var(--rf-ease-standard);
+}
+.rf-sunset-pause:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.rf-sunset-pause::before {
+  content: "";
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.875rem;
+  border: 0 solid currentColor;
+  border-inline-width: 0.25rem;
+}
+/* Paused: the glyph is the play triangle, pointing at what a press does next. */
+.rf-sunset-pause:checked::before {
+  width: 0;
+  border-style: solid;
+  border-width: 0.4375rem 0 0.4375rem 0.75rem;
+  border-color: transparent transparent transparent currentColor;
+  translate: 0.0625rem 0; /* optical centre of a triangle */
+}
+.rf-sunset-pause:checked { border-color: oklch(var(--rf-action-fg)); }
+.rf-sunset-pause:active { scale: 0.98; }
+/* The site focus ring, kept square like the button. */
+.rf-sunset-pause:focus-visible { border-radius: var(--rf-radius-btn); }
+@media (hover: hover) {
+  .rf-sunset-pause:hover { background: color-mix(in oklab, oklch(var(--rf-band)) 82%, oklch(var(--rf-action-fg))); }
+}
+@media (min-width: 640px) {
+  .rf-sunset-pause { right: calc(max(0px, (100% - var(--rf-content-max)) / 2) + 1.5rem); }
+}
+.rf-sunset-pause:checked ~ .rf-sunset :is(.rf-sunset-cut, .rf-sunset-halo, .rf-sunset-flow, .rf-sunset-twinkle, .rf-sunset-waft, .rf-sunset-shimmer, .rf-sunset-drift, .rf-sunset-mark, .rf-sunset-comet, .rf-sunset-sheen, .rf-sunset-glow, .rf-sunset-flicker) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-sunset-pause {
+    display: none;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rf-sunset-world,
+    .rf-sunset-sun,
+    .rf-sunset-cloud,
+    .rf-sunset-glide,
+    .rf-sunset-accent {
+      animation: linear both;
+      animation-timeline: --rf-sunset;
+      animation-range: entry 0% contain 35%;
+    }
+    /* The camera leads: it pushes in and levels out. The sun rises, the clouds part around it, the grid runs toward
+       the viewer the whole way, and the stickers settle last, in turn. */
+    .rf-sunset-world { animation-name: rf-sunset-dolly; }
+    .rf-sunset-sun { animation-name: rf-sunset-rise; }
+    .rf-sunset-cloud { animation-name: rf-sunset-part; --rf-sunset-part: 4%; }
+    .rf-sunset-cloud[data-side="right"] { --rf-sunset-part: -4%; }
+    .rf-sunset-cloud[data-near] { --rf-sunset-part: 7%; }
+    .rf-sunset-cloud[data-near][data-side="right"] { --rf-sunset-part: -7%; }
+    .rf-sunset-glide { animation-name: rf-sunset-glide; }
+    .rf-sunset-accent {
+      animation-name: rf-sunset-settle;
+      animation-range: entry calc(30% + var(--rf-sunset-order) * 12%) contain calc(10% + var(--rf-sunset-order) * 5%);
+    }
+  }
+}
+
+@keyframes rf-sunset-turn {
+  0%, 100% { transform: rotateY(-18deg) rotateX(6deg); }
+  50% { transform: rotateY(18deg) rotateX(4deg); }
+}
+@keyframes rf-sunset-orbit {
+  from { transform: rotate(-35deg); }
+  to { transform: rotate(325deg); }
+}
+@keyframes rf-sunset-sweep {
+  0%, 35% { transform: translateX(-125%); }
+  75%, 100% { transform: translateX(125%); }
+}
+@keyframes rf-sunset-glow {
+  from { opacity: 0.45; transform: scale(0.96); }
+  to { opacity: 0.7; transform: scale(1.03); }
+}
+/* One shallow neon dip per 17 seconds, never a strobe or a full-field flash. */
+@keyframes rf-sunset-flicker {
+  0%, 60%, 62%, 100% { opacity: 1; }
+  61% { opacity: 0.8; }
+}
+
+@keyframes rf-sunset-dolly {
+  from { transform: translateZ(calc(var(--u) * -9)) rotateX(-5deg); }
+  to { transform: none; }
+}
+
+@keyframes rf-sunset-rise {
+  from { transform: translate3d(0, 22%, 0); }
+  70%, to { transform: none; }
+}
+
+@keyframes rf-sunset-part {
+  from { transform: translate3d(var(--rf-sunset-part), 0, 0); }
+  15% { transform: translate3d(var(--rf-sunset-part), 0, 0); }
+  85%, to { transform: none; }
+}
+
+/* The grid drawing is six cells (240 of its 480 units) longer than the plane; the scroll slides it by five of them. */
+@keyframes rf-sunset-glide {
+  from { transform: none; }
+  to { transform: translate3d(0, 41.6667%, 0); }
+}
+
+/* The endless flow: one cell (40 of 480 units), then over again on the same picture. */
+@keyframes rf-sunset-flow {
+  from { transform: none; }
+  to { transform: translate3d(0, 8.3333%, 0); }
+}
+
+/* A cut band's whole way down: it fades in thin under the letters and is full height when the ridge hides it. */
+@keyframes rf-sunset-band {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scaleY(0.14); }
+  8% { opacity: 1; }
+  to { opacity: 1; transform: translate3d(0, 640%, 0) scaleY(1); }
+}
+
+@keyframes rf-sunset-pulse {
+  from { opacity: 0.55; transform: scale(0.975); }
+  to { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes rf-sunset-twinkle {
+  0%, 64%, 100% { opacity: 0.9; }
+  82% { opacity: 0.12; }
+}
+
+@keyframes rf-sunset-waft {
+  from { transform: translate3d(calc(var(--sunset-waft) * -1), 0, 0); }
+  to { transform: translate3d(var(--sunset-waft), 0, 0); }
+}
+
+@keyframes rf-sunset-shimmer {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+/* Leaves and the pre-roll drift round a small loop in the air and turn a few degrees each way. */
+@keyframes rf-sunset-float {
+  0%, 100% { transform: none; }
+  25% { transform: translate3d(calc(var(--u) * 0.45), calc(var(--u) * -0.5), 0) rotate(5deg); }
+  50% { transform: translate3d(0, calc(var(--u) * -0.9), 0) rotate(0deg); }
+  75% { transform: translate3d(calc(var(--u) * -0.45), calc(var(--u) * -0.4), 0) rotate(-5deg); }
+}
+
+/* A bolt strikes once per loop: one quick swell and dim, then still again. One flash, never a strobe. */
+@keyframes rf-sunset-strike {
+  0%, 86%, 100% { opacity: 1; transform: none; }
+  90% { opacity: 0.45; transform: scale(1.18) rotate(-4deg); }
+  94% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes rf-sunset-settle {
+  from { opacity: 0; transform: translate(var(--rf-sunset-from)) rotate(var(--rf-sunset-spin)) scale(0.7); }
+  30% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+/* End footer sunset */
+
+/* Footer navigation groups: browse, catalog categories, strains, account and help. */
+.rf-footer-navigation {
+  @apply mt-6 grid gap-6 desktop:grid-cols-5;
+}
+
+.rf-footer-shop {
+  @apply grid min-w-0 grid-cols-2 gap-6 desktop:col-span-3 desktop:grid-cols-3;
+}
+
+.rf-footer-group {
+  @apply min-w-0 break-words border-t border-hairline-strong pt-4;
+}
+
+.rf-footer-browse {
+  @apply col-span-2 desktop:col-span-1;
+}
+
+.rf-footer-list {
+  @apply mt-2 grid grid-cols-1 gap-x-6;
+}
+
+.rf-footer-list-paired {
+  @apply grid-cols-2 desktop:grid-cols-1;
+}
+
+.rf-footer-list > li {
+  @apply min-w-0;
+}
+
+.rf-footer-link {
+  @apply flex h-full min-h-11 min-w-11 items-center py-2 font-ui text-note leading-5 text-white underline-offset-4;
+  overflow-wrap: anywhere;
+}
+
+.rf-footer-link:hover,
+.rf-footer-link:active {
+  @apply underline;
+}
+
+.rf-footer-link:focus-visible {
+  @apply underline outline outline-2 outline-offset-2 outline-white;
+}
+/* End footer navigation groups. */
+/* Editorial home opening */
+body:has(.rf-editorial-home) .rf-header-space {
+  display: block;
+}
+
+html:not([data-hero-header="solid"]) body:has(.rf-editorial-home[data-home-hero]) .rf-site-header {
+  background: oklch(var(--rf-band));
+}
+
+body:has(.rf-editorial-home[data-home-hero]) .rf-delivery-strip {
+  position: static;
+  background: oklch(var(--rf-band));
+}
+
+body:has(.rf-editorial-home[data-home-hero]) .rf-delivery-strip button {
+  text-shadow: none;
+}
+
+@screen desktop {
+  .rf-editorial-home-copy {
+    padding-inline-start: max(
+      var(--rf-gutter-lg),
+      calc((100vw - var(--rf-content-max)) / 2 + var(--rf-gutter-lg))
+    );
+  }
+}
+/* End editorial home opening */
+
+/* Home rail headings at enlarged text */
+.rf-home [data-testid="menu-section"] > div:has(> [data-testid="menu-section-link"]),
+.rf-home [data-testid="menu-section-link"] {
+  flex-wrap: wrap;
+}
+
+.rf-home [data-testid="menu-section-link"] {
+  max-inline-size: 100%;
+}
+
+.rf-home [data-testid="menu-section"] h2 {
+  overflow-wrap: anywhere;
+}
+/* End home rail headings at enlarged text */
+
+/* Phone app shell (docs/ux-design/app-shell.md; below 48rem only, desktop and tablet keep the rules above). */
+@media (max-width: 47.99rem) {
+  /* One solid bar on every page, the home included: the pink mark on the page colour, never transparent over art. */
+  html:not([data-hero-header="solid"]) body:has(.rf-editorial-home[data-home-hero]) .rf-site-header {
+    --rf-header-ink: oklch(var(--rf-fg));
+    background: oklch(var(--rf-canvas));
+  }
+
+  html:not([data-hero-header="solid"]) body:has([data-home-hero]) .rf-site-header .rf-header-bar {
+    border-color: oklch(var(--rf-hairline) / var(--rf-hairline-a));
+  }
+
+  body:has([data-home-hero]) .rf-site-header .rf-logo {
+    --rf-logo-ink: oklch(var(--rf-brand));
+  }
+
+  :root[data-theme="dark"] .rf-site-header .rf-logo {
+    --rf-logo-ink: white;
+  }
+
+  /* The desktop strip's pill keeps the one address sheet; on phones the strip itself takes no space. */
+  .rf-delivery-strip,
+  .rf-delivery-strip > div {
+    display: contents;
+  }
+
+  .rf-delivery-strip [data-testid="delivery-pill"] {
+    display: none;
+  }
+
+  .rf-phone-address {
+    border: 1px solid oklch(var(--rf-hairline-strong));
+  }
+
+  /* Home hero: the first screen between the top bar and the tab bar, the whole portrait shown from the top, the copy
+     pinned to the bottom of the displayed picture over the fade baked into the file (banners README). */
+  .rf-home-banner {
+    --rf-first-screen: calc(
+      100svh - var(--rf-header-measured, calc(var(--rf-header-h) + env(safe-area-inset-top, 0rem))) - var(--rf-bottom-offset)
+    );
+    min-height: var(--rf-first-screen);
+  }
+
+  .rf-home-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: var(--rf-first-screen);
+    object-fit: contain;
+    object-position: 50% 0;
+  }
+
+  /* Picture and copy share one grid cell: the copy sits on the bottom of the displayed picture, and when enlarged
+     text makes it taller than the picture the cell grows with it instead of clipping the headline. */
+  .rf-home-banner-frame {
+    display: grid;
+  }
+
+  .rf-home-banner-art,
+  .rf-home-banner-copy {
+    grid-area: 1 / 1;
+  }
+
+  .rf-home-banner-art {
+    align-self: start;
+  }
+
+  .rf-home-banner-copy {
+    position: relative;
+    align-self: end;
+  }
+
+  .rf-home-banner-copy h1 {
+    max-width: none;
+  }
+}
+
+/* Short phones (568 to 672 px tall): a tighter copy block, so it stays in the picture's calm lower part. */
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  .rf-home-banner-copy {
+    gap: 0.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .rf-home-banner-copy h1 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  .rf-home-banner-copy [data-testid="hero-shop-now"] {
+    min-height: 2.75rem !important;
+  }
+}
+
+/* Tablets and desktop: the whole picture shows inside its frame (below the copy on tablets, the right column on
+   desktop). Contain, never cover: a covered 16:9 file lost the top of tall packs at 768 px and the outer packs in the
+   near-square 1024 px column (owner rule: a product is never cropped; black bands on the band ground are fine).
+   The overlapping composition above is phones only. */
+@media (min-width: 48rem) {
+  .rf-home-banner-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: 50% 50%;
+  }
+}
+/* End phone app shell */
+
+/* Home slider: native snap at level 1, one action-led bolt at level 2 (owner 61/63).
+   The first picture and its copy keep the phone-frame geometry above. No automatic advance. */
+.rf-home-slider { isolation: isolate; overflow: clip; }
+.rf-hero-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  align-items: start;
+  overflow-x: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.rf-hero-track::-webkit-scrollbar { display: none; }
+[data-slider-ready] .rf-hero-track { overflow-x: auto; touch-action: pan-y pinch-zoom; }
+[data-cut] .rf-hero-track { overflow-x: hidden; }
+[data-hero-slide] { min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+@media (max-width: 47.99rem) {
+  [data-copy-expanded] .rf-home-banner-copy { grid-area: 1 / 1; align-self: start; margin-top: var(--hero-copy-start); }
+  .rf-home-slider .rf-home-banner-copy h2 { max-width: none; }
+}
+@media (max-width: 47.99rem) and (max-height: 42rem) {
+  .rf-home-slider .rf-home-banner-copy h2 { font-size: 1.875rem; line-height: 2.25rem; }
+}
+/* Reserve a full row inside the copy zone, including when enlarged copy moves below the art. */
+.rf-home-slider:has(.rf-hero-controls) .rf-home-banner-copy { padding-bottom: 80px; }
+.rf-hero-controls {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  height: 44px;
+  visibility: hidden;
+}
+[data-slider-ready] .rf-hero-controls { visibility: visible; }
+.rf-hero-dots {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  order: 1;
+}
+.rf-hero-dots::-webkit-scrollbar { display: none; }
+/* A narrow phone scrolls the dot strip; arrows and every target retain 44 physical pixels. */
+.rf-hero-dots button, .rf-hero-arrow { flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.rf-hero-dots button { display: grid; place-items: center; color: oklch(var(--rf-action-fg)); }
+.rf-hero-dots svg { fill: currentColor; stroke: oklch(var(--rf-band)); stroke-width: 1; }
+.rf-hero-dots button[aria-current="false"] svg { fill: oklch(var(--rf-band)); stroke: currentColor; }
+.rf-hero-dots button:hover svg { transform: scale(1.25); }
+.rf-hero-dots button[aria-current="true"] svg { transform: scale(1.5); }
+/* Resting arrows have no box (they sit on the picture's dark band on desktop); keyboard focus draws the ring below. */
+.rf-hero-arrow {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: oklch(var(--rf-action-fg));
+}
+.rf-hero-arrow[data-hero-step="-1"] { order: 0; }
+.rf-hero-arrow[data-hero-step="1"] { order: 2; }
+/* Tablets: the picture frame takes the desktop file's own 16:9 shape at full width, so it shows whole with no bands;
+   on a short landscape tablet the height is capped and contain adds side bands instead of cropping. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .rf-hero-track > [data-hero-slide], .rf-home-slider .rf-home-banner-frame { height: 100%; }
+  .rf-home-slider .rf-home-banner-frame { grid-template-rows: 1fr auto; }
+  .rf-home-slider .rf-home-banner-art { width: 100%; aspect-ratio: 16 / 9; max-height: 62svh; }
+}
+.rf-hero-arrow:is(:disabled, [aria-disabled="true"]) { opacity: 0.3; cursor: default; }
+.rf-hero-arrow:not(:disabled, [aria-disabled="true"]):hover { background: oklch(var(--rf-band)); }
+.rf-home-slider .rf-hero-arrow[aria-disabled="true"]:active { transform: none; }
+.rf-home-slider :is([data-hero-dot], [data-hero-step]) { transition: transform var(--rf-dur-instant) var(--rf-ease-standard), opacity var(--rf-dur-fast) var(--rf-ease-standard); }
+.rf-home-slider :is([data-hero-dot], [data-hero-step]):active { transform: scale(0.98); }
+.rf-home-slider :is([data-hero-dot], [data-hero-step]):focus-visible {
+  outline: 2px solid oklch(var(--rf-action-fg));
+  outline-offset: -4px;
+}
+.rf-slider-outgoing { position: absolute; inset: 0; pointer-events: none; }
+/* Brand logo headline (owner 2026-12-04): sized by height in CSS pixels, never past its sharp size; phones show 75 %. */
+.rf-hero-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: calc(var(--hero-logo-h, 4rem) * 0.75);
+  object-fit: contain;
+  object-position: 0 50%;
+}
+/* Desktop home slides (64rem and wider, owner direction 2026-12-04): the picture runs edge to edge and the copy sits
+   on the picture's own empty area, inside a pack-free zone derived from the real pack boxes (home-slide-desktop.ts).
+   The picture box is the whole 16:9 picture at full width (contain on an exact box: nothing is cropped sideways); the
+   frame is at most the first screen tall, so only empty sky or rock above and below can be clipped, anchored by the
+   slide's own --hero-py. The bottom 80 px of every frame is a pack-free band for the controls row. A slide whose copy
+   outgrows its zone (enlarged text) is stacked by the controller: copy above, the whole picture below. */
+@media (min-width: 64rem) {
+  .rf-hero-logo { height: var(--hero-logo-h, 4rem); }
+  .rf-home-slider [data-hero-slide] { container-type: inline-size; }
+  .rf-home-slider .rf-home-banner-frame {
+    --hero-hp: 56.25cqw;
+    --hero-cap: calc(100svh - var(--rf-header-measured, calc(var(--rf-header-h) + 1px)) - 2.75rem);
+    --hero-h: max(min(var(--hero-hp), var(--hero-cap)), calc(var(--hero-hp) * 0.8));
+    --hero-crop: calc((var(--hero-hp) - var(--hero-h)) * var(--hero-py, 0.5));
+    --hero-pad: max(1.5rem, 3cqw);
+    position: relative;
+    display: block;
+    height: var(--hero-h);
+  }
+  .rf-home-slider .rf-home-banner-art {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    margin: 0;
+  }
+  .rf-home-slider .rf-home-banner-img {
+    inset: auto;
+    top: calc(-1 * var(--hero-crop));
+    left: 0;
+    width: 100%;
+    height: var(--hero-hp);
+  }
+  /* The controls row: one flat dark ground from the band token, the width of the arrows and dots only, set in the
+     80 px pack-free band at the bottom of the frame; nothing spans the whole frame. */
+  .rf-home-slider .rf-hero-controls {
+    width: max-content;
+    background: oklch(var(--rf-band) / 0.66);
+  }
+  /* The zone in frame pixels: left and width from the zone edges, top and bottom through the vertical crop, kept
+     inside the frame and above the controls band. The first screen is the viewport less the header and the 2.75rem
+     delivery strip above the hero. The copy box shrinks to its content inside the zone (centred vertically) and hugs
+     the zone's outer edge, away from the packs; its flat dark ground is that box alone, so it never darkens a
+     product. Copy taller than the zone overflows its box, which the controller reads as "stack this slide". */
+  .rf-home-slider .rf-home-banner-copy {
+    --hero-ct: max(0px, calc(var(--hero-zt) * var(--hero-hp) - var(--hero-crop)));
+    --hero-cb: max(80px, calc(var(--hero-h) - var(--hero-zb) * var(--hero-hp) + var(--hero-crop)));
+    position: absolute;
+    z-index: 1;
+    isolation: isolate;
+    left: calc(var(--hero-zl) * 100cqw);
+    top: var(--hero-ct);
+    bottom: var(--hero-cb);
+    width: fit-content;
+    max-width: calc((var(--hero-zr) - var(--hero-zl)) * 100cqw);
+    height: fit-content;
+    max-height: calc(var(--hero-h) - var(--hero-ct) - var(--hero-cb));
+    margin-block: auto;
+    align-content: center;
+    gap: 1rem;
+    padding: 1.25rem var(--hero-pad);
+    background: oklch(var(--rf-band) / 0.66);
+  }
+  .rf-home-slider:has(.rf-hero-controls) .rf-home-banner-copy { padding-bottom: 1.25rem; }
+  .rf-home-slider [data-hero-side="end"] .rf-home-banner-copy { left: auto; right: calc((1 - var(--hero-zr)) * 100cqw); }
+  /* A desktop heading never breaks inside a word: a word that does not fit overflows, and the slide stacks. */
+  .rf-home-slider .rf-home-banner-copy :is(h1, h2) { max-width: none; overflow-wrap: normal; word-break: normal; hyphens: none; font-size: 2.25rem; line-height: 2.5rem; }
+
+  /* Stacked fallback: the copy above, the whole picture below (contained), the band last. */
+  .rf-home-slider [data-desktop-stack] .rf-home-banner-frame {
+    display: grid;
+    grid-template-rows: auto minmax(min(var(--hero-hp), 360px), 1fr) 80px;
+    height: auto;
+    min-height: var(--hero-h);
+  }
+  .rf-home-slider [data-desktop-stack] .rf-home-banner-copy {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    grid-row: 1;
+    padding: 1.5rem var(--hero-pad) 1rem;
+    background: transparent;
+  }
+  .rf-home-slider [data-desktop-stack] .rf-home-banner-art { position: relative; inset: auto; grid-row: 2; }
+  .rf-home-slider [data-desktop-stack] .rf-home-banner-img { top: 0; height: 100%; }
+}
+@media (min-width: 80rem) {
+  .rf-home-slider .rf-home-banner-copy :is(h1, h2) { font-size: 3rem; line-height: 1; }
+}
+/* End desktop home slides */
+.rf-hero-edge { display: none; pointer-events: none; }
+/* The cut's leading edge is drawn as live electricity (owner 2026-12-05, see "Slider electricity" below): the edge box
+   travels with the clip, and the arc inside it is drawn on the same polygon, derived from STICKER_BOLT_PATH on the server.
+   Only containers move; photographs stay flat, with a small uniform depth move. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-rf-arcade="2"] .rf-home-slider[data-cut] {
+    --rf-hero-cut-duration: calc(var(--rf-dur-long) + var(--rf-dur-base));
+    --rf-cut-start: var(--rf-cut-from);
+    --rf-cut-end: var(--rf-cut-to);
+    --rf-cut-landing: var(--rf-cut-land);
+  }
+  [data-rf-arcade="2"] .rf-home-slider[data-cut="previous"] {
+    --rf-cut-start: var(--rf-cut-back-from);
+    --rf-cut-end: var(--rf-cut-back-to);
+    --rf-cut-landing: var(--rf-cut-back-land);
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-cut-in .rf-home-banner-art {
+    z-index: 1;
+    animation: rf-hero-cut var(--rf-hero-cut-duration) var(--rf-ease-standard) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-slider-outgoing .rf-home-banner-art {
+    z-index: 0;
+    animation: rf-hero-recede var(--rf-hero-cut-duration) var(--rf-ease-standard) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-home-banner-copy { z-index: 3; }
+  [data-rf-arcade="2"] [data-cut] .rf-slider-outgoing :is(h1, h2, p) {
+    animation: rf-hero-copy-out var(--rf-dur-fast) var(--rf-ease-exit) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-slider-outgoing [data-testid="hero-shop-now"] {
+    animation: rf-hero-copy-out var(--rf-dur-base) var(--rf-ease-exit) var(--rf-dur-long) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-cut-in .rf-home-banner-art picture {
+    display: block;
+    animation: rf-hero-arrive var(--rf-hero-cut-duration) var(--rf-ease-enter) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-cut-in :is(h1, h2, p) {
+    animation: rf-hero-copy var(--rf-dur-base) var(--rf-ease-enter) var(--rf-dur-fast) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-cut-in [data-testid="hero-shop-now"] {
+    pointer-events: none;
+    animation: rf-hero-copy var(--rf-dur-base) var(--rf-ease-enter) var(--rf-dur-long) both;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-cut-in .rf-home-banner-copy:focus-within :is(h1, h2, p, a) {
+    animation: none;
+    pointer-events: auto;
+  }
+  [data-rf-arcade="2"] [data-cut] .rf-hero-edge {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: var(--rf-edge-x);
+    top: var(--rf-edge-y);
+    width: var(--rf-edge-w);
+    height: var(--rf-edge-h);
+    animation: rf-hero-edge var(--rf-hero-cut-duration) var(--rf-ease-standard) both;
+  }
+  .rf-hero-rim { position: absolute; inset: 0 auto 0 0; width: 20%; }
+  /* Same specificity as the edge shorthand above (and later), so a previous change really travels in reverse and the
+     arc, drawn inside the edge box, rides the reverse wipe. */
+  [data-rf-arcade="2"] [data-cut="previous"] .rf-hero-edge { animation-name: rf-hero-edge-back; }
+  [data-cut="previous"] .rf-hero-rim { inset: 0 0 0 auto; transform: scaleX(-1); }
+}
+@media (min-width: 48rem) {
+  .rf-cut-in .rf-home-banner-art picture { position: absolute; inset: 0; }
+}
+@keyframes rf-hero-cut { from { clip-path: var(--rf-cut-start); } 82%, 90% { clip-path: var(--rf-cut-landing); } to { clip-path: var(--rf-cut-end); } }
+@keyframes rf-hero-edge { from { transform: translateX(100%); } 82%, 90% { transform: translateX(-8%); } to { transform: translateX(-20%); } }
+@keyframes rf-hero-edge-back { from { transform: translateX(-100%); } 82%, 90% { transform: translateX(8%); } to { transform: translateX(20%); } }
+@keyframes rf-hero-recede { to { transform: scale(0.97); opacity: 0.45; } }
+@keyframes rf-hero-arrive { from { transform: scale(1.025); } to { transform: scale(1); } }
+@keyframes rf-hero-copy { from { transform: translateY(0.75rem); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes rf-hero-copy-out { to { opacity: 0; } }
+/* Slider electricity (owner direction 2026-12-05). Arcs in the shared sticker-bolt colours (--volt-fill and
+   --volt-ink are handed over by the component from STICKER_FILL / STICKER_INK). Drawn only inside the controls row
+   (a pack-free, text-free band at every width) and on the Shop now corner, like the size-chip bolt; never over a
+   product, a pack or a line of text. Rendered only where the level 2 browsing layer runs (data-volt on the hero).
+   At rest, and with reduced motion, the only mark is the static bolt on the current dot. Every animation is one-shot
+   (transform, opacity, stroke-dashoffset), paused while the tab is hidden; slides still change only on user action. */
+.rf-hero-volt { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.rf-volt-arc { position: absolute; left: 0; top: 0; height: 44px; overflow: visible; fill: none; opacity: 0; stroke-linecap: round; stroke-linejoin: round; }
+.rf-volt-arc path { stroke: var(--volt-fill); stroke-dasharray: 1; stroke-dashoffset: 1; }
+.rf-volt-glow { stroke-width: 5; stroke-opacity: 0.28; }
+.rf-volt-core { stroke-width: 1.5; }
+.rf-volt-fork { stroke-width: 1; }
+[data-volt="bold"] .rf-volt-glow { stroke-width: 8; stroke-opacity: 0.4; }
+[data-volt="bold"] .rf-volt-core { stroke-width: 2.25; }
+[data-volt="bold"] .rf-volt-fork { stroke-width: 1.5; }
+/* The charged bolt, up and right of the current dot's centre, inside the dot's own 44 px cell. */
+.rf-volt-dot { position: absolute; top: 3px; left: var(--volt-x, 22px); width: 16px; height: 16px; margin-left: 2px; }
+.rf-volt-dot > svg { display: block; }
+.rf-volt-halo { position: absolute; left: -18px; top: -3px; width: 32px; height: 38px; overflow: visible; fill: none; opacity: 0; stroke: var(--volt-fill); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+/* The Shop now spark: the size-chip bolt's sticker, on the action's top-right corner. */
+.rf-volt-spark { position: absolute; right: -6px; top: -8px; width: 20px; height: 20px; opacity: 0; pointer-events: none; }
+.rf-volt-spark > svg { display: block; }
+.rf-volt-rays { position: absolute; left: 16px; top: 2px; width: 12px; height: 16px; overflow: visible; fill: none; stroke: var(--volt-fill); stroke-width: 1.5; stroke-linecap: round; display: none; }
+[data-volt="bold"] .rf-volt-rays { display: block; }
+/* --volt-k (0.85 to 1.15) is a fresh random tempo per fire, written by hero-volt.ts; 1 before the first fire. */
+.rf-home-slider[data-volt] {
+  --volt-arc-t: calc(520ms * var(--volt-k, 1));
+  --volt-draw-t: calc(160ms * var(--volt-k, 1));
+  --volt-halo-t: calc(1600ms * var(--volt-k, 1));
+  --volt-spark-delay: calc(var(--rf-dur-long) + var(--rf-dur-base));
+}
+.rf-home-slider[data-volt="bold"] { --volt-arc-t: calc(720ms * var(--volt-k, 1)); --volt-draw-t: calc(220ms * var(--volt-k, 1)); --volt-halo-t: calc(2400ms * var(--volt-k, 1)); }
+/* The cut-edge arc: three crackle frames swapped by opacity, a soft glow under a yellow core, sparks thrown ahead of
+   the edge. Only inside the edge box that travels with the clip, shown only while a cut runs ([data-cut]). It crackles
+   during the fast sweep and is gone by 21% of the cut, before the incoming headline, line and logo start to appear
+   (--rf-dur-fast, 23%), so it never lingers beside or across them; its sparks end inside that window too. The wipe and
+   the edge's travel are unchanged. Paths are empty until a change draws them, so nothing renders on the server. */
+.rf-cut-arc { display: block; width: 100%; height: 100%; overflow: visible; fill: none; opacity: 0; stroke: var(--volt-fill); stroke-linecap: round; stroke-linejoin: round; }
+.rf-cut-frame { opacity: 0; }
+.rf-cut-glow { stroke-width: 7; stroke-opacity: 0.3; }
+.rf-cut-core { stroke-width: 2; }
+.rf-cut-spark { stroke-width: 1.5; opacity: 0; }
+/* Keyboard: when focus is in (or enters) the incoming copy, that copy appears at once (focus-within above), so the arc
+   and its sparks are not drawn for the rest of that cut. The controller sets the flag and clears it when the cut ends. */
+.rf-home-slider[data-cut-focus] .rf-cut-arc { display: none; }
+[data-volt="bold"] .rf-cut-glow { stroke-width: 12; stroke-opacity: 0.42; }
+[data-volt="bold"] .rf-cut-core { stroke-width: 3; }
+[data-volt="bold"] .rf-cut-spark { stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-volt-run] .rf-volt-arc { animation: rf-volt-flash var(--volt-arc-t) linear both; }
+  [data-volt="bold"] [data-volt-run] .rf-volt-arc { animation-name: rf-volt-flash-bold; }
+  [data-volt-run] .rf-volt-arc path { animation: rf-volt-draw var(--volt-draw-t) var(--rf-ease-enter) both; }
+  [data-volt-run] .rf-volt-arc .rf-volt-fork { animation-delay: var(--volt-draw-t); }
+  [data-volt-run] .rf-volt-dot { animation: rf-volt-charge var(--rf-dur-slow) var(--rf-ease-spring) var(--volt-draw-t) both; }
+  [data-volt-run] .rf-volt-halo { animation: rf-volt-halo var(--volt-halo-t) linear var(--volt-draw-t) both; }
+  [data-volt="bold"] [data-volt-run] .rf-volt-halo { animation-name: rf-volt-halo-bold; }
+  [data-volt-arrive] .rf-volt-spark { animation: rf-volt-pop var(--volt-arc-t) var(--rf-ease-enter) var(--volt-spark-delay) both; }
+  .rf-home-slider[data-volt] a:is(:hover, :focus-visible) .rf-volt-spark { animation: rf-volt-hold var(--rf-dur-base) var(--rf-ease-enter) both; }
+  [data-cut] .rf-cut-arc { animation: rf-cut-live var(--rf-hero-cut-duration) linear both; }
+  [data-cut] .rf-cut-frame { animation: rf-cut-swap var(--cut-flick, 90ms) linear 16 both; }
+  [data-cut] .rf-cut-frame:nth-child(2) { animation-delay: calc(var(--cut-flick, 90ms) / -3); }
+  [data-cut] .rf-cut-frame:nth-child(3) { animation-delay: calc(var(--cut-flick, 90ms) / -1.5); }
+  [data-cut] .rf-cut-spark { animation: rf-cut-spark calc(var(--rf-hero-cut-duration) * 0.14) var(--rf-ease-exit) calc(var(--rf-hero-cut-duration) * 0.12 * var(--sd, 0)) both; }
+  /* A hidden tab freezes the WHOLE slide change (edge travel, wipe, depth moves, copy in and out, arcs, sparks) at one
+     instant, so it resumes in step on return; !important because every cut rule's animation shorthand resets the play
+     state with a more specific selector. The controller sets the flag whenever the slider is mounted. */
+  .rf-home-slider[data-volt-paused], .rf-home-slider[data-volt-paused] * { animation-play-state: paused !important; }
+}
+@keyframes rf-cut-live { 0% { opacity: 0; } 2%, 18% { opacity: 1; } 21%, 100% { opacity: 0; } }
+@keyframes rf-cut-swap { 0%, 33% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes rf-cut-spark { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)); } }
+@keyframes rf-volt-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rf-volt-flash { 0%, 34% { opacity: 1; } 42% { opacity: 0.3; } 50%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rf-volt-flash-bold { 0%, 26% { opacity: 1; } 32% { opacity: 0.25; } 40%, 52% { opacity: 1; } 58% { opacity: 0.3; } 66%, 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rf-volt-charge { from { transform: scale(0.4) rotate(-14deg); opacity: 0.4; } 60% { transform: scale(1.2) rotate(4deg); opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes rf-volt-halo { 0% { opacity: 0; } 6% { opacity: 1; } 14%, 46% { opacity: 0; } 52% { opacity: 0.8; } 60%, 100% { opacity: 0; } }
+@keyframes rf-volt-halo-bold { 0% { opacity: 0; } 4% { opacity: 1; } 10%, 32% { opacity: 0; } 36% { opacity: 0.9; } 42%, 66% { opacity: 0; } 70% { opacity: 0.8; } 76%, 100% { opacity: 0; } }
+@keyframes rf-volt-pop { 0% { opacity: 0; transform: scale(0.3) rotate(var(--volt-tilt, -20deg)); } 24% { opacity: 1; transform: scale(1.15) rotate(4deg); } 40% { opacity: 0.35; } 50% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: none; } }
+@keyframes rf-volt-hold { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.15) rotate(4deg); } to { opacity: 1; transform: none; } }
+/* End slider electricity */
+@media (prefers-reduced-motion: reduce) {
+  .rf-hero-track { scroll-behavior: auto; }
+  .rf-home-slider :is([data-hero-dot], [data-hero-step]) { transition: none; }
+  .rf-home-slider :is([data-hero-dot], [data-hero-step]):active { transform: none; }
+}

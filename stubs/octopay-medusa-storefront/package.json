@@ -1,0 +1,35 @@
+{
+  "name": "@octopay/medusa-storefront",
+  "version": "0.0.0-stub",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "typesVersions": {
+    "*": {
+      "react": [
+        "react.d.ts"
+      ],
+      "next": [
+        "next.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "default": "./react.js"
+    },
+    "./next": {
+      "types": "./next.d.ts",
+      "default": "./next.js"
+    },
+    "./styles.css": "./styles.css",
+    "./package.json": "./package.json"
+  }
+}

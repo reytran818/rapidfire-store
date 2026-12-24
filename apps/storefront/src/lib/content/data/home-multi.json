@@ -1,0 +1,269 @@
+{
+ "id": "home-multi",
+ "slot": "home",
+ "group": "site",
+ "hero": true,
+ "headline": "Premium cannabis, delivered.",
+ "plate": "plates/redwood-landing.png",
+ "focal": [
+  0.5,
+  0.54
+ ],
+ "alt": "Connected and Originals jars, a 710 Labs hashish box and loose Deep East flower on wet slate beneath redwoods.",
+ "packs": [
+  {
+   "ref": "connected-0-0.webp",
+   "x": 0.688,
+   "base": 0.705,
+   "height": 0.45,
+   "maxWidth": 0.14
+  },
+  {
+   "ref": "originals-0-0.webp",
+   "x": 0.508,
+   "base": 0.755,
+   "height": 0.435,
+   "maxWidth": 0.223
+  },
+  {
+   "ref": "710-labs-0-0.webp",
+   "x": 0.304,
+   "base": 0.78,
+   "height": 0.305,
+   "maxWidth": 0.207
+  },
+  {
+   "ref": "deep-east-0-0.webp",
+   "x": 0.679,
+   "base": 0.807,
+   "height": 0.18,
+   "maxWidth": 0.17
+  }
+ ],
+ "heroDirection": "multi-brand",
+ "approval": {
+  "status": "approved-owner-counsel-reported",
+  "date": "2026-12-02"
+ },
+ "use": "selected",
+ "portrait": {
+  "width": 828,
+  "height": 1240,
+  "plateHeight": 820,
+  "plateX": 0.47,
+  "textFrom": 0.535,
+  "fade": [
+   [
+    0.5,
+    0
+   ],
+   [
+    0.535,
+    0.55
+   ],
+   [
+    0.6,
+    0.85
+   ],
+   [
+    0.68,
+    1
+   ]
+  ],
+  "packs": [
+   {
+    "ref": "connected-0-0.webp",
+    "x": 0.29,
+    "base": 0.385,
+    "height": 0.16,
+    "maxWidth": 0.28
+   },
+   {
+    "ref": "originals-0-0.webp",
+    "x": 0.68,
+    "base": 0.385,
+    "height": 0.16,
+    "maxWidth": 0.3
+   },
+   {
+    "ref": "710-labs-0-0.webp",
+    "x": 0.48,
+    "base": 0.51,
+    "height": 0.12,
+    "maxWidth": 0.32
+   },
+   {
+    "ref": "deep-east-0-0.webp",
+    "x": 0.8,
+    "base": 0.505,
+    "height": 0.11,
+    "maxWidth": 0.19
+   }
+  ]
+ },
+ "portraitMid": {
+  "width": 828,
+  "height": 1327,
+  "plateHeight": 919,
+  "plateX": 0.47,
+  "textFrom": 0.56,
+  "fade": [
+   [
+    0.5273,
+    0
+   ],
+   [
+    0.56,
+    0.55
+   ],
+   [
+    0.6207,
+    0.85
+   ],
+   [
+    0.6955,
+    1
+   ]
+  ],
+  "packs": [
+   {
+    "ref": "connected-0-0.webp",
+    "x": 0.287,
+    "base": 0.403,
+    "height": 0.1675,
+    "maxWidth": 0.2918
+   },
+   {
+    "ref": "originals-0-0.webp",
+    "x": 0.683,
+    "base": 0.403,
+    "height": 0.1675,
+    "maxWidth": 0.3089
+   },
+   {
+    "ref": "710-labs-0-0.webp",
+    "x": 0.4741,
+    "base": 0.5338,
+    "height": 0.1256,
+    "maxWidth": 0.3318
+   },
+   {
+    "ref": "deep-east-0-0.webp",
+    "x": 0.8,
+    "base": 0.5286,
+    "height": 0.1151,
+    "maxWidth": 0.1959
+   }
+  ]
+ },
+ "portraitUpper": {
+  "width": 828,
+  "height": 1423,
+  "plateHeight": 1029,
+  "plateX": 0.47,
+  "textFrom": 0.585,
+  "fade": [
+   [
+    0.5545,
+    0
+   ],
+   [
+    0.585,
+    0.55
+   ],
+   [
+    0.6416,
+    0.85
+   ],
+   [
+    0.7114,
+    1
+   ]
+  ],
+  "packs": [
+   {
+    "ref": "connected-0-0.webp",
+    "x": 0.2837,
+    "base": 0.421,
+    "height": 0.175,
+    "maxWidth": 0.3051
+   },
+   {
+    "ref": "originals-0-0.webp",
+    "x": 0.6863,
+    "base": 0.421,
+    "height": 0.175,
+    "maxWidth": 0.3188
+   },
+   {
+    "ref": "710-labs-0-0.webp",
+    "x": 0.4675,
+    "base": 0.5577,
+    "height": 0.1312,
+    "maxWidth": 0.3451
+   },
+   {
+    "ref": "deep-east-0-0.webp",
+    "x": 0.8,
+    "base": 0.5522,
+    "height": 0.1203,
+    "maxWidth": 0.2025
+   }
+  ]
+ },
+ "portraitTall": {
+  "width": 828,
+  "height": 1530,
+  "plateHeight": 1154,
+  "plateX": 0.47,
+  "textFrom": 0.61,
+  "fade": [
+   [
+    0.5816,
+    0
+   ],
+   [
+    0.61,
+    0.55
+   ],
+   [
+    0.6627,
+    0.85
+   ],
+   [
+    0.7275,
+    1
+   ]
+  ],
+  "packs": [
+   {
+    "ref": "connected-0-0.webp",
+    "x": 0.28,
+    "base": 0.439,
+    "height": 0.1824,
+    "maxWidth": 0.32
+   },
+   {
+    "ref": "originals-0-0.webp",
+    "x": 0.69,
+    "base": 0.439,
+    "height": 0.1824,
+    "maxWidth": 0.33
+   },
+   {
+    "ref": "710-labs-0-0.webp",
+    "x": 0.46,
+    "base": 0.5815,
+    "height": 0.1368,
+    "maxWidth": 0.36
+   },
+   {
+    "ref": "deep-east-0-0.webp",
+    "x": 0.8,
+    "base": 0.5758,
+    "height": 0.1254,
+    "maxWidth": 0.21
+   }
+  ]
+ }
+}

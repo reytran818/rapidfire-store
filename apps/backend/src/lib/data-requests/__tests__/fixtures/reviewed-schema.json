@@ -1,0 +1,4120 @@
+{
+  "public.abandoned_cart": {
+    "columns": [
+      "id",
+      "cart_id",
+      "email",
+      "customer_id",
+      "currency_code",
+      "item_count",
+      "value_cents",
+      "status",
+      "stop_reason",
+      "reminders_sent",
+      "send_failures",
+      "first_reminder_at",
+      "last_reminder_at",
+      "recovered_at",
+      "recovered_order_id",
+      "recovered_value_cents",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "restored_cart_id"
+    ],
+    "inventoryKey": "custom.abandoned_cart"
+  },
+  "public.account_holder": {
+    "columns": [
+      "id",
+      "provider_id",
+      "external_id",
+      "email",
+      "data",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "payment.AccountHolder"
+  },
+  "public.affiliate": {
+    "columns": [
+      "id",
+      "name",
+      "email",
+      "customer_id",
+      "status",
+      "commission_rate_percent",
+      "payout_method",
+      "payout_details",
+      "notes",
+      "source",
+      "terms_accepted_at",
+      "applicant_website",
+      "applicant_message",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate"
+  },
+  "public.affiliate_cart_attribution": {
+    "columns": [
+      "id",
+      "cart_id",
+      "code_id",
+      "code_key",
+      "source",
+      "first_seen_at",
+      "last_seen_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate_cart_attribution"
+  },
+  "public.affiliate_click_day": {
+    "columns": [
+      "id",
+      "code_id",
+      "affiliate_id",
+      "day",
+      "count",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate_click_day"
+  },
+  "public.affiliate_code": {
+    "columns": [
+      "id",
+      "affiliate_id",
+      "code",
+      "code_key",
+      "active",
+      "promotion_code",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate_code"
+  },
+  "public.affiliate_ledger_entry": {
+    "columns": [
+      "id",
+      "affiliate_id",
+      "referral_id",
+      "payout_id",
+      "kind",
+      "amount",
+      "currency_code",
+      "reason",
+      "created_by",
+      "idempotency_key",
+      "raw_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate_ledger_entry"
+  },
+  "public.affiliate_payout": {
+    "columns": [
+      "id",
+      "affiliate_id",
+      "amount",
+      "currency_code",
+      "method",
+      "reference",
+      "paid_on",
+      "note",
+      "created_by",
+      "referral_count",
+      "raw_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "clawback_netted",
+      "raw_clawback_netted"
+    ],
+    "inventoryKey": "custom.affiliate_payout"
+  },
+  "public.affiliate_referral": {
+    "columns": [
+      "id",
+      "affiliate_id",
+      "code_id",
+      "code_key",
+      "order_id",
+      "cart_id",
+      "order_display_id",
+      "currency_code",
+      "status",
+      "reason",
+      "basis_amount",
+      "rate_percent",
+      "accrued_amount",
+      "commission_amount",
+      "refunded_ratio",
+      "paid_at",
+      "eligible_at",
+      "approved_at",
+      "payout_id",
+      "paid_out_amount",
+      "ordered_at",
+      "raw_basis_amount",
+      "raw_accrued_amount",
+      "raw_commission_amount",
+      "raw_paid_out_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "clawback_settled_amount",
+      "raw_clawback_settled_amount"
+    ],
+    "inventoryKey": "custom.affiliate_referral"
+  },
+  "public.affiliate_setting": {
+    "columns": [
+      "key",
+      "program_enabled",
+      "default_rate_percent",
+      "attribution_window_days",
+      "hold_days",
+      "allow_checkout_code",
+      "accept_applications",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.affiliate_setting"
+  },
+  "public.api_key": {
+    "columns": [
+      "id",
+      "token",
+      "salt",
+      "redacted",
+      "title",
+      "type",
+      "last_used_at",
+      "created_by",
+      "created_at",
+      "revoked_by",
+      "revoked_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "api-key.ApiKey"
+  },
+  "public.application_method_buy_rules": {
+    "columns": [
+      "application_method_id",
+      "promotion_rule_id"
+    ],
+    "inventoryKey": "schema.application_method_buy_rules"
+  },
+  "public.application_method_target_rules": {
+    "columns": [
+      "application_method_id",
+      "promotion_rule_id"
+    ],
+    "inventoryKey": "schema.application_method_target_rules"
+  },
+  "public.auth_identity": {
+    "columns": [
+      "id",
+      "app_metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.AuthIdentity"
+  },
+  "public.auth_mfa_factor": {
+    "columns": [
+      "id",
+      "auth_identity_id",
+      "provider",
+      "status",
+      "provider_metadata",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.AuthMfaFactor"
+  },
+  "public.auth_mfa_recovery_code": {
+    "columns": [
+      "id",
+      "auth_identity_id",
+      "code_hash",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.AuthMfaRecoveryCode"
+  },
+  "public.auth_password_reset_token": {
+    "columns": [
+      "id",
+      "auth_identity_id",
+      "provider_identity_id",
+      "entity_id",
+      "token_hash",
+      "expires_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.AuthPasswordResetToken"
+  },
+  "public.auth_verification": {
+    "columns": [
+      "id",
+      "auth_identity_id",
+      "entity_id",
+      "entity_type",
+      "code_provider",
+      "verified_at",
+      "requested_at",
+      "provider_metadata",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.AuthVerification"
+  },
+  "public.capture": {
+    "columns": [
+      "id",
+      "amount",
+      "raw_amount",
+      "payment_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "created_by",
+      "metadata"
+    ],
+    "inventoryKey": "payment.Capture"
+  },
+  "public.cart": {
+    "columns": [
+      "id",
+      "region_id",
+      "customer_id",
+      "sales_channel_id",
+      "email",
+      "currency_code",
+      "shipping_address_id",
+      "billing_address_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "completed_at",
+      "locale"
+    ],
+    "inventoryKey": "cart.Cart"
+  },
+  "public.cart_address": {
+    "columns": [
+      "id",
+      "customer_id",
+      "company",
+      "first_name",
+      "last_name",
+      "address_1",
+      "address_2",
+      "city",
+      "country_code",
+      "province",
+      "postal_code",
+      "phone",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "cart.Address"
+  },
+  "public.cart_line_item": {
+    "columns": [
+      "id",
+      "cart_id",
+      "title",
+      "subtitle",
+      "thumbnail",
+      "quantity",
+      "variant_id",
+      "product_id",
+      "product_title",
+      "product_description",
+      "product_subtitle",
+      "product_type",
+      "product_collection",
+      "product_handle",
+      "variant_sku",
+      "variant_barcode",
+      "variant_title",
+      "variant_option_values",
+      "requires_shipping",
+      "is_discountable",
+      "is_tax_inclusive",
+      "compare_at_unit_price",
+      "raw_compare_at_unit_price",
+      "unit_price",
+      "raw_unit_price",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "product_type_id",
+      "is_custom_price",
+      "is_giftcard"
+    ],
+    "inventoryKey": "cart.LineItem"
+  },
+  "public.cart_line_item_adjustment": {
+    "columns": [
+      "id",
+      "description",
+      "promotion_id",
+      "code",
+      "amount",
+      "raw_amount",
+      "provider_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "item_id",
+      "is_tax_inclusive"
+    ],
+    "inventoryKey": "cart.LineItemAdjustment"
+  },
+  "public.cart_line_item_tax_line": {
+    "columns": [
+      "id",
+      "description",
+      "tax_rate_id",
+      "code",
+      "rate",
+      "provider_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "item_id",
+      "data"
+    ],
+    "inventoryKey": "cart.LineItemTaxLine"
+  },
+  "public.cart_payment_collection": {
+    "columns": [
+      "cart_id",
+      "payment_collection_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.cart_payment_collection"
+  },
+  "public.cart_promotion": {
+    "columns": [
+      "cart_id",
+      "promotion_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.cart_promotion"
+  },
+  "public.cart_shipping_method": {
+    "columns": [
+      "id",
+      "cart_id",
+      "name",
+      "description",
+      "amount",
+      "raw_amount",
+      "is_tax_inclusive",
+      "shipping_option_id",
+      "data",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "cart.ShippingMethod"
+  },
+  "public.cart_shipping_method_adjustment": {
+    "columns": [
+      "id",
+      "description",
+      "promotion_id",
+      "code",
+      "amount",
+      "raw_amount",
+      "provider_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "shipping_method_id"
+    ],
+    "inventoryKey": "cart.ShippingMethodAdjustment"
+  },
+  "public.cart_shipping_method_tax_line": {
+    "columns": [
+      "id",
+      "description",
+      "tax_rate_id",
+      "code",
+      "rate",
+      "provider_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "shipping_method_id",
+      "data"
+    ],
+    "inventoryKey": "cart.ShippingMethodTaxLine"
+  },
+  "public.cashapp_payment": {
+    "columns": [
+      "id",
+      "reference",
+      "payment_collection_id",
+      "payment_session_id",
+      "payment_id",
+      "order_id",
+      "cashtag",
+      "amount_cents",
+      "currency_code",
+      "status",
+      "expires_at",
+      "placed_at",
+      "customer_reported_name",
+      "customer_reported_at",
+      "customer_report_count",
+      "captured_at",
+      "captured_by",
+      "capture_id",
+      "cashapp_txn_id",
+      "staff_note",
+      "canceled_at",
+      "canceled_by",
+      "cancel_reason",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "report_grace_denied",
+      "buyer_email_digest",
+      "customer_id",
+      "client_ip_digest",
+      "checkout_admission"
+    ],
+    "inventoryKey": "custom.cashapp_payment"
+  },
+  "public.cashapp_payment_event": {
+    "columns": [
+      "id",
+      "cashapp_payment_id",
+      "action",
+      "actor_type",
+      "actor_id",
+      "details",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cashapp_payment_event"
+  },
+  "public.catalog_health_snapshot": {
+    "columns": [
+      "id",
+      "week_key",
+      "taken_at",
+      "counts",
+      "published_checked",
+      "published_with_issues",
+      "summary",
+      "draft_checked",
+      "draft_with_issues",
+      "draft_summary",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.catalog_health_snapshot"
+  },
+  "public.coa_extraction": {
+    "columns": [
+      "id",
+      "status",
+      "created_by",
+      "product_id",
+      "file_id",
+      "file_name",
+      "file_url",
+      "media_type",
+      "file_size",
+      "file_sha256",
+      "model",
+      "served_model",
+      "prompt_version",
+      "request_id",
+      "stop_reason",
+      "refusal_category",
+      "input_tokens",
+      "output_tokens",
+      "cache_creation_input_tokens",
+      "cache_read_input_tokens",
+      "usage",
+      "cost_usd",
+      "reserved_usd",
+      "price_table_date",
+      "output",
+      "error_code",
+      "error",
+      "applied_by",
+      "applied_at",
+      "applied_product_id",
+      "applied_changes",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "idempotency_key"
+    ],
+    "inventoryKey": "custom.coa_extraction"
+  },
+  "public.compliance_date": {
+    "columns": [
+      "id",
+      "kind",
+      "title",
+      "due_date",
+      "notes",
+      "done",
+      "done_at",
+      "done_by",
+      "created_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.compliance_date"
+  },
+  "public.credit_line": {
+    "columns": [
+      "id",
+      "cart_id",
+      "reference",
+      "reference_id",
+      "amount",
+      "raw_amount",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "cart.CreditLine"
+  },
+  "public.crypto_quote_slot": {
+    "columns": [
+      "id",
+      "chain",
+      "token",
+      "address",
+      "amount",
+      "dust",
+      "usd_cents",
+      "price_usd",
+      "payment_session_id",
+      "payment_collection_id",
+      "quoted_at",
+      "expires_at",
+      "hold_until",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "not_after"
+    ],
+    "inventoryKey": "custom.crypto_quote_slot"
+  },
+  "public.crypto_session_state": {
+    "columns": [
+      "id",
+      "payment_session_id",
+      "payment_collection_id",
+      "cart_id",
+      "chain",
+      "tx_hash",
+      "amount",
+      "status",
+      "submitted_hashes",
+      "first_submitted_at",
+      "verified_at",
+      "completion_attempts",
+      "last_error",
+      "flagged_at",
+      "orphaned_at",
+      "orphan",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "alerted_at"
+    ],
+    "inventoryKey": "custom.crypto_session_state"
+  },
+  "public.crypto_used_tx": {
+    "columns": [
+      "id",
+      "chain",
+      "tx_hash",
+      "payment_session_id",
+      "token",
+      "address",
+      "expected_amount",
+      "received_amount",
+      "status",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.crypto_used_tx"
+  },
+  "public.currency": {
+    "columns": [
+      "code",
+      "symbol",
+      "symbol_native",
+      "decimal_digits",
+      "rounding",
+      "raw_rounding",
+      "name",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "currency.Currency"
+  },
+  "public.customer": {
+    "columns": [
+      "id",
+      "company_name",
+      "first_name",
+      "last_name",
+      "email",
+      "phone",
+      "has_account",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "created_by"
+    ],
+    "inventoryKey": "customer.Customer"
+  },
+  "public.customer_account_holder": {
+    "columns": [
+      "customer_id",
+      "account_holder_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.customer_account_holder"
+  },
+  "public.customer_address": {
+    "columns": [
+      "id",
+      "customer_id",
+      "address_name",
+      "is_default_shipping",
+      "is_default_billing",
+      "company",
+      "first_name",
+      "last_name",
+      "address_1",
+      "address_2",
+      "city",
+      "country_code",
+      "province",
+      "postal_code",
+      "phone",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "customer.CustomerAddress"
+  },
+  "public.customer_customer_loyalty_loyalty_account": {
+    "columns": [
+      "customer_id",
+      "loyalty_account_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.custom.customer-loyalty-account"
+  },
+  "public.customer_group": {
+    "columns": [
+      "id",
+      "name",
+      "metadata",
+      "created_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "customer.CustomerGroup"
+  },
+  "public.customer_group_customer": {
+    "columns": [
+      "id",
+      "customer_id",
+      "customer_group_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "created_by",
+      "deleted_at"
+    ],
+    "inventoryKey": "customer.CustomerGroupCustomer"
+  },
+  "public.deal": {
+    "columns": [
+      "id",
+      "title",
+      "description",
+      "status",
+      "category_handles",
+      "variations",
+      "default_variation_index",
+      "max_per_strain",
+      "low_stock_threshold",
+      "sort_order",
+      "excluded",
+      "legacy_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.deal"
+  },
+  "public.deals_setting": {
+    "columns": [
+      "key",
+      "first_order_free_shipping_enabled",
+      "first_order_min_subtotal_cents",
+      "crypto_discount_enabled",
+      "crypto_discount_percent",
+      "cashapp_fee_enabled",
+      "cashapp_fee_percent",
+      "promotion_caps_enabled",
+      "promotion_caps",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.deals_setting"
+  },
+  "public.email_lifecycle_setting": {
+    "columns": [
+      "key",
+      "recovery_reconcile_failed",
+      "recovery_checked_at",
+      "recovery_scan_cursor",
+      "recovery_scan_upper_id",
+      "abandoned_enabled",
+      "abandoned_enabled_at",
+      "abandoned_first_delay_hours",
+      "abandoned_second_delay_hours",
+      "abandoned_require_opt_in",
+      "welcome_enabled",
+      "welcome_coupon_code",
+      "cashapp_reminder_enabled",
+      "cashapp_reminder_hours_before",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "reorder_reminders_enabled",
+      "campaigns_enabled"
+    ],
+    "inventoryKey": "custom.email_lifecycle_setting"
+  },
+  "public.email_preference": {
+    "columns": [
+      "id",
+      "email",
+      "customer_id",
+      "marketing",
+      "marketing_requested_at",
+      "marketing_confirmed_at",
+      "cart_reminders",
+      "source",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "stock_alerts",
+      "reorder_reminders"
+    ],
+    "inventoryKey": "custom.email_preference"
+  },
+  "public.email_suppression": {
+    "columns": [
+      "id",
+      "email",
+      "reason",
+      "source",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.email_suppression"
+  },
+  "public.forecast_brief": {
+    "columns": [
+      "id",
+      "week_key",
+      "run_id",
+      "built_at",
+      "source",
+      "text",
+      "deterministic_text",
+      "facts",
+      "ai",
+      "email",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.forecast_brief"
+  },
+  "public.forecast_item": {
+    "columns": [
+      "id",
+      "run_id",
+      "inventory_item_id",
+      "product_id",
+      "brand_slug",
+      "category_id",
+      "needs_reorder",
+      "confidence",
+      "suggested_qty",
+      "days_of_cover",
+      "flags",
+      "data",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.forecast_item"
+  },
+  "public.forecast_run": {
+    "columns": [
+      "id",
+      "built_at",
+      "trigger",
+      "item_count",
+      "duration_ms",
+      "summary",
+      "settings",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.forecast_run"
+  },
+  "public.forecast_setting": {
+    "columns": [
+      "id",
+      "scope",
+      "data",
+      "updated_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.forecast_setting"
+  },
+  "public.forecast_stock_day": {
+    "columns": [
+      "id",
+      "inventory_item_id",
+      "day",
+      "stocked",
+      "reserved",
+      "available",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.forecast_stock_day"
+  },
+  "public.fulfillment": {
+    "columns": [
+      "id",
+      "location_id",
+      "packed_at",
+      "shipped_at",
+      "delivered_at",
+      "canceled_at",
+      "data",
+      "provider_id",
+      "shipping_option_id",
+      "metadata",
+      "delivery_address_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "marked_shipped_by",
+      "created_by",
+      "requires_shipping"
+    ],
+    "inventoryKey": "fulfillment.Fulfillment"
+  },
+  "public.fulfillment_address": {
+    "columns": [
+      "id",
+      "company",
+      "first_name",
+      "last_name",
+      "address_1",
+      "address_2",
+      "city",
+      "country_code",
+      "province",
+      "postal_code",
+      "phone",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.FulfillmentAddress"
+  },
+  "public.fulfillment_item": {
+    "columns": [
+      "id",
+      "title",
+      "sku",
+      "barcode",
+      "quantity",
+      "raw_quantity",
+      "line_item_id",
+      "inventory_item_id",
+      "fulfillment_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.FulfillmentItem"
+  },
+  "public.fulfillment_label": {
+    "columns": [
+      "id",
+      "tracking_number",
+      "tracking_url",
+      "label_url",
+      "fulfillment_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.FulfillmentLabel"
+  },
+  "public.fulfillment_provider": {
+    "columns": [
+      "id",
+      "is_enabled",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.FulfillmentProvider"
+  },
+  "public.fulfillment_set": {
+    "columns": [
+      "id",
+      "name",
+      "type",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.FulfillmentSet"
+  },
+  "public.geo_zone": {
+    "columns": [
+      "id",
+      "type",
+      "country_code",
+      "province_code",
+      "city",
+      "service_zone_id",
+      "postal_expression",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.GeoZone"
+  },
+  "public.image": {
+    "columns": [
+      "id",
+      "url",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "rank",
+      "product_id"
+    ],
+    "inventoryKey": "product.ProductImage"
+  },
+  "public.inventory_item": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "sku",
+      "origin_country",
+      "hs_code",
+      "mid_code",
+      "material",
+      "weight",
+      "length",
+      "height",
+      "width",
+      "requires_shipping",
+      "description",
+      "title",
+      "thumbnail",
+      "metadata",
+      "unit_of_measure"
+    ],
+    "inventoryKey": "inventory.InventoryItem"
+  },
+  "public.inventory_level": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "inventory_item_id",
+      "location_id",
+      "stocked_quantity",
+      "reserved_quantity",
+      "incoming_quantity",
+      "metadata",
+      "raw_stocked_quantity",
+      "raw_reserved_quantity",
+      "raw_incoming_quantity"
+    ],
+    "inventoryKey": "inventory.InventoryLevel"
+  },
+  "public.inventory_movement": {
+    "columns": [
+      "id",
+      "inventory_item_id",
+      "location_id",
+      "sku",
+      "item_title",
+      "reason",
+      "source",
+      "stocked_before",
+      "stocked_after",
+      "reserved_before",
+      "reserved_after",
+      "actor_id",
+      "order_id",
+      "import_id",
+      "ref",
+      "note",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.inventory_movement"
+  },
+  "public.invite": {
+    "columns": [
+      "id",
+      "email",
+      "accepted",
+      "token",
+      "expires_at",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "user.Invite"
+  },
+  "public.invite_rbac_role": {
+    "columns": [
+      "invite_id",
+      "rbac_role_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.invite_rbac_role"
+  },
+  "public.lab_import": {
+    "columns": [
+      "id",
+      "file_name",
+      "file_type",
+      "status",
+      "created_by",
+      "applied_by",
+      "applied_at",
+      "rolled_back_by",
+      "rolled_back_at",
+      "counts",
+      "rows",
+      "changes",
+      "rollback_report",
+      "error",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.lab_import"
+  },
+  "public.layout_configuration": {
+    "columns": [
+      "id",
+      "zone",
+      "user_id",
+      "is_system_default",
+      "configuration",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "settings.LayoutConfiguration"
+  },
+  "public.link_module_migrations": {
+    "columns": [
+      "id",
+      "table_name",
+      "link_descriptor",
+      "created_at"
+    ],
+    "inventoryKey": "schema.link_module_migrations"
+  },
+  "public.listing_generation": {
+    "columns": [
+      "id",
+      "kind",
+      "status",
+      "created_by",
+      "product_id",
+      "batch_id",
+      "images",
+      "image_count",
+      "model",
+      "served_model",
+      "prompt_version",
+      "request_id",
+      "write_request_id",
+      "stop_reason",
+      "refusal_category",
+      "input_tokens",
+      "output_tokens",
+      "cache_creation_input_tokens",
+      "cache_read_input_tokens",
+      "usage",
+      "cost_usd",
+      "reserved_usd",
+      "price_table_date",
+      "output",
+      "write_output",
+      "compliance",
+      "error_code",
+      "error",
+      "applied_by",
+      "applied_at",
+      "applied_product_id",
+      "applied_action",
+      "applied_changes",
+      "warnings_reviewed_by",
+      "warnings_reviewed_at",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "idempotency_key"
+    ],
+    "inventoryKey": "custom.listing_generation"
+  },
+  "public.location_fulfillment_provider": {
+    "columns": [
+      "stock_location_id",
+      "fulfillment_provider_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.location_fulfillment_provider"
+  },
+  "public.location_fulfillment_set": {
+    "columns": [
+      "stock_location_id",
+      "fulfillment_set_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.location_fulfillment_set"
+  },
+  "public.loyalty_account": {
+    "columns": [
+      "id",
+      "customer_id",
+      "points_balance",
+      "store_credit_cents",
+      "tier",
+      "legacy_user_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "clawback_cents"
+    ],
+    "inventoryKey": "custom.loyalty_account"
+  },
+  "public.loyalty_earning": {
+    "columns": [
+      "id",
+      "account_id",
+      "customer_id",
+      "order_id",
+      "order_display_id",
+      "basis_cents",
+      "rate_percent",
+      "earned_cents",
+      "applied_cents",
+      "seq",
+      "status",
+      "paid_at",
+      "release_at",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "target_cents"
+    ],
+    "inventoryKey": "custom.loyalty_earning"
+  },
+  "public.loyalty_hold": {
+    "columns": [
+      "id",
+      "account_id",
+      "customer_id",
+      "cart_id",
+      "amount_cents",
+      "status",
+      "order_id",
+      "credit_line_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.loyalty_hold"
+  },
+  "public.loyalty_ledger_entry": {
+    "columns": [
+      "id",
+      "account_id",
+      "delta_points",
+      "delta_credit_cents",
+      "reason",
+      "legacy_ref",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "delta_clawback_cents",
+      "idempotency_key"
+    ],
+    "inventoryKey": "custom.loyalty_ledger_entry"
+  },
+  "public.loyalty_setting": {
+    "columns": [
+      "key",
+      "program_enabled",
+      "program_enabled_since",
+      "earn_tiers",
+      "earn_multiplier_percent",
+      "hold_days",
+      "min_redeem_order_cents",
+      "max_redeem_percent",
+      "min_cash_due_cents",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.loyalty_setting"
+  },
+  "public.mikro_orm_migrations": {
+    "columns": [
+      "id",
+      "name",
+      "executed_at"
+    ],
+    "inventoryKey": "schema.mikro_orm_migrations"
+  },
+  "public.notification": {
+    "columns": [
+      "id",
+      "to",
+      "channel",
+      "template",
+      "data",
+      "trigger_type",
+      "resource_id",
+      "resource_type",
+      "receiver_id",
+      "original_notification_id",
+      "idempotency_key",
+      "external_id",
+      "provider_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "status",
+      "from",
+      "provider_data"
+    ],
+    "inventoryKey": "notification.Notification"
+  },
+  "public.notification_provider": {
+    "columns": [
+      "id",
+      "handle",
+      "name",
+      "is_enabled",
+      "channels",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "notification.NotificationProvider"
+  },
+  "public.octocart_bridge_alias": {
+    "columns": [
+      "facts",
+      "id",
+      "kind",
+      "native_id",
+      "record_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_bridge_alias"
+  },
+  "public.octocart_bridge_receipt": {
+    "columns": [
+      "id",
+      "payload",
+      "payload_hash",
+      "receipt_key",
+      "record_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_bridge_receipt"
+  },
+  "public.octocart_bridge_record": {
+    "columns": [
+      "facts",
+      "id",
+      "namespace",
+      "natural_key",
+      "payload_hash",
+      "scope_key",
+      "state",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_bridge_record"
+  },
+  "public.octocart_guarded_kv": {
+    "columns": [
+      "scope_key",
+      "kind",
+      "key",
+      "value",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.octocart_guarded_kv"
+  },
+  "public.octocart_catalog_state": {
+    "columns": [
+      "id",
+      "scope_key",
+      "referrer",
+      "link_code",
+      "state",
+      "reason_code",
+      "source_product_id",
+      "source_variant_id",
+      "copy_product_id",
+      "copy_variant_id",
+      "source_price_minor",
+      "copy_price_minor",
+      "currency",
+      "held_from_minor",
+      "held_to_minor",
+      "last_seen_at",
+      "last_synced_at",
+      "last_changed_at",
+      "unkeyed_refused",
+      "invalid_dropped",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_catalog_state"
+  },
+  "public.octocart_mirror_applied": {
+    "columns": [
+      "id",
+      "scope_key",
+      "main_order_id",
+      "kind",
+      "ref",
+      "payload",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_mirror_applied"
+  },
+  "public.octocart_mirror_cancel_key": {
+    "columns": [
+      "id",
+      "scope_key",
+      "generation",
+      "origin",
+      "referrer",
+      "ciphertext",
+      "stored_by",
+      "stored_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "plugin.octocart_mirror_cancel_key"
+  },
+  "public.octocart_mirror_cancel_rate": {
+    "columns": [
+      "scope_key",
+      "bucket",
+      "window_start",
+      "used"
+    ],
+    "inventoryKey": "plugin.octocart_mirror_cancel_rate"
+  },
+  "public.octocart_mirror_checkpoint": {
+    "columns": [
+      "id",
+      "scope_key",
+      "key",
+      "order_mirror",
+      "generation",
+      "origin",
+      "referrer",
+      "watermark",
+      "scan_cursor",
+      "scan_floor",
+      "scan_candidate",
+      "last_success_at",
+      "head_failed_at",
+      "follow_failed_at",
+      "attention",
+      "request_window",
+      "request_count",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "read_paused_until",
+      "claim_capped",
+      "unidentified_since",
+      "scan_unidentified",
+      "scan_invalid",
+      "skipped_invalid",
+      "skipped_invalid_since"
+    ],
+    "inventoryKey": "plugin.octocart_mirror_checkpoint"
+  },
+  "public.octocart_order_mirror": {
+    "columns": [
+      "id",
+      "scope_key",
+      "generation",
+      "origin",
+      "referrer",
+      "main_order_id",
+      "main_number",
+      "transfer_id",
+      "order_id",
+      "expected_order_id",
+      "state",
+      "adopted",
+      "attempts",
+      "last_error",
+      "payment_status",
+      "fulfillment_status",
+      "cancelled_at",
+      "delivered_at",
+      "main_total_minor",
+      "currency",
+      "next_read_at",
+      "first_seen_at",
+      "follow_until",
+      "terminal_at",
+      "lease_until",
+      "copy_started_at",
+      "guest_started_at",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "wake_at",
+      "expiry_retry",
+      "capture_differs"
+    ],
+    "inventoryKey": "plugin.octocart_order_mirror"
+  },
+  "public.supply_admin_audit": {
+    "columns": [
+      "id",
+      "actor",
+      "self_store_id",
+      "action",
+      "mode",
+      "params",
+      "preview",
+      "outcome",
+      "plan_id",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.supply_admin_audit"
+  },
+  "public.supply_bucket": {
+    "columns": [
+      "id",
+      "item_id",
+      "location",
+      "kind",
+      "owner_store_id",
+      "on_hand",
+      "held",
+      "version"
+    ],
+    "inventoryKey": "plugin.supply_bucket"
+  },
+  "public.supply_decision": {
+    "columns": [
+      "store_id",
+      "hold_key",
+      "decision",
+      "actor",
+      "created_at",
+      "event_id"
+    ],
+    "inventoryKey": "plugin.supply_decision"
+  },
+  "public.supply_hold": {
+    "columns": [
+      "hold_key",
+      "store_id",
+      "client_ref",
+      "session_ref",
+      "state",
+      "resolve_after",
+      "converted_order_ref",
+      "release_reason",
+      "proof_session_id",
+      "proof_state",
+      "created_at",
+      "updated_at",
+      "converted_at",
+      "released_at",
+      "reversed_at"
+    ],
+    "inventoryKey": "plugin.supply_hold"
+  },
+  "public.supply_late_check": {
+    "columns": [
+      "store_id",
+      "hold_key",
+      "checked_at"
+    ],
+    "inventoryKey": "plugin.supply_late_check"
+  },
+  "public.supply_movement": {
+    "columns": [
+      "id",
+      "bucket_id",
+      "kind",
+      "quantity",
+      "idempotency_key",
+      "scope",
+      "leg",
+      "transfer_id",
+      "source_url",
+      "source_event_id",
+      "request_hash",
+      "resulting_version",
+      "created_at",
+      "hold_key"
+    ],
+    "inventoryKey": "plugin.supply_movement"
+  },
+  "public.supply_order_hold": {
+    "columns": [
+      "store_id",
+      "order_ref",
+      "reason",
+      "source",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.supply_order_hold"
+  },
+  "public.supply_reconcile_report": {
+    "columns": [
+      "id",
+      "run_key",
+      "apply",
+      "ok",
+      "findings",
+      "actions",
+      "counts",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.supply_reconcile_report"
+  },
+  "public.supply_refill_rule": {
+    "columns": [
+      "store_id",
+      "item_id",
+      "reorder_point",
+      "target",
+      "daily_cap",
+      "enabled"
+    ],
+    "inventoryKey": "plugin.supply_refill_rule"
+  },
+  "public.supply_review": {
+    "columns": [
+      "store_id",
+      "hold_key",
+      "kind",
+      "label",
+      "order_ref",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.supply_review"
+  },
+  "public.supply_review_pending": {
+    "columns": [
+      "store_id",
+      "hold_key",
+      "order_ref",
+      "created_at"
+    ],
+    "inventoryKey": "plugin.supply_review_pending"
+  },
+  "public.supply_store": {
+    "columns": [
+      "id",
+      "role",
+      "status",
+      "created_at",
+      "open_hold_cap"
+    ],
+    "inventoryKey": "plugin.supply_store"
+  },
+  "public.supply_store_label": {
+    "columns": [
+      "store_id",
+      "label",
+      "updated_at"
+    ],
+    "inventoryKey": "plugin.supply_store_label"
+  },
+  "public.order": {
+    "columns": [
+      "id",
+      "region_id",
+      "display_id",
+      "customer_id",
+      "version",
+      "sales_channel_id",
+      "status",
+      "is_draft_order",
+      "email",
+      "currency_code",
+      "shipping_address_id",
+      "billing_address_id",
+      "no_notification",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "canceled_at",
+      "custom_display_id",
+      "locale"
+    ],
+    "inventoryKey": "order.Order"
+  },
+  "public.order_address": {
+    "columns": [
+      "id",
+      "customer_id",
+      "company",
+      "first_name",
+      "last_name",
+      "address_1",
+      "address_2",
+      "city",
+      "country_code",
+      "province",
+      "postal_code",
+      "phone",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.OrderAddress"
+  },
+  "public.order_cart": {
+    "columns": [
+      "order_id",
+      "cart_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.order_cart"
+  },
+  "public.order_change": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "description",
+      "status",
+      "internal_note",
+      "created_by",
+      "requested_by",
+      "requested_at",
+      "confirmed_by",
+      "confirmed_at",
+      "declined_by",
+      "declined_reason",
+      "metadata",
+      "declined_at",
+      "canceled_by",
+      "canceled_at",
+      "created_at",
+      "updated_at",
+      "change_type",
+      "deleted_at",
+      "return_id",
+      "claim_id",
+      "exchange_id",
+      "carry_over_promotions",
+      "no_notification"
+    ],
+    "inventoryKey": "order.OrderChange"
+  },
+  "public.order_change_action": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "ordering",
+      "order_change_id",
+      "reference",
+      "reference_id",
+      "action",
+      "details",
+      "amount",
+      "raw_amount",
+      "internal_note",
+      "applied",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "return_id",
+      "claim_id",
+      "exchange_id"
+    ],
+    "inventoryKey": "order.OrderChangeAction"
+  },
+  "public.order_claim": {
+    "columns": [
+      "id",
+      "order_id",
+      "return_id",
+      "order_version",
+      "display_id",
+      "type",
+      "no_notification",
+      "refund_amount",
+      "raw_refund_amount",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "canceled_at",
+      "created_by"
+    ],
+    "inventoryKey": "order.OrderClaim"
+  },
+  "public.order_claim_item": {
+    "columns": [
+      "id",
+      "claim_id",
+      "item_id",
+      "is_additional_item",
+      "reason",
+      "quantity",
+      "raw_quantity",
+      "note",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.OrderClaimItem"
+  },
+  "public.order_claim_item_image": {
+    "columns": [
+      "id",
+      "claim_item_id",
+      "url",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.OrderClaimItemImage"
+  },
+  "public.order_credit_line": {
+    "columns": [
+      "id",
+      "order_id",
+      "reference",
+      "reference_id",
+      "amount",
+      "raw_amount",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "version"
+    ],
+    "inventoryKey": "order.OrderCreditLine"
+  },
+  "public.order_exchange": {
+    "columns": [
+      "id",
+      "order_id",
+      "return_id",
+      "order_version",
+      "display_id",
+      "no_notification",
+      "allow_backorder",
+      "difference_due",
+      "raw_difference_due",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "canceled_at",
+      "created_by"
+    ],
+    "inventoryKey": "order.OrderExchange"
+  },
+  "public.order_exchange_item": {
+    "columns": [
+      "id",
+      "exchange_id",
+      "item_id",
+      "quantity",
+      "raw_quantity",
+      "note",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.OrderExchangeItem"
+  },
+  "public.order_fulfillment": {
+    "columns": [
+      "order_id",
+      "fulfillment_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.order_fulfillment"
+  },
+  "public.order_item": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "item_id",
+      "quantity",
+      "raw_quantity",
+      "fulfilled_quantity",
+      "raw_fulfilled_quantity",
+      "shipped_quantity",
+      "raw_shipped_quantity",
+      "return_requested_quantity",
+      "raw_return_requested_quantity",
+      "return_received_quantity",
+      "raw_return_received_quantity",
+      "return_dismissed_quantity",
+      "raw_return_dismissed_quantity",
+      "written_off_quantity",
+      "raw_written_off_quantity",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "delivered_quantity",
+      "raw_delivered_quantity",
+      "unit_price",
+      "raw_unit_price",
+      "compare_at_unit_price",
+      "raw_compare_at_unit_price"
+    ],
+    "inventoryKey": "order.OrderItem"
+  },
+  "public.order_line_item": {
+    "columns": [
+      "id",
+      "totals_id",
+      "title",
+      "subtitle",
+      "thumbnail",
+      "variant_id",
+      "product_id",
+      "product_title",
+      "product_description",
+      "product_subtitle",
+      "product_type",
+      "product_collection",
+      "product_handle",
+      "variant_sku",
+      "variant_barcode",
+      "variant_title",
+      "variant_option_values",
+      "requires_shipping",
+      "is_discountable",
+      "is_tax_inclusive",
+      "compare_at_unit_price",
+      "raw_compare_at_unit_price",
+      "unit_price",
+      "raw_unit_price",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "is_custom_price",
+      "product_type_id",
+      "is_giftcard"
+    ],
+    "inventoryKey": "order.OrderLineItem"
+  },
+  "public.order_line_item_adjustment": {
+    "columns": [
+      "id",
+      "description",
+      "promotion_id",
+      "code",
+      "amount",
+      "raw_amount",
+      "provider_id",
+      "created_at",
+      "updated_at",
+      "item_id",
+      "deleted_at",
+      "is_tax_inclusive",
+      "version"
+    ],
+    "inventoryKey": "order.OrderLineItemAdjustment"
+  },
+  "public.order_line_item_tax_line": {
+    "columns": [
+      "id",
+      "description",
+      "tax_rate_id",
+      "code",
+      "rate",
+      "raw_rate",
+      "provider_id",
+      "created_at",
+      "updated_at",
+      "item_id",
+      "deleted_at",
+      "metadata",
+      "data"
+    ],
+    "inventoryKey": "order.OrderLineItemTaxLine"
+  },
+  "public.order_payment_collection": {
+    "columns": [
+      "order_id",
+      "payment_collection_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.order_payment_collection"
+  },
+  "public.order_promotion": {
+    "columns": [
+      "order_id",
+      "promotion_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.order_promotion"
+  },
+  "public.order_shipping": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "shipping_method_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "return_id",
+      "claim_id",
+      "exchange_id"
+    ],
+    "inventoryKey": "order.OrderShipping"
+  },
+  "public.order_shipping_method": {
+    "columns": [
+      "id",
+      "name",
+      "description",
+      "amount",
+      "raw_amount",
+      "is_tax_inclusive",
+      "shipping_option_id",
+      "data",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "is_custom_amount"
+    ],
+    "inventoryKey": "order.OrderShippingMethod"
+  },
+  "public.order_shipping_method_adjustment": {
+    "columns": [
+      "id",
+      "description",
+      "promotion_id",
+      "code",
+      "amount",
+      "raw_amount",
+      "provider_id",
+      "created_at",
+      "updated_at",
+      "shipping_method_id",
+      "deleted_at",
+      "version"
+    ],
+    "inventoryKey": "order.OrderShippingMethodAdjustment"
+  },
+  "public.order_shipping_method_tax_line": {
+    "columns": [
+      "id",
+      "description",
+      "tax_rate_id",
+      "code",
+      "rate",
+      "raw_rate",
+      "provider_id",
+      "created_at",
+      "updated_at",
+      "shipping_method_id",
+      "deleted_at",
+      "metadata",
+      "data"
+    ],
+    "inventoryKey": "order.OrderShippingMethodTaxLine"
+  },
+  "public.order_summary": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "totals",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.OrderSummary"
+  },
+  "public.order_transaction": {
+    "columns": [
+      "id",
+      "order_id",
+      "version",
+      "amount",
+      "raw_amount",
+      "currency_code",
+      "reference",
+      "reference_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "return_id",
+      "claim_id",
+      "exchange_id"
+    ],
+    "inventoryKey": "order.OrderTransaction"
+  },
+  "public.payment": {
+    "columns": [
+      "id",
+      "amount",
+      "raw_amount",
+      "currency_code",
+      "provider_id",
+      "data",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "captured_at",
+      "canceled_at",
+      "payment_collection_id",
+      "payment_session_id",
+      "metadata"
+    ],
+    "inventoryKey": "payment.Payment"
+  },
+  "public.payment_collection": {
+    "columns": [
+      "id",
+      "currency_code",
+      "amount",
+      "raw_amount",
+      "authorized_amount",
+      "raw_authorized_amount",
+      "captured_amount",
+      "raw_captured_amount",
+      "refunded_amount",
+      "raw_refunded_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "completed_at",
+      "status",
+      "metadata"
+    ],
+    "inventoryKey": "payment.PaymentCollection"
+  },
+  "public.payment_collection_payment_providers": {
+    "columns": [
+      "payment_collection_id",
+      "payment_provider_id"
+    ],
+    "inventoryKey": "schema.payment_collection_payment_providers"
+  },
+  "public.payment_provider": {
+    "columns": [
+      "id",
+      "is_enabled",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "payment.PaymentProvider"
+  },
+  "public.payment_session": {
+    "columns": [
+      "id",
+      "currency_code",
+      "amount",
+      "raw_amount",
+      "provider_id",
+      "data",
+      "context",
+      "status",
+      "authorized_at",
+      "payment_collection_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "payment.PaymentSession"
+  },
+  "public.price": {
+    "columns": [
+      "id",
+      "title",
+      "price_set_id",
+      "currency_code",
+      "raw_amount",
+      "rules_count",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "price_list_id",
+      "amount",
+      "min_quantity",
+      "max_quantity",
+      "raw_min_quantity",
+      "raw_max_quantity"
+    ],
+    "inventoryKey": "pricing.Price"
+  },
+  "public.price_list": {
+    "columns": [
+      "id",
+      "status",
+      "starts_at",
+      "ends_at",
+      "rules_count",
+      "title",
+      "description",
+      "type",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "metadata"
+    ],
+    "inventoryKey": "pricing.PriceList"
+  },
+  "public.price_list_rule": {
+    "columns": [
+      "id",
+      "price_list_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "value",
+      "attribute"
+    ],
+    "inventoryKey": "pricing.PriceListRule"
+  },
+  "public.price_preference": {
+    "columns": [
+      "id",
+      "attribute",
+      "value",
+      "is_tax_inclusive",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "pricing.PricePreference"
+  },
+  "public.price_rule": {
+    "columns": [
+      "id",
+      "value",
+      "priority",
+      "price_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "attribute",
+      "operator"
+    ],
+    "inventoryKey": "pricing.PriceRule"
+  },
+  "public.price_set": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "pricing.PriceSet"
+  },
+  "public.product": {
+    "columns": [
+      "id",
+      "title",
+      "handle",
+      "subtitle",
+      "description",
+      "is_giftcard",
+      "status",
+      "thumbnail",
+      "weight",
+      "length",
+      "height",
+      "width",
+      "origin_country",
+      "hs_code",
+      "mid_code",
+      "material",
+      "collection_id",
+      "type_id",
+      "discountable",
+      "external_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "metadata"
+    ],
+    "inventoryKey": "product.Product"
+  },
+  "public.product_category": {
+    "columns": [
+      "id",
+      "name",
+      "description",
+      "handle",
+      "mpath",
+      "is_active",
+      "is_internal",
+      "rank",
+      "parent_category_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "metadata",
+      "external_id"
+    ],
+    "inventoryKey": "product.ProductCategory"
+  },
+  "public.product_category_product": {
+    "columns": [
+      "product_id",
+      "product_category_id"
+    ],
+    "inventoryKey": "schema.product_category_product"
+  },
+  "public.product_collection": {
+    "columns": [
+      "id",
+      "title",
+      "handle",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "external_id"
+    ],
+    "inventoryKey": "product.ProductCollection"
+  },
+  "public.product_option": {
+    "columns": [
+      "id",
+      "title",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "is_exclusive"
+    ],
+    "inventoryKey": "product.ProductOption"
+  },
+  "public.product_option_value": {
+    "columns": [
+      "id",
+      "value",
+      "option_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "rank"
+    ],
+    "inventoryKey": "product.ProductOptionValue"
+  },
+  "public.product_product_option": {
+    "columns": [
+      "id",
+      "product_id",
+      "product_option_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "product.ProductProductOption"
+  },
+  "public.product_product_option_value": {
+    "columns": [
+      "id",
+      "product_product_option_id",
+      "product_option_value_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "product.ProductProductOptionValue"
+  },
+  "public.product_product_strain_strain_profile": {
+    "columns": [
+      "product_id",
+      "strain_profile_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.custom.product-strain-profile"
+  },
+  "public.product_sales_channel": {
+    "columns": [
+      "product_id",
+      "sales_channel_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.product_sales_channel"
+  },
+  "public.product_shipping_profile": {
+    "columns": [
+      "product_id",
+      "shipping_profile_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.product_shipping_profile"
+  },
+  "public.product_tag": {
+    "columns": [
+      "id",
+      "value",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "external_id"
+    ],
+    "inventoryKey": "product.ProductTag"
+  },
+  "public.product_tags": {
+    "columns": [
+      "product_id",
+      "product_tag_id"
+    ],
+    "inventoryKey": "schema.product_tags"
+  },
+  "public.product_type": {
+    "columns": [
+      "id",
+      "value",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "external_id"
+    ],
+    "inventoryKey": "product.ProductType"
+  },
+  "public.product_variant": {
+    "columns": [
+      "id",
+      "title",
+      "sku",
+      "barcode",
+      "ean",
+      "upc",
+      "allow_backorder",
+      "manage_inventory",
+      "hs_code",
+      "origin_country",
+      "mid_code",
+      "material",
+      "weight",
+      "length",
+      "height",
+      "width",
+      "metadata",
+      "variant_rank",
+      "product_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "thumbnail"
+    ],
+    "inventoryKey": "product.ProductVariant"
+  },
+  "public.product_variant_inventory_item": {
+    "columns": [
+      "variant_id",
+      "inventory_item_id",
+      "id",
+      "required_quantity",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.product_variant_inventory_item"
+  },
+  "public.product_variant_option": {
+    "columns": [
+      "variant_id",
+      "option_value_id"
+    ],
+    "inventoryKey": "schema.product_variant_option"
+  },
+  "public.product_variant_price_set": {
+    "columns": [
+      "variant_id",
+      "price_set_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.product_variant_price_set"
+  },
+  "public.product_variant_product_image": {
+    "columns": [
+      "id",
+      "variant_id",
+      "image_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "product.ProductVariantProductImage"
+  },
+  "public.promotion": {
+    "columns": [
+      "id",
+      "code",
+      "campaign_id",
+      "is_automatic",
+      "type",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "status",
+      "is_tax_inclusive",
+      "limit",
+      "used",
+      "metadata"
+    ],
+    "inventoryKey": "promotion.Promotion"
+  },
+  "public.promotion_application_method": {
+    "columns": [
+      "id",
+      "value",
+      "raw_value",
+      "max_quantity",
+      "apply_to_quantity",
+      "buy_rules_min_quantity",
+      "type",
+      "target_type",
+      "allocation",
+      "promotion_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "currency_code"
+    ],
+    "inventoryKey": "promotion.ApplicationMethod"
+  },
+  "public.promotion_campaign": {
+    "columns": [
+      "id",
+      "name",
+      "description",
+      "campaign_identifier",
+      "starts_at",
+      "ends_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "promotion.Campaign"
+  },
+  "public.promotion_campaign_budget": {
+    "columns": [
+      "id",
+      "type",
+      "campaign_id",
+      "limit",
+      "raw_limit",
+      "used",
+      "raw_used",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "currency_code",
+      "attribute"
+    ],
+    "inventoryKey": "promotion.CampaignBudget"
+  },
+  "public.promotion_campaign_budget_usage": {
+    "columns": [
+      "id",
+      "attribute_value",
+      "used",
+      "budget_id",
+      "raw_used",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "promotion.CampaignBudgetUsage"
+  },
+  "public.promotion_promotion_rule": {
+    "columns": [
+      "promotion_id",
+      "promotion_rule_id"
+    ],
+    "inventoryKey": "schema.promotion_promotion_rule"
+  },
+  "public.promotion_rule": {
+    "columns": [
+      "id",
+      "description",
+      "attribute",
+      "operator",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "promotion.PromotionRule"
+  },
+  "public.promotion_rule_value": {
+    "columns": [
+      "id",
+      "promotion_rule_id",
+      "value",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "promotion.PromotionRuleValue"
+  },
+  "public.property_label": {
+    "columns": [
+      "id",
+      "entity",
+      "property",
+      "label",
+      "description",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "settings.PropertyLabel"
+  },
+  "public.provider_identity": {
+    "columns": [
+      "id",
+      "entity_id",
+      "provider",
+      "auth_identity_id",
+      "user_metadata",
+      "provider_metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "auth.ProviderIdentity"
+  },
+  "public.publishable_api_key_sales_channel": {
+    "columns": [
+      "publishable_key_id",
+      "sales_channel_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.publishable_api_key_sales_channel"
+  },
+  "public.recommendation_snapshot": {
+    "columns": [
+      "id",
+      "built_at",
+      "payload",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.recommendation_snapshot"
+  },
+  "public.refund": {
+    "columns": [
+      "id",
+      "amount",
+      "raw_amount",
+      "payment_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "created_by",
+      "metadata",
+      "refund_reason_id",
+      "note"
+    ],
+    "inventoryKey": "payment.Refund"
+  },
+  "public.refund_reason": {
+    "columns": [
+      "id",
+      "label",
+      "description",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "code"
+    ],
+    "inventoryKey": "payment.RefundReason"
+  },
+  "public.region": {
+    "columns": [
+      "id",
+      "name",
+      "currency_code",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "automatic_taxes"
+    ],
+    "inventoryKey": "region.Region"
+  },
+  "public.region_country": {
+    "columns": [
+      "iso_2",
+      "iso_3",
+      "num_code",
+      "name",
+      "display_name",
+      "region_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "region.Country"
+  },
+  "public.region_payment_provider": {
+    "columns": [
+      "region_id",
+      "payment_provider_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.region_payment_provider"
+  },
+  "public.reservation_item": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "line_item_id",
+      "location_id",
+      "quantity",
+      "external_id",
+      "description",
+      "created_by",
+      "metadata",
+      "inventory_item_id",
+      "allow_backorder",
+      "raw_quantity"
+    ],
+    "inventoryKey": "inventory.ReservationItem"
+  },
+  "public.return": {
+    "columns": [
+      "id",
+      "order_id",
+      "claim_id",
+      "exchange_id",
+      "order_version",
+      "display_id",
+      "status",
+      "no_notification",
+      "refund_amount",
+      "raw_refund_amount",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "received_at",
+      "canceled_at",
+      "location_id",
+      "requested_at",
+      "created_by"
+    ],
+    "inventoryKey": "order.Return"
+  },
+  "public.return_fulfillment": {
+    "columns": [
+      "return_id",
+      "fulfillment_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.return_fulfillment"
+  },
+  "public.return_item": {
+    "columns": [
+      "id",
+      "return_id",
+      "reason_id",
+      "item_id",
+      "quantity",
+      "raw_quantity",
+      "received_quantity",
+      "raw_received_quantity",
+      "note",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "damaged_quantity",
+      "raw_damaged_quantity"
+    ],
+    "inventoryKey": "order.ReturnItem"
+  },
+  "public.return_reason": {
+    "columns": [
+      "id",
+      "value",
+      "label",
+      "description",
+      "metadata",
+      "parent_return_reason_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "order.ReturnReason"
+  },
+  "public.review": {
+    "columns": [
+      "id",
+      "product_id",
+      "product_title",
+      "product_handle",
+      "customer_id",
+      "order_id",
+      "rating",
+      "title",
+      "body",
+      "original_body",
+      "original_title",
+      "display_name",
+      "status",
+      "screening",
+      "staff_note",
+      "moderated_by",
+      "moderated_at",
+      "report_count",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.review"
+  },
+  "public.review_report": {
+    "columns": [
+      "id",
+      "review_id",
+      "reporter_key",
+      "reason",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.review_report"
+  },
+  "public.sales_channel": {
+    "columns": [
+      "id",
+      "name",
+      "description",
+      "is_disabled",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "sales-channel.SalesChannel"
+  },
+  "public.sales_channel_stock_location": {
+    "columns": [
+      "sales_channel_id",
+      "stock_location_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.sales_channel_stock_location"
+  },
+  "public.script_migrations": {
+    "columns": [
+      "id",
+      "script_name",
+      "created_at",
+      "finished_at"
+    ],
+    "inventoryKey": "schema.script_migrations"
+  },
+  "public.search_demand": {
+    "columns": [
+      "id",
+      "day",
+      "query",
+      "searches",
+      "zero_result",
+      "low_result",
+      "last_hit_count",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "source_hashes"
+    ],
+    "inventoryKey": "custom.search_demand"
+  },
+  "public.search_index": {
+    "columns": [
+      "id",
+      "name",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "active_version"
+    ],
+    "inventoryKey": "search.SearchIndex"
+  },
+  "public.search_index_sync": {
+    "columns": [
+      "id",
+      "job_id",
+      "status",
+      "filters",
+      "last_key",
+      "documents_synced",
+      "started_at",
+      "completed_at",
+      "error",
+      "search_index_version_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "resumable"
+    ],
+    "inventoryKey": "search.SearchIndexSync"
+  },
+  "public.search_index_version": {
+    "columns": [
+      "id",
+      "version",
+      "provider",
+      "physical_name",
+      "definition_hash",
+      "status",
+      "search_index_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "search.SearchIndexVersion"
+  },
+  "public.search_pg_product_v1": {
+    "columns": [
+      "id",
+      "document",
+      "indexed",
+      "search_vector",
+      "search_text",
+      "created_at",
+      "updated_at"
+    ],
+    "inventoryKey": "schema.search_pg_product_v1"
+  },
+  "public.search_postgres_index": {
+    "columns": [
+      "name",
+      "table_name",
+      "schema_hash",
+      "plan",
+      "document_count",
+      "created_at",
+      "updated_at"
+    ],
+    "inventoryKey": "schema.search_postgres_index"
+  },
+  "public.service_zone": {
+    "columns": [
+      "id",
+      "name",
+      "metadata",
+      "fulfillment_set_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.ServiceZone"
+  },
+  "public.shipping_option": {
+    "columns": [
+      "id",
+      "name",
+      "price_type",
+      "service_zone_id",
+      "shipping_profile_id",
+      "provider_id",
+      "data",
+      "metadata",
+      "shipping_option_type_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.ShippingOption"
+  },
+  "public.shipping_option_price_set": {
+    "columns": [
+      "shipping_option_id",
+      "price_set_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.shipping_option_price_set"
+  },
+  "public.shipping_option_rule": {
+    "columns": [
+      "id",
+      "attribute",
+      "operator",
+      "value",
+      "shipping_option_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.ShippingOptionRule"
+  },
+  "public.shipping_option_type": {
+    "columns": [
+      "id",
+      "label",
+      "description",
+      "code",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.ShippingOptionType"
+  },
+  "public.shipping_profile": {
+    "columns": [
+      "id",
+      "name",
+      "type",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "fulfillment.ShippingProfile"
+  },
+  "public.smart_search_budget": {
+    "columns": [
+      "month",
+      "micro_usd",
+      "calls",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.smart_search_budget"
+  },
+  "public.smart_search_doc": {
+    "columns": [
+      "feelings",
+      "effects_source",
+      "product_id",
+      "handle",
+      "title",
+      "title_norm",
+      "thumbnail",
+      "brand",
+      "brand_slugs",
+      "brand_names",
+      "brand_text",
+      "category_handles",
+      "category_names",
+      "subcategory",
+      "tier",
+      "strain_type",
+      "product_type",
+      "product_type_slug",
+      "size_keys",
+      "variants",
+      "sales_channel_ids",
+      "price_from",
+      "price_to",
+      "in_stock",
+      "in_stock_sales_channel_ids",
+      "thc",
+      "featured",
+      "on_sale",
+      "rating",
+      "popularity",
+      "product_created_at",
+      "meta_text",
+      "name_text",
+      "tsv",
+      "doc_hash",
+      "refreshed_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.smart_search_doc"
+  },
+  "public.staff_api_key_role": {
+    "columns": [
+      "id",
+      "api_key_id",
+      "role",
+      "assigned_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.staff_api_key_role"
+  },
+  "public.staff_audit_entry": {
+    "columns": [
+      "id",
+      "actor_id",
+      "actor_role",
+      "action",
+      "outcome",
+      "source",
+      "method",
+      "path",
+      "status_code",
+      "target_type",
+      "target_id",
+      "summary",
+      "changes",
+      "amount",
+      "ip_digest",
+      "raw_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.staff_audit_entry"
+  },
+  "public.staff_flag": {
+    "columns": [
+      "id",
+      "target_type",
+      "target_id",
+      "flag",
+      "set_by",
+      "reason",
+      "resolved_at",
+      "resolved_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.staff_flag"
+  },
+  "public.staff_note": {
+    "columns": [
+      "id",
+      "target_type",
+      "target_id",
+      "body",
+      "author_id",
+      "kind",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.staff_note"
+  },
+  "public.staff_owner_guard": {
+    "columns": [
+      "id",
+      "generation",
+      "required"
+    ],
+    "inventoryKey": "schema.staff_owner_guard"
+  },
+  "public.staff_role_alert": {
+    "columns": [
+      "id",
+      "actor_id",
+      "target_user_id",
+      "from_role",
+      "to_role",
+      "delivered_at",
+      "created_at"
+    ],
+    "inventoryKey": "schema.staff_role_alert"
+  },
+  "public.staff_pending_account": {
+    "columns": [
+      "user_id",
+      "invite_id",
+      "created_at",
+      "completed_at"
+    ],
+    "inventoryKey": "schema.staff_pending_account"
+  },
+  "public.staff_role_assignment": {
+    "columns": [
+      "id",
+      "user_id",
+      "role",
+      "assigned_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.staff_role_assignment"
+  },
+  "public.stock_import": {
+    "columns": [
+      "id",
+      "file_name",
+      "file_type",
+      "mode",
+      "location_id",
+      "status",
+      "content_sha256",
+      "preview",
+      "summary",
+      "applied",
+      "rollback",
+      "created_by",
+      "applied_by",
+      "applied_at",
+      "rolled_back_by",
+      "rolled_back_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.stock_import"
+  },
+  "public.stock_location": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "name",
+      "address_id",
+      "metadata"
+    ],
+    "inventoryKey": "stock-location.StockLocation"
+  },
+  "public.stock_location_address": {
+    "columns": [
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "address_1",
+      "address_2",
+      "company",
+      "city",
+      "country_code",
+      "phone",
+      "province",
+      "postal_code",
+      "metadata"
+    ],
+    "inventoryKey": "stock-location.StockLocationAddress"
+  },
+  "public.store": {
+    "columns": [
+      "id",
+      "name",
+      "default_sales_channel_id",
+      "default_region_id",
+      "default_location_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "store.Store"
+  },
+  "public.store_currency": {
+    "columns": [
+      "id",
+      "currency_code",
+      "is_default",
+      "store_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "store.StoreCurrency"
+  },
+  "public.store_locale": {
+    "columns": [
+      "id",
+      "locale_code",
+      "store_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "store.StoreLocale"
+  },
+  "public.strain_profile": {
+    "columns": [
+      "id",
+      "strain_type",
+      "lineage",
+      "tier",
+      "base",
+      "subcategory",
+      "thc_percentage",
+      "cbd_percentage",
+      "potency_level",
+      "potency_profile",
+      "consumption",
+      "effects",
+      "terpenes",
+      "flavor_notes",
+      "brands",
+      "brand_collaborators",
+      "rating",
+      "nose_rating",
+      "limited",
+      "featured",
+      "on_sale",
+      "eligible_for_rewards",
+      "eligible_for_deals",
+      "is_vip_exclusive",
+      "batch_id",
+      "legacy_id",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "potency_unit",
+      "thc_mg_per_unit",
+      "cbd_mg_per_unit",
+      "thc_mg_total",
+      "cbd_mg_total",
+      "total_cannabinoids_percentage",
+      "lab_name",
+      "lab_tested_at",
+      "lab_batch_id",
+      "coa_url",
+      "data_source",
+      "updated_by",
+      "lab_updated_at",
+      "lab_certified"
+    ],
+    "inventoryKey": "custom.strain_profile"
+  },
+  "public.studio_photo_state": {
+    "columns": [
+      "id",
+      "product_id",
+      "data",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.studio_photo_state"
+  },
+  "public.tax_provider": {
+    "columns": [
+      "id",
+      "is_enabled",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "tax.TaxProvider"
+  },
+  "public.tax_rate": {
+    "columns": [
+      "id",
+      "rate",
+      "code",
+      "name",
+      "is_default",
+      "is_combinable",
+      "tax_region_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "created_by",
+      "deleted_at"
+    ],
+    "inventoryKey": "tax.TaxRate"
+  },
+  "public.tax_rate_rule": {
+    "columns": [
+      "id",
+      "tax_rate_id",
+      "reference_id",
+      "reference",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "created_by",
+      "deleted_at"
+    ],
+    "inventoryKey": "tax.TaxRateRule"
+  },
+  "public.tax_region": {
+    "columns": [
+      "id",
+      "provider_id",
+      "country_code",
+      "province_code",
+      "parent_id",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "created_by",
+      "deleted_at"
+    ],
+    "inventoryKey": "tax.TaxRegion"
+  },
+  "public.testimonial": {
+    "columns": [
+      "id",
+      "quote",
+      "author_name",
+      "source_review_id",
+      "consent_confirmed",
+      "published",
+      "sort_order",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.testimonial"
+  },
+  "public.user": {
+    "columns": [
+      "id",
+      "first_name",
+      "last_name",
+      "email",
+      "avatar_url",
+      "metadata",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "user.User"
+  },
+  "public.user_preference": {
+    "columns": [
+      "id",
+      "user_id",
+      "key",
+      "value",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "settings.UserPreference"
+  },
+  "public.user_rbac_role": {
+    "columns": [
+      "user_id",
+      "rbac_role_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.user_rbac_role"
+  },
+  "public.view_configuration": {
+    "columns": [
+      "id",
+      "entity",
+      "name",
+      "user_id",
+      "is_system_default",
+      "configuration",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "settings.ViewConfiguration"
+  },
+  "public.ip_info": {
+    "columns": [
+      "id",
+      "ip_key",
+      "status",
+      "attempts",
+      "next_attempt_at",
+      "claimed_at",
+      "fetched_at",
+      "last_seen_at",
+      "city",
+      "region",
+      "country",
+      "postal",
+      "latitude",
+      "longitude",
+      "timezone",
+      "asn",
+      "as_name",
+      "as_domain",
+      "as_type",
+      "company_name",
+      "company_domain",
+      "company_type",
+      "carrier_name",
+      "carrier_mcc",
+      "carrier_mnc",
+      "is_vpn",
+      "is_proxy",
+      "is_tor",
+      "is_relay",
+      "is_hosting",
+      "privacy_service",
+      "is_anycast",
+      "is_mobile",
+      "groups",
+      "partial",
+      "error",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.ip_info"
+  },
+  "public.visitor": {
+    "columns": [
+      "id",
+      "first_seen_at",
+      "last_seen_at",
+      "session_count",
+      "first_utm_source",
+      "first_utm_medium",
+      "first_utm_campaign",
+      "first_utm_term",
+      "first_utm_content",
+      "first_referrer",
+      "first_landing_path",
+      "last_utm_source",
+      "last_utm_medium",
+      "last_utm_campaign",
+      "last_utm_term",
+      "last_utm_content",
+      "last_referrer",
+      "last_landing_path",
+      "device_type",
+      "browser",
+      "os",
+      "fingerprint_id",
+      "ip_hash",
+      "ua_hash",
+      "country",
+      "region",
+      "city",
+      "customer_id",
+      "linked_at",
+      "ip",
+      "ip_key",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.visitor"
+  },
+  "public.visitor_daily_stat": {
+    "columns": [
+      "id",
+      "day",
+      "visitors",
+      "sessions",
+      "new_visitors",
+      "returning_visitors",
+      "page_views",
+      "product_viewers",
+      "cart_adders",
+      "checkout_starters",
+      "purchasers",
+      "purchases",
+      "revenue",
+      "breakdown",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.visitor_daily_stat"
+  },
+  "public.visitor_event": {
+    "columns": [
+      "id",
+      "visitor_id",
+      "session_id",
+      "event_key",
+      "type",
+      "path",
+      "occurred_at",
+      "landing",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "referrer_host",
+      "product_id",
+      "variant_id",
+      "order_id",
+      "quantity",
+      "value",
+      "currency_code",
+      "detail",
+      "ip_hash",
+      "ua_hash",
+      "country",
+      "region",
+      "city",
+      "params",
+      "ip",
+      "ip_key",
+      "latitude",
+      "longitude",
+      "accuracy_m",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.visitor_event"
+  },
+  "public.workflow_execution": {
+    "columns": [
+      "id",
+      "workflow_id",
+      "transaction_id",
+      "execution",
+      "context",
+      "state",
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "retention_time",
+      "run_id"
+    ],
+    "inventoryKey": "workflow-engine-redis.WorkflowExecution"
+  },
+  "public.delivery_setting": {
+    "columns": [
+      "id",
+      "scope",
+      "data",
+      "updated_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.delivery_setting"
+  },
+  "public.delivery_hold": {
+    "columns": [
+      "id",
+      "cart_id",
+      "order_id",
+      "zip",
+      "start",
+      "end",
+      "day",
+      "expires_at",
+      "released_at",
+      "needs_attention",
+      "attention_reason",
+      "eta",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.delivery_hold"
+  },
+  "public.delivery_payment": {
+    "columns": [
+      "id",
+      "collection_id",
+      "cart_id",
+      "enabled",
+      "needs_attention",
+      "zip",
+      "start",
+      "end",
+      "day",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.delivery_payment"
+  },
+  "public.delivery_notice": {
+    "columns": [
+      "id",
+      "order_id",
+      "kind",
+      "eta",
+      "source_key",
+      "start",
+      "end",
+      "sent_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.delivery_notice"
+  },
+  "public.cost_average": {
+    "columns": [
+      "inventory_item_id",
+      "value_micro",
+      "units",
+      "last_receipt_id",
+      "last_supplier",
+      "raw_value_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_average"
+  },
+  "public.cost_material": {
+    "columns": [
+      "id",
+      "name",
+      "unit_micro",
+      "active",
+      "raw_unit_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_material"
+  },
+  "public.cost_production": {
+    "columns": [
+      "id",
+      "bulk_inventory_item_id",
+      "pool_inventory_item_id",
+      "quantity",
+      "bulk_half_grams",
+      "total_micro",
+      "parts",
+      "status",
+      "actor_id",
+      "undone_by",
+      "undone_at",
+      "raw_total_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_production"
+  },
+  "public.cost_receipt": {
+    "columns": [
+      "id",
+      "inventory_item_id",
+      "import_id",
+      "production_id",
+      "kind",
+      "costed",
+      "units",
+      "total_micro",
+      "before_value_micro",
+      "before_units",
+      "after_value_micro",
+      "after_units",
+      "supplier",
+      "cost_note",
+      "actor_id",
+      "reverses_id",
+      "raw_total_micro",
+      "raw_before_value_micro",
+      "raw_after_value_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_receipt"
+  },
+  "public.cost_sale_snapshot": {
+    "columns": [
+      "id",
+      "order_id",
+      "line_item_id",
+      "variant_id",
+      "product_id",
+      "quantity",
+      "cost_micro",
+      "parts",
+      "supplier",
+      "reason",
+      "raw_cost_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_sale_snapshot"
+  },
+  "public.cost_size_profile": {
+    "columns": [
+      "id",
+      "variant_id",
+      "mode",
+      "bulk_inventory_item_id",
+      "bulk_half_grams_per_unit",
+      "labour_micro",
+      "materials",
+      "raw_labour_micro",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cost_size_profile"
+  },
+  "public.delivery_cost_rule": {
+    "columns": [
+      "id",
+      "area",
+      "option_id",
+      "cost_cents",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.delivery_cost_rule"
+  },
+  "public.operating_cost": {
+    "columns": [
+      "id",
+      "kind",
+      "name",
+      "basis",
+      "amount",
+      "hours_per_week",
+      "start_date",
+      "end_date",
+      "note",
+      "raw_amount",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.operating_cost"
+  },
+  "public.order_delivery_cost": {
+    "columns": [
+      "id",
+      "order_id",
+      "override_cents",
+      "cost_cents",
+      "source",
+      "area",
+      "option_id",
+      "snapshot_at",
+      "actor_id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.order_delivery_cost"
+  },
+  "public.stock_alert": {
+    "columns": [
+      "id",
+      "email",
+      "customer_id",
+      "product_id",
+      "variant_id",
+      "status",
+      "requested_at",
+      "confirmed_at",
+      "expires_at",
+      "notified_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.stock_alert"
+  },
+  "public.ip_lookup_usage": {
+    "columns": [
+      "id",
+      "minute",
+      "lookups",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.ip_lookup_usage"
+  },
+  "public.ip_lookup_health": {
+    "columns": [
+      "id",
+      "token_fingerprint",
+      "plan",
+      "last_success_at",
+      "last_failure_at",
+      "last_failure_kind",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.ip_lookup_health"
+  },
+  "public.shipping_account": {
+    "columns": [
+      "id",
+      "title",
+      "carrier",
+      "nickname",
+      "reference",
+      "status",
+      "notes",
+      "created_by",
+      "updated_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.shipping_account"
+  },
+  "public.shipping_assignment": {
+    "columns": [
+      "id",
+      "order_id",
+      "order_display_id",
+      "account_id",
+      "order_customer_id",
+      "customer_id",
+      "email_digest",
+      "phone_digest",
+      "address_digest",
+      "match_key_id",
+      "match_basis",
+      "match_reasons",
+      "matched_order_id",
+      "is_override",
+      "reason",
+      "source",
+      "assigned_by",
+      "superseded_at",
+      "superseded_by",
+      "links_pending_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.shipping_assignment"
+  },
+  "public.shipping_reassignment": {
+    "columns": [
+      "id",
+      "person_keys",
+      "customer_ids",
+      "match_key_id",
+      "from_account_id",
+      "to_account_id",
+      "reason",
+      "created_by",
+      "links_pending_at",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.shipping_reassignment"
+  },
+  "public.customer_customer_shippingaccount_shipping_account": {
+    "columns": [
+      "customer_id",
+      "shipping_account_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.custom.shipping-account-customer"
+  },
+  "public.shippingaccount_shipping_account_order_order": {
+    "columns": [
+      "shipping_account_id",
+      "order_id",
+      "id",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "links.custom.shipping-account-order"
+  }
+}

@@ -1,0 +1,2025 @@
+{
+ "variant": "brandpage-auto",
+ "approval": "Not recorded here: brandpage/approvals.json approves a brand's art by its art_id (or the whole set by art_set); see brandpage/README.md.",
+ "art_set": "a895600dd95b",
+ "brands": [
+  {
+   "brand": "710-labs",
+   "variant": "brandpage-auto",
+   "art_id": "cde58802c214",
+   "kind": "logo",
+   "logo": "brand-logos/710-labs.webp",
+   "logo_phone": "backdrop",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.485,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-710-labs-desktop-6a1761cd50.avif",
+     "webp": "brandpage-710-labs-desktop-6a1761cd50.webp",
+     "avifBytes": 3682,
+     "webpBytes": 4962
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-710-labs-phone-c618a99e5a.avif",
+     "webp": "brandpage-710-labs-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "alien-labs",
+   "variant": "brandpage-auto",
+   "art_id": "b2f264120dfb",
+   "kind": "logo",
+   "logo": "brand-logos/alien-labs.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4864,
+      "top": 0.28,
+      "right": 0.7136,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.4222,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-alien-labs-desktop-d183303cb3.avif",
+     "webp": "brandpage-alien-labs-desktop-d183303cb3.webp",
+     "avifBytes": 5976,
+     "webpBytes": 9658
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-alien-labs-phone-792b6c0658.avif",
+     "webp": "brandpage-alien-labs-phone-792b6c0658.webp",
+     "avifBytes": 2763,
+     "webpBytes": 5750
+    }
+   }
+  },
+  {
+   "brand": "big-chief",
+   "variant": "brandpage-auto",
+   "art_id": "6e980f85cca5",
+   "kind": "logo",
+   "logo": "brand-logos/big-chief.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4336,
+      "top": 0.28,
+      "right": 0.7664,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5417,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-big-chief-desktop-a0574c3217.avif",
+     "webp": "brandpage-big-chief-desktop-a0574c3217.webp",
+     "avifBytes": 5010,
+     "webpBytes": 7406
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-big-chief-phone-199f70ca30.avif",
+     "webp": "brandpage-big-chief-phone-199f70ca30.webp",
+     "avifBytes": 1950,
+     "webpBytes": 3910
+    }
+   }
+  },
+  {
+   "brand": "blem",
+   "variant": "brandpage-auto",
+   "art_id": "f5303616230f",
+   "kind": "logo",
+   "logo": "brand-logos/blem.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3994,
+      "top": 0.28,
+      "right": 0.8006,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.5861,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-blem-desktop-c13f9a2427.avif",
+     "webp": "brandpage-blem-desktop-c13f9a2427.webp",
+     "avifBytes": 4848,
+     "webpBytes": 7456
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-blem-phone-e2eb1a007a.avif",
+     "webp": "brandpage-blem-phone-e2eb1a007a.webp",
+     "avifBytes": 1487,
+     "webpBytes": 3038
+    }
+   }
+  },
+  {
+   "brand": "blinkers",
+   "variant": "brandpage-auto",
+   "art_id": "bbe4064cdb7f",
+   "kind": "logo",
+   "logo": "brand-logos/blinkers.webp",
+   "logo_phone": "backdrop",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.4625,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-blinkers-desktop-9e72d18e95.avif",
+     "webp": "brandpage-blinkers-desktop-9e72d18e95.webp",
+     "avifBytes": 3880,
+     "webpBytes": 5220
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-blinkers-phone-c618a99e5a.avif",
+     "webp": "brandpage-blinkers-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "booney-acres",
+   "variant": "brandpage-auto",
+   "art_id": "f4eecc9dcf01",
+   "kind": "logo",
+   "logo": "brand-logos/booney-acres.webp",
+   "logo_phone": "backdrop",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.5525,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-booney-acres-desktop-47fb935b9f.avif",
+     "webp": "brandpage-booney-acres-desktop-47fb935b9f.webp",
+     "avifBytes": 4382,
+     "webpBytes": 5578
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-booney-acres-phone-c618a99e5a.avif",
+     "webp": "brandpage-booney-acres-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "bosky",
+   "variant": "brandpage-auto",
+   "art_id": "0aa348d2d6e2",
+   "kind": "logo",
+   "logo": "brand-logos/bosky.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.4475,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.675,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-bosky-desktop-93fac218cf.avif",
+     "webp": "brandpage-bosky-desktop-93fac218cf.webp",
+     "avifBytes": 6030,
+     "webpBytes": 8590
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-bosky-phone-4bb82e4201.avif",
+     "webp": "brandpage-bosky-phone-4bb82e4201.webp",
+     "avifBytes": 1940,
+     "webpBytes": 3330
+    }
+   }
+  },
+  {
+   "brand": "boutiq",
+   "variant": "brandpage-auto",
+   "art_id": "5dc7cdf28d9c",
+   "kind": "logo",
+   "logo": "brand-logos/boutiq.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.39,
+      "top": 0.28,
+      "right": 0.81,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5944,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-boutiq-desktop-62da3ad4c8.avif",
+     "webp": "brandpage-boutiq-desktop-62da3ad4c8.webp",
+     "avifBytes": 3364,
+     "webpBytes": 4526
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-boutiq-phone-366ff5c612.avif",
+     "webp": "brandpage-boutiq-phone-366ff5c612.webp",
+     "avifBytes": 1276,
+     "webpBytes": 2458
+    }
+   }
+  },
+  {
+   "brand": "buddah-bear",
+   "variant": "brandpage-auto",
+   "art_id": "a203f3f013bc",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#906b30",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-buddah-bear-desktop-e28dfe6cfc.avif",
+     "webp": "brandpage-buddah-bear-desktop-e28dfe6cfc.webp",
+     "avifBytes": 1814,
+     "webpBytes": 2620
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-buddah-bear-phone-cc81afa97a.avif",
+     "webp": "brandpage-buddah-bear-phone-cc81afa97a.webp",
+     "avifBytes": 711,
+     "webpBytes": 1430
+    }
+   }
+  },
+  {
+   "brand": "california-honey",
+   "variant": "brandpage-auto",
+   "art_id": "b2fe41d2c5bb",
+   "kind": "logo",
+   "logo": "brand-logos/california-honey.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5589,
+      "top": 0.28,
+      "right": 0.6411,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6857,
+      "top": 0.2806,
+      "right": 0.8243,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-california-honey-desktop-c4f4ea1a22.avif",
+     "webp": "brandpage-california-honey-desktop-c4f4ea1a22.webp",
+     "avifBytes": 3911,
+     "webpBytes": 5888
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-california-honey-phone-3546906e71.avif",
+     "webp": "brandpage-california-honey-phone-3546906e71.webp",
+     "avifBytes": 2168,
+     "webpBytes": 4344
+    }
+   }
+  },
+  {
+   "brand": "cam",
+   "variant": "brandpage-auto",
+   "art_id": "0383bfb08118",
+   "kind": "logo",
+   "logo": "brand-logos/cam.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3739,
+      "top": 0.28,
+      "right": 0.8261,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6165,
+      "top": 0.6111,
+      "right": 0.8935,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-cam-desktop-a5b97db17e.avif",
+     "webp": "brandpage-cam-desktop-a5b97db17e.webp",
+     "avifBytes": 7264,
+     "webpBytes": 10256
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-cam-phone-cc52fb459f.avif",
+     "webp": "brandpage-cam-phone-cc52fb459f.webp",
+     "avifBytes": 2064,
+     "webpBytes": 4118
+    }
+   }
+  },
+  {
+   "brand": "camino",
+   "variant": "brandpage-auto",
+   "art_id": "af12a37c310d",
+   "kind": "logo",
+   "logo": "brand-logos/camino.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.4275,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6165,
+      "top": 0.6694,
+      "right": 0.8935,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-camino-desktop-4d89fbca46.avif",
+     "webp": "brandpage-camino-desktop-4d89fbca46.webp",
+     "avifBytes": 4890,
+     "webpBytes": 6858
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-camino-phone-f3258df935.avif",
+     "webp": "brandpage-camino-phone-f3258df935.webp",
+     "avifBytes": 1521,
+     "webpBytes": 2672
+    }
+   }
+  },
+  {
+   "brand": "caviar-gold",
+   "variant": "brandpage-auto",
+   "art_id": "0b0a18af1595",
+   "kind": "logo",
+   "logo": "brand-logos/caviar-gold.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4547,
+      "top": 0.28,
+      "right": 0.7453,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.5056,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-caviar-gold-desktop-35d00c9034.avif",
+     "webp": "brandpage-caviar-gold-desktop-35d00c9034.webp",
+     "avifBytes": 5325,
+     "webpBytes": 7714
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-caviar-gold-phone-ac14f94196.avif",
+     "webp": "brandpage-caviar-gold-phone-ac14f94196.webp",
+     "avifBytes": 2239,
+     "webpBytes": 4124
+    }
+   }
+  },
+  {
+   "brand": "cbx",
+   "variant": "brandpage-auto",
+   "art_id": "ee6beb3ac6b1",
+   "kind": "logo",
+   "logo": "brand-logos/cbx.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4828,
+      "top": 0.28,
+      "right": 0.7172,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.4333,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-cbx-desktop-8926ebbd59.avif",
+     "webp": "brandpage-cbx-desktop-8926ebbd59.webp",
+     "avifBytes": 4676,
+     "webpBytes": 6676
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-cbx-phone-cad89d41ba.avif",
+     "webp": "brandpage-cbx-phone-cad89d41ba.webp",
+     "avifBytes": 2109,
+     "webpBytes": 4058
+    }
+   }
+  },
+  {
+   "brand": "coldfire",
+   "variant": "brandpage-auto",
+   "art_id": "297dc1484d96",
+   "kind": "logo",
+   "logo": "brand-logos/coldfire.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3953,
+      "top": 0.28,
+      "right": 0.8047,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5889,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-coldfire-desktop-6ff46691e8.avif",
+     "webp": "brandpage-coldfire-desktop-6ff46691e8.webp",
+     "avifBytes": 6105,
+     "webpBytes": 9188
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-coldfire-phone-5a9e5fe53a.avif",
+     "webp": "brandpage-coldfire-phone-5a9e5fe53a.webp",
+     "avifBytes": 1960,
+     "webpBytes": 4058
+    }
+   }
+  },
+  {
+   "brand": "connected",
+   "variant": "brandpage-auto",
+   "art_id": "1319eb362033",
+   "kind": "logo",
+   "logo": "brand-logos/connected.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4369,
+      "top": 0.28,
+      "right": 0.7631,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5361,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-connected-desktop-3e71cfa03e.avif",
+     "webp": "brandpage-connected-desktop-3e71cfa03e.webp",
+     "avifBytes": 5406,
+     "webpBytes": 9226
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-connected-phone-5fb1946f15.avif",
+     "webp": "brandpage-connected-phone-5fb1946f15.webp",
+     "avifBytes": 2140,
+     "webpBytes": 4668
+    }
+   }
+  },
+  {
+   "brand": "cookies",
+   "variant": "brandpage-auto",
+   "art_id": "a6d773d7c489",
+   "kind": "logo",
+   "logo": "brand-logos/cookies.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4378,
+      "top": 0.28,
+      "right": 0.7622,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.5361,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-cookies-desktop-3c79fd105e.avif",
+     "webp": "brandpage-cookies-desktop-3c79fd105e.webp",
+     "avifBytes": 5015,
+     "webpBytes": 7024
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-cookies-phone-96d1fbea24.avif",
+     "webp": "brandpage-cookies-phone-96d1fbea24.webp",
+     "avifBytes": 1931,
+     "webpBytes": 3694
+    }
+   }
+  },
+  {
+   "brand": "dank",
+   "variant": "brandpage-auto",
+   "art_id": "87fbd0ccb891",
+   "kind": "logo",
+   "logo": "brand-logos/dank.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4636,
+      "top": 0.28,
+      "right": 0.7364,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.4861,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-dank-desktop-1df28614b1.avif",
+     "webp": "brandpage-dank-desktop-1df28614b1.webp",
+     "avifBytes": 3030,
+     "webpBytes": 4530
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-dank-phone-3c05ee66e9.avif",
+     "webp": "brandpage-dank-phone-3c05ee66e9.webp",
+     "avifBytes": 1356,
+     "webpBytes": 2784
+    }
+   }
+  },
+  {
+   "brand": "deep-east",
+   "variant": "brandpage-auto",
+   "art_id": "9c2c1730a149",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d1499b",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-deep-east-desktop-a0d2d6997c.avif",
+     "webp": "brandpage-deep-east-desktop-a0d2d6997c.webp",
+     "avifBytes": 1755,
+     "webpBytes": 2720
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-deep-east-phone-5c9e037494.avif",
+     "webp": "brandpage-deep-east-phone-5c9e037494.webp",
+     "avifBytes": 711,
+     "webpBytes": 1424
+    }
+   }
+  },
+  {
+   "brand": "devour",
+   "variant": "approved-studio",
+   "kind": "approved-studio"
+  },
+  {
+   "brand": "doja",
+   "variant": "brandpage-auto",
+   "art_id": "064070b45f3f",
+   "kind": "logo",
+   "logo": "brand-logos/doja.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5208,
+      "top": 0.28,
+      "right": 0.6792,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6217,
+      "top": 0.2806,
+      "right": 0.8883,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-doja-desktop-5f2e41a0dc.avif",
+     "webp": "brandpage-doja-desktop-5f2e41a0dc.webp",
+     "avifBytes": 3915,
+     "webpBytes": 6536
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-doja-phone-824bda8701.avif",
+     "webp": "brandpage-doja-phone-824bda8701.webp",
+     "avifBytes": 2395,
+     "webpBytes": 5164
+    }
+   }
+  },
+  {
+   "brand": "dubz-garden",
+   "variant": "brandpage-auto",
+   "art_id": "df8dd1f4d94f",
+   "kind": "logo",
+   "logo": "brand-logos/dubz-garden.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5247,
+      "top": 0.28,
+      "right": 0.6753,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6279,
+      "top": 0.2806,
+      "right": 0.8821,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-dubz-garden-desktop-41e0986663.avif",
+     "webp": "brandpage-dubz-garden-desktop-41e0986663.webp",
+     "avifBytes": 7156,
+     "webpBytes": 11788
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-dubz-garden-phone-6721c33018.avif",
+     "webp": "brandpage-dubz-garden-phone-6721c33018.webp",
+     "avifBytes": 4393,
+     "webpBytes": 9664
+    }
+   }
+  },
+  {
+   "brand": "emerald-sky",
+   "variant": "brandpage-auto",
+   "art_id": "58078d1a8fd8",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-emerald-sky-desktop-d3568351e3.avif",
+     "webp": "brandpage-emerald-sky-desktop-d3568351e3.webp",
+     "avifBytes": 1566,
+     "webpBytes": 2436
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-emerald-sky-phone-c618a99e5a.avif",
+     "webp": "brandpage-emerald-sky-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "fiya-farmer",
+   "variant": "brandpage-auto",
+   "art_id": "48462cf78005",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-fiya-farmer-desktop-d3568351e3.avif",
+     "webp": "brandpage-fiya-farmer-desktop-d3568351e3.webp",
+     "avifBytes": 1566,
+     "webpBytes": 2436
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-fiya-farmer-phone-c618a99e5a.avif",
+     "webp": "brandpage-fiya-farmer-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "flavorade",
+   "variant": "brandpage-auto",
+   "art_id": "b5bca28d7f08",
+   "kind": "logo",
+   "logo": "brand-logos/flavorade.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4272,
+      "top": 0.28,
+      "right": 0.7728,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.55,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-flavorade-desktop-27cb7eff3b.avif",
+     "webp": "brandpage-flavorade-desktop-27cb7eff3b.webp",
+     "avifBytes": 5046,
+     "webpBytes": 8450
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-flavorade-phone-db93b7c03d.avif",
+     "webp": "brandpage-flavorade-phone-db93b7c03d.webp",
+     "avifBytes": 2060,
+     "webpBytes": 4186
+    }
+   }
+  },
+  {
+   "brand": "froot",
+   "variant": "brandpage-auto",
+   "art_id": "d5138a0b0d9b",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-froot-desktop-d3568351e3.avif",
+     "webp": "brandpage-froot-desktop-d3568351e3.webp",
+     "avifBytes": 1566,
+     "webpBytes": 2436
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-froot-phone-c618a99e5a.avif",
+     "webp": "brandpage-froot-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "highatus",
+   "variant": "brandpage-auto",
+   "art_id": "fc2369fc3426",
+   "kind": "logo",
+   "logo": "brand-logos/highatus.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4033,
+      "top": 0.28,
+      "right": 0.7967,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5806,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-highatus-desktop-06ca3c1ff6.avif",
+     "webp": "brandpage-highatus-desktop-06ca3c1ff6.webp",
+     "avifBytes": 4897,
+     "webpBytes": 6354
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-highatus-phone-e0e60638bf.avif",
+     "webp": "brandpage-highatus-phone-e0e60638bf.webp",
+     "avifBytes": 1709,
+     "webpBytes": 3408
+    }
+   }
+  },
+  {
+   "brand": "jeeter",
+   "variant": "approved-studio",
+   "kind": "approved-studio"
+  },
+  {
+   "brand": "kanha",
+   "variant": "brandpage-auto",
+   "art_id": "692eb1040a47",
+   "kind": "logo",
+   "logo": "brand-logos/kanha.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.375,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.65,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-kanha-desktop-4c3fa7516e.avif",
+     "webp": "brandpage-kanha-desktop-4c3fa7516e.webp",
+     "avifBytes": 5798,
+     "webpBytes": 8134
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-kanha-phone-432d015582.avif",
+     "webp": "brandpage-kanha-phone-432d015582.webp",
+     "avifBytes": 1838,
+     "webpBytes": 3264
+    }
+   }
+  },
+  {
+   "brand": "kiva",
+   "variant": "brandpage-auto",
+   "art_id": "c46d8aad0384",
+   "kind": "logo",
+   "logo": "brand-logos/kiva.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.29,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.6194,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-kiva-desktop-6e1966ba6b.avif",
+     "webp": "brandpage-kiva-desktop-6e1966ba6b.webp",
+     "avifBytes": 4713,
+     "webpBytes": 5558
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-kiva-phone-ba9035a537.avif",
+     "webp": "brandpage-kiva-phone-ba9035a537.webp",
+     "avifBytes": 1425,
+     "webpBytes": 2656
+    }
+   }
+  },
+  {
+   "brand": "lumpys",
+   "variant": "brandpage-auto",
+   "art_id": "8731a65a97e0",
+   "kind": "logo",
+   "logo": "brand-logos/lumpys.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4508,
+      "top": 0.28,
+      "right": 0.7492,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.5111,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-lumpys-desktop-a2c5a9b323.avif",
+     "webp": "brandpage-lumpys-desktop-a2c5a9b323.webp",
+     "avifBytes": 7433,
+     "webpBytes": 12580
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-lumpys-phone-58ab629e51.avif",
+     "webp": "brandpage-lumpys-phone-58ab629e51.webp",
+     "avifBytes": 3073,
+     "webpBytes": 6222
+    }
+   }
+  },
+  {
+   "brand": "motley-terpz",
+   "variant": "brandpage-auto",
+   "art_id": "46eee4a8cf0a",
+   "kind": "logo",
+   "logo": "brand-logos/motley-terpz.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4517,
+      "top": 0.28,
+      "right": 0.7483,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.5111,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-motley-terpz-desktop-ecbf8b7e53.avif",
+     "webp": "brandpage-motley-terpz-desktop-ecbf8b7e53.webp",
+     "avifBytes": 8532,
+     "webpBytes": 12656
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-motley-terpz-phone-6b2ea81c67.avif",
+     "webp": "brandpage-motley-terpz-phone-6b2ea81c67.webp",
+     "avifBytes": 3152,
+     "webpBytes": 6170
+    }
+   }
+  },
+  {
+   "brand": "nameless",
+   "variant": "brandpage-auto",
+   "art_id": "2f65b243a4b8",
+   "kind": "logo",
+   "logo": "brand-logos/nameless.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3706,
+      "top": 0.28,
+      "right": 0.8294,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6165,
+      "top": 0.6139,
+      "right": 0.8935,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-nameless-desktop-b51daff6b6.avif",
+     "webp": "brandpage-nameless-desktop-b51daff6b6.webp",
+     "avifBytes": 6175,
+     "webpBytes": 9558
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-nameless-phone-b858fab997.avif",
+     "webp": "brandpage-nameless-phone-b858fab997.webp",
+     "avifBytes": 1995,
+     "webpBytes": 4012
+    }
+   }
+  },
+  {
+   "brand": "originals",
+   "variant": "brandpage-auto",
+   "art_id": "15a4ea71e578",
+   "kind": "packs",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4551,
+      "top": 0.228,
+      "right": 0.5883,
+      "bottom": 0.9
+     },
+     {
+      "left": 0.6233,
+      "top": 0.228,
+      "right": 0.7449,
+      "bottom": 0.9
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6,
+      "top": 0.4888,
+      "right": 0.7375,
+      "bottom": 0.9
+     },
+     {
+      "left": 0.7725,
+      "top": 0.4496,
+      "right": 0.91,
+      "bottom": 0.9
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-originals-desktop-889ea5f86f.avif",
+     "webp": "brandpage-originals-desktop-889ea5f86f.webp",
+     "avifBytes": 8382,
+     "webpBytes": 12860
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-originals-phone-5b26b74c57.avif",
+     "webp": "brandpage-originals-phone-5b26b74c57.webp",
+     "avifBytes": 2790,
+     "webpBytes": 6512
+    }
+   }
+  },
+  {
+   "brand": "pacific-stone",
+   "variant": "brandpage-auto",
+   "art_id": "012f0d1b6bdc",
+   "kind": "packs",
+   "logo": null,
+   "accent": "#d19e12",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3241,
+      "top": 0.228,
+      "right": 0.4501,
+      "bottom": 0.9
+     },
+     {
+      "left": 0.4851,
+      "top": 0.228,
+      "right": 0.6183,
+      "bottom": 0.9
+     },
+     {
+      "left": 0.6533,
+      "top": 0.228,
+      "right": 0.8759,
+      "bottom": 0.9
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6,
+      "top": 0.4656,
+      "right": 0.7375,
+      "bottom": 0.9
+     },
+     {
+      "left": 0.7725,
+      "top": 0.4887,
+      "right": 0.91,
+      "bottom": 0.9
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-pacific-stone-desktop-e11f7eba04.avif",
+     "webp": "brandpage-pacific-stone-desktop-e11f7eba04.webp",
+     "avifBytes": 20831,
+     "webpBytes": 34060
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-pacific-stone-phone-46a2ff8fa3.avif",
+     "webp": "brandpage-pacific-stone-phone-46a2ff8fa3.webp",
+     "avifBytes": 3835,
+     "webpBytes": 8804
+    }
+   }
+  },
+  {
+   "brand": "pearl-pharma",
+   "variant": "brandpage-auto",
+   "art_id": "7f994470df18",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-pearl-pharma-desktop-d3568351e3.avif",
+     "webp": "brandpage-pearl-pharma-desktop-d3568351e3.webp",
+     "avifBytes": 1566,
+     "webpBytes": 2436
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-pearl-pharma-phone-c618a99e5a.avif",
+     "webp": "brandpage-pearl-pharma-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "plugplay",
+   "variant": "brandpage-auto",
+   "art_id": "963855eb74ae",
+   "kind": "logo",
+   "logo": "brand-logos/plugplay.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5217,
+      "top": 0.28,
+      "right": 0.6783,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6227,
+      "top": 0.2806,
+      "right": 0.8873,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-plugplay-desktop-0a8d4f9a9b.avif",
+     "webp": "brandpage-plugplay-desktop-0a8d4f9a9b.webp",
+     "avifBytes": 3191,
+     "webpBytes": 4554
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-plugplay-phone-3848356629.avif",
+     "webp": "brandpage-plugplay-phone-3848356629.webp",
+     "avifBytes": 1740,
+     "webpBytes": 3324
+    }
+   }
+  },
+  {
+   "brand": "preferred-gardens",
+   "variant": "brandpage-auto",
+   "art_id": "128719d93235",
+   "kind": "logo",
+   "logo": "brand-logos/preferred-gardens.webp",
+   "logo_phone": "backdrop",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.485,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-preferred-gardens-desktop-c18b51a351.avif",
+     "webp": "brandpage-preferred-gardens-desktop-c18b51a351.webp",
+     "avifBytes": 3479,
+     "webpBytes": 5276
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-preferred-gardens-phone-c618a99e5a.avif",
+     "webp": "brandpage-preferred-gardens-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "raw-garden",
+   "variant": "brandpage-auto",
+   "art_id": "c53e597acce2",
+   "kind": "logo",
+   "logo": "brand-logos/raw-garden.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4892,
+      "top": 0.28,
+      "right": 0.7108,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.4111,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-raw-garden-desktop-4069bc8a63.avif",
+     "webp": "brandpage-raw-garden-desktop-4069bc8a63.webp",
+     "avifBytes": 4865,
+     "webpBytes": 8008
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-raw-garden-phone-5e44ca553c.avif",
+     "webp": "brandpage-raw-garden-phone-5e44ca553c.webp",
+     "avifBytes": 2687,
+     "webpBytes": 5378
+    }
+   }
+  },
+  {
+   "brand": "sherbinskis",
+   "variant": "brandpage-auto",
+   "art_id": "f12b5e23bf48",
+   "kind": "logo",
+   "logo": "brand-logos/sherbinskis.webp",
+   "logo_phone": "backdrop",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.62,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-sherbinskis-desktop-2d60b8c9cf.avif",
+     "webp": "brandpage-sherbinskis-desktop-2d60b8c9cf.webp",
+     "avifBytes": 3843,
+     "webpBytes": 5692
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-sherbinskis-phone-c618a99e5a.avif",
+     "webp": "brandpage-sherbinskis-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "sluggers",
+   "variant": "brandpage-auto",
+   "art_id": "81c0f30afa86",
+   "kind": "logo",
+   "logo": "brand-logos/sluggers.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3967,
+      "top": 0.28,
+      "right": 0.8033,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6159,
+      "top": 0.5889,
+      "right": 0.8941,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-sluggers-desktop-c13f0e980f.avif",
+     "webp": "brandpage-sluggers-desktop-c13f0e980f.webp",
+     "avifBytes": 5981,
+     "webpBytes": 8606
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-sluggers-phone-d42be9f5df.avif",
+     "webp": "brandpage-sluggers-phone-d42be9f5df.webp",
+     "avifBytes": 1922,
+     "webpBytes": 3842
+    }
+   }
+  },
+  {
+   "brand": "space-club",
+   "variant": "brandpage-auto",
+   "art_id": "8ad37e0a8c54",
+   "kind": "backdrop",
+   "logo": null,
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [],
+    "phone": []
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-space-club-desktop-d3568351e3.avif",
+     "webp": "brandpage-space-club-desktop-d3568351e3.webp",
+     "avifBytes": 1566,
+     "webpBytes": 2436
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-space-club-phone-c618a99e5a.avif",
+     "webp": "brandpage-space-club-phone-c618a99e5a.webp",
+     "avifBytes": 633,
+     "webpBytes": 1230
+    }
+   }
+  },
+  {
+   "brand": "stiiizy",
+   "variant": "approved-studio",
+   "kind": "approved-studio"
+  },
+  {
+   "brand": "superdope",
+   "variant": "brandpage-auto",
+   "art_id": "98b9a32df6de",
+   "kind": "logo",
+   "logo": "brand-logos/superdope.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5144,
+      "top": 0.28,
+      "right": 0.6856,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.2972,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-superdope-desktop-4c46d27e2c.avif",
+     "webp": "brandpage-superdope-desktop-4c46d27e2c.webp",
+     "avifBytes": 3554,
+     "webpBytes": 5150
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-superdope-phone-0c948edd6f.avif",
+     "webp": "brandpage-superdope-phone-0c948edd6f.webp",
+     "avifBytes": 2002,
+     "webpBytes": 3770
+    }
+   }
+  },
+  {
+   "brand": "teds-budz",
+   "variant": "brandpage-auto",
+   "art_id": "1c95ce34b0c0",
+   "kind": "logo",
+   "logo": "brand-logos/teds-budz.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5417,
+      "top": 0.28,
+      "right": 0.6583,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6566,
+      "top": 0.2806,
+      "right": 0.8534,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-teds-budz-desktop-e4faf9358d.avif",
+     "webp": "brandpage-teds-budz-desktop-e4faf9358d.webp",
+     "avifBytes": 5734,
+     "webpBytes": 9316
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-teds-budz-phone-67991137ca.avif",
+     "webp": "brandpage-teds-budz-phone-67991137ca.webp",
+     "avifBytes": 3324,
+     "webpBytes": 7368
+    }
+   }
+  },
+  {
+   "brand": "turn",
+   "variant": "brandpage-auto",
+   "art_id": "58be3f56b252",
+   "kind": "logo",
+   "logo": "brand-logos/turn.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.4678,
+      "top": 0.28,
+      "right": 0.7322,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.475,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-turn-desktop-1d0a7c9060.avif",
+     "webp": "brandpage-turn-desktop-1d0a7c9060.webp",
+     "avifBytes": 3027,
+     "webpBytes": 4090
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-turn-phone-51eb635b6a.avif",
+     "webp": "brandpage-turn-phone-51eb635b6a.webp",
+     "avifBytes": 1326,
+     "webpBytes": 2358
+    }
+   }
+  },
+  {
+   "brand": "uncle-arnies",
+   "variant": "brandpage-auto",
+   "art_id": "584824a9deff",
+   "kind": "logo",
+   "logo": "brand-logos/uncle-arnies.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.515,
+      "top": 0.28,
+      "right": 0.685,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.2944,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-uncle-arnies-desktop-76f12f3c40.avif",
+     "webp": "brandpage-uncle-arnies-desktop-76f12f3c40.webp",
+     "avifBytes": 5644,
+     "webpBytes": 8888
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-uncle-arnies-phone-bb57553b2f.avif",
+     "webp": "brandpage-uncle-arnies-phone-bb57553b2f.webp",
+     "avifBytes": 3253,
+     "webpBytes": 6994
+    }
+   }
+  },
+  {
+   "brand": "west-coast-cure",
+   "variant": "brandpage-auto",
+   "art_id": "5bb138a682fa",
+   "kind": "logo",
+   "logo": "brand-logos/west-coast-cure.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5242,
+      "top": 0.28,
+      "right": 0.6758,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6274,
+      "top": 0.2806,
+      "right": 0.8826,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-west-coast-cure-desktop-f0f8ae6529.avif",
+     "webp": "brandpage-west-coast-cure-desktop-f0f8ae6529.webp",
+     "avifBytes": 3724,
+     "webpBytes": 6140
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-west-coast-cure-phone-66dd6a14e0.avif",
+     "webp": "brandpage-west-coast-cure-phone-66dd6a14e0.webp",
+     "avifBytes": 2178,
+     "webpBytes": 4748
+    }
+   }
+  },
+  {
+   "brand": "wizard-trees",
+   "variant": "brandpage-auto",
+   "art_id": "622d0445bbd3",
+   "kind": "logo",
+   "logo": "brand-logos/wizard-trees.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.5314,
+      "top": 0.28,
+      "right": 0.6686,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6394,
+      "top": 0.2806,
+      "right": 0.8706,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-wizard-trees-desktop-f1ac14057a.avif",
+     "webp": "brandpage-wizard-trees-desktop-f1ac14057a.webp",
+     "avifBytes": 5073,
+     "webpBytes": 8204
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-wizard-trees-phone-a5da064aab.avif",
+     "webp": "brandpage-wizard-trees-phone-a5da064aab.webp",
+     "avifBytes": 3002,
+     "webpBytes": 6500
+    }
+   }
+  },
+  {
+   "brand": "wyld",
+   "variant": "brandpage-auto",
+   "art_id": "3ac18edb7495",
+   "kind": "logo",
+   "logo": "brand-logos/wyld.webp",
+   "logo_phone": "fit",
+   "accent": "#d8d4cc",
+   "content": {
+    "desktop": [
+     {
+      "left": 0.3661,
+      "top": 0.345,
+      "right": 0.8339,
+      "bottom": 0.8
+     }
+    ],
+    "phone": [
+     {
+      "left": 0.6154,
+      "top": 0.6389,
+      "right": 0.8946,
+      "bottom": 0.8
+     }
+    ]
+   },
+   "images": {
+    "desktop": {
+     "width": 1800,
+     "height": 400,
+     "avif": "brandpage-wyld-desktop-96b638036f.avif",
+     "webp": "brandpage-wyld-desktop-96b638036f.webp",
+     "avifBytes": 4331,
+     "webpBytes": 5920
+    },
+    "phone": {
+     "width": 960,
+     "height": 360,
+     "avif": "brandpage-wyld-phone-1a9efd98f9.avif",
+     "webp": "brandpage-wyld-phone-1a9efd98f9.webp",
+     "avifBytes": 1352,
+     "webpBytes": 2588
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,438 @@
+{
+ "schema": 1,
+ "name": "jeeter-studio",
+ "minimumSsim": 0.97,
+ "approval": "pending-owner-and-counsel",
+ "images": {
+  "desktop": {
+   "width": 1440,
+   "height": 810,
+   "avif": "assets/studio/jeeter-studio-desktop.avif",
+   "avifBytes": 72545,
+   "webp": "assets/studio/jeeter-studio-desktop.webp",
+   "webpBytes": 78158
+  },
+  "landscape": {
+   "width": 828,
+   "height": 621,
+   "avif": "assets/studio/jeeter-studio-landscape.avif",
+   "avifBytes": 36798,
+   "webp": "assets/studio/jeeter-studio-landscape.webp",
+   "webpBytes": 38898
+  },
+  "mobile": {
+   "width": 828,
+   "height": 1240,
+   "textFrom": 0.535,
+   "avif": "assets/studio/jeeter-studio-mobile.avif",
+   "avifBytes": 65137,
+   "webp": "assets/studio/jeeter-studio-mobile.webp",
+   "webpBytes": 66272
+  },
+  "mobileMid": {
+   "width": 828,
+   "height": 1327,
+   "textFrom": 0.56,
+   "avif": "assets/studio/jeeter-studio-mobile-mid.avif",
+   "avifBytes": 58707,
+   "webp": "assets/studio/jeeter-studio-mobile-mid.webp",
+   "webpBytes": 69248
+  },
+  "mobileUpper": {
+   "width": 828,
+   "height": 1423,
+   "textFrom": 0.585,
+   "avif": "assets/studio/jeeter-studio-mobile-upper.avif",
+   "avifBytes": 69513,
+   "webp": "assets/studio/jeeter-studio-mobile-upper.webp",
+   "webpBytes": 64626
+  },
+  "mobileTall": {
+   "width": 828,
+   "height": 1530,
+   "textFrom": 0.61,
+   "avif": "assets/studio/jeeter-studio-mobile-tall.avif",
+   "avifBytes": 69893,
+   "webp": "assets/studio/jeeter-studio-mobile-tall.webp",
+   "webpBytes": 65052
+  }
+ },
+ "files": [
+  {
+   "file": "jeeter-studio-desktop.avif",
+   "viewport": "desktop",
+   "format": "avif",
+   "width": 1440,
+   "height": 810,
+   "bytes": 72545,
+   "sha256": "303407376a7dad0ba816faca5c08fe77abd80debf9a5950791fa357bf583b2f8",
+   "window": {
+    "left": 0,
+    "top": 0,
+    "width": 1672,
+    "height": 941
+   },
+   "uncompressedSha256": "3adeacbdf3787cdee3de630d5d0a5357fe09faec898aecf8d9718ca7c79c6697",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 605,
+      "top": 110,
+      "width": 226,
+      "height": 422
+     },
+     "ssim": 0.9838515575263456
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-desktop.webp",
+   "viewport": "desktop",
+   "format": "webp",
+   "width": 1440,
+   "height": 810,
+   "bytes": 78158,
+   "sha256": "b999945d267f724de11ee4d7bd70fe2c45af14caf69d7ed562fa7ee334324ab0",
+   "window": {
+    "left": 0,
+    "top": 0,
+    "width": 1672,
+    "height": 941
+   },
+   "uncompressedSha256": "3adeacbdf3787cdee3de630d5d0a5357fe09faec898aecf8d9718ca7c79c6697",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 605,
+      "top": 110,
+      "width": 226,
+      "height": 422
+     },
+     "ssim": 0.9794993869358348
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-landscape.avif",
+   "viewport": "landscape",
+   "format": "avif",
+   "width": 828,
+   "height": 621,
+   "bytes": 36798,
+   "sha256": "7aaff826c6e822dae8aa4177048f7c95f5df0dc91cd769f4ca952f59d135c9c0",
+   "window": {
+    "left": 209,
+    "top": 0,
+    "width": 1255,
+    "height": 941
+   },
+   "uncompressedSha256": "37a9ca025dac4658a907c9d5906cce7e6642a26eaf75300694d1f8a77a32c1c9",
+   "quality": 72,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 325,
+      "top": 84,
+      "width": 174,
+      "height": 324
+     },
+     "ssim": 0.9866296837878028
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-landscape.webp",
+   "viewport": "landscape",
+   "format": "webp",
+   "width": 828,
+   "height": 621,
+   "bytes": 38898,
+   "sha256": "f939ccf7cc3ae817d0e8cc8b372efc9d1740b646763ff3eda5d614d60d1b4c57",
+   "window": {
+    "left": 209,
+    "top": 0,
+    "width": 1255,
+    "height": 941
+   },
+   "uncompressedSha256": "37a9ca025dac4658a907c9d5906cce7e6642a26eaf75300694d1f8a77a32c1c9",
+   "quality": 84,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 325,
+      "top": 84,
+      "width": 174,
+      "height": 324
+     },
+     "ssim": 0.9823512736426873
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile.avif",
+   "viewport": "mobile",
+   "format": "avif",
+   "width": 828,
+   "height": 1240,
+   "bytes": 65137,
+   "sha256": "e6ad42462b51425ad62652f5e2ffe90fc9632941b749e3b80696f6b8c7bc10fc",
+   "window": {
+    "left": 28,
+    "top": 107,
+    "width": 892,
+    "height": 1336
+   },
+   "uncompressedSha256": "023d928f112d674314523e4a5a40d7ad494042eef1d5d808744e4c8e07e1e0fa",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 18.083232548474577,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 69,
+      "width": 273,
+      "height": 514
+     },
+     "ssim": 0.9819751163083243
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile.webp",
+   "viewport": "mobile",
+   "format": "webp",
+   "width": 828,
+   "height": 1240,
+   "bytes": 66272,
+   "sha256": "a6bbbdbc4069801855be2a0a968d1911b5f79c1928e1ac0bdb6e49061105077f",
+   "window": {
+    "left": 28,
+    "top": 107,
+    "width": 892,
+    "height": 1336
+   },
+   "uncompressedSha256": "023d928f112d674314523e4a5a40d7ad494042eef1d5d808744e4c8e07e1e0fa",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 18.096211979655724,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 69,
+      "width": 273,
+      "height": 514
+     },
+     "ssim": 0.9755165460689645
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-mid.avif",
+   "viewport": "mobileMid",
+   "format": "avif",
+   "width": 828,
+   "height": 1327,
+   "bytes": 58707,
+   "sha256": "8487f77dac8c43208430f59dd854bd56246515f1626f607e7b849f447c6db3ec",
+   "window": {
+    "left": 28,
+    "top": 27,
+    "width": 892,
+    "height": 1430
+   },
+   "uncompressedSha256": "97db6374aabaf0eca35cfac45848ee16ead618585d0731aae96dd208ca089e1d",
+   "quality": 64,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 18.270671989580705,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 143,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9778235442775144
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-mid.webp",
+   "viewport": "mobileMid",
+   "format": "webp",
+   "width": 828,
+   "height": 1327,
+   "bytes": 69248,
+   "sha256": "867068f786c4b30f999535e4320ee531d7a57e7b11c08b2973eb1dfb75ce3731",
+   "window": {
+    "left": 28,
+    "top": 27,
+    "width": 892,
+    "height": 1430
+   },
+   "uncompressedSha256": "97db6374aabaf0eca35cfac45848ee16ead618585d0731aae96dd208ca089e1d",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 18.37130242474925,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 143,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9756542391582848
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-upper.avif",
+   "viewport": "mobileUpper",
+   "format": "avif",
+   "width": 828,
+   "height": 1423,
+   "bytes": 69513,
+   "sha256": "e4e8d69e80aba7bda531a2bfd359bb2589e64ed323f78310ca56c882e5f40d2e",
+   "window": {
+    "left": 28,
+    "top": 0,
+    "width": 892,
+    "height": 1533
+   },
+   "uncompressedSha256": "f87054cb58eafd8a14dfb9ba1f2436987768c4e7081530ada0f231258158865f",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 19.79814571052481,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 168,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9815672097840297
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-upper.webp",
+   "viewport": "mobileUpper",
+   "format": "webp",
+   "width": 828,
+   "height": 1423,
+   "bytes": 64626,
+   "sha256": "04a7e09a4b1436403c2b04ff44b4da66a44f4c9a952d5f4664c7d559dc26c08e",
+   "window": {
+    "left": 28,
+    "top": 0,
+    "width": 892,
+    "height": 1533
+   },
+   "uncompressedSha256": "f87054cb58eafd8a14dfb9ba1f2436987768c4e7081530ada0f231258158865f",
+   "quality": 79,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 19.854665544794717,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 168,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9734467449154635
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-tall.avif",
+   "viewport": "mobileTall",
+   "format": "avif",
+   "width": 828,
+   "height": 1530,
+   "bytes": 69893,
+   "sha256": "bd09ce1c50b74619da3d5367f0738030d18d87e129d305fd04ef893ffa79a313",
+   "window": {
+    "left": 28,
+    "top": 0,
+    "width": 892,
+    "height": 1648
+   },
+   "uncompressedSha256": "73bd8f11112fe33a2716f9b1f5ff62fe9dc96df8e1768d48d1b50c354c170793",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 20.502163219344514,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 168,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9814448080246124
+    }
+   ]
+  },
+  {
+   "file": "jeeter-studio-mobile-tall.webp",
+   "viewport": "mobileTall",
+   "format": "webp",
+   "width": 828,
+   "height": 1530,
+   "bytes": 65052,
+   "sha256": "64a575eb54c813c0e0b2408722eb582bb5690956e65ec61f9cdbc71bc283beca",
+   "window": {
+    "left": 28,
+    "top": 0,
+    "width": 892,
+    "height": 1648
+   },
+   "uncompressedSha256": "73bd8f11112fe33a2716f9b1f5ff62fe9dc96df8e1768d48d1b50c354c170793",
+   "quality": 79,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 20.39872489173609,
+   "packs": [
+    {
+     "ref": "jeeter-0-0.webp",
+     "box": {
+      "left": 275,
+      "top": 168,
+      "width": 273,
+      "height": 515
+     },
+     "ssim": 0.9731939735628997
+    }
+   ]
+  }
+ ]
+}

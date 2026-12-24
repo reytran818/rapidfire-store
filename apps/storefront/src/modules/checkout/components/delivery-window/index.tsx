@@ -1,0 +1,306 @@
+"use client"
+
+import CheckoutStepNumber from "../checkout-step-number"
+import { useRequestGeneration } from "@lib/hooks/use-request-generation"
+
+import {
+  type DeliveryAvailability,
+  getDeliveryWindows,
+  selectDeliveryWindow,
+} from "@lib/data/delivery"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { Button, Heading, Text } from "@modules/common/components/ui"
+import {
+  availabilityKey,
+  pickableWindows,
+  reconcileChoice,
+} from "./logic"
+
+type Props = {
+  stepNumber: number
+  cartId: string
+  hasAddress: boolean
+  availability: DeliveryAvailability
+}
+export default function DeliveryWindow({
+  stepNumber,
+  cartId,
+  hasAddress,
+  availability,
+}: Props) {
+  const [data, setData] = useState(availability)
+  const [chosen, setChosen] = useState(availability.selected?.start ?? "")
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const router = useRouter()
+  const routerRef = useRef(router)
+  routerRef.current = router
+  const requests = useRequestGeneration([cartId, hasAddress])
+  const saveRequests = useRequestGeneration([cartId, hasAddress])
+  const busyRef = useRef(false)
+  useEffect(() => {
+    busyRef.current = false
+    setBusy(false)
+  }, [cartId, hasAddress])
+  useEffect(() => {
+    const guard = requests
+    return () => {
+      guard.invalidate()
+    }
+  }, [requests])
+  // Keep a ref to what is on screen so a read can tell it is recovering from
+  // a failed initial read, and remember the content key of what is applied.
+  const dataRef = useRef(availability)
+  const appliedKey = useRef(availabilityKey(availability))
+  // Counts snapshots applied from our own reads; a server snapshot that was
+  // seen before the latest of them is older and must not replace it.
+  const loadCount = useRef(0)
+  const applyData = useCallback((next: DeliveryAvailability) => {
+    dataRef.current = next
+    appliedKey.current = availabilityKey(next)
+    setData(next)
+  }, [])
+  // Fetch the windows; only the newest reply is applied, and never after unmount.
+  // `clearError` is true for polls and manual refreshes (a good read supersedes
+  // an old failure) and false after a save, whose own message must stay.
+  const load = useCallback(
+    async ({ clearError }: { clearError: boolean }) => {
+      const current = requests.begin()
+      try {
+        const fresh = await getDeliveryWindows(cartId)
+        if (!current()) return
+        if (fresh.error) {
+          // A failed read says nothing about the cart: keep the last good state.
+          setError(fresh.message ?? "Delivery windows could not be loaded.")
+          return
+        }
+        const enabledChanged = fresh.enabled !== dataRef.current.enabled
+        const refreshForm = enabledChanged || dataRef.current.error === true
+        // The server owns which numbered steps are visible. Keep the current
+        // step until the refreshed form can remove it and renumber its siblings.
+        if (!enabledChanged) {
+          loadCount.current += 1
+          applyData(fresh)
+          setChosen((current) => reconcileChoice(current, fresh))
+        }
+        if (clearError) setError(null)
+        if (refreshForm) {
+          routerRef.current.refresh()
+          return true
+        }
+      } catch {
+        if (!current()) return
+        setError("Something went wrong. Please try again.")
+      }
+    },
+    [cartId, applyData, requests]
+  )
+  // The server component rebuilds `availability` on every render. Apply a new
+  // snapshot when its content differs from what is on screen and no save is
+  // running; keep a pending pick while it is still offered. A snapshot seen
+  // while busy is applied once the save ends, unless one of our own reads
+  // landed after it arrived (that read is newer).
+  const seenProp = useRef(availability)
+  const seenAt = useRef(0)
+  useEffect(() => {
+    if (seenProp.current !== availability) {
+      seenProp.current = availability
+      seenAt.current = loadCount.current
+    }
+    if (busy) return
+    if (loadCount.current !== seenAt.current) return
+    if (appliedKey.current === availabilityKey(availability)) return
+    requests.invalidate()
+    applyData(availability)
+    setChosen((current) => reconcileChoice(current, availability))
+  }, [availability, busy, applyData, requests])
+  useEffect(() => {
+    if (!data.enabled || !hasAddress) return
+    const timer = setInterval(() => {
+      if (!busyRef.current) void load({ clearError: true }).catch(() => undefined)
+    }, 60_000)
+    return () => clearInterval(timer)
+  }, [data.enabled, hasAddress, load])
+  const run = async (action: (current: () => boolean) => Promise<void>) => {
+    if (busyRef.current) return
+    const current = saveRequests.begin()
+    requests.invalidate()
+    busyRef.current = true
+    setBusy(true)
+    try {
+      await action(current)
+    } catch {
+      if (current()) setError("Something went wrong. Please try again.")
+    } finally {
+      if (current()) {
+        busyRef.current = false
+        setBusy(false)
+      }
+    }
+  }
+  if (!data.enabled) return null
+  const title = (
+    <Heading
+      level="h2"
+      id="delivery-window-heading"
+      className="rf-step-title rf-checkout-task-title"
+    >
+      <CheckoutStepNumber number={stepNumber} />
+      Delivery window
+    </Heading>
+  )
+
+  if (
+    data.payment_recovery &&
+    !data.payment_reselection &&
+    !data.payment_renewal
+  ) {
+    return (
+      <section
+        aria-labelledby="delivery-window-heading"
+        className="rf-checkout-step flex flex-col gap-4"
+        data-open={false}
+      >
+        {title}
+        <Text>
+          Your payment attempt is being processed. Use the payment controls
+          below to check its status or finish checkout.
+        </Text>
+        <p role="status">
+          {data.selected
+            ? `Recorded window: ${data.selected.label}`
+            : "Delivery details need staff review."}
+        </p>
+        <LocalizedClientLink
+          href="/help"
+          className="underline min-h-[44px] inline-flex items-center"
+        >
+          Get help with delivery changes
+        </LocalizedClientLink>
+      </section>
+    )
+  }
+  const windows = pickableWindows(data)
+  const refresh = () =>
+    run(async () => {
+      setError(null)
+      await load({ clearError: true })
+    })
+  const save = () =>
+    run(async (current) => {
+      setError(null)
+      const result = await selectDeliveryWindow(chosen)
+      if (!current()) return
+      if (!result.ok) {
+        setError(result.message ?? "Choose a window again.")
+        await load({ clearError: false })
+        return
+      }
+      const refreshed = await load({ clearError: false })
+      if (current() && !refreshed) routerRef.current.refresh()
+    })
+  const isOpen = hasAddress && (
+    !data.selected || data.error === true ||
+    data.payment_reselection === true || data.payment_renewal === true
+  )
+
+  return (
+    <section
+      aria-labelledby="delivery-window-heading"
+      className="rf-checkout-step flex flex-col gap-4"
+      data-open={isOpen}
+    >
+      {title}
+      {!hasAddress ? (
+        <Text>Enter your delivery address to see available windows.</Text>
+      ) : (
+        <>
+          {data.payment_recovery ? (
+            <Text>
+              Times are shown in Los Angeles time.{" "}
+              {data.payment_reselection
+                ? "Reserve an available window before starting a new payment attempt."
+                : "You can renew the recorded window if it is still available."}{" "}
+              Use the payment controls below to check a payment already sent.
+            </Text>
+          ) : (
+            <Text>
+              Times are shown in Los Angeles time. Full windows are hidden. You
+              can change your window before payment. If payment is being
+              processed, contact the store.
+            </Text>
+          )}
+          {!!windows.length && <Text>Next available: {windows[0].label}</Text>}
+          {data.message && (
+            <p role={data.error ? "alert" : "status"} className={data.error ? "text-danger" : undefined}>{data.message}</p>
+          )}
+          {data.message && (
+            <LocalizedClientLink
+              href="/help"
+              className="underline min-h-[44px] inline-flex items-center"
+            >
+              Get help with delivery
+            </LocalizedClientLink>
+          )}
+          {data.selected && (
+            <p role="status">
+              {data.payment_recovery ? "Recorded window: " : "Reserved: "}
+              {data.selected.label}
+              {!data.payment_recovery && data.selected.expires_at
+                ? ". Held for 15 minutes; availability is checked again before payment."
+                : "."}
+            </p>
+          )}
+          {!!windows.length && (
+            <>
+              <label htmlFor="delivery-window" className="font-medium">
+                {data.selected
+                  ? "Your delivery window"
+                  : "Next available delivery windows"}
+              </label>
+              <select
+                id="delivery-window"
+                className="w-full min-h-[44px] rounded-btn border border-hairline-strong bg-panel-sunken text-fg p-3"
+                value={chosen}
+                onChange={(e) => setChosen(e.target.value)}
+              >
+                <option value="">Choose a delivery window</option>
+                {windows.map((w) => (
+                  <option key={w.start} value={w.start}>
+                    {w.label}
+                  </option>
+                ))}
+              </select>
+              <Button
+                type="button"
+                disabled={
+                  !windows.some((window) => window.start === chosen) || busy
+                }
+                onClick={() => void save()}
+                aria-busy={busy}
+              >
+                Reserve delivery window
+              </Button>
+            </>
+          )}
+          {error && (
+            <p role="alert" className="text-danger">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            className="min-h-[44px] text-ui-fg-base underline self-start"
+            aria-busy={busy}
+            onClick={() => void refresh()}
+          >
+            Refresh available windows
+          </button>
+        </>
+      )}
+    </section>
+  )
+}

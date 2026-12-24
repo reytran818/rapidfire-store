@@ -1,0 +1,20 @@
+/*
+ * Maps the OctoSwitch kit's custom properties onto the Medusa UI semantic
+ * tokens (--fg-base, --bg-base, ...), so the kit follows whatever theme the
+ * storefront defines. The doubled class beats the kit's own declarations
+ * regardless of stylesheet order.
+ */
+.octopay-checkout.octopay-checkout,
+.octopay-return.octopay-return {
+  --octopay-fg: var(--fg-base);
+  --octopay-muted: var(--fg-subtle);
+  --octopay-accent: var(--button-inverted);
+  --octopay-accent-fg: var(--fg-on-inverted);
+  --octopay-focus: var(--border-interactive);
+  --octopay-border: var(--border-base);
+  --octopay-warn: var(--tag-orange-text);
+}
+
+.octopay-review-label {
+  cursor: pointer;
+}

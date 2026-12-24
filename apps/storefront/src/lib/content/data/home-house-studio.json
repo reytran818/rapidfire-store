@@ -1,0 +1,678 @@
+{
+ "schema": 1,
+ "name": "home-house-studio",
+ "minimumSsim": 0.97,
+ "approval": "pending-owner-and-counsel",
+ "images": {
+  "desktop": {
+   "width": 1600,
+   "height": 900,
+   "avif": "assets/studio/home-house-studio-desktop.avif",
+   "avifBytes": 127255,
+   "webp": "assets/studio/home-house-studio-desktop.webp",
+   "webpBytes": 139372
+  },
+  "landscape": {
+   "width": 828,
+   "height": 621,
+   "avif": "assets/studio/home-house-studio-landscape.avif",
+   "avifBytes": 67573,
+   "webp": "assets/studio/home-house-studio-landscape.webp",
+   "webpBytes": 64250
+  },
+  "mobile": {
+   "width": 828,
+   "height": 1240,
+   "textFrom": 0.535,
+   "avif": "assets/studio/home-house-studio-mobile.avif",
+   "avifBytes": 68819,
+   "webp": "assets/studio/home-house-studio-mobile.webp",
+   "webpBytes": 68320
+  },
+  "mobileMid": {
+   "width": 828,
+   "height": 1327,
+   "textFrom": 0.56,
+   "avif": "assets/studio/home-house-studio-mobile-mid.avif",
+   "avifBytes": 69568,
+   "webp": "assets/studio/home-house-studio-mobile-mid.webp",
+   "webpBytes": 69012
+  },
+  "mobileUpper": {
+   "width": 828,
+   "height": 1423,
+   "textFrom": 0.585,
+   "avif": "assets/studio/home-house-studio-mobile-upper.avif",
+   "avifBytes": 69975,
+   "webp": "assets/studio/home-house-studio-mobile-upper.webp",
+   "webpBytes": 69468
+  },
+  "mobileTall": {
+   "width": 828,
+   "height": 1530,
+   "textFrom": 0.61,
+   "avif": "assets/studio/home-house-studio-mobile-tall.avif",
+   "avifBytes": 68051,
+   "webp": "assets/studio/home-house-studio-mobile-tall.webp",
+   "webpBytes": 67894
+  }
+ },
+ "files": [
+  {
+   "file": "home-house-studio-desktop.avif",
+   "viewport": "desktop",
+   "format": "avif",
+   "width": 1600,
+   "height": 900,
+   "bytes": 127255,
+   "sha256": "9b484f96654c70a934b49cfc7ca881ed40ab4576a34bf0cad29e21a503a07fa2",
+   "window": {
+    "left": 0,
+    "top": 70,
+    "width": 1536,
+    "height": 864
+   },
+   "uncompressedSha256": "00b737814e47fd0c3bfb8e3afa6b7770877e5a41c6b8a1096a6cf93dbfa4a1c7",
+   "quality": 66,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 207,
+      "top": 378,
+      "width": 334,
+      "height": 305
+     },
+     "ssim": 0.981086019444454
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 594,
+      "top": 389,
+      "width": 377,
+      "height": 293
+     },
+     "ssim": 0.9896557066402156
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 1039,
+      "top": 251,
+      "width": 352,
+      "height": 430
+     },
+     "ssim": 0.971669624909186
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-desktop.webp",
+   "viewport": "desktop",
+   "format": "webp",
+   "width": 1600,
+   "height": 900,
+   "bytes": 139372,
+   "sha256": "461b27d018001a0758d6135c3779ffcdee8afd6f287f55552a3e54455e638ec1",
+   "window": {
+    "left": 0,
+    "top": 70,
+    "width": 1536,
+    "height": 864
+   },
+   "uncompressedSha256": "00b737814e47fd0c3bfb8e3afa6b7770877e5a41c6b8a1096a6cf93dbfa4a1c7",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 207,
+      "top": 378,
+      "width": 334,
+      "height": 305
+     },
+     "ssim": 0.9793531649184604
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 594,
+      "top": 389,
+      "width": 377,
+      "height": 293
+     },
+     "ssim": 0.9862428906984497
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 1039,
+      "top": 251,
+      "width": 352,
+      "height": 430
+     },
+     "ssim": 0.9702255036260339
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-landscape.avif",
+   "viewport": "landscape",
+   "format": "avif",
+   "width": 828,
+   "height": 621,
+   "bytes": 67573,
+   "sha256": "a853c712ff9c2b5363978e436fc59cd38e4c11a63d3ec9ec275ae9b08f0fae07",
+   "window": {
+    "left": 86,
+    "top": 0,
+    "width": 1365,
+    "height": 1024
+   },
+   "uncompressedSha256": "982704e2f517810736a10cd0045d3a80d555c1ef6632d340a0a2aa1bac7d275b",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 68,
+      "top": 262,
+      "width": 195,
+      "height": 178
+     },
+     "ssim": 0.9834222144412538
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 294,
+      "top": 269,
+      "width": 220,
+      "height": 171
+     },
+     "ssim": 0.9903948091546079
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 553,
+      "top": 188,
+      "width": 205,
+      "height": 251
+     },
+     "ssim": 0.9820237573145816
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-landscape.webp",
+   "viewport": "landscape",
+   "format": "webp",
+   "width": 828,
+   "height": 621,
+   "bytes": 64250,
+   "sha256": "6ea4f207b39525f95328029f9ea44cb0edc5dad7fe98ef87b5f15bf27ae21594",
+   "window": {
+    "left": 86,
+    "top": 0,
+    "width": 1365,
+    "height": 1024
+   },
+   "uncompressedSha256": "982704e2f517810736a10cd0045d3a80d555c1ef6632d340a0a2aa1bac7d275b",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 68,
+      "top": 262,
+      "width": 195,
+      "height": 178
+     },
+     "ssim": 0.9781896782034464
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 294,
+      "top": 269,
+      "width": 220,
+      "height": 171
+     },
+     "ssim": 0.9864870871683133
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 553,
+      "top": 188,
+      "width": 205,
+      "height": 251
+     },
+     "ssim": 0.9792910679395765
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile.avif",
+   "viewport": "mobile",
+   "format": "avif",
+   "width": 828,
+   "height": 1240,
+   "bytes": 68819,
+   "sha256": "f8aeda3a7add0be5a4b820d68454f793c09994c6c85b859d27247739f9ddc58a",
+   "window": {
+    "left": 109,
+    "top": 306,
+    "width": 728,
+    "height": 1090
+   },
+   "uncompressedSha256": "4b4b782e9503a17760cb45e207cbd7e79444fdc50fed67a9db2605ffb62b3ddf",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 19.416029268599825,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 358,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9832607292733355
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 335,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9905733250728709
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 208,
+      "width": 244,
+      "height": 296
+     },
+     "ssim": 0.9793185860011521
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile.webp",
+   "viewport": "mobile",
+   "format": "webp",
+   "width": 828,
+   "height": 1240,
+   "bytes": 68320,
+   "sha256": "a8265aa664d69e01f0a3bbdea33d0aeec24fd36658c153c92aacad356ede32b3",
+   "window": {
+    "left": 109,
+    "top": 306,
+    "width": 728,
+    "height": 1090
+   },
+   "uncompressedSha256": "4b4b782e9503a17760cb45e207cbd7e79444fdc50fed67a9db2605ffb62b3ddf",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "textFrom": 0.535,
+   "copyContrast": 19.435548355403956,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 358,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.977834937848069
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 335,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9870577896245974
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 208,
+      "width": 244,
+      "height": 296
+     },
+     "ssim": 0.9739327059101462
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-mid.avif",
+   "viewport": "mobileMid",
+   "format": "avif",
+   "width": 828,
+   "height": 1327,
+   "bytes": 69568,
+   "sha256": "628eae0cfa81b35994d2c96a451f829aff17e4d0ff4f0d2fa1aafc8809919053",
+   "window": {
+    "left": 109,
+    "top": 240,
+    "width": 728,
+    "height": 1167
+   },
+   "uncompressedSha256": "e4216c9b0636bb80abaa7ad374f307f5ba06608377a25efaebb7c2155d8bf830",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 19.542836979179633,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 433,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9832630940832553
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 410,
+      "width": 265,
+      "height": 211
+     },
+     "ssim": 0.9900264771669958
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 283,
+      "width": 244,
+      "height": 296
+     },
+     "ssim": 0.9786128195685181
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-mid.webp",
+   "viewport": "mobileMid",
+   "format": "webp",
+   "width": 828,
+   "height": 1327,
+   "bytes": 69012,
+   "sha256": "d2bea7c0b7326b66f3a641799abe7ff39eb52299e7d7ba0bf1e323c11620e898",
+   "window": {
+    "left": 109,
+    "top": 240,
+    "width": 728,
+    "height": 1167
+   },
+   "uncompressedSha256": "e4216c9b0636bb80abaa7ad374f307f5ba06608377a25efaebb7c2155d8bf830",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "textFrom": 0.56,
+   "copyContrast": 19.561630447769335,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 433,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9773689152423528
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 410,
+      "width": 265,
+      "height": 211
+     },
+     "ssim": 0.986432922469898
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 283,
+      "width": 244,
+      "height": 296
+     },
+     "ssim": 0.9733875969707777
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-upper.avif",
+   "viewport": "mobileUpper",
+   "format": "avif",
+   "width": 828,
+   "height": 1423,
+   "bytes": 69975,
+   "sha256": "e3a74682f7f7380b1d69ebf12405d8c47eca3ac2a04969ee0b16e25fbcea2086",
+   "window": {
+    "left": 109,
+    "top": 167,
+    "width": 728,
+    "height": 1251
+   },
+   "uncompressedSha256": "5c19bc67841a92d6b64c6d653eb461a049cf902131ad76db7682495c339f6d69",
+   "quality": 68,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 19.620169847932054,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 516,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9831910511475718
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 493,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9902934010262666
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 366,
+      "width": 244,
+      "height": 297
+     },
+     "ssim": 0.9784432312245837
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-upper.webp",
+   "viewport": "mobileUpper",
+   "format": "webp",
+   "width": 828,
+   "height": 1423,
+   "bytes": 69468,
+   "sha256": "4eeeae049f03d680704fb7bad7a297cda6d97d35b02cdd73bb1cb337827a2182",
+   "window": {
+    "left": 109,
+    "top": 167,
+    "width": 728,
+    "height": 1251
+   },
+   "uncompressedSha256": "5c19bc67841a92d6b64c6d653eb461a049cf902131ad76db7682495c339f6d69",
+   "quality": 81,
+   "backgroundBlur": 0,
+   "textFrom": 0.585,
+   "copyContrast": 19.578517414774133,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 516,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9774831176436216
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 493,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9868072203449191
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 366,
+      "width": 244,
+      "height": 297
+     },
+     "ssim": 0.9732099398142956
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-tall.avif",
+   "viewport": "mobileTall",
+   "format": "avif",
+   "width": 828,
+   "height": 1530,
+   "bytes": 68051,
+   "sha256": "06ef379774f0ace23a8ae708a07fc9c828a1b7a866fb93edd27d23891b9f77c7",
+   "window": {
+    "left": 109,
+    "top": 85,
+    "width": 728,
+    "height": 1345
+   },
+   "uncompressedSha256": "e3f1bd5c1409005475570003b8954e61a299a245939492e829d33d8e63c43828",
+   "quality": 67,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 19.739042219804176,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 609,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9817330787212368
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 586,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9901769270661835
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 459,
+      "width": 244,
+      "height": 297
+     },
+     "ssim": 0.9764418380428931
+    }
+   ]
+  },
+  {
+   "file": "home-house-studio-mobile-tall.webp",
+   "viewport": "mobileTall",
+   "format": "webp",
+   "width": 828,
+   "height": 1530,
+   "bytes": 67894,
+   "sha256": "00de25d9e4c6fa55b76196e3bd89c4808fcaa9d81393b7057eba7501a71588a8",
+   "window": {
+    "left": 109,
+    "top": 85,
+    "width": 728,
+    "height": 1345
+   },
+   "uncompressedSha256": "e3f1bd5c1409005475570003b8954e61a299a245939492e829d33d8e63c43828",
+   "quality": 80,
+   "backgroundBlur": 0,
+   "textFrom": 0.61,
+   "copyContrast": 19.79814571052481,
+   "packs": [
+    {
+     "ref": "house.webp",
+     "box": {
+      "left": 28,
+      "top": 609,
+      "width": 242,
+      "height": 225
+     },
+     "ssim": 0.9762444237515437
+    },
+    {
+     "ref": "710-labs-1-0.webp",
+     "box": {
+      "left": 276,
+      "top": 586,
+      "width": 265,
+      "height": 212
+     },
+     "ssim": 0.9859714572836902
+    },
+    {
+     "ref": "connected-0-0.webp",
+     "box": {
+      "left": 555,
+      "top": 459,
+      "width": 244,
+      "height": 297
+     },
+     "ssim": 0.9719523036146769
+    }
+   ]
+  }
+ ]
+}

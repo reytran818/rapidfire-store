@@ -1,0 +1,4 @@
+{"_creationTime":1780326000000.4375,"_id":"fxt0006xxxxxxxxxxxxxxxxxxxxxxxxx","name":"Bronze","level":1,"discountPercentage":0,"active":true,"isDefault":true,"createdAt":1780326000000,"updatedAt":1780326000000}
+{"_creationTime":1780326000000.4375,"_id":"fxt0007xxxxxxxxxxxxxxxxxxxxxxxxx","name":"Silver","level":2,"discountPercentage":5,"active":true,"createdAt":1780326000000,"updatedAt":1780326000000}
+{"_creationTime":1780326000000.4375,"_id":"fxt0008xxxxxxxxxxxxxxxxxxxxxxxxx","name":"Gold","level":3,"discountPercentage":10,"active":true,"createdAt":1780326000000,"updatedAt":1780326000000}
+{"_creationTime":1780326000000.4375,"_id":"fxt0009xxxxxxxxxxxxxxxxxxxxxxxxx","name":"Platinum","level":4,"discountPercentage":15,"active":true,"createdAt":1780326000000,"updatedAt":1780326000000}

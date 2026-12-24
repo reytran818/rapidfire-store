@@ -1,0 +1,12 @@
+import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { delegateToVendor } from "../../../../lib/octopay/vendor-route"
+
+// Plugin 0.9.2 serves this path with AUTHENTICATE = false and authenticates in its own middleware, after our staff
+// gate. This application route of the same path overrides it: Medusa's normal admin authentication runs first, the
+// staff gate sees the actor and enforces payments.plugin_status_view (owner and manager, owner decision 2026-12-07),
+// then the vendor handler runs unchanged.
+// No AUTHENTICATE export on purpose (Medusa defaults it to true).
+
+export async function GET(req: MedusaRequest, res: MedusaResponse) {
+  return delegateToVendor(req, res, "admin/octopay/status", "GET")
+}

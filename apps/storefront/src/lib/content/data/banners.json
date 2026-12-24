@@ -1,0 +1,2740 @@
+[
+ {
+  "id": "710-labs",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.43,
+   0.53
+  ],
+  "alt": "A 710 Labs hashish box on wet black stone beside a loose flower and a curl of amber extract.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/710-labs-desktop.avif",
+    "webp": "assets/brands/710-labs-desktop.webp",
+    "avifBytes": 52177,
+    "webpBytes": 79928
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/710-labs-mobile.avif",
+    "webp": "assets/brands/710-labs-mobile.webp",
+    "avifBytes": 29170,
+    "webpBytes": 46736
+   }
+  },
+  "brand": "710-labs"
+ },
+ {
+  "id": "alien-labs",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.52,
+   0.54
+  ],
+  "alt": "An Alien Labs BK Satellite jar on volcanic stone beside an unbranded cannabis flower study.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/alien-labs-desktop.avif",
+    "webp": "assets/brands/alien-labs-desktop.webp",
+    "avifBytes": 59035,
+    "webpBytes": 104878
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/alien-labs-mobile.avif",
+    "webp": "assets/brands/alien-labs-mobile.webp",
+    "avifBytes": 29042,
+    "webpBytes": 54140
+   }
+  },
+  "brand": "alien-labs"
+ },
+ {
+  "id": "big-chief",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "The Big Chief Acapulco Gold carton standing on a dark plinth against copper and charcoal metal.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/big-chief-desktop.avif",
+    "webp": "assets/brands/big-chief-desktop.webp",
+    "avifBytes": 35912,
+    "webpBytes": 50130
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/big-chief-mobile.avif",
+    "webp": "assets/brands/big-chief-mobile.webp",
+    "avifBytes": 17232,
+    "webpBytes": 25898
+   }
+  },
+  "brand": "big-chief"
+ },
+ {
+  "id": "blem",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "An empty set of fluted glass and pale blue limestone in daylight.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/blem-desktop.avif",
+    "webp": "assets/brands/blem-desktop.webp",
+    "avifBytes": 37815,
+    "webpBytes": 57400
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/blem-mobile.avif",
+    "webp": "assets/brands/blem-mobile.webp",
+    "avifBytes": 14438,
+    "webpBytes": 20096
+   }
+  },
+  "brand": "blem"
+ },
+ {
+  "id": "blinkers",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "Blinkers Melon Burst carton against folded steel.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/blinkers-desktop.avif",
+    "webp": "assets/brands/blinkers-desktop.webp",
+    "avifBytes": 20801,
+    "webpBytes": 28396
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/blinkers-mobile.avif",
+    "webp": "assets/brands/blinkers-mobile.webp",
+    "avifBytes": 12847,
+    "webpBytes": 17586
+   }
+  },
+  "brand": "blinkers"
+ },
+ {
+  "id": "booney-acres",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "An empty wet stone ledge among ferns and boulders in a shaft of light.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/booney-acres-desktop.avif",
+    "webp": "assets/brands/booney-acres-desktop.webp",
+    "avifBytes": 69047,
+    "webpBytes": 109364
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/booney-acres-mobile.avif",
+    "webp": "assets/brands/booney-acres-mobile.webp",
+    "avifBytes": 31356,
+    "webpBytes": 51280
+   }
+  },
+  "brand": "booney-acres"
+ },
+ {
+  "id": "bosky",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "An empty burgundy studio set with the edge of a round mirror and a curled leather strip.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/bosky-desktop.avif",
+    "webp": "assets/brands/bosky-desktop.webp",
+    "avifBytes": 9902,
+    "webpBytes": 11718
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/bosky-mobile.avif",
+    "webp": "assets/brands/bosky-mobile.webp",
+    "avifBytes": 4909,
+    "webpBytes": 5552
+   }
+  },
+  "brand": "bosky"
+ },
+ {
+  "id": "boutiq",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "Boutiq Bajaberry x X-41 x Daydream case against cast aluminium and amber glass.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/boutiq-desktop.avif",
+    "webp": "assets/brands/boutiq-desktop.webp",
+    "avifBytes": 57633,
+    "webpBytes": 103914
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/boutiq-mobile.avif",
+    "webp": "assets/brands/boutiq-mobile.webp",
+    "avifBytes": 23824,
+    "webpBytes": 45860
+   }
+  },
+  "brand": "boutiq"
+ },
+ {
+  "id": "brands-index",
+  "group": "site",
+  "slot": "brand-index",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.48,
+   0.53
+  ],
+  "alt": "ColdFire Juice, 710 Labs hashish and a Pacific Stone pre-roll tin arranged across three brushed metal steps.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/site/brands-index-desktop.avif",
+    "webp": "assets/site/brands-index-desktop.webp",
+    "avifBytes": 43233,
+    "webpBytes": 69142
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/brands-index-mobile.avif",
+    "webp": "assets/site/brands-index-mobile.webp",
+    "avifBytes": 23638,
+    "webpBytes": 39732
+   }
+  }
+ },
+ {
+  "id": "buddah-bear",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "Buddah Bear Dragon Ink carton against dark green concrete.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/buddah-bear-desktop.avif",
+    "webp": "assets/brands/buddah-bear-desktop.webp",
+    "avifBytes": 40647,
+    "webpBytes": 70314
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/buddah-bear-mobile.avif",
+    "webp": "assets/brands/buddah-bear-mobile.webp",
+    "avifBytes": 16480,
+    "webpBytes": 28328
+   }
+  },
+  "brand": "buddah-bear"
+ },
+ {
+  "id": "california-honey",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "California Honey Permanent Marker pouch against black marble.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/california-honey-desktop.avif",
+    "webp": "assets/brands/california-honey-desktop.webp",
+    "avifBytes": 29820,
+    "webpBytes": 35762
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/california-honey-mobile.avif",
+    "webp": "assets/brands/california-honey-mobile.webp",
+    "avifBytes": 16104,
+    "webpBytes": 20510
+   }
+  },
+  "brand": "california-honey"
+ },
+ {
+  "id": "cam",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "An empty white plaster alcove with a pale blue step in daylight.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/cam-desktop.avif",
+    "webp": "assets/brands/cam-desktop.webp",
+    "avifBytes": 18240,
+    "webpBytes": 20420
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/cam-mobile.avif",
+    "webp": "assets/brands/cam-mobile.webp",
+    "avifBytes": 8445,
+    "webpBytes": 10056
+   }
+  },
+  "brand": "cam"
+ },
+ {
+  "id": "camino",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.48,
+   0.54
+  ],
+  "alt": "The Camino Pineapple Habanero round tin standing on sandstone against terracotta arches.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/camino-desktop.avif",
+    "webp": "assets/brands/camino-desktop.webp",
+    "avifBytes": 38643,
+    "webpBytes": 54420
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/camino-mobile.avif",
+    "webp": "assets/brands/camino-mobile.webp",
+    "avifBytes": 17640,
+    "webpBytes": 26704
+   }
+  },
+  "brand": "camino"
+ },
+ {
+  "id": "category-accessories",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "STIIIZY starter kit box on charcoal metal, framed by oxidized copper fins.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-accessories-desktop.avif",
+    "webp": "assets/categories/category-accessories-desktop.webp",
+    "avifBytes": 36719,
+    "webpBytes": 51054
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-accessories-mobile.avif",
+    "webp": "assets/categories/category-accessories-mobile.webp",
+    "avifBytes": 14744,
+    "webpBytes": 21580
+   }
+  },
+  "category": "accessories"
+ },
+ {
+  "id": "category-edibles",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "A Kiva Dark Chocolate carton and a Wyld Huckleberry box on a travertine platform against terracotta blocks.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-edibles-desktop.avif",
+    "webp": "assets/categories/category-edibles-desktop.webp",
+    "avifBytes": 38129,
+    "webpBytes": 57132
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-edibles-mobile.avif",
+    "webp": "assets/categories/category-edibles-mobile.webp",
+    "avifBytes": 18368,
+    "webpBytes": 28926
+   }
+  },
+  "category": "edibles"
+ },
+ {
+  "id": "category-extracts",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "A 710 Labs live rosin box and a Cannabiotix solventless live rosin box beside a category study of folded amber rosin.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-extracts-desktop.avif",
+    "webp": "assets/categories/category-extracts-desktop.webp",
+    "avifBytes": 36332,
+    "webpBytes": 51302
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-extracts-mobile.avif",
+    "webp": "assets/categories/category-extracts-mobile.webp",
+    "avifBytes": 19746,
+    "webpBytes": 29686
+   }
+  },
+  "category": "extracts"
+ },
+ {
+  "id": "category-flower",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.53,
+   0.54
+  ],
+  "alt": "Flower in side light beside a Connected Chrome jar and an Originals King Louie jar on timber.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-flower-desktop.avif",
+    "webp": "assets/categories/category-flower-desktop.webp",
+    "avifBytes": 75736,
+    "webpBytes": 174392
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-flower-mobile.avif",
+    "webp": "assets/categories/category-flower-mobile.webp",
+    "avifBytes": 44756,
+    "webpBytes": 87732
+   }
+  },
+  "category": "flower"
+ },
+ {
+  "id": "category-pre-rolls",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "Pacific Stone pre-roll tin with a Jeeter Acapulco Gold jar on a bronze-lit gallery floor.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-pre-rolls-desktop.avif",
+    "webp": "assets/categories/category-pre-rolls-desktop.webp",
+    "avifBytes": 48011,
+    "webpBytes": 72440
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-pre-rolls-mobile.avif",
+    "webp": "assets/categories/category-pre-rolls-mobile.webp",
+    "avifBytes": 24261,
+    "webpBytes": 38688
+   }
+  },
+  "category": "pre-rolls"
+ },
+ {
+  "id": "category-vapes",
+  "group": "categories",
+  "slot": "category",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "A ColdFire Juice carton and a Space Club vape case on nickel steps beside fluted glass.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/categories/category-vapes-desktop.avif",
+    "webp": "assets/categories/category-vapes-desktop.webp",
+    "avifBytes": 37912,
+    "webpBytes": 58952
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/categories/category-vapes-mobile.avif",
+    "webp": "assets/categories/category-vapes-mobile.webp",
+    "avifBytes": 20404,
+    "webpBytes": 31884
+   }
+  },
+  "category": "vapes"
+ },
+ {
+  "id": "caviar-gold",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.58,
+   0.54
+  ],
+  "alt": "The Caviar Gold Apple Drip pre-roll container standing on polished brass against black velvet.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/caviar-gold-desktop.avif",
+    "webp": "assets/brands/caviar-gold-desktop.webp",
+    "avifBytes": 23405,
+    "webpBytes": 30192
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/caviar-gold-mobile.avif",
+    "webp": "assets/brands/caviar-gold-mobile.webp",
+    "avifBytes": 12168,
+    "webpBytes": 15740
+   }
+  },
+  "brand": "caviar-gold"
+ },
+ {
+  "id": "cbx",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "CBX Blue Milk OG carton against green glass and limestone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/cbx-desktop.avif",
+    "webp": "assets/brands/cbx-desktop.webp",
+    "avifBytes": 48304,
+    "webpBytes": 68306
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/cbx-mobile.avif",
+    "webp": "assets/brands/cbx-mobile.webp",
+    "avifBytes": 22331,
+    "webpBytes": 33794
+   }
+  },
+  "brand": "cbx"
+ },
+ {
+  "id": "coldfire",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "ColdFire Alien Apple box against graphite ceramic and nickel.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/coldfire-desktop.avif",
+    "webp": "assets/brands/coldfire-desktop.webp",
+    "avifBytes": 35256,
+    "webpBytes": 50272
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/coldfire-mobile.avif",
+    "webp": "assets/brands/coldfire-mobile.webp",
+    "avifBytes": 17135,
+    "webpBytes": 24318
+   }
+  },
+  "brand": "coldfire"
+ },
+ {
+  "id": "connected",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "Connected Chrome jar against graphite basalt.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/connected-desktop.avif",
+    "webp": "assets/brands/connected-desktop.webp",
+    "avifBytes": 36221,
+    "webpBytes": 62232
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/connected-mobile.avif",
+    "webp": "assets/brands/connected-mobile.webp",
+    "avifBytes": 19422,
+    "webpBytes": 35630
+   }
+  },
+  "brand": "connected"
+ },
+ {
+  "id": "cookies",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.57,
+   0.54
+  ],
+  "alt": "An empty teal lacquer shelf against a dark blue plaster wall.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/cookies-desktop.avif",
+    "webp": "assets/brands/cookies-desktop.webp",
+    "avifBytes": 26408,
+    "webpBytes": 39234
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/cookies-mobile.avif",
+    "webp": "assets/brands/cookies-mobile.webp",
+    "avifBytes": 13272,
+    "webpBytes": 22164
+   }
+  },
+  "brand": "cookies"
+ },
+ {
+  "id": "dank",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "Dank Banana Punch pouch against russet iron and timber.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/dank-desktop.avif",
+    "webp": "assets/brands/dank-desktop.webp",
+    "avifBytes": 40248,
+    "webpBytes": 66966
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/dank-mobile.avif",
+    "webp": "assets/brands/dank-mobile.webp",
+    "avifBytes": 18376,
+    "webpBytes": 32850
+   }
+  },
+  "brand": "dank"
+ },
+ {
+  "id": "deals",
+  "group": "site",
+  "slot": "deals",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.51,
+   0.45
+  ],
+  "alt": "A CBX Blue Milk OG carton and an Originals King Louie jar on black granite beneath a bronze arc.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/site/deals-desktop.avif",
+    "webp": "assets/site/deals-desktop.webp",
+    "avifBytes": 44385,
+    "webpBytes": 60988
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/deals-mobile.avif",
+    "webp": "assets/site/deals-mobile.webp",
+    "avifBytes": 21358,
+    "webpBytes": 31658
+   }
+  },
+  "slider": {
+   "approval": "owner-directed",
+   "phoneLayout": "portrait-whole-four-frames",
+   "images": {
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "avif": "assets/site/deals-hero-mobile.avif",
+     "webp": "assets/site/deals-hero-mobile.webp",
+     "avifBytes": 23402,
+     "webpBytes": 32078,
+     "textFrom": 0.535
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "avif": "assets/site/deals-hero-mobile-mid.avif",
+     "webp": "assets/site/deals-hero-mobile-mid.webp",
+     "avifBytes": 24684,
+     "webpBytes": 33298,
+     "textFrom": 0.56
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "avif": "assets/site/deals-hero-mobile-upper.avif",
+     "webp": "assets/site/deals-hero-mobile-upper.webp",
+     "avifBytes": 25331,
+     "webpBytes": 33370,
+     "textFrom": 0.585
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "avif": "assets/site/deals-hero-mobile-tall.avif",
+     "webp": "assets/site/deals-hero-mobile-tall.webp",
+     "avifBytes": 26235,
+     "webpBytes": 33498,
+     "textFrom": 0.61
+    }
+   }
+  },
+  "studio": {
+   "approval": "pending-owner-and-counsel",
+   "label": "Low copper",
+   "fidelity": "passed",
+   "minimumSsim": 0.97,
+   "phoneLayout": "portrait-whole-four-frames",
+   "record": "shots/deals-studio-replate.json",
+   "alt": "CBX carton and Originals jar on warm copper-lit volcanic slate beside moss under a starry sky.",
+   "images": {
+    "desktop": {
+     "width": 1440,
+     "height": 810,
+     "avif": "assets/studio/deals-studio-desktop.avif",
+     "avifBytes": 81996,
+     "webp": "assets/studio/deals-studio-desktop.webp",
+     "webpBytes": 88644
+    },
+    "landscape": {
+     "width": 828,
+     "height": 621,
+     "avif": "assets/studio/deals-studio-landscape.avif",
+     "avifBytes": 46303,
+     "webp": "assets/studio/deals-studio-landscape.webp",
+     "webpBytes": 46008
+    },
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "textFrom": 0.535,
+     "avif": "assets/studio/deals-studio-mobile.avif",
+     "avifBytes": 56748,
+     "webp": "assets/studio/deals-studio-mobile.webp",
+     "webpBytes": 64452
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "textFrom": 0.56,
+     "avif": "assets/studio/deals-studio-mobile-mid.avif",
+     "avifBytes": 57769,
+     "webp": "assets/studio/deals-studio-mobile-mid.webp",
+     "webpBytes": 64278
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "textFrom": 0.585,
+     "avif": "assets/studio/deals-studio-mobile-upper.avif",
+     "avifBytes": 67663,
+     "webp": "assets/studio/deals-studio-mobile-upper.webp",
+     "webpBytes": 64776
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "textFrom": 0.61,
+     "avif": "assets/studio/deals-studio-mobile-tall.avif",
+     "avifBytes": 59062,
+     "webp": "assets/studio/deals-studio-mobile-tall.webp",
+     "webpBytes": 64750
+    }
+   },
+   "alternate": {
+    "approval": "approved",
+    "label": "Amber sky",
+    "fidelity": "passed",
+    "minimumSsim": 0.97,
+    "phoneLayout": "portrait-whole-four-frames",
+    "record": "shots/deals-studio-amber-replate.json",
+    "alt": "CBX carton and Originals jar on amber-lit slate beside moss under a star field.",
+    "images": {
+     "desktop": {
+      "width": 1440,
+      "height": 810,
+      "avif": "assets/studio/deals-studio-amber-desktop.avif",
+      "avifBytes": 83245,
+      "webp": "assets/studio/deals-studio-amber-desktop.webp",
+      "webpBytes": 86732
+     },
+     "landscape": {
+      "width": 828,
+      "height": 621,
+      "avif": "assets/studio/deals-studio-amber-landscape.avif",
+      "avifBytes": 46525,
+      "webp": "assets/studio/deals-studio-amber-landscape.webp",
+      "webpBytes": 47108
+     },
+     "mobile": {
+      "width": 828,
+      "height": 1240,
+      "textFrom": 0.535,
+      "avif": "assets/studio/deals-studio-amber-mobile.avif",
+      "avifBytes": 64427,
+      "webp": "assets/studio/deals-studio-amber-mobile.webp",
+      "webpBytes": 64694
+     },
+     "mobileMid": {
+      "width": 828,
+      "height": 1327,
+      "textFrom": 0.56,
+      "avif": "assets/studio/deals-studio-amber-mobile-mid.avif",
+      "avifBytes": 66157,
+      "webp": "assets/studio/deals-studio-amber-mobile-mid.webp",
+      "webpBytes": 68388
+     },
+     "mobileUpper": {
+      "width": 828,
+      "height": 1423,
+      "textFrom": 0.585,
+      "avif": "assets/studio/deals-studio-amber-mobile-upper.avif",
+      "avifBytes": 66411,
+      "webp": "assets/studio/deals-studio-amber-mobile-upper.webp",
+      "webpBytes": 66034
+     },
+     "mobileTall": {
+      "width": 828,
+      "height": 1530,
+      "textFrom": 0.61,
+      "avif": "assets/studio/deals-studio-amber-mobile-tall.avif",
+      "avifBytes": 67336,
+      "webp": "assets/studio/deals-studio-amber-mobile-tall.webp",
+      "webpBytes": 63946
+     }
+    }
+   }
+  }
+ },
+ {
+  "id": "deep-east",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.48
+  ],
+  "alt": "Deep East Guava x RS11 flower against slate and moss.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/deep-east-desktop.avif",
+    "webp": "assets/brands/deep-east-desktop.webp",
+    "avifBytes": 63952,
+    "webpBytes": 106112
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/deep-east-mobile.avif",
+    "webp": "assets/brands/deep-east-mobile.webp",
+    "avifBytes": 32505,
+    "webpBytes": 59228
+   }
+  },
+  "brand": "deep-east"
+ },
+ {
+  "id": "devour",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "Devour Cherry carton against oxblood lacquer.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/devour-desktop.avif",
+    "webp": "assets/brands/devour-desktop.webp",
+    "avifBytes": 23617,
+    "webpBytes": 32722
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/devour-mobile.avif",
+    "webp": "assets/brands/devour-mobile.webp",
+    "avifBytes": 10117,
+    "webpBytes": 13352
+   }
+  },
+  "brand": "devour",
+  "slider": {
+   "approval": "approved by owner",
+   "phoneLayout": "portrait-whole-four-frames",
+   "images": {
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "avif": "assets/brands/devour-hero-mobile.avif",
+     "webp": "assets/brands/devour-hero-mobile.webp",
+     "avifBytes": 12712,
+     "webpBytes": 16690,
+     "textFrom": 0.535
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "avif": "assets/brands/devour-hero-mobile-mid.avif",
+     "webp": "assets/brands/devour-hero-mobile-mid.webp",
+     "avifBytes": 12867,
+     "webpBytes": 17106,
+     "textFrom": 0.56
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "avif": "assets/brands/devour-hero-mobile-upper.avif",
+     "webp": "assets/brands/devour-hero-mobile-upper.webp",
+     "avifBytes": 13104,
+     "webpBytes": 16302,
+     "textFrom": 0.585
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "avif": "assets/brands/devour-hero-mobile-tall.avif",
+     "webp": "assets/brands/devour-hero-mobile-tall.webp",
+     "avifBytes": 13056,
+     "webpBytes": 16662,
+     "textFrom": 0.61
+    }
+   }
+  },
+  "studio": {
+   "approval": "approved",
+   "fidelity": "passed",
+   "minimumSsim": 0.97,
+   "phoneLayout": "portrait-whole-four-frames",
+   "record": "shots/devour-studio-replate.json",
+   "alt": "Devour Cherry carton on red-lit slate and moss beneath a starry sky.",
+   "images": {
+    "desktop": {
+     "width": 1440,
+     "height": 810,
+     "avif": "assets/studio/devour-studio-desktop.avif",
+     "avifBytes": 55625,
+     "webp": "assets/studio/devour-studio-desktop.webp",
+     "webpBytes": 56158
+    },
+    "landscape": {
+     "width": 828,
+     "height": 621,
+     "avif": "assets/studio/devour-studio-landscape.avif",
+     "avifBytes": 28253,
+     "webp": "assets/studio/devour-studio-landscape.webp",
+     "webpBytes": 27290
+    },
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "textFrom": 0.535,
+     "avif": "assets/studio/devour-studio-mobile.avif",
+     "avifBytes": 46001,
+     "webp": "assets/studio/devour-studio-mobile.webp",
+     "webpBytes": 46552
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "textFrom": 0.56,
+     "avif": "assets/studio/devour-studio-mobile-mid.avif",
+     "avifBytes": 47785,
+     "webp": "assets/studio/devour-studio-mobile-mid.webp",
+     "webpBytes": 48064
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "textFrom": 0.585,
+     "avif": "assets/studio/devour-studio-mobile-upper.avif",
+     "avifBytes": 49177,
+     "webp": "assets/studio/devour-studio-mobile-upper.webp",
+     "webpBytes": 48650
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "textFrom": 0.61,
+     "avif": "assets/studio/devour-studio-mobile-tall.avif",
+     "avifBytes": 50827,
+     "webp": "assets/studio/devour-studio-mobile-tall.webp",
+     "webpBytes": 51324
+    }
+   }
+  }
+ },
+ {
+  "id": "doja",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "Doja Blue Taffie flower against white marble.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/doja-desktop.avif",
+    "webp": "assets/brands/doja-desktop.webp",
+    "avifBytes": 51518,
+    "webpBytes": 80756
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/doja-mobile.avif",
+    "webp": "assets/brands/doja-mobile.webp",
+    "avifBytes": 29006,
+    "webpBytes": 49490
+   }
+  },
+  "brand": "doja"
+ },
+ {
+  "id": "dubz-garden",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "An empty burnished copper ledge in amber light with a teal reflection.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/dubz-garden-desktop.avif",
+    "webp": "assets/brands/dubz-garden-desktop.webp",
+    "avifBytes": 31525,
+    "webpBytes": 43312
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/dubz-garden-mobile.avif",
+    "webp": "assets/brands/dubz-garden-mobile.webp",
+    "avifBytes": 13535,
+    "webpBytes": 19608
+   }
+  },
+  "brand": "dubz-garden"
+ },
+ {
+  "id": "emerald-sky",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "The Emerald Sky Boysenberry Lemonade pouch standing on jade stone beside optical glass.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/emerald-sky-desktop.avif",
+    "webp": "assets/brands/emerald-sky-desktop.webp",
+    "avifBytes": 27344,
+    "webpBytes": 35068
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/emerald-sky-mobile.avif",
+    "webp": "assets/brands/emerald-sky-mobile.webp",
+    "avifBytes": 14500,
+    "webpBytes": 19328
+   }
+  },
+  "brand": "emerald-sky"
+ },
+ {
+  "id": "empty-cart",
+  "group": "site",
+  "slot": "empty-cart",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.6,
+   0.53
+  ],
+  "alt": "A folded charcoal envelope with a 710 Labs Cake Crasher jar and a CBX Blue Milk OG box at the edge of a packing table.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/site/empty-cart-desktop.avif",
+    "webp": "assets/site/empty-cart-desktop.webp",
+    "avifBytes": 23447,
+    "webpBytes": 27422
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/empty-cart-mobile.avif",
+    "webp": "assets/site/empty-cart-mobile.webp",
+    "avifBytes": 11583,
+    "webpBytes": 14154
+   }
+  }
+ },
+ {
+  "id": "fiya-farmer",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.48
+  ],
+  "alt": "Fiya Farmer Fun Dip flower against oak and dry grass.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/fiya-farmer-desktop.avif",
+    "webp": "assets/brands/fiya-farmer-desktop.webp",
+    "avifBytes": 71814,
+    "webpBytes": 127194
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/fiya-farmer-mobile.avif",
+    "webp": "assets/brands/fiya-farmer-mobile.webp",
+    "avifBytes": 32435,
+    "webpBytes": 59532
+   }
+  },
+  "brand": "fiya-farmer"
+ },
+ {
+  "id": "flavorade",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.57,
+   0.54
+  ],
+  "alt": "Flavorade Cherry Payton carton against mauve clay and aluminium.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/flavorade-desktop.avif",
+    "webp": "assets/brands/flavorade-desktop.webp",
+    "avifBytes": 27408,
+    "webpBytes": 43518
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/flavorade-mobile.avif",
+    "webp": "assets/brands/flavorade-mobile.webp",
+    "avifBytes": 12490,
+    "webpBytes": 21198
+   }
+  },
+  "brand": "flavorade"
+ },
+ {
+  "id": "froot",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.56,
+   0.54
+  ],
+  "alt": "The Froot Grape Ape pouch standing on basalt with lilac-grey plaster behind it.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/froot-desktop.avif",
+    "webp": "assets/brands/froot-desktop.webp",
+    "avifBytes": 34352,
+    "webpBytes": 50374
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/froot-mobile.avif",
+    "webp": "assets/brands/froot-mobile.webp",
+    "avifBytes": 14512,
+    "webpBytes": 21430
+   }
+  },
+  "brand": "froot"
+ },
+ {
+  "id": "gate-house",
+  "group": "site",
+  "slot": "age-gate",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "Rapid Fire Alien OG flower with an Originals King Louie jar and a 710 Labs hashish box on coastal slate.",
+  "images": {
+   "desktop": {
+    "width": 1600,
+    "height": 900,
+    "avif": "assets/site/gate-house-desktop.avif",
+    "webp": "assets/site/gate-house-desktop.webp",
+    "avifBytes": 80010,
+    "webpBytes": 131300
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/gate-house-mobile.avif",
+    "webp": "assets/site/gate-house-mobile.webp",
+    "avifBytes": 33154,
+    "webpBytes": 56560
+   }
+  },
+  "use": "not-selected",
+  "direction": "house-with-partners"
+ },
+ {
+  "id": "gate-multi",
+  "group": "site",
+  "slot": "age-gate",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "Originals and 710 Labs jars, a Pacific Stone pre-roll tin and loose Preferred Gardens flower on a forest slab.",
+  "images": {
+   "desktop": {
+    "width": 1600,
+    "height": 900,
+    "avif": "assets/site/gate-multi-desktop.avif",
+    "webp": "assets/site/gate-multi-desktop.webp",
+    "avifBytes": 120639,
+    "webpBytes": 216284
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/gate-multi-mobile.avif",
+    "webp": "assets/site/gate-multi-mobile.webp",
+    "avifBytes": 47539,
+    "webpBytes": 91668
+   }
+  },
+  "use": "not-selected",
+  "direction": "multi-brand"
+ },
+ {
+  "id": "highatus",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "A Highatus Green Apple carton lying on green float glass over black stone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/highatus-desktop.avif",
+    "webp": "assets/brands/highatus-desktop.webp",
+    "avifBytes": 35658,
+    "webpBytes": 48990
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/highatus-mobile.avif",
+    "webp": "assets/brands/highatus-mobile.webp",
+    "avifBytes": 18640,
+    "webpBytes": 25998
+   }
+  },
+  "brand": "highatus"
+ },
+ {
+  "id": "home-house",
+  "group": "site",
+  "slot": "home",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "Rapid Fire Alien OG flower on a tidal rock shelf, beside a 710 Labs Cake Crasher jar and a Connected Chrome jar.",
+  "images": {
+   "desktop": {
+    "width": 1600,
+    "height": 900,
+    "avif": "assets/site/home-house-desktop.avif",
+    "webp": "assets/site/home-house-desktop.webp",
+    "avifBytes": 81337,
+    "webpBytes": 134424
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/home-house-mobile.avif",
+    "webp": "assets/site/home-house-mobile.webp",
+    "avifBytes": 33586,
+    "webpBytes": 57068
+   }
+  },
+  "use": "not-selected",
+  "direction": "house-with-partners",
+  "slider": {
+   "approval": "owner-directed",
+   "phoneLayout": "portrait-whole-four-frames",
+   "images": {
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "avif": "assets/site/home-house-hero-mobile.avif",
+     "webp": "assets/site/home-house-hero-mobile.webp",
+     "avifBytes": 34499,
+     "webpBytes": 53674,
+     "textFrom": 0.535
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "avif": "assets/site/home-house-hero-mobile-mid.avif",
+     "webp": "assets/site/home-house-hero-mobile-mid.webp",
+     "avifBytes": 36044,
+     "webpBytes": 55426,
+     "textFrom": 0.56
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "avif": "assets/site/home-house-hero-mobile-upper.avif",
+     "webp": "assets/site/home-house-hero-mobile-upper.webp",
+     "avifBytes": 37447,
+     "webpBytes": 56100,
+     "textFrom": 0.585
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "avif": "assets/site/home-house-hero-mobile-tall.avif",
+     "webp": "assets/site/home-house-hero-mobile-tall.webp",
+     "avifBytes": 39030,
+     "webpBytes": 58290,
+     "textFrom": 0.61
+    }
+   }
+  },
+  "studio": {
+   "approval": "approved",
+   "fidelity": "passed",
+   "minimumSsim": 0.97,
+   "phoneLayout": "portrait-whole-four-frames",
+   "record": "shots/home-house-studio-replate.json",
+   "alt": "Loose Alien OG flower, a white 710 Labs jar and a Connected Chrome jar on magenta-lit tidal slate beneath a starry sky.",
+   "images": {
+    "desktop": {
+     "width": 1600,
+     "height": 900,
+     "avif": "assets/studio/home-house-studio-desktop.avif",
+     "avifBytes": 127255,
+     "webp": "assets/studio/home-house-studio-desktop.webp",
+     "webpBytes": 139372
+    },
+    "landscape": {
+     "width": 828,
+     "height": 621,
+     "avif": "assets/studio/home-house-studio-landscape.avif",
+     "avifBytes": 67573,
+     "webp": "assets/studio/home-house-studio-landscape.webp",
+     "webpBytes": 64250
+    },
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "textFrom": 0.535,
+     "avif": "assets/studio/home-house-studio-mobile.avif",
+     "avifBytes": 68819,
+     "webp": "assets/studio/home-house-studio-mobile.webp",
+     "webpBytes": 68320
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "textFrom": 0.56,
+     "avif": "assets/studio/home-house-studio-mobile-mid.avif",
+     "avifBytes": 69568,
+     "webp": "assets/studio/home-house-studio-mobile-mid.webp",
+     "webpBytes": 69012
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "textFrom": 0.585,
+     "avif": "assets/studio/home-house-studio-mobile-upper.avif",
+     "avifBytes": 69975,
+     "webp": "assets/studio/home-house-studio-mobile-upper.webp",
+     "webpBytes": 69468
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "textFrom": 0.61,
+     "avif": "assets/studio/home-house-studio-mobile-tall.avif",
+     "avifBytes": 68051,
+     "webp": "assets/studio/home-house-studio-mobile-tall.webp",
+     "webpBytes": 67894
+    }
+   }
+  }
+ },
+ {
+  "id": "home-multi",
+  "group": "site",
+  "slot": "home",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "Connected and Originals jars, a 710 Labs hashish box and loose Deep East flower on wet slate beneath redwoods.",
+  "images": {
+   "desktop": {
+    "width": 1600,
+    "height": 900,
+    "avif": "assets/site/home-multi-desktop.avif",
+    "webp": "assets/site/home-multi-desktop.webp",
+    "avifBytes": 121229,
+    "webpBytes": 217302
+   },
+   "mobile": {
+    "width": 828,
+    "height": 1240,
+    "avif": "assets/site/home-multi-mobile.avif",
+    "webp": "assets/site/home-multi-mobile.webp",
+    "avifBytes": 50969,
+    "webpBytes": 86746
+   },
+   "mobileMid": {
+    "width": 828,
+    "height": 1327,
+    "avif": "assets/site/home-multi-mobile-mid.avif",
+    "webp": "assets/site/home-multi-mobile-mid.webp",
+    "avifBytes": 53351,
+    "webpBytes": 89990
+   },
+   "mobileUpper": {
+    "width": 828,
+    "height": 1423,
+    "avif": "assets/site/home-multi-mobile-upper.avif",
+    "webp": "assets/site/home-multi-mobile-upper.webp",
+    "avifBytes": 54346,
+    "webpBytes": 89194
+   },
+   "mobileTall": {
+    "width": 828,
+    "height": 1530,
+    "avif": "assets/site/home-multi-mobile-tall.avif",
+    "webp": "assets/site/home-multi-mobile-tall.webp",
+    "avifBytes": 56709,
+    "webpBytes": 91708
+   }
+  },
+  "use": "selected",
+  "phoneLayout": "portrait-whole-four-frames",
+  "direction": "multi-brand"
+ },
+ {
+  "id": "jeeter",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "Jeeter Acapulco Gold pre-roll jar against travertine and olive wood.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/jeeter-desktop.avif",
+    "webp": "assets/brands/jeeter-desktop.webp",
+    "avifBytes": 46258,
+    "webpBytes": 68988
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/jeeter-mobile.avif",
+    "webp": "assets/brands/jeeter-mobile.webp",
+    "avifBytes": 23589,
+    "webpBytes": 38020
+   }
+  },
+  "brand": "jeeter",
+  "slider": {
+   "approval": "approved by owner",
+   "phoneLayout": "portrait-whole-four-frames",
+   "images": {
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "avif": "assets/brands/jeeter-hero-mobile.avif",
+     "webp": "assets/brands/jeeter-hero-mobile.webp",
+     "avifBytes": 25993,
+     "webpBytes": 39492,
+     "textFrom": 0.535
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "avif": "assets/brands/jeeter-hero-mobile-mid.avif",
+     "webp": "assets/brands/jeeter-hero-mobile-mid.webp",
+     "avifBytes": 28291,
+     "webpBytes": 43148,
+     "textFrom": 0.56
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "avif": "assets/brands/jeeter-hero-mobile-upper.avif",
+     "webp": "assets/brands/jeeter-hero-mobile-upper.webp",
+     "avifBytes": 29930,
+     "webpBytes": 45384,
+     "textFrom": 0.585
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "avif": "assets/brands/jeeter-hero-mobile-tall.avif",
+     "webp": "assets/brands/jeeter-hero-mobile-tall.webp",
+     "avifBytes": 33056,
+     "webpBytes": 48648,
+     "textFrom": 0.61
+    }
+   }
+  },
+  "studio": {
+   "approval": "approved",
+   "fidelity": "passed",
+   "minimumSsim": 0.97,
+   "phoneLayout": "portrait-whole-four-frames",
+   "record": "shots/jeeter-studio-replate.json",
+   "alt": "Jeeter Acapulco Gold jar on slate with gold-lit moss beneath a starry sky.",
+   "images": {
+    "desktop": {
+     "width": 1440,
+     "height": 810,
+     "avif": "assets/studio/jeeter-studio-desktop.avif",
+     "avifBytes": 72545,
+     "webp": "assets/studio/jeeter-studio-desktop.webp",
+     "webpBytes": 78158
+    },
+    "landscape": {
+     "width": 828,
+     "height": 621,
+     "avif": "assets/studio/jeeter-studio-landscape.avif",
+     "avifBytes": 36798,
+     "webp": "assets/studio/jeeter-studio-landscape.webp",
+     "webpBytes": 38898
+    },
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "textFrom": 0.535,
+     "avif": "assets/studio/jeeter-studio-mobile.avif",
+     "avifBytes": 65137,
+     "webp": "assets/studio/jeeter-studio-mobile.webp",
+     "webpBytes": 66272
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "textFrom": 0.56,
+     "avif": "assets/studio/jeeter-studio-mobile-mid.avif",
+     "avifBytes": 58707,
+     "webp": "assets/studio/jeeter-studio-mobile-mid.webp",
+     "webpBytes": 69248
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "textFrom": 0.585,
+     "avif": "assets/studio/jeeter-studio-mobile-upper.avif",
+     "avifBytes": 69513,
+     "webp": "assets/studio/jeeter-studio-mobile-upper.webp",
+     "webpBytes": 64626
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "textFrom": 0.61,
+     "avif": "assets/studio/jeeter-studio-mobile-tall.avif",
+     "avifBytes": 69893,
+     "webp": "assets/studio/jeeter-studio-mobile-tall.webp",
+     "webpBytes": 65052
+    }
+   }
+  }
+ },
+ {
+  "id": "kanha",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.515,
+   0.54
+  ],
+  "alt": "The Kanha Pink Guava pouch standing on ivory concrete beside coral stone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/kanha-desktop.avif",
+    "webp": "assets/brands/kanha-desktop.webp",
+    "avifBytes": 45831,
+    "webpBytes": 70126
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/kanha-mobile.avif",
+    "webp": "assets/brands/kanha-mobile.webp",
+    "avifBytes": 20139,
+    "webpBytes": 30020
+   }
+  },
+  "brand": "kanha"
+ },
+ {
+  "id": "kiva",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "The Kiva Dark Chocolate carton standing on leather against bronze.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/kiva-desktop.avif",
+    "webp": "assets/brands/kiva-desktop.webp",
+    "avifBytes": 29144,
+    "webpBytes": 40518
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/kiva-mobile.avif",
+    "webp": "assets/brands/kiva-mobile.webp",
+    "avifBytes": 11782,
+    "webpBytes": 17190
+   }
+  },
+  "brand": "kiva"
+ },
+ {
+  "id": "lumpys",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "An empty wet slate ledge before a rain-streaked window.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/lumpys-desktop.avif",
+    "webp": "assets/brands/lumpys-desktop.webp",
+    "avifBytes": 61774,
+    "webpBytes": 106498
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/lumpys-mobile.avif",
+    "webp": "assets/brands/lumpys-mobile.webp",
+    "avifBytes": 26379,
+    "webpBytes": 47506
+   }
+  },
+  "brand": "lumpys"
+ },
+ {
+  "id": "motley-terpz",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "An empty midnight blue stage with curved glass and a thin blue edge light.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/motley-terpz-desktop.avif",
+    "webp": "assets/brands/motley-terpz-desktop.webp",
+    "avifBytes": 16478,
+    "webpBytes": 19734
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/motley-terpz-mobile.avif",
+    "webp": "assets/brands/motley-terpz-mobile.webp",
+    "avifBytes": 6621,
+    "webpBytes": 7584
+   }
+  },
+  "brand": "motley-terpz"
+ },
+ {
+  "id": "nameless",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "Nameless Mega Diesel jar against quarry granite.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/nameless-desktop.avif",
+    "webp": "assets/brands/nameless-desktop.webp",
+    "avifBytes": 76193,
+    "webpBytes": 134264
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/nameless-mobile.avif",
+    "webp": "assets/brands/nameless-mobile.webp",
+    "avifBytes": 36710,
+    "webpBytes": 69068
+   }
+  },
+  "brand": "nameless"
+ },
+ {
+  "id": "no-results",
+  "group": "site",
+  "slot": "empty-search",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.53
+  ],
+  "alt": "A closed Space Club case and a ColdFire Juice carton stand on pale travertine beside a bare stretch of the pedestal.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/site/no-results-desktop.avif",
+    "webp": "assets/site/no-results-desktop.webp",
+    "avifBytes": 40227,
+    "webpBytes": 63074
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/no-results-mobile.avif",
+    "webp": "assets/site/no-results-mobile.webp",
+    "avifBytes": 20578,
+    "webpBytes": 33506
+   }
+  }
+ },
+ {
+  "id": "order-confirmed",
+  "group": "site",
+  "slot": "order-placed",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "An unmarked graphite envelope, Pacific Stone pre-roll tin and Originals King Louie jar on a burgundy packing surface.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/site/order-confirmed-desktop.avif",
+    "webp": "assets/site/order-confirmed-desktop.webp",
+    "avifBytes": 26925,
+    "webpBytes": 35702
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/site/order-confirmed-mobile.avif",
+    "webp": "assets/site/order-confirmed-mobile.webp",
+    "avifBytes": 15019,
+    "webpBytes": 20520
+   }
+  }
+ },
+ {
+  "id": "originals",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.49,
+   0.54
+  ],
+  "alt": "Originals King Louie jar against metal with a brass inlay.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/originals-desktop.avif",
+    "webp": "assets/brands/originals-desktop.webp",
+    "avifBytes": 36227,
+    "webpBytes": 53954
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/originals-mobile.avif",
+    "webp": "assets/brands/originals-mobile.webp",
+    "avifBytes": 17980,
+    "webpBytes": 29056
+   }
+  },
+  "brand": "originals"
+ },
+ {
+  "id": "pacific-stone",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "Pacific Stone Cheetah Piss pre-roll tin against tidal rock.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/pacific-stone-desktop.avif",
+    "webp": "assets/brands/pacific-stone-desktop.webp",
+    "avifBytes": 45180,
+    "webpBytes": 68362
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/pacific-stone-mobile.avif",
+    "webp": "assets/brands/pacific-stone-mobile.webp",
+    "avifBytes": 20242,
+    "webpBytes": 31408
+   }
+  },
+  "brand": "pacific-stone"
+ },
+ {
+  "id": "pearl-pharma",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "An empty cream marble ledge beside stacked limestone in soft daylight.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/pearl-pharma-desktop.avif",
+    "webp": "assets/brands/pearl-pharma-desktop.webp",
+    "avifBytes": 35265,
+    "webpBytes": 45260
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/pearl-pharma-mobile.avif",
+    "webp": "assets/brands/pearl-pharma-mobile.webp",
+    "avifBytes": 16699,
+    "webpBytes": 22666
+   }
+  },
+  "brand": "pearl-pharma"
+ },
+ {
+  "id": "plugplay",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.5,
+   0.54
+  ],
+  "alt": "The Plugplay Banana Mylk carton standing on milled graphite beside a teal light.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/plugplay-desktop.avif",
+    "webp": "assets/brands/plugplay-desktop.webp",
+    "avifBytes": 32371,
+    "webpBytes": 48972
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/plugplay-mobile.avif",
+    "webp": "assets/brands/plugplay-mobile.webp",
+    "avifBytes": 13688,
+    "webpBytes": 20192
+   }
+  },
+  "brand": "plugplay"
+ },
+ {
+  "id": "preferred-gardens",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.43,
+   0.48
+  ],
+  "alt": "Preferred Gardens Znackz flower against moss over still water.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/preferred-gardens-desktop.avif",
+    "webp": "assets/brands/preferred-gardens-desktop.webp",
+    "avifBytes": 61661,
+    "webpBytes": 109736
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/preferred-gardens-mobile.avif",
+    "webp": "assets/brands/preferred-gardens-mobile.webp",
+    "avifBytes": 29521,
+    "webpBytes": 55270
+   }
+  },
+  "brand": "preferred-gardens"
+ },
+ {
+  "id": "raw-garden",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.54,
+   0.54
+  ],
+  "alt": "The Raw Garden Carbon Fiber cartridge box standing on limestone with sage leaves behind it.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/raw-garden-desktop.avif",
+    "webp": "assets/brands/raw-garden-desktop.webp",
+    "avifBytes": 43124,
+    "webpBytes": 60264
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/raw-garden-mobile.avif",
+    "webp": "assets/brands/raw-garden-mobile.webp",
+    "avifBytes": 18668,
+    "webpBytes": 26976
+   }
+  },
+  "brand": "raw-garden"
+ },
+ {
+  "id": "sherbinskis",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "Sherbinskis Lemon Taffy x Strawberry Mochi carton against orange concrete and basalt.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/sherbinskis-desktop.avif",
+    "webp": "assets/brands/sherbinskis-desktop.webp",
+    "avifBytes": 33747,
+    "webpBytes": 47562
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/sherbinskis-mobile.avif",
+    "webp": "assets/brands/sherbinskis-mobile.webp",
+    "avifBytes": 14792,
+    "webpBytes": 22594
+   }
+  },
+  "brand": "sherbinskis"
+ },
+ {
+  "id": "sluggers",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.602,
+   0.54
+  ],
+  "alt": "Sluggers Rose pouch against burgundy stone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/sluggers-desktop.avif",
+    "webp": "assets/brands/sluggers-desktop.webp",
+    "avifBytes": 16251,
+    "webpBytes": 22816
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/sluggers-mobile.avif",
+    "webp": "assets/brands/sluggers-mobile.webp",
+    "avifBytes": 9132,
+    "webpBytes": 12858
+   }
+  },
+  "brand": "sluggers"
+ },
+ {
+  "id": "space-club",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.54
+  ],
+  "alt": "Space Club Blueberry Runts x Jack Berry Kush x Sherberry Zaza case against anodized titanium.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/space-club-desktop.avif",
+    "webp": "assets/brands/space-club-desktop.webp",
+    "avifBytes": 24186,
+    "webpBytes": 28500
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/space-club-mobile.avif",
+    "webp": "assets/brands/space-club-mobile.webp",
+    "avifBytes": 11931,
+    "webpBytes": 14750
+   }
+  },
+  "brand": "space-club"
+ },
+ {
+  "id": "stiiizy",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.57,
+   0.54
+  ],
+  "alt": "Stiiizy Black Edition starter kit box against white fibre cement.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/stiiizy-desktop.avif",
+    "webp": "assets/brands/stiiizy-desktop.webp",
+    "avifBytes": 30547,
+    "webpBytes": 42990
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/stiiizy-mobile.avif",
+    "webp": "assets/brands/stiiizy-mobile.webp",
+    "avifBytes": 13918,
+    "webpBytes": 20076
+   }
+  },
+  "brand": "stiiizy",
+  "slider": {
+   "approval": "approved by owner",
+   "phoneLayout": "portrait-whole-four-frames",
+   "images": {
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "avif": "assets/brands/stiiizy-hero-mobile.avif",
+     "webp": "assets/brands/stiiizy-hero-mobile.webp",
+     "avifBytes": 16351,
+     "webpBytes": 22608,
+     "textFrom": 0.535
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "avif": "assets/brands/stiiizy-hero-mobile-mid.avif",
+     "webp": "assets/brands/stiiizy-hero-mobile-mid.webp",
+     "avifBytes": 17425,
+     "webpBytes": 23600,
+     "textFrom": 0.56
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "avif": "assets/brands/stiiizy-hero-mobile-upper.avif",
+     "webp": "assets/brands/stiiizy-hero-mobile-upper.webp",
+     "avifBytes": 18789,
+     "webpBytes": 24432,
+     "textFrom": 0.585
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "avif": "assets/brands/stiiizy-hero-mobile-tall.avif",
+     "webp": "assets/brands/stiiizy-hero-mobile-tall.webp",
+     "avifBytes": 21467,
+     "webpBytes": 26132,
+     "textFrom": 0.61
+    }
+   }
+  },
+  "studio": {
+   "approval": "approved",
+   "fidelity": "passed",
+   "minimumSsim": 0.97,
+   "phoneLayout": "portrait-whole-four-frames",
+   "record": "shots/stiiizy-studio-replate.json",
+   "alt": "Stiiizy Black Edition carton on black stone in white light beneath a starry sky.",
+   "images": {
+    "desktop": {
+     "width": 1440,
+     "height": 810,
+     "avif": "assets/studio/stiiizy-studio-desktop.avif",
+     "avifBytes": 63036,
+     "webp": "assets/studio/stiiizy-studio-desktop.webp",
+     "webpBytes": 61510
+    },
+    "landscape": {
+     "width": 828,
+     "height": 621,
+     "avif": "assets/studio/stiiizy-studio-landscape.avif",
+     "avifBytes": 35492,
+     "webp": "assets/studio/stiiizy-studio-landscape.webp",
+     "webpBytes": 34346
+    },
+    "mobile": {
+     "width": 828,
+     "height": 1240,
+     "textFrom": 0.535,
+     "avif": "assets/studio/stiiizy-studio-mobile.avif",
+     "avifBytes": 49183,
+     "webp": "assets/studio/stiiizy-studio-mobile.webp",
+     "webpBytes": 49572
+    },
+    "mobileMid": {
+     "width": 828,
+     "height": 1327,
+     "textFrom": 0.56,
+     "avif": "assets/studio/stiiizy-studio-mobile-mid.avif",
+     "avifBytes": 51812,
+     "webp": "assets/studio/stiiizy-studio-mobile-mid.webp",
+     "webpBytes": 51798
+    },
+    "mobileUpper": {
+     "width": 828,
+     "height": 1423,
+     "textFrom": 0.585,
+     "avif": "assets/studio/stiiizy-studio-mobile-upper.avif",
+     "avifBytes": 53088,
+     "webp": "assets/studio/stiiizy-studio-mobile-upper.webp",
+     "webpBytes": 52562
+    },
+    "mobileTall": {
+     "width": 828,
+     "height": 1530,
+     "textFrom": 0.61,
+     "avif": "assets/studio/stiiizy-studio-mobile-tall.avif",
+     "avifBytes": 56055,
+     "webp": "assets/studio/stiiizy-studio-mobile-tall.webp",
+     "webpBytes": 55614
+    }
+   }
+  }
+ },
+ {
+  "id": "study-amber-fold",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.66,
+   0.52
+  ],
+  "alt": "A translucent amber fold of rosin reflected in black obsidian.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-amber-fold-desktop.avif",
+    "webp": "assets/studies/study-amber-fold-desktop.webp",
+    "avifBytes": 28576,
+    "webpBytes": 39682
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-amber-fold-mobile.avif",
+    "webp": "assets/studies/study-amber-fold-mobile.webp",
+    "avifBytes": 17889,
+    "webpBytes": 26402
+   }
+  },
+  "category": "extracts"
+ },
+ {
+  "id": "study-bark-flower",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.31,
+   0.52
+  ],
+  "alt": "Loose cannabis flower and moss in low light beside ridged bark.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-bark-flower-desktop.avif",
+    "webp": "assets/studies/study-bark-flower-desktop.webp",
+    "avifBytes": 74769,
+    "webpBytes": 172138
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-bark-flower-mobile.avif",
+    "webp": "assets/studies/study-bark-flower-mobile.webp",
+    "avifBytes": 39973,
+    "webpBytes": 98766
+   }
+  },
+  "category": "flower"
+ },
+ {
+  "id": "study-crystal-mirror",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.3,
+   0.52
+  ],
+  "alt": "Pale gold crystalline extract on a dark mirror in cool light.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-crystal-mirror-desktop.avif",
+    "webp": "assets/studies/study-crystal-mirror-desktop.webp",
+    "avifBytes": 57840,
+    "webpBytes": 97202
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-crystal-mirror-mobile.avif",
+    "webp": "assets/studies/study-crystal-mirror-mobile.webp",
+    "avifBytes": 33733,
+    "webpBytes": 60594
+   }
+  },
+  "category": "extracts"
+ },
+ {
+  "id": "study-flower-basalt",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.44,
+   0.52
+  ],
+  "alt": "Flower buds on wet basalt with moss and warm side light.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-flower-basalt-desktop.avif",
+    "webp": "assets/studies/study-flower-basalt-desktop.webp",
+    "avifBytes": 63092,
+    "webpBytes": 108034
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-flower-basalt-mobile.avif",
+    "webp": "assets/studies/study-flower-basalt-mobile.webp",
+    "avifBytes": 34939,
+    "webpBytes": 63558
+   }
+  },
+  "category": "flower"
+ },
+ {
+  "id": "study-ochre-badder",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.58,
+   0.52
+  ],
+  "alt": "A curl of whipped rosin badder on charcoal porcelain.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-ochre-badder-desktop.avif",
+    "webp": "assets/studies/study-ochre-badder-desktop.webp",
+    "avifBytes": 39810,
+    "webpBytes": 52754
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-ochre-badder-mobile.avif",
+    "webp": "assets/studies/study-ochre-badder-mobile.webp",
+    "avifBytes": 19862,
+    "webpBytes": 26578
+   }
+  },
+  "category": "extracts"
+ },
+ {
+  "id": "study-prismatic-flower",
+  "group": "studies",
+  "slot": "category-study",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.6,
+   0.52
+  ],
+  "alt": "A cannabis flower on smoke glass in a chalk-grey studio.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/studies/study-prismatic-flower-desktop.avif",
+    "webp": "assets/studies/study-prismatic-flower-desktop.webp",
+    "avifBytes": 42254,
+    "webpBytes": 69654
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/studies/study-prismatic-flower-mobile.avif",
+    "webp": "assets/studies/study-prismatic-flower-mobile.webp",
+    "avifBytes": 25235,
+    "webpBytes": 44500
+   }
+  },
+  "category": "flower"
+ },
+ {
+  "id": "superdope",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "Superdope Mega Z Blue pouch against bare concrete.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/superdope-desktop.avif",
+    "webp": "assets/brands/superdope-desktop.webp",
+    "avifBytes": 25589,
+    "webpBytes": 37524
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/superdope-mobile.avif",
+    "webp": "assets/brands/superdope-mobile.webp",
+    "avifBytes": 13458,
+    "webpBytes": 20956
+   }
+  },
+  "brand": "superdope"
+ },
+ {
+  "id": "teds-budz",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.42,
+   0.54
+  ],
+  "alt": "Teds Budz Chicle shaped package against charcoal soapstone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/teds-budz-desktop.avif",
+    "webp": "assets/brands/teds-budz-desktop.webp",
+    "avifBytes": 46291,
+    "webpBytes": 79200
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/teds-budz-mobile.avif",
+    "webp": "assets/brands/teds-budz-mobile.webp",
+    "avifBytes": 21195,
+    "webpBytes": 37328
+   }
+  },
+  "brand": "teds-budz"
+ },
+ {
+  "id": "turn",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.53,
+   0.54
+  ],
+  "alt": "The Turn Dark Void carton standing on dark steel before a curved violet wall.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/turn-desktop.avif",
+    "webp": "assets/brands/turn-desktop.webp",
+    "avifBytes": 18901,
+    "webpBytes": 23722
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/turn-mobile.avif",
+    "webp": "assets/brands/turn-mobile.webp",
+    "avifBytes": 9062,
+    "webpBytes": 11182
+   }
+  },
+  "brand": "turn"
+ },
+ {
+  "id": "uncle-arnies",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.54,
+   0.54
+  ],
+  "alt": "The Uncle Arnies Pacific Surge bottle standing on olive stone.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/uncle-arnies-desktop.avif",
+    "webp": "assets/brands/uncle-arnies-desktop.webp",
+    "avifBytes": 41668,
+    "webpBytes": 59752
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/uncle-arnies-mobile.avif",
+    "webp": "assets/brands/uncle-arnies-mobile.webp",
+    "avifBytes": 18357,
+    "webpBytes": 27954
+   }
+  },
+  "brand": "uncle-arnies"
+ },
+ {
+  "id": "west-coast-cure",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.57,
+   0.54
+  ],
+  "alt": "West Coast Cure Caramel Apple carton against coastal shale.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/west-coast-cure-desktop.avif",
+    "webp": "assets/brands/west-coast-cure-desktop.webp",
+    "avifBytes": 61290,
+    "webpBytes": 96580
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/west-coast-cure-mobile.avif",
+    "webp": "assets/brands/west-coast-cure-mobile.webp",
+    "avifBytes": 30133,
+    "webpBytes": 50502
+   }
+  },
+  "brand": "west-coast-cure"
+ },
+ {
+  "id": "wizard-trees",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.55,
+   0.54
+  ],
+  "alt": "The Wizard Trees Blue Magic jar on violet slate beside a category study of cannabis flower.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/wizard-trees-desktop.avif",
+    "webp": "assets/brands/wizard-trees-desktop.webp",
+    "avifBytes": 38123,
+    "webpBytes": 59168
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/wizard-trees-mobile.avif",
+    "webp": "assets/brands/wizard-trees-mobile.webp",
+    "avifBytes": 20101,
+    "webpBytes": 32760
+   }
+  },
+  "brand": "wizard-trees"
+ },
+ {
+  "id": "wyld",
+  "group": "brands",
+  "slot": "brand-detail",
+  "approval": "approved-owner-counsel-reported",
+  "focalPoint": [
+   0.55,
+   0.54
+  ],
+  "alt": "The Wyld Marionberry hexagonal box on granite steps among conifers.",
+  "images": {
+   "desktop": {
+    "width": 1440,
+    "height": 810,
+    "avif": "assets/brands/wyld-desktop.avif",
+    "webp": "assets/brands/wyld-desktop.webp",
+    "avifBytes": 67409,
+    "webpBytes": 107880
+   },
+   "mobile": {
+    "width": 828,
+    "height": 621,
+    "avif": "assets/brands/wyld-mobile.avif",
+    "webp": "assets/brands/wyld-mobile.webp",
+    "avifBytes": 28620,
+    "webpBytes": 45118
+   }
+  },
+  "brand": "wyld"
+ }
+]
