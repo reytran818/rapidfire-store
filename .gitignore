@@ -20,3 +20,5 @@ coverage
 apps/backend/static/
 .lighthouseci/
 !stubs/octopay-medusa/.medusa/
+.claude/state/
+.claude/settings.local.json

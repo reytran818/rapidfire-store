@@ -27,6 +27,12 @@ npx medusa user -e you@example.com -p <password>
 Start both apps from the root with `npm run dev`. Create a publishable API key in the admin, then set
 `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` and `NEXT_PUBLIC_MEDUSA_BACKEND_URL` in `apps/storefront/.env.local`.
 
+## Agent harness
+
+`.claude/` holds the Claude Code setup used to build the store: agents, skills, a lane board and session hooks. Opening the
+repo in Claude Code can run two local hook scripts from `.claude/tools`; they make no network calls. See
+[.claude/HARNESS.md](.claude/HARNESS.md).
+
 ## Tests
 
 Run `npm run test:unit` in `apps/backend` and `npx jest` in `apps/storefront`. Some backend cases in `coverage`,
