@@ -495,6 +495,21 @@ for (const table of Object.keys(PLUGIN_094_MODEL_COLUMNS)) DATA_INVENTORY[`plugi
   defer: "Review before order adoption is switched on, and again if a later release adds an email, phone or free-text column",
 }
 
+// Plugin 0.9.6 (lane plugin-096) adds the sub-store product change list: one table made by raw SQL (Migration20261209000100).
+// One row per changed product id that waits to be named to a main store: ids, counters and times only.
+export const PLUGIN_096_MODEL_COLUMNS: Record<string, string[]> = {
+  octocart_catalog_outbox: [],
+}
+Object.assign(PLUGIN_MODEL_COLUMNS, PLUGIN_096_MODEL_COLUMNS)
+for (const table of Object.keys(PLUGIN_096_MODEL_COLUMNS)) DATA_INVENTORY[`plugin.${table}`] = {
+  find: "Local plugin 0.9.6 table for telling a main store which products changed, a feature that is OFF here. Columns are a scope key, a product id, a revision and an attempt counter and times; no customer, order, cart, session or staff column. Subject discovery is not needed for its schema and not implemented",
+  disclose: "Not part of a customer export: it holds product ids that wait to be sent, no shopper data",
+  erase: "Retain unchanged; nothing in it identifies a customer. The plugin deletes a row once the main store has it",
+  writers: "Only the plugin's product change listener and its sender job (lib/catalog-outbox, catalog-outbox-store) through its own SQL pool; neither writes while this store is not a sub-store with that switch on. Generated module guards do not cover this writer",
+  finance: "A list of product ids to look at again, never an input to a sale; no money, balances, refunds or stock are changed by it",
+  defer: "Review again if a later plugin release adds a customer, order or free-text column. Automatic deletion stays locked OFF as for every plugin table",
+}
+
 // Physical join tables and stores not exported by the installed DML model registry.
 const schemaTreatments: Record<string, string> = {
   application_method_buy_rules: "manual_operations",
@@ -508,6 +523,7 @@ const schemaTreatments: Record<string, string> = {
   search_postgres_index: "derived_storage",
   staff_owner_guard: "manual_staff",
   staff_role_alert: "manual_staff",
+  staff_role_alert_attempt: "manual_staff",
   staff_pending_account: "manual_staff",
 }
 for (const [table, section] of Object.entries(schemaTreatments)) DATA_INVENTORY[`schema.${table}`] = { ...treatments[section] }

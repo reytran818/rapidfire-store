@@ -829,7 +829,8 @@
       "promotion_caps",
       "created_at",
       "updated_at",
-      "deleted_at"
+      "deleted_at",
+      "deal_max_saving_percent"
     ],
     "inventoryKey": "custom.deals_setting"
   },
@@ -1474,6 +1475,19 @@
       "created_at"
     ],
     "inventoryKey": "plugin.octocart_guarded_kv"
+  },
+  "public.octocart_catalog_outbox": {
+    "columns": [
+      "scope_key",
+      "product_id",
+      "revision",
+      "attempts",
+      "next_at",
+      "unsupported_until",
+      "created_at",
+      "updated_at"
+    ],
+    "inventoryKey": "plugin.octocart_catalog_outbox"
   },
   "public.octocart_catalog_state": {
     "columns": [
@@ -3333,9 +3347,22 @@
       "from_role",
       "to_role",
       "delivered_at",
-      "created_at"
+      "created_at",
+      "retry_state",
+      "reconcile_after"
     ],
     "inventoryKey": "schema.staff_role_alert"
+  },
+  "public.staff_role_alert_attempt": {
+    "columns": [
+      "idempotency_key",
+      "state",
+      "provider_receipt",
+      "prepared_at",
+      "dispatched_at",
+      "accepted_at"
+    ],
+    "inventoryKey": "schema.staff_role_alert_attempt"
   },
   "public.staff_pending_account": {
     "columns": [
@@ -3493,7 +3520,10 @@
       "data_source",
       "updated_by",
       "lab_updated_at",
-      "lab_certified"
+      "lab_certified",
+      "effects_source",
+      "effects_suggested_at",
+      "effects_model"
     ],
     "inventoryKey": "custom.strain_profile"
   },

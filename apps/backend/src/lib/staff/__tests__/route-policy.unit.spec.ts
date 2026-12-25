@@ -503,7 +503,7 @@ describe("route policy: plugin status and versions reads are owner and manager (
   })
 })
 
-describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes are owner-only", () => {
+describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.6 /admin/octopay routes are owner-only", () => {
   const COPY = "copy_01ABCDEFGHJKMNPQRSTVWXYZ12"
   const NEW_ROUTES: Array<[string, string]> = [
     ["GET", "/admin/octopay/tracking-health"],
@@ -519,6 +519,27 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes a
     ["GET", "/admin/octocart/forwarding/ref_1/stock-key"],
     ["POST", "/admin/octocart/forwarding/ref_1/stock-key"],
     ["POST", "/admin/octocart/forwarding/ref_1/returns/ret_1/mark-paid"],
+    // Plugin 0.9.6: the Stores page, module switches, system check, updates and page pieces (all reads plus owner presses).
+    ["GET", "/admin/octopay/system-check"],
+    ["GET", "/admin/octopay/modules"],
+    ["POST", "/admin/octopay/modules"],
+    ["GET", "/admin/octopay/plugin-quote"],
+    ["POST", "/admin/octopay/plugin-quote"],
+    ["GET", "/admin/octopay/served-pieces"],
+    ["POST", "/admin/octopay/served-pieces"],
+    ["GET", "/admin/octopay/updates"],
+    ["POST", "/admin/octopay/updates"],
+    ["GET", "/admin/octopay/stores"],
+    ["GET", "/admin/octopay/stores/ref_1/products"],
+    ["GET", "/admin/octopay/main-store/products"],
+    ["GET", `/admin/octopay/main-store/copies/${COPY}`],
+    ["GET", `/admin/octopay/main-store/copies/${COPY}/prices`],
+    ["GET", "/admin/octocart/forwarding/ref_1/catalog/limits"],
+    ["POST", "/admin/octocart/forwarding/ref_1/catalog/limits"],
+    ["GET", "/admin/octocart/forwarding/ref_1/feed-source"],
+    ["POST", "/admin/octocart/forwarding/ref_1/feed-source"],
+    // Plugin 0.9.6, money: refunds at the card company a payment it took after the order was cancelled here.
+    ["POST", "/admin/octocart/recovery-records/rec_1/refund-captured"],
   ]
 
   it.each(NEW_ROUTES)("%s %s needs settings.edit: owner only", (method, path) => {
@@ -532,7 +553,7 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes a
     expect(matchRoute("POST", `/admin/octopay/main-store/copies/${COPY}/refund`).policy?.action).toBe("octopay.copy_refund_requested")
   })
 
-  it("every /admin/octocart/forwarding route the installed plugin registers was reviewed for 0.9.4 and stays owner-only", () => {
+  it("every /admin/octocart/forwarding route the installed plugin registers was reviewed for 0.9.6 and stays owner-only", () => {
     const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
     const base = join(pluginRoot, ".medusa/server/src/api/admin/octocart/forwarding")
     const routes: string[] = []
@@ -548,8 +569,9 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes a
     // catch-all for /admin/octocart/* would change the permission asserted below and fail too.
     expect(routes.sort()).toEqual([
       "/", "/[referrer]/brand", "/[referrer]/cancel-key", "/[referrer]/cancels/[id]/resolve", "/[referrer]/catalog",
-      "/[referrer]/catalog/accept", "/[referrer]/catalog/ceiling", "/[referrer]/catalog/keep", "/[referrer]/catalog/stock-checked",
-      "/[referrer]/catalog/sync", "/[referrer]/confirmation", "/[referrer]/log", "/[referrer]/orders-key", "/[referrer]/refund-settings",
+      "/[referrer]/catalog/accept", "/[referrer]/catalog/ceiling", "/[referrer]/catalog/keep", "/[referrer]/catalog/limits",
+      "/[referrer]/catalog/stock-checked", "/[referrer]/catalog/sync", "/[referrer]/confirmation", "/[referrer]/feed-source", "/[referrer]/log",
+      "/[referrer]/orders-key", "/[referrer]/refund-settings",
       "/[referrer]/returns/[id]/mark-paid", "/[referrer]/settings", "/[referrer]/stock-key", "/[referrer]/stock-settings", "/[referrer]/switch",
     ].sort())
     for (const route of routes) {
@@ -560,7 +582,52 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes a
     }
   })
 
-  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.4", () => {
+  it("every other /admin/octocart address the installed plugin registers was reviewed for 0.9.6, with the permission it needs", () => {
+    const base = join(require.resolve("@octopay/medusa/package.json"), "..", ".medusa/server/src/api/admin/octocart")
+    const found = new Set<string>()
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name)
+        if (statSync(path).isDirectory()) walk(path)
+        else if (name === "route.js") {
+          const route = "/" + relative(base, dir).split(sep).join("/")
+          for (const [, method] of readFileSync(path, "utf8").matchAll(/exports\.(GET|POST|PUT|PATCH|DELETE) = /g)) {
+            const needs = requiredPermissions(matchRoute(method, `/admin/octocart${route.replace(/\[[^\]]+\]/g, "x1")}`), {})
+            found.add(`${method} ${route} ${needs}`)
+          }
+        }
+      }
+    }
+    walk(base)
+    // Several of these move money. One that a later release adds fails here until it is read and its permission is chosen.
+    expect([...found].filter((line) => !line.includes(" /forwarding")).sort()).toEqual([
+      "GET /private-brand settings.edit",
+      "GET /refund-intents payments.refund",
+      "GET /refund-intents/[id]/send-again settings.edit",
+      "GET /self-setup settings.edit",
+      "GET /setup settings.edit",
+      "GET /source-orders/[id] settings.edit",
+      "POST /connections/[id]/shipping-option settings.edit",
+      "POST /onboarding/register settings.edit",
+      "POST /onboarding/scope settings.edit",
+      "POST /onboarding/terms settings.edit",
+      "POST /payments/[id]/cancel payments.cancel_unpaid",
+      "POST /payments/[id]/capture payments.capture",
+      "POST /recovery-records/[id]/reconcile settings.edit",
+      "POST /recovery-records/[id]/refund-captured settings.edit",
+      "POST /recovery-records/[id]/resolve settings.edit",
+      "POST /refund-intents payments.refund",
+      "POST /refund-intents/[id]/cancel settings.edit",
+      "POST /refund-intents/[id]/reconcile payments.refund",
+      "POST /refund-intents/[id]/send-again settings.edit",
+      "POST /self-setup settings.edit",
+      "POST /setup settings.edit",
+      "POST /source-orders/[id]/fulfillments orders.fulfil",
+      "POST /source-orders/[id]/shipments orders.fulfil",
+    ])
+  })
+
+  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.6", () => {
     const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
     const base = join(pluginRoot, ".medusa/server/src/api/admin/octopay")
     const routes: string[] = []
@@ -575,14 +642,15 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes a
     // A route added by a later plugin release fails here until it is reviewed and given a policy (owner-only by default).
     expect(routes.sort()).toEqual([
       "/guarded-links", "/guarded-links/connect", "/guarded-links/rotate-key", "/main-store", "/main-store/cancel-key",
-      "/main-store/copies/[id]/cancel", "/main-store/copies/[id]/refund", "/main-store/copies/[id]/return", "/main-store/order-mirror",
-      "/main-store/order-mirror/holds", "/main-store/orders",
+      "/main-store/copies/[id]", "/main-store/copies/[id]/cancel", "/main-store/copies/[id]/prices", "/main-store/copies/[id]/refund",
+      "/main-store/copies/[id]/return", "/main-store/order-mirror", "/main-store/order-mirror/holds", "/main-store/orders",
       "/main-store/orders/[number]", "/main-store/orders/[number]/shipments",
-      "/main-store/orders/[number]/shipments/[fulfillment_id]/tracking", "/media/storefronts", "/media/videos",
-      "/media/videos/[id]/protection", "/orders/[id]", "/orders/[id]/actions", "/orders/[id]/fulfillments/[fulfillment_id]/tracking",
-      "/orders/[id]/ship-order", "/status", "/stock-holds", "/stock-key", "/store-connection", "/store-pairing", "/substore-join", "/supply",
+      "/main-store/orders/[number]/shipments/[fulfillment_id]/tracking", "/main-store/products", "/media/storefronts", "/media/videos",
+      "/media/videos/[id]/protection", "/modules", "/orders/[id]", "/orders/[id]/actions", "/orders/[id]/fulfillments/[fulfillment_id]/tracking",
+      "/orders/[id]/ship-order", "/plugin-quote", "/served-pieces", "/status", "/stock-holds", "/stock-key", "/store-connection", "/store-pairing",
+      "/stores", "/stores/[referrer]/products", "/substore-join", "/supply",
       "/supply/apply", "/supply/decisions", "/supply/plan", "/supply/reconcile", "/supply/release-stale", "/supply/reviews",
-      "/tracking-health", "/versions",
+      "/system-check", "/tracking-health", "/updates", "/versions",
     ].sort())
     for (const route of routes) {
       const path = `/admin/octopay${route.replace(/\[[^\]]+\]/g, "x1")}`

@@ -144,7 +144,9 @@ describe("every fulfillment and shipment route is guarded", () => {
       .sort()
     // Each file below was reviewed for plugin 0.9.0 (lane plugin-latest). All but lib/guards.js are byte-identical in
     // 0.9.4, and its change was read (lane golive-1225): the same checks in shared functions, plus an optional host rule
-    // between them that this store does not pass; the checks run again after it. A new file needs review.
+    // between them that this store does not pass; the checks run again after it. 0.9.6 (lane plugin-096) leaves
+    // workflows/octopay-direct-stages.js as it is and adds only the optional order lock (nothing without its setting)
+    // and, for sub-stores, who entered a tracking number to the other two. A new file needs review.
     // - lib/guards.js asserts the source order's payment readiness before each call.
     // - lib/forwarded-shipments.js (sub-store forwarding, OFF here) refuses unless the purchase is completed and a fresh
     //   OctoPay read shows the payment captured in full, under the purchase and cart locks.
@@ -152,7 +154,8 @@ describe("every fulfillment and shipment route is guarded", () => {
     //   plugin's own capture evidence, NOT this project's requirePaidBeforeFulfillment: for an order mapped to an
     //   OctoPay purchase the plugin's "/admin/orders/*" middleware answers POST /admin/orders/:id/fulfillments and
     //   .../shipments itself, before the guards in src/api/middlewares.ts run. Open owner item in DECISIONS.md
-    //   ("OctoSwitch plugin 0.9.0 replaces 0.5.2", unchanged by 0.9.2); card payments must not go live until it is closed.
+    //   ("OctoSwitch plugin 0.9.0 replaces 0.5.2", unchanged up to 0.9.6 with the options this store passes); card payments
+    //   must not go live until it is closed.
     expect(users).toEqual(["lib/forwarded-shipments.js", "lib/guards.js", "workflows/octopay-direct-stages.js"])
   })
 })
