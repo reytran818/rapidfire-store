@@ -18,9 +18,9 @@ export type CatalogDetailKind = "product" | "category" | "brand"
 export type CatalogDetail = { kind: CatalogDetailKind; key: string }
 
 const SHAPES: Array<[CatalogDetailKind, RegExp]> = [
-  ["product", /^\/[a-z]{2}\/products\/([^/]+)\/?$/],
-  ["category", /^\/[a-z]{2}\/categories\/(.+?)\/?$/],
-  ["brand", /^\/[a-z]{2}\/brands\/([^/]+)\/?$/],
+  ["product", /^\/[a-z]{2}\/products\/([^/]+)\/?$/i],
+  ["category", /^\/[a-z]{2}\/categories\/(.+?)\/?$/i],
+  ["brand", /^\/[a-z]{2}\/brands\/([^/]+)\/?$/i],
 ]
 
 /** Which detail page a path is, and the slug it names. Null for every other path (including the `/brands` directory). */
@@ -28,6 +28,8 @@ export function classifyCatalogDetail(pathname: string): CatalogDetail | null {
   for (const [kind, re] of SHAPES) {
     const m = re.exec(pathname)
     if (!m) continue
+    // "/US/products/…" is no address of ours: the page would find nothing and be stored once more per spelling.
+    if (!/^\/[a-z]{2}\//.test(pathname)) return { kind, key: "\u0000malformed" }
     try {
       const key = decodeURIComponent(m[1])
       return key ? { kind, key } : null
@@ -201,10 +203,9 @@ export const UNKNOWN_SLUG_PATH = "/api/unknown-address"
  * address for a year. A route handler's own headers are the ones sent.
  */
 export function unknownSlugResponse(request: NextRequest): NextResponse {
-  const missing = request.nextUrl.clone()
-  missing.pathname = UNKNOWN_SLUG_PATH
-  missing.search = ""
-  const res = NextResponse.rewrite(missing, { status: 404 })
+  // From request.url, never nextUrl: nextUrl says "localhost" where the shop listens on 127.0.0.1. Next then takes the
+  // rewrite for another server, and behind the HTTPS proxy its call there fails: a 500 in place of the 404.
+  const res = NextResponse.rewrite(new URL(UNKNOWN_SLUG_PATH, request.url), { status: 404 })
   res.headers.set("Cache-Control", UNKNOWN_SLUG_CACHE_CONTROL)
   return res
 }

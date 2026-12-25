@@ -1,5 +1,6 @@
 import { Loyalty } from "@lib/data/loyalty"
 import { convertToLocale } from "@lib/util/money"
+import { formatOrderDate } from "@lib/util/order-date"
 
 type RewardsPanelProps = {
   loyalty: Loyalty | null
@@ -7,22 +8,6 @@ type RewardsPanelProps = {
 
 const money = (cents: number) =>
   convertToLocale({ amount: cents / 100, currency_code: "usd" })
-
-const formatDate = (value?: string | null) => {
-  if (!value) {
-    return null
-  }
-
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? null
-    : date.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-      })
-}
 
 const percent = (value: number) => `${Number(value.toFixed(3))}%`
 
@@ -146,9 +131,9 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
             >
               <span>
                 Order #{entry.order_display_id ?? ""}
-                {formatDate(entry.release_at) && (
+                {formatOrderDate(entry.release_at) && (
                   <span className="ml-2">
-                    ready {formatDate(entry.release_at)}
+                    ready {formatOrderDate(entry.release_at)}
                   </span>
                 )}
               </span>
@@ -176,7 +161,7 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
                 (typeof entry.points === "number"
                   ? Math.round(entry.points * 100)
                   : null)
-              const when = formatDate(entry.created_at)
+              const when = formatOrderDate(entry.created_at)
 
               return (
                 <li

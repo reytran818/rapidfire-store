@@ -1,4 +1,5 @@
 jest.mock("react", () => ({ ...jest.requireActual("react"), useEffect: jest.fn(), useState: jest.fn() }))
+jest.mock("@lib/context/live-context", () => jest.requireActual("@lib/context/__tests__/plain-context"))
 import { useEffect, useState } from "react"
 import { RecommendationRefreshProvider } from "../recommendation-refresh"
 

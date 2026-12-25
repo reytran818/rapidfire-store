@@ -1,8 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import { type EmailPreferences, saveEmailPreferences, type SaveResult } from "@lib/data/email-preferences"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
@@ -20,10 +22,13 @@ const STATUS_TEXT: Record<EmailPreferences["marketing"], string> = {
  */
 export default function EmailPreferencesForm({ initial }: { initial: EmailPreferences }) {
   const [state, formAction] = useCurrentActionState<SaveResult | null, FormData>(withClientFallback(saveEmailPreferences, { ok: false, message: "We could not save your preferences. Please try again." }), null, [])
-  const current = state?.ok ? state.preferences : initial
+  // What the store holds now. A failed save must not bring back the choices from when the page opened.
+  const [saved, setSaved] = useState<EmailPreferences | null>(null)
+  if (state?.ok && state.preferences !== saved) setSaved(state.preferences)
+  const current = saved ?? initial
 
   return (
-    <form action={formAction} className="flex max-w-prose flex-col gap-6" data-testid="email-preferences-form" key={JSON.stringify(current)}>
+    <form action={formAction} ref={keepEntries} className="flex max-w-prose flex-col gap-6" data-testid="email-preferences-form" key={JSON.stringify(current)}>
       <input type="hidden" name="was_marketing" value={current.marketing} />
 
       <section aria-labelledby="transactional-email-heading" className="grid gap-2 border-b border-hairline pb-4">

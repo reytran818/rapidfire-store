@@ -3,6 +3,7 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import React, { useEffect, useMemo } from "react"
 
@@ -94,13 +95,14 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
   }, [billingAddress, regionOptions])
 
   return (
-    <form action={formAction} onReset={() => clearState()} className="w-full">
+    <form action={formAction} ref={keepEntries} onReset={() => clearState()} className="w-full">
       <input type="hidden" name="addressId" value={billingAddress?.id} />
       <AccountInfo
         label="Billing address"
         currentInfo={currentInfo}
         isSuccess={successState}
         isError={!!state.error}
+        errorMessage={typeof state.error === "string" ? state.error : undefined}
         clearState={clearState}
         data-testid="account-billing-address-editor"
       >
@@ -177,7 +179,6 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             required
             data-testid="billing-country-code-select"
           >
-            <option value="">-</option>
             {regionOptions.map((option, i) => {
               return (
                 <option key={i} value={option?.value}>

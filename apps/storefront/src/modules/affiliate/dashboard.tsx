@@ -1,14 +1,12 @@
 "use client"
 
 import type { AffiliateDashboard } from "@lib/data/affiliate"
+import { formatDay, formatOrderDate } from "@lib/util/order-date"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useState } from "react"
 
 const money = (amount: number, currency: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(amount)
-
-const date = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : ""
 
 const STATUS: Record<string, string> = {
   pending: "Pending",
@@ -131,12 +129,12 @@ export default function AffiliateDashboardView({ data }: { data: AffiliateDashbo
                 {referrals.map((r) => (
                   <tr key={r.id} className="border-b border-hairline" data-testid="affiliate-referral">
                     <td className="whitespace-nowrap py-2 pr-4 font-mono">{r.order_number}</td>
-                    <td className="whitespace-nowrap py-2 pr-4">{date(r.ordered_at)}</td>
+                    <td className="whitespace-nowrap py-2 pr-4">{formatOrderDate(r.ordered_at)}</td>
                     <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums">{money(r.commission_amount, r.currency_code)}</td>
                     <td className="py-2">
                       {STATUS[r.status] ?? r.status}
                       {r.status === "pending" && r.eligible_at ? (
-                        <span className="block text-small-regular text-ui-fg-muted">Payable from {date(r.eligible_at)}</span>
+                        <span className="block text-small-regular text-ui-fg-muted">Payable from {formatOrderDate(r.eligible_at)}</span>
                       ) : null}
                     </td>
                   </tr>
@@ -157,7 +155,7 @@ export default function AffiliateDashboardView({ data }: { data: AffiliateDashbo
           <ul className="flex flex-col gap-2">
             {payouts.map((p) => (
               <li key={p.id} className="flex flex-wrap justify-between gap-2 border-b border-hairline py-2 text-base-regular">
-                <span>{date(p.paid_on)}</span>
+                <span>{formatDay(p.paid_on)}</span>
                 <span>{p.method}</span>
                 <span className="font-semibold">{money(p.amount, p.currency_code)}</span>
               </li>

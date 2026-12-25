@@ -35,8 +35,8 @@
  * is a byte-different worker and the browser's update check sees it. A page or data entry
  * is stored only when its stamp equals this worker's build, and read only when it still
  * does: the worker never serves an entry from another build. A new worker deletes every
- * other build's caches on activate, takes over (skipWaiting + clients.claim) and reloads
- * open catalog pages that do not answer `rf-ping` (an old page that never hydrated).
+ * other build's caches on activate, takes over (skipWaiting + clients.claim) and leaves
+ * the open pages alone.
  */
 
 // The server writes the build id over this token when it serves the worker. Unreplaced (a
@@ -80,46 +80,36 @@ const CATALOG = /^\/[a-z]{2}(?:\/(?:store|brands|categories|products|legal)(?:\/
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
+    (async () => {
+      // The files must arrive to the last byte (if not, the browser installs again later), storing them may
+      // fail: a phone that cannot store still needs the newest worker, and offline it only misses its offline
+      // page. `fetch` is done when the answer begins, so without reading it a line that breaks halfway would
+      // look like storage that fails.
+      const files = await Promise.all(PRECACHE.map(async (path) => {
+        const file = await fetch(path)
+        if (!file.ok) throw new Error("a file of the offline page is missing")
+        await file.clone().blob()
+        return file
+      }))
+      await onDevice(SHELL, (cache) => Promise.all(files.map((file, i) => cache.put(PRECACHE[i], file))))
+      await self.skipWaiting()
+    })()
   )
 })
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const names = await caches.keys()
-      await Promise.all(names.filter((n) => !CURRENT.includes(n)).map((n) => caches.delete(n)))
+      await patiently(async () => {
+        const names = await caches.keys()
+        await Promise.all(names.filter((n) => !CURRENT.includes(n)).map((n) => caches.delete(n)))
+      })
+      // Open pages are left alone. A page whose scripts are gone repairs itself (src/lib/pwa/self-heal.ts); reloading
+      // from here once threw shoppers out of checkout, because `client.url` is the address a page was first opened with.
       await self.clients.claim()
-      await reloadDeadPages().catch(() => {})
     })()
   )
 })
-
-/**
- * A catalog page open in a window that does not answer `rf-ping` is an old page whose
- * script never ran (its chunks are gone after a deploy): reload it, through the network.
- */
-async function reloadDeadPages() {
-  const windows = await self.clients.matchAll({ type: "window" })
-  await Promise.all(
-    windows.map(async (client) => {
-      if (!CATALOG.test(new URL(client.url).pathname)) return
-      const alive = await new Promise((resolve) => {
-        const channel = new MessageChannel()
-        const timer = setTimeout(() => resolve(false), 2500)
-        channel.port1.onmessage = () => {
-          clearTimeout(timer)
-          resolve(true)
-        }
-        client.postMessage({ type: "rf-ping" }, [channel.port2])
-      })
-      if (!alive) await client.navigate(client.url).catch(() => {})
-    })
-  )
-}
 
 // ---- personal state ------------------------------------------------------
 // The page tells us whether this browser has a bag or a signed-in customer.
@@ -275,7 +265,7 @@ async function put(name, key, response, gen) {
   if (/\bprivate\b/.test(cc) && name !== PAGES) return
   const cache = await caches.open(name)
   await cache.put(key, response)
-  void trim(name)
+  void trim(name).catch(() => {})
 }
 
 // Only the provider's reserved reconciliation version is bookkeeping. Keep
@@ -308,10 +298,9 @@ async function notifyIfChanged(before, after, report) {
   }
 }
 
-function offlineResponse() {
-  return caches.match("/offline.html").then(
-    (r) => r || new Response("You are offline.", { status: 503, headers: { "content-type": "text/plain" } })
-  )
+async function offlineResponse() {
+  const page = await patiently(() => caches.match("/offline.html"))
+  return page || new Response("You are offline.", { status: 503, headers: { "content-type": "text/plain" } })
 }
 
 /** A copy from the device, marked so the page knows it may be behind the server. */
@@ -321,13 +310,27 @@ function markStale(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
+/**
+ * Everything a shopper waits for goes to the device's storage through this. Storage that is full,
+ * blocked, broken, being deleted at this moment or silent for STORAGE_WAIT_MS counts as empty: it
+ * must never turn a working network into the offline page, or into a page that does not come.
+ */
+const STORAGE_WAIT_MS = 2000
+async function patiently(work) {
+  try {
+    return await Promise.race([work(), new Promise((resolve) => setTimeout(resolve, STORAGE_WAIT_MS))])
+  } catch {
+    return undefined
+  }
+}
+const onDevice = (name, use) => patiently(async () => use(await caches.open(name)))
+
 /** Cache first for immutable things; on a miss fetch, store, return. */
 async function cacheFirst(request, name) {
-  const cache = await caches.open(name)
-  const hit = await cache.match(request, { ignoreVary: true })
+  const hit = await onDevice(name, (cache) => cache.match(request, { ignoreVary: true }))
   if (hit) return hit
   const response = await fetch(request)
-  if (response.ok) void put(name, request, response.clone())
+  if (response.ok) void put(name, request, response.clone()).catch(() => {})
   return response
 }
 
@@ -363,8 +366,7 @@ function storeAndCompare(name, key, response, gen, report) {
 async function networkFirst(event, request, key, name, ms, gen, options = {}) {
   const network = fetch(request)
   network.catch(() => {}) // handled below; avoids an unhandled rejection while the cache is read
-  const cache = await caches.open(name)
-  const hit = await readEntry(cache, key)
+  const hit = await onDevice(name, (cache) => readEntry(cache, key))
   if (!hit) {
     const response = await network
     void storeAndCompare(name, key, response, gen, null).catch(() => {})
@@ -467,19 +469,19 @@ self.addEventListener("fetch", (event) => {
 })
 
 async function cacheFirstImage(request) {
-  const cache = await caches.open(IMAGES)
-  const hit = await cache.match(request)
+  const copy = () => onDevice(IMAGES, (cache) => cache.match(request))
+  const hit = await copy()
   if (hit) return hit
   try {
     const response = await fetch(request)
     // Opaque (no-CORS) responses have status 0 and cannot be inspected; keep them anyway.
     if (response.ok || response.type === "opaque") {
-      await cache.put(request, response.clone())
-      void trim(IMAGES)
+      const fresh = response.clone()
+      void onDevice(IMAGES, (cache) => cache.put(request, fresh)).then(() => trim(IMAGES)).catch(() => {})
     }
     return response
   } catch (error) {
-    const stale = await cache.match(request)
+    const stale = await copy()
     if (stale) return stale
     throw error
   }

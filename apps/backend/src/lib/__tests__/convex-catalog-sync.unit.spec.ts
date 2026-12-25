@@ -655,6 +655,28 @@ describe("catalog re-import never resets staff edits (audit 3 finding 5)", () =>
     expect(h.created[0].images).toEqual([{ url: "https://cdn.example.com/convex.jpg" }])
   })
 
+  it("dates a CREATED product by the old shop, so an import does not make the whole catalog New", async () => {
+    const added = Date.UTC(2026, 5, 12, 9, 30)
+    const createdWith = async (doc: Record<string, unknown>) => {
+      const h = harness()
+      const result = await syncConvexCatalog(h.scope, { products: [{ ...convexDoc, ...doc }] })
+      expect(result).toMatchObject({ failed: [], created: 1 })
+      return h.created[0].metadata
+    }
+    expect(await createdWith({ _creationTime: added })).toMatchObject({ published_at: "2026-06-12T09:30:00.000Z" })
+    // New when staff publish it, and never a made-up date.
+    expect(await createdWith({ _creationTime: added, available: false })).not.toHaveProperty("published_at")
+    expect(await createdWith({})).not.toHaveProperty("published_at")
+  })
+
+  it("on update keeps the publish date the product has", async () => {
+    const stored = "2026-12-01T00:00:00.000Z"
+    const product = staffProduct()
+    const h = harness({ product: { ...product, status: "published", metadata: { ...product.metadata, published_at: stored } } })
+    await syncConvexCatalog(h.scope, { products: [{ ...convexDoc, _creationTime: Date.UTC(2026, 5, 12) }] })
+    expect(merged(h).metadata).toMatchObject({ net_weight: 2, published_at: stored })
+  })
+
   describe("IMPORT_DRY_RUN", () => {
     const { resolveDryRun } = require("../convex-catalog-sync")
 

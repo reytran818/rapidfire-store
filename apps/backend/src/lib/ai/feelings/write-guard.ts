@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { withDataWriteLock } from "../../data-requests/writer-guard"
+import { LOCK_LEASE_SECONDS, withDataWriteLock } from "../../data-requests/writer-guard"
 import { loadProducts, PRODUCT_FIELDS, toProductRecord, type LoadedProduct } from "../../../workflows/lab-data/load-products"
 import { feelingsInput } from "./normalise"
 import { FeelingsInputSchema } from "./schema"
@@ -37,7 +37,7 @@ export async function withFeelingsWriteLock<T>(scope: Scope, job: () => Promise<
           state.active = false
         }
       })
-    }, { timeout: 30, expire: 900 })
+    }, { timeout: 10, expire: LOCK_LEASE_SECONDS })
   })
 }
 

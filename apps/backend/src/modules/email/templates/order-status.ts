@@ -92,7 +92,7 @@ export function renderCashAppReminder(data: CashAppReminderData, brand: Brand): 
       type: "p",
       text:
         `${order.firstName ? `${order.firstName}, we` : "We"} have not received payment for order #${order.displayId} yet. ` +
-        `Unpaid orders are cancelled on ${data.cancelsAt}, and the items go back to the shelf.`,
+        `Unpaid orders are cancelled on ${data.cancelsAt} Pacific time, and the items go back to the shelf.`,
     },
     ...orderSummaryBlocks(order),
     ...paymentBlocks(order),

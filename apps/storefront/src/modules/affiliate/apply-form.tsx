@@ -5,6 +5,7 @@ import { track } from "@lib/tracking/track"
 import { useEffect } from "react"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import { applyToAffiliate, type ApplyState } from "@lib/data/affiliate"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
@@ -32,7 +33,7 @@ export default function ApplyForm() {
   }
 
   return (
-    <form action={action} className="original-affiliate-form flex w-full flex-col gap-y-4" data-testid="affiliate-apply-form">
+    <form action={action} ref={keepEntries} className="original-affiliate-form flex w-full flex-col gap-y-4" data-testid="affiliate-apply-form">
       <Input label="Your name" name="name" required autoComplete="name" maxLength={120} data-testid="affiliate-name" />
       <Input label="Email" name="email" type="email" required autoComplete="email" maxLength={254} data-testid="affiliate-email" />
       <Input label="Website or social profile (optional)" name="website" maxLength={300} data-testid="affiliate-website" />

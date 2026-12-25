@@ -66,11 +66,11 @@ test("sign out, reload and add a new bag still makes checkout ready", async ({ p
     "shipping-address-input": "1 Test Street",
     "shipping-postal-code-input": "90001",
     "shipping-city-input": "Test City",
-    "shipping-province-input": "CA",
     "shipping-email-input": "mobile@example.com",
   }
   for (const [id, value] of Object.entries(address)) await page.getByTestId(id).fill(value)
   await page.getByTestId("shipping-country-select").selectOption("us")
+  await page.getByTestId("shipping-province-input").selectOption("CA")
   await page.getByTestId("submit-address-button").click()
   await page.getByTestId("delivery-option-radio").filter({ hasText: "Standard Shipping" }).click()
   await checkTouchViewport(page)

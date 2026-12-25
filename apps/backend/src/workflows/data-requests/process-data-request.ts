@@ -1,5 +1,5 @@
 import { container as applicationContainer } from "@medusajs/framework"
-import { installErasureWriteGuards } from "../../lib/data-requests/writer-guard"
+import { installErasureWriteGuards, LOCK_LEASE_SECONDS, MAIL_KEYS, PAYMENT_KEYS } from "../../lib/data-requests/writer-guard"
 import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 import { Modules } from "@medusajs/framework/utils"
 import { valueDigest } from "../../lib/staff/audit"
@@ -98,24 +98,25 @@ function subjectKeysOf(snapshot: Record<string, any[]>): string[] {
 
 const processDataRequestStep = createStep("process-data-request", async (input: DataRequestInput, { container }) => {
   const lock = container.resolve(Modules.LOCKING)
-  // Lock order (shared with store requests and every module writer): subject keys (customer-data, cart-data),
-  // then the global writer boundary ("data-requests"), then recipient keys (email-data). The first inventory resolves the
+  // Lock order (shared with store requests and every module writer): subject keys (customer-data, cart-data), then the mail
+  // and payment keys (first, so that a mail or a payment under way holds up this request and not the shop), then the global writer boundary
+  // ("data-requests"), then recipient keys (email-data). The first inventory resolves the
   // id/email to subject keys without a lock; re-inventory inside the locks binds the preview and erasure to the state after
   // any preceding store write has finished. If a cart appeared meanwhile the keys are widened and the attempt repeats.
-  const options = { timeout: 10, expire: 900 }
+  const options = { timeout: 10, expire: LOCK_LEASE_SECONDS }
   const result = await (async () => {
     try {
       let snapshot = await loadSnapshot(container, input)
       for (let attempt = 0; attempt < 5; attempt++) {
         const subjectKeys = subjectKeysOf(snapshot)
-        const outcome = await lock.execute(subjectKeys, () => lock.execute("data-requests", async () => {
+        const outcome = await lock.execute(subjectKeys, () => lock.execute([...MAIL_KEYS, ...PAYMENT_KEYS], () => lock.execute("data-requests", async () => {
           const fresh = await loadSnapshot(container, input)
           const freshKeys = subjectKeysOf(fresh)
           if (!freshKeys.every((key) => subjectKeys.includes(key))) return { retry: fresh }
           const email = fresh.customer[0].email
           const run = async () => processDataRequest(container, input)
           return { value: email ? await lock.execute(`email-data:${suppressionHash(email)}`, run, options) : await run() }
-        }, options), options)
+        }, options), options), options)
         if ("value" in outcome) return outcome.value
         snapshot = outcome.retry
       }

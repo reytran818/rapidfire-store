@@ -159,7 +159,7 @@ export async function addBundleToBag(input: {
   try {
     const cart = await getOrSetCart(input.countryCode)
     if (!cart) {
-      return { ok: false, message: "Could not open your bag. Please try again." }
+      return { ok: false, message: "Could not open your cart. Please try again." }
     }
     const headers = { ...(await getAuthHeaders()) }
     const r = await sdk.client.fetch<{ bundle: { total_cents: number; savings_cents: number; title: string } }>(

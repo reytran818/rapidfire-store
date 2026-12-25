@@ -2,6 +2,7 @@ import type { SqlEntityManager } from "@medusajs/framework/mikro-orm/postgresql"
 import type { Context, DAL, IInventoryService, ILockingModule } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, MessageAggregator, Modules } from "@medusajs/framework/utils"
 import { assertBulkAverageUnmoved } from "../../costing/average-guard"
+import { LOCK_LEASE_SECONDS } from "../../data-requests/writer-guard"
 import { recordReceipts, undoReceipts, type UndoReport } from "../../costing/store"
 import { ledgerService } from "../module"
 import { dbOf, settleItems } from "../settle"
@@ -53,7 +54,7 @@ export async function withImportItems<T>(scope: Scope, id: string, field: Import
     })
     events.clearMessages()
     return result
-  }, { timeout: 10, expire: 15 * 60 })
+  }, { timeout: 10, expire: LOCK_LEASE_SECONDS })
   // Failure here cannot undo the committed stock operation. The minute job
   // retries durable pending messages independently, including after a crash.
   await deliverStockImportEvents(scope, id).catch(() => undefined)

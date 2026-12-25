@@ -74,7 +74,7 @@ export function paymentBlocks(order: OrderView): Block[] {
         lines: [
           `Send exactly ${ins.amount} ${ins.symbol} on ${ins.network} to:`,
           ins.address,
-          ...(ins.expiresAt ? [`This quote is valid until ${ins.expiresAt}.`] : []),
+          ...(ins.expiresAt ? [`This quote is valid until ${ins.expiresAt} Pacific time.`] : []),
         ],
       },
       { type: "rows", rows },
@@ -99,7 +99,7 @@ export function paymentBlocks(order: OrderView): Block[] {
       lines: [
         `Send ${ins.amount}${ins.cashtag ? ` to ${ins.cashtag}` : ""} in Cash App.` +
           (ins.reference ? ` Put ${ins.reference} in the note so we can match your payment.` : ""),
-        ...(ins.expiresAt ? [`Unpaid orders are cancelled on ${ins.expiresAt}.`] : []),
+        ...(ins.expiresAt ? [`Unpaid orders are cancelled on ${ins.expiresAt} Pacific time.`] : []),
         "We will email you again as soon as your payment is confirmed.",
       ],
     },

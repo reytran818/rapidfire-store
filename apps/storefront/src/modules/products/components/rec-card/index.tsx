@@ -175,9 +175,9 @@ export default function RecCard({ card, priority, className }: RecCardProps) {
           busy={bag.isBusy(variant.id)}
           enter={justAdded}
           className="rf-card-bar min-h-11 !rounded-none"
-          onDecrease={() => bag.setQuantity(variant.id, quantity - 1, { title: card.title })}
+          onDecrease={() => bag.add(variant.id, -1, { title: card.title })}
           onIncrease={() =>
-            bag.setQuantity(variant.id, quantity + 1, {
+            bag.add(variant.id, 1, {
               source: imageRef.current,
               thumbnail: card.thumbnail,
               title: card.title,
@@ -195,6 +195,7 @@ export default function RecCard({ card, priority, className }: RecCardProps) {
           }
           aria-haspopup={variant ? undefined : "dialog"}
           className="rf-card-bar flex min-h-11 w-full items-center justify-center bg-action px-2.5 font-display text-body font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed"
+          data-again=""
           data-testid="rec-price-button"
         >
           {variant ? "Add to cart" : "Choose size"}

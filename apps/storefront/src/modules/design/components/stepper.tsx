@@ -112,6 +112,7 @@ export default function Stepper({
             : `Increase quantity of ${label}`
         }
         className={btn}
+        data-again=""
         data-testid="stepper-increase"
       >
         <PlusIcon size={16} />

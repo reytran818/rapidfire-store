@@ -277,7 +277,7 @@ it.each([
   db.suppressions.push({ email: recordKey("parent_erased") })
   await expect(db.services[module][method]("parent_erased", [{ metadata: { private_text: "Sample" } }])).rejects.toThrow("removed")
   expect(write).not.toHaveBeenCalled()
-  expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 900 })
+  expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 60 })
 })
 
 it.each(["registerUsage", "revertUsage"])("guards promotion %s callbacks that write personal attribute counters internally", async (method) => {

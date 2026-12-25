@@ -6,7 +6,9 @@ import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 import { withClientFallback } from "@lib/util/client-action"
 import { setAddresses } from "@lib/bag/actions"
 import useToggleState from "@lib/hooks/use-toggle-state"
+import { cityLine } from "@lib/util/address"
 import compareAddresses from "@lib/util/compare-addresses"
+import { keepEntries } from "@lib/util/keep-entries"
 import { CheckCircleSolid } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import Divider from "@modules/common/components/divider"
@@ -73,7 +75,7 @@ const Addresses = ({
         )}
       </div>
       {isOpen ? (
-        <form action={formAction}>
+        <form action={formAction} ref={keepEntries}>
           <div className="pb-8">
             <ShippingAddress
               customer={customer}
@@ -122,8 +124,7 @@ const Addresses = ({
                       {cart.shipping_address.address_2}
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
-                      {cart.shipping_address.postal_code},{" "}
-                      {cart.shipping_address.city}
+                      {cityLine(cart.shipping_address)}
                     </Text>
                     <Text className="txt-medium text-ui-fg-subtle">
                       {cart.shipping_address.country_code?.toUpperCase()}
@@ -168,8 +169,7 @@ const Addresses = ({
                           {cart.billing_address?.address_2}
                         </Text>
                         <Text className="txt-medium text-ui-fg-subtle">
-                          {cart.billing_address?.postal_code},{" "}
-                          {cart.billing_address?.city}
+                          {cityLine(cart.billing_address)}
                         </Text>
                         <Text className="txt-medium text-ui-fg-subtle">
                           {cart.billing_address?.country_code?.toUpperCase()}

@@ -7,7 +7,8 @@ import { RecommendationRefreshProvider } from "@lib/revalidation/recommendation-
 import { afterShellFailure, BAG_HINT, bagHintPresent, NO_FAILURES } from "./shell-failure"
 import type { RailsPayload, ShellPayload } from "./shell-types"
 import { useParams, usePathname } from "next/navigation"
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { createLiveContext } from "./live-context"
 
 /**
  * The personal half of the page shell.
@@ -46,20 +47,18 @@ const INITIAL: ShellState = {
   railsReady: false,
 }
 
-const ShellContext = createContext<ShellState>(INITIAL)
-export const useShell = () => useContext(ShellContext)
+const [ShellLive, useShellValue] = createLiveContext<ShellState>(INITIAL)
+export const useShell = useShellValue
 
 /** Hint for the NEXT page load: a signed-in browser reserves room for its personal rails before the data arrives. */
 export const SIGNED_IN_HINT = "rf_si"
 const writeHint = (signedIn: boolean, hasBag: boolean) => {
   try {
-    const secure = window.location.protocol === "https:" ? "; Secure" : ""
-    document.cookie = hasBag
-      ? `${BAG_HINT}=1; Max-Age=${60 * 60 * 24 * 7}; Path=/; SameSite=Lax${secure}`
-      : `${BAG_HINT}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
-    document.cookie = signedIn
-      ? `${SIGNED_IN_HINT}=1; Max-Age=${60 * 60 * 24 * 7}; Path=/; SameSite=Lax${secure}`
-      : `${SIGNED_IN_HINT}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
+    const write = (name: string, on: boolean) => {
+      document.cookie = `${name}=${on ? `1; Max-Age=${60 * 60 * 24 * 7}` : "; Max-Age=0"}; Path=/; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`
+    }
+    write(BAG_HINT, hasBag)
+    write(SIGNED_IN_HINT, signedIn)
     document.documentElement.toggleAttribute("data-signed-in", signedIn)
   } catch {}
 }
@@ -100,13 +99,9 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
         failureRef.current = NO_FAILURES
         setState((s) => ({
           ...s,
+          ...data,
           ready: true,
           unverified: false,
-          signedIn: data.signedIn,
-          customerHasCart: data.customerHasCart,
-          cart: data.cart,
-          shippingOptions: data.shippingOptions,
-          stock: data.stock,
           rails: data.signedIn ? s.rails : null,
           railsReady: data.signedIn ? s.railsReady : true,
         }))
@@ -152,8 +147,8 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <ShellContext.Provider value={state}>
+    <ShellLive value={state}>
       <RecommendationRefreshProvider version={`rf-reconcile:${refreshes}`}>{children}</RecommendationRefreshProvider>
-    </ShellContext.Provider>
+    </ShellLive>
   )
 }

@@ -1,6 +1,7 @@
 import { authenticate, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { assertIngestionAllowed, recordKey } from "./erasure-state"
+import { LOCK_LEASE_SECONDS } from "./writer-guard"
 import type { ILockingModule } from "@medusajs/framework/types"
 
 export async function blockErasedCustomer(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
@@ -83,8 +84,8 @@ export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaRe
           if (typeof originalEnd === "function") res.end = originalEnd
           resolve()
         }
-        // A disconnect leaves the handler running. Keep the lock until its eventual end(), or the same
-        // 15-minute ceiling as the lock lease if an aborted handler never ends a response.
+        // A disconnect leaves the handler running. Keep the lock until its eventual end(), or for
+        // 15 minutes if an aborted handler never ends a response.
         const timer = setTimeout(done, 900_000)
         if (typeof originalEnd === "function") {
           res.end = ((...args: any[]) => {
@@ -95,7 +96,7 @@ export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaRe
         res.once("finish", done)
         admit().catch(() => { done(); if (!handedOff) next(new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Customer account status unavailable")) })
       })
-    }, { timeout: 10, expire: 900 })
+    }, { timeout: 10, expire: LOCK_LEASE_SECONDS })
   } catch (error) {
     // next() may itself have thrown synchronously: never call it a second time.
     if (handedOff) return

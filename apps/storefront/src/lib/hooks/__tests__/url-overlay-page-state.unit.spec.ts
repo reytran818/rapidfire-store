@@ -7,7 +7,7 @@ import { commitFilters } from "@modules/store/components/catalog-browser/commit"
 // sort inside it rewrites that pushed entry; "Show N results" then went BACK to the entry from before the sheet
 // opened, so the URL reset to /us/store and every product showed. Closing must keep what changed while it was open.
 
-jest.mock("react", () => ({ ...jest.requireActual("react"), useCallback: (fn: unknown) => fn }))
+jest.mock("react", () => ({ ...jest.requireActual("react"), useCallback: (fn: unknown) => fn, useMemo: (make: () => unknown) => make() }))
 
 const overlay = urlOverlay()
 

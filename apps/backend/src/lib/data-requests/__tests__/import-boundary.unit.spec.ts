@@ -41,14 +41,14 @@ describe("import erasure boundary", () => {
     const db = fixture(true, byEmail)
     await importCustomers({ container: db.container } as never)
     expect(db.write).not.toHaveBeenCalled()
-    expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 900 })
+    expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 60 })
   })
 
   it.each([false, true])("F7: a suppressed order import makes no order or guest profile (email marker %s)", async (byEmail) => {
     const db = fixture(true, byEmail)
     await importOrders({ container: db.container } as never)
     expect(db.write).not.toHaveBeenCalled()
-    expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 900 })
+    expect(db.lock.execute).toHaveBeenCalledWith("data-requests", expect.any(Function), { timeout: 10, expire: 60 })
   })
 
   it("the unsuppressed control reaches the customer writer", async () => {

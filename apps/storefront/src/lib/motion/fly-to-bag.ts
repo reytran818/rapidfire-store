@@ -48,7 +48,8 @@ export async function flyToBag(
   const midY = Math.min(startY, endY) - lift
 
   const el = document.createElement("img")
-  el.src = src
+  // The photo on screen is loaded already. `src` is the original, often close to a megabyte for these 64 pixels.
+  el.src = source.querySelector("img")?.currentSrc || src
   el.alt = ""
   el.setAttribute("aria-hidden", "true")
   el.decoding = "async"

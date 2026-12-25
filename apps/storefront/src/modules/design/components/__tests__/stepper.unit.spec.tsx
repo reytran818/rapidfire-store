@@ -57,7 +57,7 @@ describe("Stepper", () => {
       <Stepper quantity={3} label="Gelato" onIncrease={noop} onDecrease={noop} variant="action" maxReached />,
     )
     expect(html).toContain(
-      '<button type="button" disabled="" aria-label="Maximum quantity of Gelato reached" class="flex shrink-0 self-stretch items-center justify-center disabled:cursor-not-allowed disabled:opacity-40 w-[var(--rf-stepper-h)] hover:bg-action-hover" data-testid="stepper-increase">',
+      '<button type="button" disabled="" aria-label="Maximum quantity of Gelato reached" class="flex shrink-0 self-stretch items-center justify-center disabled:cursor-not-allowed disabled:opacity-40 w-[var(--rf-stepper-h)] hover:bg-action-hover" data-again="" data-testid="stepper-increase">',
     )
   })
 

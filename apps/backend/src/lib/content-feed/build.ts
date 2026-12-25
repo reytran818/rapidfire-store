@@ -109,7 +109,7 @@ export function buildContentItem(input: ContentInput): ContentItem {
   const created = iso(input.created_at)
   const publishedRaw = input.metadata?.published_at
   const published = typeof publishedRaw === "string" && Number.isFinite(Date.parse(publishedRaw)) ? new Date(publishedRaw).toISOString() : null
-  const first = firstInStockAt(input.movements, { historyComplete: historyComplete(created, input.ledgerStart) })
+  const first = firstInStockAt(input.movements, { historyComplete: historyComplete(created, input.ledgerStart, published) })
   const fresh = newSince({ createdAt: created, publishedAt: published, firstInStockAt: first, ledgerStart: input.ledgerStart })
   const sellable = input.status === "published" && input.inStoreChannel === true
   const sizes: SizeAvailability[] = input.variants.map((v) => {

@@ -8,6 +8,7 @@ import type { CatalogItem } from "@lib/data/catalog"
 import { CartWriteCancelled, cartSettlement, setBagQuantity } from "@lib/bag/queue"
 import type { BuyAgainCard } from "@lib/data/recommendations"
 import { HttpTypes } from "@medusajs/types"
+import { createLiveContext } from "@lib/context/live-context"
 import { BAG_PARAM, useUrlOverlay } from "@lib/hooks/use-url-overlay"
 import { useAgeOk } from "@lib/hooks/use-age-ok"
 import { useToast } from "@lib/context/toast-context"
@@ -23,9 +24,7 @@ import { useAddTracking } from "@lib/tracking/use-add-tracking"
 import { useParams } from "next/navigation"
 import { useStaticSearchParams as useSearchParams } from "@lib/hooks/use-url-search"
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -74,14 +73,16 @@ type BagContextValue = {
   quantityOfProduct: (variantIds: string[]) => number
   /** Sets the bag quantity of a variant. 0 removes it (with an Undo toast). */
   setQuantity: (variantId: string, quantity: number, options?: AddOptions) => Promise<void>
-  add: (variantId: string, quantity?: number, options?: AddOptions) => Promise<void>
+  /**
+   * So many more, or fewer below 0, than the page says at the moment of the press. For every "+", "-" and "Add": the number a
+   * button was drawn with can be a moment old.
+   */
+  add: (variantId: string, quantity: number, options?: AddOptions) => Promise<void>
   /** True while a change to this variant is being saved. */
   isBusy: (variantId: string) => boolean
   busy: boolean
   /** Server money agrees with the displayed quantities; saving alone does not settle it. */
   totalsSettled: boolean
-  error: string | null
-  clearError: () => void
   /** Increments each time an add lands (after the thumbnail flew in); the count badges bump on it. */
   bump: number
   orderMinimum: number
@@ -95,10 +96,10 @@ type BagContextValue = {
   overStock: boolean
 }
 
-const BagContext = createContext<BagContextValue | null>(null)
+const [BagLive, useBagValue] = createLiveContext<BagContextValue | null>(null)
 
 export const useBag = () => {
-  const ctx = useContext(BagContext)
+  const ctx = useBagValue()
   if (!ctx) throw new Error("useBag must be used within a BagProvider")
   return ctx
 }
@@ -140,6 +141,11 @@ type CartScope = {
    * successful write answer or an authoritative successful read of this cart.
    */
   unresolvedSent: Map<string, number>
+  /**
+   * Variants whose wanted quantity is counted from 0, because nothing said yet how many the cart holds. Their writer reads
+   * the cart first and puts the wanted quantity on top of what it holds; from then on it is a whole number like any other.
+   */
+  onTop: Set<string>
   /** Lines this cart's writes deleted; the cart prop can still list them for a moment (Undo right after a remove). */
   deletedLines: Set<string>
   /** The writer lock per variant: the request token of the write in flight. A stale token no longer holds the lock. */
@@ -149,15 +155,20 @@ const newCartScope = (): CartScope => ({
   desired: new Map(),
   confirmed: new Map(),
   unresolvedSent: new Map(),
+  onTop: new Set(),
   deletedLines: new Set(),
   running: new Map(),
 })
 
-const GENERIC_ERROR = "We could not update your bag. Please try again."
+const GENERIC_ERROR = "We could not update your cart. Please try again."
 
 /** Units of one variant in ordinary (non-bundle) lines. */
 const qtyIn = (lines: HttpTypes.StoreCartLineItem[] | null | undefined, variantId: string) =>
   (lines ?? []).filter((l) => l.variant_id === variantId && !isBundleLine(l)).reduce((sum, l) => sum + l.quantity, 0)
+
+/** What our own changes last said about a variant. Undefined: nothing, the cart decides. */
+const ownQty = (store: CartScope, variantId: string) =>
+  store.desired.get(variantId) ?? store.unresolvedSent.get(variantId) ?? store.confirmed.get(variantId)
 
 /** A copy of `record` without `key`. */
 const omit = <T,>(record: Record<string, T>, key: string) => {
@@ -221,7 +232,6 @@ export function BagProvider({
   const isOpen = search.get(BAG_PARAM) === "1" && ageOk
   const [pending, setPending] = useState<Record<string, number>>({})
   const [busyIds, setBusyIds] = useState<Record<string, true>>({})
-  const [error, setError] = useState<string | null>(null)
   const [bump, setBump] = useState(0)
   const [totalsPending, setTotalsPending] = useState<Record<string, number>>({})
   const [restored, setRestored] = useState<BagSnapshot | null>(null)
@@ -341,6 +351,8 @@ export function BagProvider({
   )
   const linesRef = useRef(serverLines)
   linesRef.current = serverLines
+  const cartKnown = useRef(false)
+  cartKnown.current = ready || restored !== null || settlement.cart !== undefined
 
   // Every write-side fact of the bag belongs to ONE cart (see CartScope). A confirmed replacement of the cart swaps in a
   // fresh scope; callbacks of the old cart keep writing into the scope they captured, which nothing reads any more.
@@ -380,7 +392,6 @@ export function BagProvider({
       setPending({})
       setTotalsPending({})
       setBusyIds({})
-      setError(null)
     }
     if (settledNow !== lastSettledId.current && settledNow !== undefined) move(settledNow, false)
     if (incomingNow !== lastIncomingId.current) move(incomingNow, true)
@@ -403,17 +414,19 @@ export function BagProvider({
       store.confirmed.clear()
       store.unresolvedSent.clear()
     }
+    const open = (id: string) => store.running.has(id) || settlement.unresolved
     setTotalsPending((p) => {
       const keep: Record<string, number> = {}
       for (const [id, qty] of Object.entries(p)) {
-        if (cart && qtyIn(cart.items, id) !== qty) keep[id] = qty
+        // The cart may have ended on another number than was asked for (another tab): then its total is the right one.
+        if (cart && open(id) && qtyIn(cart.items, id) !== qty) keep[id] = qty
       }
       return keep
     })
     setPending((p) => {
       const keep: Record<string, number> = {}
       for (const [id, qty] of Object.entries(p)) {
-        if (store.running.has(id) || settlement.unresolved) keep[id] = qty
+        if (open(id)) keep[id] = qty
         else store.desired.delete(id)
       }
       return Object.keys(keep).length === Object.keys(p).length ? p : keep
@@ -509,6 +522,7 @@ export function BagProvider({
 
   const clearOptimistic = useCallback((store: CartScope, variantId: string) => {
     store.desired.delete(variantId)
+    store.onTop.delete(variantId)
     setPending((p) => (variantId in p ? omit(p, variantId) : p))
   }, [])
 
@@ -523,6 +537,8 @@ export function BagProvider({
       setBusyIds((b) => ({ ...b, [variantId]: true }))
       // The quantity of the write in flight (or last sent): what an unknown outcome may have committed.
       let sentTarget: number | undefined
+      // What the cart held before that write.
+      let from = 0
       /**
        * Stop resending. A refusal (`refused`), or a write queued for a cart replaced before it started
        * (CartWriteCancelled: never sent, nothing to say), goes back to an earlier unresolved write, else the last
@@ -544,22 +560,20 @@ export function BagProvider({
         else if (refused) clearOptimistic(store, variantId)
         if (e instanceof CartWriteCancelled) return
         setTotalsPending((p) => omit(p, variantId))
-        const message = failure?.message || GENERIC_ERROR
-        setError(message)
-        toast.show({ message, tone: "error" })
+        toast.show({ message: failure?.message || GENERIC_ERROR, tone: "error" })
       }
       try {
         for (;;) {
           const target = store.desired.get(variantId)
           if (target === undefined) break
+          const onTop = store.onTop.has(variantId)
           const snapshot = cartSettlement.getSnapshot()
           const source = snapshot.cart === undefined ? linesRef.current : snapshot.cart?.items ?? []
           const lines = source.filter(
             (l) => l.variant_id === variantId && !isBundleLine(l) && !store.deletedLines.has(l.id)
           )
           const confirmedQty = store.confirmed.get(variantId)
-          const have =
-            confirmedQty ?? lines.reduce((sum, l) => sum + l.quantity, 0)
+          const have = onTop ? 0 : confirmedQty ?? lines.reduce((sum, l) => sum + l.quantity, 0)
           const lineId = lines[0]?.id ?? null
           // Our confirmed change is still being reconciled, or we added this variant a moment ago and the cart (with
           // the new line's id) has not reached the page yet: wait for it before changing it.
@@ -568,9 +582,30 @@ export function BagProvider({
             if (!current()) return
             continue
           }
-          if (target === have) break
+          if (onTop && target === 0) {
+            // Taken back before it was sent: the cart alone says how many there are.
+            clearOptimistic(store, variantId)
+            setTotalsPending((p) => omit(p, variantId))
+            break
+          }
+          // After a write whose answer was lost the cart may hold something else than the page has read.
+          if (target === have && !store.unresolvedSent.has(variantId)) break
           let rolledBack = false
           sentTarget = target
+          // Not the whole cart after an early add whose answer was lost: what it sent is all the page knows then.
+          from = cartKnown.current ? have : store.unresolvedSent.get(variantId) ?? have
+          const count = (known: HttpTypes.StoreCart | null) => {
+            from = qtyIn(known && known.items, variantId)
+            const wanted = from + (store.desired.get(variantId) ?? target)
+            sentTarget = wanted
+            store.onTop.delete(variantId)
+            store.desired.set(variantId, wanted)
+            if (current()) {
+              setPending((p) => ({ ...p, [variantId]: wanted }))
+              setTotalsPending((p) => ({ ...p, [variantId]: wanted }))
+            }
+            return wanted === from ? null : wanted
+          }
           // The write names the cart it belongs to; the action refuses it if the browser's cart cookie names another.
           const result = await setBagQuantity(
             { variantId, quantity: target, countryCode, lineId, cartId: identity.current },
@@ -579,7 +614,8 @@ export function BagProvider({
                 rolledBack = true
                 stop(answer)
               }
-            }
+            },
+            onTop ? count : undefined
           )
           if (!current()) return
           if (!result.ok) {
@@ -587,11 +623,12 @@ export function BagProvider({
             if (rolledBack) continue
             throw result
           }
-          store.confirmed.set(variantId, target)
+          const sent = sentTarget
+          store.confirmed.set(variantId, sent)
           store.unresolvedSent.delete(variantId)
-          if (target !== have) noteAdded(variantId, target - have)
-          if (lineId && target === 0) store.deletedLines.add(lineId)
-          if (store.desired.get(variantId) === target) break
+          if (sent !== from) noteAdded(variantId, sent - from)
+          if (lineId && sent === 0) store.deletedLines.add(lineId)
+          if (store.desired.get(variantId) === sent) break
           // The uncached reconciliation supplies current line ids before sending the latest target.
         }
       } catch (e) {
@@ -631,15 +668,17 @@ export function BagProvider({
     async (variantId: string, quantity: number, options?: AddOptions) => {
       const store = scope.current
       const next = Math.max(0, quantity)
-      const before = store.desired.get(variantId) ?? serverQtyNow(variantId)
+      const own = ownQty(store, variantId)
+      const before = own ?? serverQtyNow(variantId)
       if (next === before) return
+      if (own === undefined && !cartKnown.current) store.onTop.add(variantId)
       store.desired.set(variantId, next)
       setPending((p) => ({ ...p, [variantId]: next }))
       setTotalsPending((p) => ({ ...p, [variantId]: next }))
-      setError(null)
       haptic()
 
-      if (next === 0 && before > 0) {
+      // Taking back an add the cart has not heard of removes nothing from it, so there is nothing to undo.
+      if (next === 0 && before > 0 && !store.onTop.has(variantId)) {
         const line = linesRef.current.find((l) => l.variant_id === variantId && !isBundleLine(l))
         const name = options?.title ?? line?.product_title ?? line?.title ?? "Item"
         toast.show({
@@ -674,16 +713,6 @@ export function BagProvider({
     [serverQtyNow, pump, toast]
   )
 
-  const add = useCallback(
-    (variantId: string, quantity = 1, options?: AddOptions) =>
-      setQuantity(
-        variantId,
-        (scope.current.desired.get(variantId) ?? serverQtyNow(variantId)) + quantity,
-        options
-      ),
-    [setQuantity, serverQtyNow]
-  )
-
   const totalsSettled = !restored && Object.keys(totalsPending).length === 0 && Object.keys(pending).length === 0 && Object.keys(busyIds).length === 0
 
   const value = useMemo<BagContextValue>(
@@ -703,12 +732,11 @@ export function BagProvider({
       quantityOf,
       quantityOfProduct,
       setQuantity,
-      add,
+      add: (variantId, quantity, options) =>
+        setQuantity(variantId, (ownQty(scope.current, variantId) ?? serverQtyNow(variantId)) + quantity, options),
       isBusy: (variantId: string) => !!busyIds[variantId],
       busy: settlement.active > 0 || Object.keys(busyIds).length > 0,
       totalsSettled: totalsSettled && !!cart && !(priorCart.current && settlement.revision === mountedRevision.current) && !settlement.unresolved,
-      error,
-      clearError: () => setError(null),
       bump,
       orderMinimum,
       upsellFeatured,
@@ -729,13 +757,12 @@ export function BagProvider({
       quantityOf,
       quantityOfProduct,
       setQuantity,
-      add,
+      serverQtyNow,
       busyIds,
       totalsSettled,
       pending,
       restored,
       settlement,
-      error,
       bump,
       orderMinimum,
       upsellFeatured,
@@ -746,5 +773,5 @@ export function BagProvider({
     ]
   )
 
-  return <BagContext.Provider value={value}>{children}</BagContext.Provider>
+  return <BagLive value={value}>{children}</BagLive>
 }

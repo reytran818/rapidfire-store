@@ -7,7 +7,7 @@ import ts from "typescript"
 import { schemaCoverage, reviewedSchemaRows, REVIEWED_SCHEMA } from "../schema-coverage"
 import { MODEL_COVERAGE } from "../model-coverage"
 import { RECOVERY_EXPORT_LINKS, SOURCES } from "../inventory"
-import { DATA_INVENTORY, CORE_MODEL_COLUMNS, CORE_LINK_COLUMNS, inventoryMarkdown, PLUGIN_MODEL_COLUMNS, PLUGIN_090_MODEL_COLUMNS, PLUGIN_092_MODEL_COLUMNS } from "../table-inventory"
+import { DATA_INVENTORY, CORE_MODEL_COLUMNS, CORE_LINK_COLUMNS, inventoryMarkdown, PLUGIN_MODEL_COLUMNS, PLUGIN_090_MODEL_COLUMNS, PLUGIN_092_MODEL_COLUMNS, PLUGIN_094_MODEL_COLUMNS } from "../table-inventory"
 
 // Plain Node walk, so the test needs no `rg` on the machine. Skips dependency and build folders; hidden entries only on request.
 function listFiles(root: string, extensions: string[], options: { hidden?: boolean; ignoreVendored?: boolean } = {}): string[] {
@@ -290,7 +290,7 @@ it("CCPA5: discovers bundled and configured plugin models and rejects an omitted
 })
 
 it("CCPA5: inspects bracketed archive paths with a bsdtar-style tar in PATH", () => {
-  const archive = join(__dirname, "../../../../../../vendor/octopay-medusa-0.9.2.tgz")
+  const archive = join(__dirname, "../../../../../../vendor/octopay-medusa-0.9.4.tgz")
   const bracketedPath = "package/.medusa/server/src/api/admin/octocart/payments/[id]/capture/route.js"
   expect(() => execFileSync("tar", ["-xOzf", archive, bracketedPath], { env: process.env, stdio: "pipe" })).toThrow("unescaped bracket pattern")
   const subprocess = jest.spyOn(require("node:child_process"), "execFileSync")
@@ -377,7 +377,7 @@ it("CCPA6: model, plugin and fixture coverage never construct a live database po
 it("CCPA6: dormant bundled plugin schema columns include the reviewed model and framework timestamps", () => {
   for (const [table, columns] of Object.entries(PLUGIN_MODEL_COLUMNS)) {
     expect(REVIEWED_SCHEMA[`public.${table}`].inventoryKey).toBe(`plugin.${table}`)
-    if (table in PLUGIN_090_MODEL_COLUMNS || table in PLUGIN_092_MODEL_COLUMNS) continue
+    if (table in PLUGIN_090_MODEL_COLUMNS || table in PLUGIN_092_MODEL_COLUMNS || table in PLUGIN_094_MODEL_COLUMNS) continue
     expect([...REVIEWED_SCHEMA[`public.${table}`].columns].sort()).toEqual([...columns, "created_at", "updated_at", "deleted_at"].sort())
   }
 })
@@ -396,6 +396,7 @@ it("CCPA6: the plugin 0.9.2 catalog state ledger is classified from its migrated
   // Read from the lane database after Migration20261206000100 ran (lane plugin-092). A later release adding a customer,
   // order, cart, email or free-text column fails here and needs a new review.
   expect(Object.keys(PLUGIN_092_MODEL_COLUMNS)).toEqual(["octocart_catalog_state"])
+  expect(Object.keys(PLUGIN_094_MODEL_COLUMNS)).toEqual(["octocart_mirror_approved"])
   const physical = REVIEWED_SCHEMA["public.octocart_catalog_state"].columns
   expect(physical).toContain("source_product_id")
   for (const column of physical) expect(column).not.toMatch(/customer|order|cart|email|phone|address|actor|payload|note|session/)

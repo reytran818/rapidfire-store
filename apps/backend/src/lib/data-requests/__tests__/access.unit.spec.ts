@@ -156,8 +156,8 @@ describe("data request access", () => {
     const { MedusaError } = await import("@medusajs/framework/utils")
     const lockingProvider = await realLocking()
     const timeouts: unknown[] = []
-    const locking = { execute: async (keys: string | string[], job: () => Promise<unknown>, options?: { timeout?: number }) => {
-      timeouts.push(options?.timeout)
+    const locking = { execute: async (keys: string | string[], job: () => Promise<unknown>, options?: { timeout?: number; expire?: number }) => {
+      timeouts.push(options)
       const list = [...(Array.isArray(keys) ? keys : [keys])]
       // The route asks for 10 s; the real provider is given 50 ms so the test does not wait.
       const run = async (i: number): Promise<unknown> => i === list.length ? job() : lockingProvider.execute(list[i], () => run(i + 1), { ownerId: `o${Math.random()}`, timeout: 0.05 })
@@ -171,7 +171,8 @@ describe("data request access", () => {
     expect(firstNext).toHaveBeenCalledWith()
     const loserNext = jest.fn()
     await serialiseCustomerRequest({ scope, originalUrl: "/store/carts/cart_a/complete", method: "POST" } as never, new EventEmitter() as never, loserNext as never)
-    expect(timeouts).toEqual([10, 10])
+    // The lease (expire) is how long a cart stays shut when the server dies in the middle of a request.
+    expect(timeouts).toEqual([{ timeout: 10, expire: 60 }, { timeout: 10, expire: 60 }])
     expect(loserNext).toHaveBeenCalledTimes(1)
     const error = loserNext.mock.calls[0][0]
     expect(error).toBeInstanceOf(MedusaError)

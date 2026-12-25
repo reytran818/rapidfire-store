@@ -13,6 +13,8 @@ import {
   resetSlugGateMemo,
   unknownSlugResponse,
 } from "../slug-gate"
+import { LEGAL_PAGES } from "../../content/legal"
+import { LEGAL_SLUGS, isUnknownLegalAddress } from "../../content/legal-slugs"
 
 const opts = (body: unknown, ok = true) => {
   const fetchImpl = jest.fn(async () => ({ ok, json: async () => body }) as unknown as Response)
@@ -28,6 +30,14 @@ describe("classifyCatalogDetail", () => {
     expect(classifyCatalogDetail("/us/categories/flower/pre-rolls")).toEqual({ kind: "category", key: "flower/pre-rolls" })
     for (const p of ["/us", "/us/store", "/us/brands", "/us/brands/a/b", "/us/products", "/us/cart", "/us/products/a/b", "/us/legal/terms"]) {
       expect(classifyCatalogDetail(p)).toBeNull()
+    }
+  })
+
+  it("never asks for an address with a capital country: the page there finds nothing and would be stored", async () => {
+    for (const p of ["/US/products/blue-dream", "/Us/brands/raw-garden", "/uS/categories/flower"]) {
+      const o = opts({ exists: true, products: [{ id: "p" }], product_categories: [{ id: "c" }] })
+      expect(await catalogSlugExists(classifyCatalogDetail(p)!, o)).toBe(false)
+      expect(o.mock).not.toHaveBeenCalled()
     }
   })
 })
@@ -216,14 +226,31 @@ describe("unknownSlugResponse (behaviour)", () => {
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost/api/unknown-address")
     expect(res.headers.get("set-cookie")).toBeNull()
   })
+
+  it("stays on the address the shop listens on: Next calls any other one over the network, which fails behind HTTPS", () => {
+    process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE = "true" // Next's name for skipMiddlewareUrlNormalize in next.config.js
+    try {
+      const res = unknownSlugResponse(new NextRequest("https://127.0.0.1:8000/us/products/zzz-nope?utm_source=x"))
+      expect(res.headers.get("x-middleware-rewrite")).toBe("https://127.0.0.1:8000/api/unknown-address")
+    } finally {
+      delete process.env.__NEXT_NO_MIDDLEWARE_URL_NORMALIZE
+    }
+  })
+})
+
+describe("legal addresses", () => {
+  it("knows every legal page and nothing else below /legal", () => {
+    expect([...LEGAL_SLUGS]).toEqual(LEGAL_PAGES.map((page) => page.slug))
+    for (const slug of LEGAL_SLUGS) expect(isUnknownLegalAddress(`/us/legal/${slug}`)).toBe(false)
+    expect(isUnknownLegalAddress("/us/legal/terms/")).toBe(false)
+    for (const p of ["/us/legal/nothing", "/us/legal/no.thing", "/US/legal/nothing", "/us/legal/Terms", "/us/legal/%74erms", "/us/legal/nothing/"]) expect(isUnknownLegalAddress(p)).toBe(true)
+    for (const p of ["/us", "/us/legal", "/us/store", "/us/products/terms"]) expect(isUnknownLegalAddress(p)).toBe(false)
+  })
 })
 
 describe("middleware wiring", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "..", "..", "middleware.ts"), "utf8")
-  it("asks the gate before the page and answers with unknownSlugResponse only on a definite false", () => {
-    expect(src).toContain("classifyCatalogDetail(")
-    expect(src).toContain("catalogSlugExists(")
-    expect(src).toMatch(/exists === false\)\s*\{\s*return unknownSlugResponse\(request\)/)
+  it("rechecks a stale answer after the response (lib/redirects/__tests__/middleware.unit.spec.ts runs the check itself)", () => {
     expect(src).not.toContain("not-found-gate")
     // The stale-answer recheck runs after the response, through the middleware's waitUntil.
     expect(src).toMatch(/catalogSlugExists\(detail, \{[^}]*waitUntil/)

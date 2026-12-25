@@ -1,6 +1,7 @@
 const checkEnvVariables = require("./check-env-variables")
 const { securityHeaders } = require("./security-headers")
-const { cacheHeaderRules } = require("./cache-headers")
+const { NOT_BELOW_A_COUNTRY, PRIVATE_SEGMENTS, cacheHeaderRules } = require("./cache-headers")
+const { imageRemotePatterns } = require("./image-hosts")
 
 checkEnvVariables()
 
@@ -11,7 +12,6 @@ require("./src/lib/redirects/canonical-host").canonicalHostname(process.env.CANO
  * Medusa Cloud-related environment variables
  */
 const S3_HOSTNAME = process.env.MEDUSA_CLOUD_S3_HOSTNAME
-const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
 
 /**
  * @type {import('next').NextConfig}
@@ -133,9 +133,18 @@ const nextConfig = {
     // domain from MEDUSA_CLOUD_S3_HOSTNAME, plus the image CDN).
     NEXT_PUBLIC_IMAGE_HOSTS: [S3_HOSTNAME, "cdn.rapidfirenow.com"].filter(Boolean).join(","),
   },
+  // The private pages of the old shop, still in bookmarks and old emails. The middleware never redirects a private page, and
+  // without a country the address rule below would call it unknown.
+  async redirects() {
+    const section = `:section(${PRIVATE_SEGMENTS.join("|")})`
+    return ["", "/lobby"].map((old) => ({ source: `${old}/${section}/:rest*`, destination: "/us/:section/:rest*", permanent: false }))
+  },
   async rewrites() {
     // The worker is served with this build's id written into its body (src/app/api/sw), so a deploy is a new worker.
-    return { beforeFiles: [{ source: "/sw.js", destination: "/api/sw" }] }
+    return {
+      beforeFiles: [{ source: "/sw.js", destination: "/api/sw" }],
+      afterFiles: [{ source: NOT_BELOW_A_COUNTRY, destination: "/api/unknown-address" }],
+    }
   },
   async headers() {
     return [
@@ -188,6 +197,12 @@ const nextConfig = {
       config.module.rules.push({
         test: require("./scripts/react-dom-replay-patch.cjs").CLIENT_BUILD,
         use: [{ loader: require.resolve("./scripts/react-dom-replay-loader.cjs") }],
+      })
+      // A server action dispatched while a page change loads was lost, and the cart queue waited for it for ever.
+      // See scripts/next-action-queue-patch.cjs.
+      config.module.rules.push({
+        test: require("./scripts/next-action-queue-patch.cjs").ACTION_QUEUE,
+        use: [{ loader: require.resolve("./scripts/next-action-queue-loader.cjs") }],
       })
     }
     if (!isServer && !dev) {
@@ -305,34 +320,8 @@ const nextConfig = {
     minimumCacheTTL: 31536000,
     deviceSizes: [360, 640, 828, 1080, 1440, 2048, 2560],
     imageSizes: [40, 56, 96, 150, 200, 256, 400],
-    remotePatterns: [
-      {
-        protocol: "http",
-        hostname: "localhost",
-      },
-      {
-        protocol: "https",
-        hostname: "*.s3.*.amazonaws.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.s3.amazonaws.com",
-      },
-      // The image CDN in front of the old uploads.
-      {
-        protocol: "https",
-        hostname: "cdn.rapidfirenow.com",
-      },
-      ...(S3_HOSTNAME && S3_PATHNAME
-        ? [
-            {
-              protocol: "https",
-              hostname: S3_HOSTNAME,
-              pathname: S3_PATHNAME,
-            },
-          ]
-        : []),
-    ],
+    // Only this store's own image hosts; see image-hosts.js for why never a wildcard.
+    remotePatterns: imageRemotePatterns(),
   },
 }
 

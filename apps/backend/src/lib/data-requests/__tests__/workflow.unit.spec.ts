@@ -6,7 +6,9 @@ jest.mock("../engine", () => {
   const actual = jest.requireActual("../engine")
   return { ...actual, requestSettings: jest.fn(actual.requestSettings), loadSnapshot: jest.fn(), performDeletion: jest.fn() }
 })
-import { installErasureWriteGuards } from "../writer-guard"
+import { createStep } from "@medusajs/framework/workflows-sdk"
+import { Modules } from "@medusajs/framework/utils"
+import { installErasureWriteGuards, MAIL_KEYS, PAYMENT_KEYS } from "../writer-guard"
 import { processDataRequest } from "../../../workflows/data-requests/process-data-request"
 import { loadSnapshot, performDeletion, requestSettings } from "../engine"
 
@@ -30,6 +32,15 @@ describe("data request verification and audit ordering", () => {
 
   it("F5: workflow discovery installs the writer boundary before requests and worker jobs run", () => {
     expect(installErasureWriteGuards).toHaveBeenCalledTimes(1)
+  })
+
+  it("takes the person's keys, every mail key, the shop's key and the address, in that order", async () => {
+    const taken: unknown[] = []
+    const lock = { execute: async (keys: unknown, job: () => Promise<unknown>, options: unknown) => { expect(options).toEqual({ timeout: 10, expire: 60 }); taken.push(keys); return job() } }
+    const step = jest.mocked(createStep).mock.calls.find(([name]) => name === "process-data-request")![1] as unknown as (input: unknown, context: unknown) => Promise<unknown>
+    await step(input, { container: { resolve: (key: string) => key === Modules.LOCKING ? lock : scope.resolve(key) } })
+    expect(new Set([...MAIL_KEYS, ...PAYMENT_KEYS]).size).toBe(32)
+    expect(taken).toEqual([["customer-data:cus_example"], [...MAIL_KEYS, ...PAYMENT_KEYS], "data-requests", expect.stringMatching(/^email-data:sha256:/)])
   })
 
   it("dry runs only inventory and audit, without writing customer records or logging email", async () => {

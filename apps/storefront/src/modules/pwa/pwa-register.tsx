@@ -122,8 +122,6 @@ export default function PwaRegister({ signedIn }: { signedIn: boolean }) {
     const onMessage = (event: MessageEvent) => {
       const data = event.data as { type?: string; url?: string } | null
       if (data?.type === "rf-fresh") requestRefresh(data.url)
-      // A new worker asks every open catalog page whether its script ran; one that is silent is reloaded.
-      if (data?.type === "rf-ping") event.ports[0]?.postMessage(1)
     }
     navigator.serviceWorker.addEventListener("message", onMessage)
     document.addEventListener("visibilitychange", onUnblock)

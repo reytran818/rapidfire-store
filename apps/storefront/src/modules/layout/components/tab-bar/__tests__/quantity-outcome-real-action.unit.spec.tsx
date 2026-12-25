@@ -133,7 +133,7 @@ it("keeps the count when the backend committed but its answer was lost, then set
   expect(shown()).toBe("2")
   settleAnnouncement()
   expect(status()).toBe("2 in cart")
-  expect(toasts).toEqual(["We could not update your bag. Please try again."])
+  expect(toasts).toEqual(["We could not update your cart. Please try again."])
   // The bag's retry tick reconciles through the real settlement queue.
   await act(async () => {
     jest.advanceTimersByTime(3_000)

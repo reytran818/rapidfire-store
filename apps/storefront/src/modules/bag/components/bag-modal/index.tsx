@@ -331,12 +331,8 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                           label={name}
                           busy={bag.isBusy(item.variant_id)}
                           maxReached={maxReached}
-                          onDecrease={() =>
-                            bag.setQuantity(item.variant_id!, item.quantity - 1)
-                          }
-                          onIncrease={() =>
-                            bag.setQuantity(item.variant_id!, item.quantity + 1)
-                          }
+                          onDecrease={() => bag.add(item.variant_id!, -1)}
+                          onIncrease={() => bag.add(item.variant_id!, 1)}
                         />
                         )
                       )}

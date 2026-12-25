@@ -89,10 +89,12 @@ describe("CSP policy", () => {
     expect(d["connect-src"]).toEqual(["'self'", "https://api.example.com"])
   })
 
-  it("reports to /api/csp-report and upgrades insecure requests only on an https site", () => {
+  it("reports to /api/csp-report and upgrades insecure requests only on an https site, once the policy is enforced", () => {
     expect(csp).toContain("report-uri /api/csp-report")
-    expect(csp).toContain("upgrade-insecure-requests")
-    expect(buildCsp({ ...prod, NEXT_PUBLIC_BASE_URL: "http://localhost:8000" })).not.toContain("upgrade-insecure-requests")
+    expect(csp).not.toContain("upgrade-insecure-requests")
+    const enforced = { ...prod, CSP_MODE: "enforce" }
+    expect(buildCsp(enforced)).toContain("upgrade-insecure-requests")
+    expect(buildCsp({ ...enforced, NEXT_PUBLIC_BASE_URL: "http://localhost:8000" })).not.toContain("upgrade-insecure-requests")
   })
 })
 

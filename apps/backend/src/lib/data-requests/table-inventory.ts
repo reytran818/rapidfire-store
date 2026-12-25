@@ -434,9 +434,9 @@ for (const table of Object.keys(PLUGIN_MODEL_COLUMNS)) DATA_INVENTORY[`plugin.${
 // columns are what the coverage test parses (`[]` = created by raw SQL, read the plugin migration for the columns).
 export const PLUGIN_090_MODEL_COLUMNS: Record<string, string[]> = {
   octocart_guarded_kv: [],
-  octocart_order_mirror: ["adopted", "attempts", "cancelled_at", "capture_differs", "copy_started_at", "currency", "delivered_at", "expected_order_id", "expiry_retry", "first_seen_at", "follow_until", "fulfillment_status", "guest_started_at", "id", "last_error", "lease_until", "main_number", "main_order_id", "main_total_minor", "next_read_at", "order_id", "payment_status", "scope_key", "state", "terminal_at", "transfer_id", "unsupported", "wake_at"],
+  octocart_order_mirror: ["adopted", "attempts", "cancelled_at", "capture_differs", "copy_started_at", "currency", "delivered_at", "expected_order_id", "expiry_retry", "first_seen_at", "follow_until", "fulfillment_status", "guest_started_at", "held_detail", "held_order_id", "held_reason", "id", "last_error", "lease_until", "main_number", "main_order_id", "main_total_minor", "next_read_at", "order_id", "payment_status", "scope_key", "state", "terminal_at", "transfer_id", "unsupported", "wake_at"],
   octocart_mirror_applied: ["id", "kind", "main_order_id", "payload", "ref", "scope_key"],
-  octocart_mirror_checkpoint: ["attention", "claim_capped", "follow_failed_at", "generation", "head_failed_at", "id", "key", "last_success_at", "order_mirror", "origin", "read_paused_until", "referrer", "request_count", "request_window", "scan_candidate", "scan_cursor", "scan_floor", "scan_invalid", "scan_unidentified", "scope_key", "skipped_invalid", "skipped_invalid_since", "unidentified_since", "watermark"],
+  octocart_mirror_checkpoint: ["adoption_cutoff", "attention", "claim_capped", "follow_failed_at", "generation", "head_failed_at", "id", "key", "last_success_at", "order_mirror", "origin", "read_paused_until", "referrer", "request_count", "request_window", "review_attention", "scan_candidate", "scan_cursor", "scan_floor", "scan_invalid", "scan_unidentified", "scope_key", "skipped_invalid", "skipped_invalid_since", "unidentified_since", "watermark"],
   octocart_mirror_cancel_rate: [],
   octocart_mirror_cancel_key: ["ciphertext", "generation", "id", "origin", "referrer", "scope_key", "stored_at", "stored_by"],
   supply_admin_audit: [],
@@ -476,6 +476,23 @@ for (const table of Object.keys(PLUGIN_092_MODEL_COLUMNS)) DATA_INVENTORY[`plugi
   writers: "Only the plugin's sub-store catalog sync (lib/catalog-ledger, catalog-ledger-store) through its own SQL pool; it does not run while sub-stores are off. Generated module guards do not cover this writer",
   finance: "A record of sync decisions, never an input to a sale; no money, balances, refunds or stock quantities are changed",
   defer: "Review again if a later plugin release adds a customer, order or free-text column. Automatic deletion stays locked OFF as for every plugin table",
+}
+
+// Plugin 0.9.4 (lane plugin-094) adds order-copy adoption: one table made by raw SQL (Migration20261208000200) plus
+// columns on the two mirror tables above (Migrations 20261208000100, 200 and 300). The approved table holds the order
+// pairs a sub-store owner approved (native order id, main store order id, origin, referrer, approver id, a buyer flag and
+// the rule that matched); never an email or a hash of one.
+export const PLUGIN_094_MODEL_COLUMNS: Record<string, string[]> = {
+  octocart_mirror_approved: [],
+}
+Object.assign(PLUGIN_MODEL_COLUMNS, PLUGIN_094_MODEL_COLUMNS)
+for (const table of Object.keys(PLUGIN_094_MODEL_COLUMNS)) DATA_INVENTORY[`plugin.${table}`] = {
+  find: "Local plugin 0.9.4 table for adopting older order copies on a sub-store, a feature that is OFF here. Rows name a native order id, a main store order id, an origin, a referrer, the approving admin id, a buyer flag (same, different or unknown) and the rule that matched; no email, phone, address or card. Subject discovery is not built: an order id is the only link to a person",
+  disclose: "Not part of a customer export until subject discovery exists; it holds order id pairs and an approving staff id, no shopper contact data",
+  erase: "Retain unchanged; the pairs are the owner's record of what was approved. Automatic deletion stays locked OFF as for every plugin table",
+  writers: "Only the plugin's sub-store order adoption (substore-mirror-adoption, mirror-store) through its own SQL pool, after an owner confirms a preview; it never runs while order copies are off. Generated module guards do not cover this writer",
+  finance: "A record of owner consent, never an input to a sale; no money, balances, refunds or stock are changed by it",
+  defer: "Review before order adoption is switched on, and again if a later release adds an email, phone or free-text column",
 }
 
 // Physical join tables and stores not exported by the installed DML model registry.

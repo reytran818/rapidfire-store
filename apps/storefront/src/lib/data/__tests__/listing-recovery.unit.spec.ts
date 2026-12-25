@@ -1,5 +1,6 @@
 jest.mock("server-only", () => ({}), { virtual: true })
-const store: { incrementalCache?: { get: jest.Mock } } = {}
+const PAGE = "/[countryCode]/(main)/store/page"
+const store: { incrementalCache?: { get: jest.Mock }; page?: unknown } = {}
 let noStore = false
 jest.mock("next/dist/server/app-render/work-async-storage.external", () => ({
   workAsyncStorage: { getStore: () => (noStore ? undefined : store) },
@@ -21,6 +22,7 @@ import { unavailablePage } from "@lib/util/catalog-page"
 beforeEach(() => {
   resetListingRecovery()
   delete store.incrementalCache
+  store.page = PAGE
   noStore = false
 })
 
@@ -40,7 +42,12 @@ it("reads Next's page cache: none, a good copy, or a degraded copy", async () =>
   expect(await storedPageCopy("/us/store")).toBe("good")
   get.mockResolvedValueOnce({ value: { kind: "APP_PAGE", html: "<div data-listing-state=\"unavailable\">" } })
   expect(await storedPageCopy("/us/store")).toBe("degraded")
-  expect(get).toHaveBeenCalledWith("/us/store", { kind: "APP_PAGE", isRoutePPREnabled: false, isFallback: false })
+  expect(get).toHaveBeenCalledWith("/us/store", {
+    kind: "APP_PAGE",
+    route: { kind: "APP_PAGE", sourceRoute: PAGE },
+    isRoutePPREnabled: false,
+    isFallback: false,
+  })
 })
 
 // Review speed-catalog-pages-fix1 finding 1: anything the check cannot read is "unknown", never "none", so a failed
@@ -49,6 +56,7 @@ it.each<[string, () => void]>([
   ["outside a render (no store)", () => { delete (store as { incrementalCache?: unknown }).incrementalCache; noStore = true }],
   ["no incremental cache on the store", () => { delete store.incrementalCache }],
   ["a cache with no get", () => { store.incrementalCache = {} as never }],
+  ["a render that does not name its page", () => { store.incrementalCache = { get: jest.fn().mockResolvedValue(null) }; delete store.page }],
   ["get throws", () => { store.incrementalCache = { get: jest.fn().mockRejectedValue(new Error("disk")) } }],
   ["get throws synchronously", () => { store.incrementalCache = { get: jest.fn(() => { throw new Error("sync") }) } }],
   ["a value of another kind", () => { store.incrementalCache = { get: jest.fn().mockResolvedValue({ value: { kind: "PAGES", html: "x" } }) } }],

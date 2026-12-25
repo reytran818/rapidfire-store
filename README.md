@@ -36,6 +36,7 @@ repo in Claude Code can run two local hook scripts from `.claude/tools`; they ma
 ## Tests
 
 Run `npm run test:unit` in `apps/backend` and `npx jest` in `apps/storefront`. Some backend cases in `coverage`,
-`agent-roles`, `mutation-inventory`, `route-policy`, `medusa-upgrade-guard` and `payment-shipping-memory` read the real payment plugin or internal documents and fail here.
+`agent-roles`, `mutation-inventory`, `route-policy`, `medusa-upgrade-guard`, `payment-shipping-memory` and
+`fulfillment-routes` read the real payment plugin or internal documents and fail here.
 
 Based on the Medusa DTC starter (MIT). See `LICENSE`.

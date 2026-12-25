@@ -1,71 +1,16 @@
-"use client"
-
-import React, { useEffect, useActionState } from "react";
-
-import Input from "@modules/common/components/input"
-
-import AccountInfo from "../account-info"
 import { HttpTypes } from "@medusajs/types"
-// import { updateCustomer } from "@lib/data/customer"
 
-type MyInformationProps = {
-  customer: HttpTypes.StoreCustomer
-}
-
-const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
-  const [successState, setSuccessState] = React.useState(false)
-
-  // TODO: It seems we don't support updating emails now?
-  const updateCustomerEmail = (
-    _currentState: Record<string, unknown>,
-    _formData: FormData
-  ) => {
-    try {
-      // email: formData.get("email") as string
-      return { success: true, error: null }
-    } catch {
-      return { success: false, error: "We could not save your profile. Please try again." }
-    }
-  }
-
-  const [state, formAction] = useActionState(updateCustomerEmail, {
-    error: null as string | null,
-    success: false,
-  })
-
-  const clearState = () => {
-    setSuccessState(false)
-  }
-
-  useEffect(() => {
-    setSuccessState(state.success)
-  }, [state])
-
-  return (
-    <form action={formAction} className="w-full">
-      <AccountInfo
-        label="Email"
-        currentInfo={`${customer.email}`}
-        isSuccess={successState}
-        isError={!!state.error}
-        errorMessage={state.error || undefined}
-        clearState={clearState}
-        data-testid="account-email-editor"
-      >
-        <div className="grid grid-cols-1 gap-y-2">
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={customer.email}
-            data-testid="email-input"
-          />
-        </div>
-      </AccountInfo>
-    </form>
-  )
-}
+/** Read only: for a customer with a password the email is also the sign-in name, and the store has no way to change that. */
+const ProfileEmail = ({ customer }: { customer: HttpTypes.StoreCustomer }) => (
+  <div className="original-account-info rf-profile-editor text-note" data-testid="account-email">
+    <div className="rf-profile-value">
+      <h2 className="text-body font-semibold">Email</h2>
+      <div className="min-w-0">
+        <span className="font-semibold" data-testid="current-info">{customer.email}</span>
+        <p className="mt-1 text-fg-muted">This is the email on your account. It cannot be changed here.</p>
+      </div>
+    </div>
+  </div>
+)
 
 export default ProfileEmail

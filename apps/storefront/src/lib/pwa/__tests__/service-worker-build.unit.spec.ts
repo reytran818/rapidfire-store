@@ -43,7 +43,7 @@ function load(opts: { build?: string; href?: string; fetch?: jest.Mock; personal
     caches: api,
     fetch: opts.fetch ?? jest.fn(),
   }
-  const sw = runInNewContext(`${source}\n({ navigate, sameBuild, readEntry, BUILD, put, PAGES, DATA, rsc })`, ctx)
+  const sw = runInNewContext(`${source}\n({ navigate, sameBuild, readEntry, BUILD, put, PAGES, DATA, rsc, cacheFirst, cacheFirstImage })`, ctx)
   return { sw, listeners, stores, ctx }
 }
 
@@ -202,6 +202,73 @@ describe("navigation", () => {
   })
 })
 
+// A phone whose storage was full or blocked saw "You are offline" on every page of the shop, with a working network.
+describe("storage that fails never hides a working network", () => {
+  // An iPhone reports broken storage as a TypeError, like a file that cannot be fetched.
+  const broken = async () => { throw new TypeError("no storage") }
+  const silent = () => new Promise<never>(() => {})
+  const storages = [
+    ["cannot be opened", { open: broken, keys: broken, match: broken }],
+    ["cannot be read or written", { open: async () => ({ match: broken, put: broken, keys: broken, delete: broken }), keys: broken, match: broken }],
+    ["does not answer", { open: silent, keys: silent, match: silent }],
+  ] as const
+  const start = (storage: object, fetch: unknown) => {
+    const loaded = load({ build: "b1", fetch: fetch as jest.Mock })
+    loaded.ctx.caches = { ...loaded.ctx.caches, ...storage }
+    loaded.ctx.setTimeout = (run: () => void) => setTimeout(run, 5) // the worker's patience, shortened
+    loaded.ctx.self.skipWaiting = jest.fn(async () => {})
+    loaded.ctx.self.clients.claim = jest.fn(async () => {})
+    return loaded
+  }
+  /** Fires "install" or "activate" and gives what the browser waits for. */
+  const fire = (listeners: Record<string, (event: any) => void>, name: string) =>
+    new Promise((resolve, reject) => listeners[name]({ waitUntil: (work: Promise<unknown>) => work.then(resolve, reject) }))
+
+  it.each(storages)("the newest worker still starts when it %s", async (_, storage) => {
+    const { listeners, ctx } = start(storage, jest.fn(async () => html(null)))
+    await fire(listeners, "install")
+    expect(ctx.self.skipWaiting).toHaveBeenCalledTimes(1)
+    await fire(listeners, "activate")
+    expect(ctx.self.clients.claim).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(storages)("an offline shopper gets a plain answer when it %s", async (_, storage) => {
+    const { sw } = start(storage, jest.fn(async () => { throw new TypeError("offline") }))
+    const page = new Request("https://example.com/us/store")
+    const answer = await sw.navigate({ waitUntil: () => {} }, page, new URL(page.url))
+    expect([answer.status, await answer.text()]).toEqual([503, "You are offline."])
+  })
+
+  it("the offline page is stored whole, and a file that cannot be fetched stops the install", async () => {
+    const { listeners, stores } = start({}, jest.fn(async (path: string) => html(null, `file ${path}`)))
+    await fire(listeners, "install")
+    expect(await stores.get("rf-shell-b1")!.get("/offline.html")!.text()).toBe("file /offline.html")
+    expect(stores.get("rf-shell-b1")!.size).toBe(4)
+
+    const icon = (answer: () => Response) => jest.fn(async (path: string) => (path.endsWith("icon-512.png") ? answer() : html(null)))
+    const halfway = () => new Response(new ReadableStream({ pull: (body) => (body.enqueue(new Uint8Array(9)), body.error(new TypeError("offline"))) }))
+    for (const fetch of [icon(() => { throw new TypeError("offline") }), icon(() => new Response("", { status: 404 })), icon(halfway)]) {
+      const failed = start({}, fetch)
+      await expect(fire(failed.listeners, "install")).rejects.toThrow()
+      expect(failed.ctx.self.skipWaiting).not.toHaveBeenCalled()
+      expect(failed.stores.size).toBe(0)
+    }
+  })
+
+  it.each(storages)("when it %s", async (_, storage) => {
+    const fetch = jest.fn(async (request: Request) => html("b1", `network ${new URL(request.url).pathname}`))
+    const { sw } = start(storage, fetch)
+    const at = (path: string) => new Request(`https://example.com${path}`)
+    const event = { waitUntil: () => {} }
+    const page = at("/us/store"), script = at("/_next/static/chunks/a.js"), photo = at("/photo.webp"), data = at("/us/store?_rsc=a")
+    expect(await (await sw.navigate(event, page, new URL(page.url))).text()).toBe("network /us/store")
+    expect(await (await sw.rsc(event, data)).text()).toBe("network /us/store")
+    expect(await (await sw.cacheFirst(script, "rf-static-b1")).text()).toBe("network /_next/static/chunks/a.js")
+    expect(await (await sw.cacheFirstImage(photo)).text()).toBe("network /photo.webp")
+    expect(fetch).toHaveBeenCalledTimes(4)
+  })
+})
+
 describe("activate", () => {
   it("deletes the caches of other builds and keeps its own, images and state", async () => {
     const { listeners, stores } = load({ build: "b2" })
@@ -210,5 +277,24 @@ describe("activate", () => {
     listeners.activate({ waitUntil: (p: Promise<unknown>) => (done = p) })
     await done
     expect(Array.from(stores.keys()).sort()).toEqual(["rf-images-v1", "rf-pages-b2", "rf-state-v1"])
+  })
+
+  // It used to load a page anew that did not answer within 2.5 s, at the address the window was first opened with. A page
+  // that is still starting on a slow line is silent too, and the shopper may be in checkout by then.
+  it("leaves the open pages alone, also one that is still starting", async () => {
+    jest.useFakeTimers()
+    try {
+      const { listeners, ctx } = load({ build: "b2" })
+      const open = { url: "https://example.com/us/store", navigate: jest.fn(async () => {}), postMessage: jest.fn() }
+      ctx.self.clients = { claim: jest.fn(async () => {}), matchAll: async () => [open] }
+      let done: Promise<unknown> | undefined
+      listeners.activate({ waitUntil: (p: Promise<unknown>) => (done = p) })
+      await jest.advanceTimersByTimeAsync(60_000)
+      await done
+      expect(ctx.self.clients.claim).toHaveBeenCalledTimes(1)
+      expect(open.navigate).not.toHaveBeenCalled()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

@@ -53,7 +53,7 @@ const OrderCard = ({ order, primary }: OrderCardProps) => {
               className="flex min-w-0 flex-col gap-2"
               data-testid="order-item"
             >
-              <Thumbnail thumbnail={i.thumbnail} images={[]} size="full" />
+              <Thumbnail thumbnail={i.thumbnail} images={[]} size="square" sizes="(min-width: 768px) 220px, 45vw" />
               <div className="text-note">
                 <span
                   className="text-ui-fg-base font-semibold"

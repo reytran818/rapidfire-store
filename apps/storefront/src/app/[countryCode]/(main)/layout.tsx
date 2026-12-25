@@ -57,9 +57,11 @@ export default async function PageLayout(props: {
     <ShellProvider>
     <ToastProvider>
       <ShellBag orderMinimum={ORDER_MINIMUM} upsellFeatured={upsellFeatured} upsellCheap={upsellCheap}>
+        {/* Next focuses the first element of a layout it has just entered, which is this link when a shopper comes from
+            checkout. Shown on `:focus` it covered the logo of the thank-you page; `:focus-visible` is for the keyboard only. */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-progress focus:rounded-btn focus:bg-fg focus:px-4 focus:py-3 focus:text-canvas"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-2 focus-visible:top-2 focus-visible:z-progress focus-visible:rounded-btn focus-visible:bg-fg focus-visible:px-4 focus-visible:py-3 focus-visible:text-canvas"
         >
           Skip to content
         </a>

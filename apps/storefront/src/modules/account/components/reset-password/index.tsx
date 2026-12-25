@@ -3,6 +3,7 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import { resetCustomerPassword } from "@lib/data/customer"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -31,7 +32,7 @@ const ResetPassword = ({ token, email }: Props) => {
         Choose a password for <strong>{email}</strong>. You will be signed in
         when it is saved.
       </p>
-      <form className="w-full" action={formAction}>
+      <form className="w-full" action={formAction} ref={keepEntries}>
         <input type="hidden" name="token" value={token} />
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="country_code" value={countryCode} />

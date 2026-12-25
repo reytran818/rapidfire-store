@@ -1,8 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 
-const { match } = require("next/dist/compiled/path-to-regexp")
-const { EDGE, NO_STORE, REVALIDATE, EDGE_ROUTES, PRIVATE_SEGMENTS, cacheHeaderRules } = require("../cache-headers")
+const { compile, match } = require("next/dist/compiled/path-to-regexp")
+const { EDGE, NO_STORE, REVALIDATE, EDGE_ROUTES, NOT_BELOW_A_COUNTRY, PRIVATE_SEGMENTS, cacheHeaderRules } = require("../cache-headers")
 
 const SRC = path.join(__dirname, "..", "src")
 const APP = path.join(SRC, "app")
@@ -136,10 +136,51 @@ describe("cache header class of every app route", () => {
     expect(mw).toContain("unknownSlugResponse(request)")
   })
 
-  it("builds the fixed legal slugs only, so an unknown legal address never becomes a stored page", () => {
-    const text = fs.readFileSync(path.join(APP, "[countryCode]", "(main)", "legal", "[slug]", "page.tsx"), "utf8")
-    expect(text).toContain("export const dynamicParams = false")
-    expect(text).toMatch(/LEGAL_PAGES\.map\(\(p\) => \(\{ countryCode, slug: p\.slug \}\)\)/)
+  it("no page refuses unknown addresses with dynamicParams = false: after a catalog change Next answers 404 for its real addresses too", () => {
+    const files = routeFiles.map((r) => r.file).concat(walk(APP).filter((f) => /[\\/]layout\.tsx$/.test(f)))
+    expect(files.filter((f) => /export const dynamicParams\s*=\s*false/.test(fs.readFileSync(f, "utf8")))).toEqual([])
+  })
+
+  // The country page answers any first segment, so each of these was 200 with a stored copy of about 1 MB.
+  describe("an address that is neither a file nor below a country", () => {
+    const refused = (url: string) => Boolean(match(NOT_BELOW_A_COUNTRY, { decode: decodeURIComponent })(url))
+
+    it.each([
+      "/wp-login.php", "/.env", "/backup.zip", "/us.php", "/usa", "/a.b/store", "/admin.php/help", "/.well-known/x",
+      "/images/products/x", "/api/products/x", "/API/store", "/api/store", "/_next/store", "/_next/products/x", "/us%2Fx.y/store",
+      "/us/categories/x/../../y", "/us/categories/x/%2E%2e/y", "/us/./products/x", "/us/products/..", "/_next/static/../../us/products/x",
+    ])("%s gets the 404 that nothing stores", (url) => expect(refused(url)).toBe(true))
+
+    it("leaves every page, every variable API route and the page files alone", () => {
+      const variableApi = routeFiles.filter((r) => r.route.startsWith("/api/") && r.route.includes("["))
+      expect(variableApi.length).toBeGreaterThan(1)
+      const pages = routeFiles.filter((r) => r.route.startsWith("/[countryCode]"))
+      for (const r of [...variableApi, ...pages]) expect({ route: r.route, refused: refused(sample(r.route)) }).toEqual({ route: r.route, refused: false })
+      for (const url of ["/", "/us", "/us/", "/us/products/a.b", "/us/products/a..b", "/us/categories/.a/b.", "/_next/static/chunks/a.js", "/_next/image"]) expect({ url, refused: refused(url) }).toEqual({ url, refused: false })
+    })
+
+    it("is asked after the files, so robots.txt, pictures and the plain API routes keep answering", async () => {
+      jest.doMock("../check-env-variables", () => () => {})
+      const rules = await require("../next.config.js").rewrites()
+      expect(rules.afterFiles).toEqual([{ source: NOT_BELOW_A_COUNTRY, destination: "/api/unknown-address" }])
+      expect(rules.beforeFiles.map((r: { source: string }) => r.source)).toEqual(["/sw.js"])
+    })
+  })
+
+  it("sends the old shop's private addresses to the same page of this shop, never as a permanent move", async () => {
+    jest.doMock("../check-env-variables", () => () => {})
+    const rules = await require("../next.config.js").redirects()
+    const target = (url: string) => {
+      for (const { source, destination, permanent } of rules) {
+        const found = match(source, { decode: decodeURIComponent })(url)
+        if (found) return [compile(destination)(found.params), permanent]
+      }
+    }
+    for (const section of PRIVATE_SEGMENTS) {
+      expect(target(`/${section}`)).toEqual([`/us/${section}`, false])
+      expect(target(`/lobby/${section}/a/b`)).toEqual([`/us/${section}/a/b`, false])
+    }
+    for (const url of ["/", "/lobby", "/lobby/products/cart", "/us/cart", "/us/account/orders", "/accounts", "/api/cart"]) expect({ url, target: target(url) }).toEqual({ url, target: undefined })
   })
 
   it("lists the same edge routes in the header rules as in this test", () => {

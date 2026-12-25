@@ -2,11 +2,12 @@
 
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
-import { createContext, useContext, useEffect, useState, useRef } from "react"
+import { createLiveContext } from "@lib/context/live-context"
+import { useEffect, useState, useRef } from "react"
 
 import { routeRefreshPending } from "./route-refresh"
 
-const RecommendationVersion = createContext("initial:0")
+const [VersionLive, useVersion] = createLiveContext("initial:0")
 
 /**
  * A new server render changes `version` even when router.refresh() preserves
@@ -32,10 +33,10 @@ export function RecommendationRefreshProvider({ version, children }: {
       document.removeEventListener("visibilitychange", refresh)
     }
   }, [])
-  return <RecommendationVersion.Provider value={`${version}:${resume}`}>{children}</RecommendationVersion.Provider>
+  return <VersionLive value={`${version}:${resume}`}>{children}</VersionLive>
 }
 
-export const useRecommendationVersion = () => useContext(RecommendationVersion)
+export const useRecommendationVersion = useVersion
 
 /** One scheduler per mounted rail. Queued triggers share a request; a change
  * during a request invalidates its result and queues one current read afterwards.

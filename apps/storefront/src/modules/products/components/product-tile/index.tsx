@@ -274,9 +274,9 @@ export default function ProductTile({
           maxReached={limitReached}
           enter={justAdded}
           className="rf-card-bar min-h-11 !rounded-none"
-          onDecrease={() => bag.setQuantity(selected.id, quantity - 1, { title: item.title })}
+          onDecrease={() => bag.add(selected.id, -1, { title: item.title })}
           onIncrease={() =>
-            bag.setQuantity(selected.id, quantity + 1, {
+            bag.add(selected.id, 1, {
               source: imageRef.current,
               thumbnail: item.thumbnail,
               title: item.title,
@@ -289,6 +289,7 @@ export default function ProductTile({
           onClick={add}
           aria-label={`Add to cart: ${item.title}, ${selected.label}, ${formatPrice(selected.price, item.currency)}`}
           className="rf-card-bar flex min-h-11 w-full items-center justify-center bg-action px-2.5 font-display text-body font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed disabled:opacity-60"
+          data-again=""
           data-testid="tile-price-button"
         >
           Add to cart

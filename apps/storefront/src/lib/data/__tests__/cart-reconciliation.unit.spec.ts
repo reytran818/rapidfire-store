@@ -66,8 +66,43 @@ it("returns a checkout guard refusal as a structured, production-safe action res
   Object.assign(sdk.store.cart, { update })
   const form = new FormData()
   form.set("shipping_address.country_code", "us")
+  form.set("shipping_address.province", "CA")
   const result = await setAddresses(null, form)
   expect(result).toEqual({ ok: false, message: "This customer data has been removed. Please start a new bag." })
+})
+
+describe("setAddresses", () => {
+  const post = async (fields: Record<string, string>) => {
+    const { setAddresses } = await import("../cart")
+    const update = jest.fn().mockResolvedValue({ cart: { id: "cart_test" } })
+    Object.assign(sdk.store.cart, { update })
+    const form = new FormData()
+    for (const [name, value] of Object.entries(fields)) form.set(name, value)
+    return { result: await setAddresses(null, form), saved: update.mock.calls[0]?.[1] }
+  }
+  const home = {
+    email: "ana@example.com", "shipping_address.address_1": "12 Oak St", "shipping_address.address_2": "Apt 4",
+    "shipping_address.city": "Los Angeles", "shipping_address.postal_code": "90001", "shipping_address.country_code": "us",
+    "shipping_address.province": "California",
+  }
+
+  it("saves the apartment and one spelling of the state, for billing too", async () => {
+    const { saved } = await post({ ...home, same_as_billing: "on" })
+    expect(saved.shipping_address).toMatchObject({ address_1: "12 Oak St", address_2: "Apt 4", province: "CA" })
+    expect(saved.billing_address).toEqual(saved.shipping_address)
+  })
+
+  it("saves a separate billing address with its own apartment", async () => {
+    const { saved } = await post({ ...home, "billing_address.address_1": "9 Elm St", "billing_address.address_2": "Suite 200", "billing_address.country_code": "us", "billing_address.province": "tx" })
+    expect(saved.shipping_address.address_2).toBe("Apt 4")
+    expect(saved.billing_address).toMatchObject({ address_1: "9 Elm St", address_2: "Suite 200", province: "TX" })
+  })
+
+  it.each(["", "TEST"])("asks for the state instead of saving a US address with %p", async (province) => {
+    const { result, saved } = await post({ ...home, "shipping_address.province": province })
+    expect(result).toEqual({ ok: false, message: "Choose your state." })
+    expect(saved).toBeUndefined()
+  })
 })
 
 // Review cart-live-fixes-2, finding 2: the quantity action says whether the change was definitely NOT applied

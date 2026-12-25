@@ -1,6 +1,7 @@
 "use client"
 
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import React, { useEffect } from "react"
 
@@ -50,7 +51,7 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
   }, [state])
 
   return (
-    <form action={formAction} className="w-full overflow-visible">
+    <form action={formAction} ref={keepEntries} className="w-full overflow-visible">
       <AccountInfo
         label="Name"
         currentInfo={`${customer.first_name} ${customer.last_name}`}

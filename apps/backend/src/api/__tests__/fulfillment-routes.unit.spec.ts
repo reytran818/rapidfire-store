@@ -142,7 +142,9 @@ describe("every fulfillment and shipment route is guarded", () => {
       .filter((f) => /\b(createOrderFulfillmentWorkflow|createOrderShipmentWorkflow)\)?\(|\bcore_flows_1\.(createOrderFulfillmentWorkflow|createOrderShipmentWorkflow)\b/.test(fs.readFileSync(f, "utf8")))
       .map((f) => path.relative(pluginSrc, f))
       .sort()
-    // Each file below was reviewed for plugin 0.9.0 (lane plugin-latest) and is byte-identical in 0.9.2 (lane plugin-092); a new file needs review.
+    // Each file below was reviewed for plugin 0.9.0 (lane plugin-latest). All but lib/guards.js are byte-identical in
+    // 0.9.4, and its change was read (lane golive-1225): the same checks in shared functions, plus an optional host rule
+    // between them that this store does not pass; the checks run again after it. A new file needs review.
     // - lib/guards.js asserts the source order's payment readiness before each call.
     // - lib/forwarded-shipments.js (sub-store forwarding, OFF here) refuses unless the purchase is completed and a fresh
     //   OctoPay read shows the payment captured in full, under the purchase and cart locks.

@@ -129,7 +129,8 @@ function cspDirectives(env = process.env) {
 function buildCsp(env = process.env) {
   const d = cspDirectives(env)
   const parts = Object.entries(d).map(([name, values]) => `${name} ${values.join(" ")}`)
-  if ((env.NEXT_PUBLIC_BASE_URL || "").trim().startsWith("https://")) parts.push("upgrade-insecure-requests")
+  // Only when the policy is enforced: in a report-only policy browsers ignore it and log an error on every page.
+  if (cspMode(env) === "enforce" && (env.NEXT_PUBLIC_BASE_URL || "").trim().startsWith("https://")) parts.push("upgrade-insecure-requests")
   parts.push("report-uri /api/csp-report")
   return parts.join("; ")
 }

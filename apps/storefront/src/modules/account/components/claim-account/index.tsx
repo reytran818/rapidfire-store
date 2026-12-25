@@ -3,6 +3,7 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import { requestAccountClaim } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
@@ -44,7 +45,7 @@ const ClaimAccount = ({ setCurrentView }: Props) => {
             expires after 15 minutes.
           </div>
         ) : (
-          <form className="w-full" action={formAction}>
+          <form className="w-full" action={formAction} ref={keepEntries}>
             <div className="flex flex-col w-full gap-y-2">
               <Input
                 label="Email"

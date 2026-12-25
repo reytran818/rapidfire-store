@@ -3,9 +3,12 @@
 import { useAgeOk } from "@lib/hooks/use-age-ok"
 import { setTrackingActive, track } from "@lib/tracking/track"
 import type { TrackingConfig } from "@lib/tracking/types"
+import dynamic from "next/dynamic"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef } from "react"
-import ConsentNotice from "./consent-notice"
+import { useEffect } from "react"
+
+// Nothing around the root layout catches an error: without the notice's file the page goes on without the notice.
+const ConsentNotice = dynamic(() => import("./consent-notice").catch(() => ({ default: () => null })), { ssr: false })
 
 // Only TRACKING_ENABLED starts anything: a pixel id alone is not a reason to run (the engine ignores ids while off).
 const trackingOn = (c: TrackingConfig) => c.enabled
@@ -39,12 +42,6 @@ export default function TrackingBoot({ config }: { config: TrackingConfig }) {
   const ageOk = useAgeOk()
   const pathname = usePathname()
   const on = trackingOn(config)
-  // The gate state when this page started: a pass seen later is a pass made on this page.
-  const gateAtStart = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    gateAtStart.current = document.documentElement.dataset.ageGate ?? ""
-  }, [])
-
   useEffect(() => {
     // Events wait in memory until the engine starts; nothing is sent or stored before the age gate is passed.
     setTrackingActive(on)
@@ -58,8 +55,10 @@ export default function TrackingBoot({ config }: { config: TrackingConfig }) {
   }, [on, ageOk, config])
 
   useEffect(() => {
-    if (!on || !ageOk || gateAtStart.current === undefined || gateAtStart.current === "ok") return
-    gateAtStart.current = "ok"
+    // The mark of confirmAge(): passed on this page, maybe before the app had started, and not on an earlier page.
+    const { dataset } = document.documentElement
+    if (!on || !ageOk || dataset.agePassed === undefined) return
+    delete dataset.agePassed
     track({ type: "age_gate", result: "passed" })
   }, [on, ageOk])
 

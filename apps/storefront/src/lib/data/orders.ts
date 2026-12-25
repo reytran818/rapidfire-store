@@ -8,6 +8,10 @@ import { HttpTypes } from "@medusajs/types"
 import { ORDER_LIST_FIELDS, ORDERS_PAGE_SIZE, orderPageOffset, type OrdersPageFetch } from "@lib/util/order-paging"
 
 // action-throws-ok: read for server components, which render the error boundary
+/**
+ * The order, or null when there is none. Any other failure throws: right after ordering the page holds the only payment
+ * instructions, and "Page not found" would tell the customer that there is no order.
+ */
 export const retrieveOrder = async (id: string) => {
   const headers = {
     ...(await getAuthHeaders()),
@@ -32,7 +36,7 @@ export const retrieveOrder = async (id: string) => {
       cache: "force-cache",
     })
     .then(({ order }) => order)
-    .catch((err) => medusaError(err))
+    .catch((err) => (err?.status === 404 ? null : medusaError(err)))
 }
 
 export type OrderTracking = { number: string | null; url: string; carrier: string | null }

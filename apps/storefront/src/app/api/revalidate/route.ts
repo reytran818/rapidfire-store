@@ -33,7 +33,9 @@ export async function POST(request: Request) {
     // A listing remembered before this change never stands in for a failed read again (listing-recovery.ts).
     noteCatalogChange()
     for (const tag of plan.tags) revalidateTag(tag)
-    for (const path of plan.paths) revalidatePath(path, path.startsWith("/api/") || path === "/sitemap.xml" ? undefined : "page")
+    // `/api/product-detail/[handle]` is in the plan for the edge purge only. It reads through the tags above, and Next can
+    // expire no pattern of a route handler: it does nothing but log a warning, on every order.
+    for (const path of plan.paths) if (!/^\/api\/.*\[/.test(path)) revalidatePath(path, path.startsWith("/api/") || path === "/sitemap.xml" ? undefined : "page")
     // Origin caches are expired first; then the edge copies are purged (off, and logged once, without Cloudflare variables).
     const edgePurged = await purgeCatalogEdge(plan, createCloudflarePurge(process.env, { targets: (country) => import("@lib/revalidation/edge-targets").then((m) => m.catalogTargets(country)) }))
     return reply(200, { revalidated: true, edgePurged, tags: plan.tags.length, paths: plan.paths.length })

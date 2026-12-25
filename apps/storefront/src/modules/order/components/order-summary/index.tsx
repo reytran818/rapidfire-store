@@ -8,7 +8,8 @@ type OrderSummaryProps = {
 
 const OrderSummary = ({ order }: OrderSummaryProps) => {
   const getAmount = (amount?: number | null) => {
-    if (!amount) {
+    // Free shipping and an order paid with store credit are $0.00, not an empty place.
+    if (amount === undefined || amount === null) {
       return
     }
 

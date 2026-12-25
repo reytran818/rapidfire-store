@@ -1,4 +1,5 @@
 import { SHIPPING_TIERS, usd } from "./facts"
+import type { LEGAL_SLUGS } from "./legal-slugs"
 import { type Block, type Section, link, p, placeholder } from "./placeholder"
 
 // Legal pages (parity C5). The STRUCTURE is ready; the TEXT is counsel's. Every section below holds a placeholder
@@ -7,7 +8,7 @@ import { type Block, type Section, link, p, placeholder } from "./placeholder"
 // works) it is stated as a fact block next to the placeholder, for counsel to review, not as a legal promise.
 
 export type LegalPage = {
-  slug: string
+  slug: (typeof LEGAL_SLUGS)[number]
   label: string
   /** One line under the title; a fact about the page, not legal text. */
   intro: string

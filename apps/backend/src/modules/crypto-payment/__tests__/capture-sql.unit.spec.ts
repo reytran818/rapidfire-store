@@ -63,7 +63,7 @@ describe("crypto capture SQL", () => {
 
   it("needs the Redis locking module: production refuses to boot without REDIS_URL, which registers it", () => {
     const config = fs.readFileSync(path.join(__dirname, "..", "..", "..", "..", "medusa-config.ts"), "utf8")
-    expect(config).toContain("@medusajs/medusa/locking-redis")
+    expect(config).toContain(`resolve: "./src/modules/ordered-locking"`)
     expect(config).toMatch(/isProduction && !redisUrl[\s\S]{0,200}REDIS_URL is required/)
   })
 })

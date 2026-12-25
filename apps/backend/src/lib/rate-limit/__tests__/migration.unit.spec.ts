@@ -111,6 +111,7 @@ it("suppresses a first signed unsubscribe during an outage, then bounds durable 
     listEmailSuppressions: jest.fn(async () => suppression ? [suppression] : []),
     createEmailSuppressions: jest.fn(async (row) => { suppression = row }),
     updateEmailPreferences: jest.fn(async () => undefined),
+    execute: async (_key: string, job: () => Promise<unknown>) => job(), // the lock of the address
   }
   const req = { body: { token: unsubscribeToken(pref.id, "test-unsubscribe-secret") }, scope: { resolve: () => svc }, headers: {} }
   const route = emailLifecycleRoutes.find((r) => r.matcher === "/store/email/unsubscribe" && (r.method as string[]).includes("POST"))!

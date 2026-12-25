@@ -15,7 +15,7 @@ import { ORDER_UNCONFIRMED } from "@lib/util/order-outcome"
 import { isCryptoSessionVerified } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import CryptoPayment from "@modules/checkout/components/crypto-payment"
-import CashAppMount from "./cashapp-mount"
+import { CashAppCheckoutNote } from "../cashapp-payment/checkout-note"
 import { Button } from "@modules/common/components/ui"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import "@modules/checkout/components/octopay-theme"
@@ -320,8 +320,8 @@ export const CryptoPaymentButton = ({
 }
 
 // Cash App: the customer places the order first, then sends the payment in
-// Cash App (the instructions come from the Cash App lane's component, mounted
-// here and again on the order page). Staff confirm the payment by hand.
+// Cash App. Here a note says so; the cashtag, QR code and "Open Cash App" are
+// on the order page only. Staff confirm the payment by hand.
 const CashAppPaymentButton = ({
   cartId,
   paymentSession,
@@ -338,7 +338,7 @@ const CashAppPaymentButton = ({
 
   return (
     <div className="flex flex-col gap-y-6" data-testid="cashapp-payment-step">
-      <CashAppMount paymentSession={paymentSession} />
+      <CashAppCheckoutNote paymentSession={paymentSession} />
       <div>
         <Button
           disabled={notReady}

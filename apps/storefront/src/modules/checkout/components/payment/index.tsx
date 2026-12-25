@@ -50,7 +50,7 @@ const paymentHint = (providerId: string, rules?: PricingRules) => {
           ? `A ${rules.cashapp_fee_percent}% Cash App processing fee is added to your total. `
           : ""}
         Place your order, then send the exact amount in Cash App. The
-        instructions appear on the review step.
+        instructions appear right after you order.
       </Text>
     )
   }

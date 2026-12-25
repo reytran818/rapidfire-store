@@ -1,9 +1,8 @@
 import type { ProductReviews } from "@lib/data/reviews"
+import { formatOrderDate } from "@lib/util/order-date"
 import ReportButton from "./deferred-report-button"
 import ReviewForm from "./deferred-review-form"
 import Stars from "./stars"
-
-const date = (iso: string) => new Date(iso).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })
 
 /**
  * Reviews on the product page: aggregate rating and the approved reviews. Only approved reviews exist here (the API
@@ -50,7 +49,7 @@ export default function ReviewsSection({
               {r.edited ? <p className="text-note text-fg-muted">Edited by Rapid Fire for our posting rules.</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-2 text-note text-fg-muted">
                 <p>
-                  {r.display_name} · Verified purchase · <time dateTime={r.created_at}>{date(r.created_at)}</time>
+                  {r.display_name} · Verified purchase · <time dateTime={r.created_at}>{formatOrderDate(r.created_at)}</time>
                 </p>
                 <ReportButton reviewId={r.id} />
               </div>

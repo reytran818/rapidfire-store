@@ -81,16 +81,27 @@ export function classifyStoredEntry(entry: unknown): StoredCopy {
  * Whether Next's page cache holds a copy of this address, and whether that copy is a degraded listing. Reads the same
  * incremental cache Next reads before it renders (memory first, then disk), only from inside a render. Fails to the safe
  * side: anything it cannot read for certain is "unknown" (see StoredCopy).
+ *
+ * Next 15.5.31 files each stored page under the route that renders it (route-cache-key.js `getResponseCacheOwner`) and
+ * throws on a read that names none. The page being rendered is that route, so only ask for the address of this render.
+ * A route handler (`/api/x/route`) renders no page: its own route would find nothing, which is not the same as "none".
  */
 export async function storedPageCopy(address: string): Promise<StoredCopy> {
   try {
-    const cache = (workAsyncStorage.getStore() as { incrementalCache?: PageCache } | undefined)?.incrementalCache
+    const render = workAsyncStorage.getStore() as { incrementalCache?: PageCache; page?: unknown } | undefined
+    const cache = render?.incrementalCache
     if (!cache || typeof cache.get !== "function") return "unknown"
+    if (typeof render?.page !== "string" || !render.page.endsWith("/page")) return "unknown"
     // Minimal mode (a hosting platform's cache) and a custom handler keep pages where this process cannot see them,
     // development stores no pages, and test mode reads nothing: a miss there proves nothing.
     if (cache.dev || cache.minimalMode || cache.hasCustomCacheHandler || cache.disableForTestmode) return "unknown"
     const get = cache.get as (key: string, ctx: object) => Promise<unknown>
-    const entry = await get.call(cache, pageCacheKey(address), { kind: "APP_PAGE", isRoutePPREnabled: false, isFallback: false })
+    const entry = await get.call(cache, pageCacheKey(address), {
+      kind: "APP_PAGE",
+      route: { kind: "APP_PAGE", sourceRoute: render.page },
+      isRoutePPREnabled: false,
+      isFallback: false,
+    })
     return classifyStoredEntry(entry)
   } catch {
     return "unknown"

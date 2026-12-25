@@ -98,7 +98,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
       blocks: [
         list([
           "Choose Cash App at checkout and place your order.",
-          "The payment screen shows our Cash App name, the exact amount, and a short reference code.",
+          "The next page shows our Cash App name, the exact amount, and a short reference code.",
           "Send exactly that amount and type the reference code in the Cash App note.",
           "Our team matches your payment by hand and marks the order paid. Until then the order shows as awaiting payment.",
           "An order that is not paid in time is cancelled automatically; the deadline is shown with your payment instructions.",

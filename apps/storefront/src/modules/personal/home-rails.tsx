@@ -1,7 +1,7 @@
 "use client"
 
 import { useShell } from "@lib/context/shell-context"
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import ForYouSection from "./for-you-section"
 
 type BuyAgainSectionComponent = typeof import("./buy-again-section").default
@@ -15,6 +15,9 @@ type BuyAgainSectionComponent = typeof import("./buy-again-section").default
  * The Buy again code shares the home personal-rails chunk, loaded after hydration. It mounts only once the answer says
  * there is a rail to show. The reserved room stays until
  * that chunk has mounted the rail, not just until the answer arrived, so the rail does not pop in over the content below.
+ *
+ * The cards have a script of their own too, asked for when the first rail is drawn. Its boundary is here: the next one above is the
+ * page's, and the whole home page turned into its skeleton until the script was there.
  */
 export function HomeRails() {
   const { signedIn, railsReady, rails } = useShell()
@@ -42,10 +45,12 @@ export function HomeRails() {
   const pending = !railsReady || (wantsBuyAgain && !BuyAgainSection && !chunkFailed)
   return (
     <div data-testid="home-rails" data-rails-pending={pending ? "" : undefined}>
-      {buyAgain && BuyAgainSection && wantsBuyAgain && (
-        <BuyAgainSection cards={buyAgain.items} recentOrders={buyAgain.recent_orders} />
-      )}
-      {forYou && forYou.items.length > 0 && <ForYouSection initial={forYou} />}
+      <Suspense fallback={<div data-rails-pending="" />}>
+        {buyAgain && BuyAgainSection && wantsBuyAgain && (
+          <BuyAgainSection cards={buyAgain.items} recentOrders={buyAgain.recent_orders} />
+        )}
+        {forYou && forYou.items.length > 0 && <ForYouSection initial={forYou} />}
+      </Suspense>
     </div>
   )
 }
@@ -54,5 +59,5 @@ export function HomeRails() {
 export function GuestForYou() {
   const { ready, signedIn } = useShell()
   if (!ready || signedIn) return null
-  return <ForYouSection />
+  return <Suspense><ForYouSection /></Suspense>
 }

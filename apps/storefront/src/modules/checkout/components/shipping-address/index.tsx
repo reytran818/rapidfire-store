@@ -2,9 +2,10 @@ import { HttpTypes } from "@medusajs/types"
 import { Container } from "@modules/common/components/ui"
 import Checkbox from "@modules/common/components/checkbox"
 import Input from "@modules/common/components/input"
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
+import StateField from "../state-field"
 
 const ShippingAddress = ({
   customer,
@@ -17,17 +18,19 @@ const ShippingAddress = ({
   checked: boolean
   onChange: () => void
 }) => {
+  // Filled in once, when the step opens: a later cart read (a promotion code, store credit) must not wipe a half-typed address.
   const [formData, setFormData] = useState<Record<string, string>>({
     "shipping_address.first_name": cart?.shipping_address?.first_name || "",
     "shipping_address.last_name": cart?.shipping_address?.last_name || "",
     "shipping_address.address_1": cart?.shipping_address?.address_1 || "",
+    "shipping_address.address_2": cart?.shipping_address?.address_2 || "",
     "shipping_address.company": cart?.shipping_address?.company || "",
     "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
     "shipping_address.city": cart?.shipping_address?.city || "",
     "shipping_address.country_code": cart?.shipping_address?.country_code || "",
     "shipping_address.province": cart?.shipping_address?.province || "",
     "shipping_address.phone": cart?.shipping_address?.phone || "",
-    email: cart?.email || "",
+    email: cart?.email || customer?.email || "",
   })
 
   const countriesInRegion = useMemo(
@@ -54,6 +57,7 @@ const ShippingAddress = ({
         "shipping_address.first_name": address?.first_name || "",
         "shipping_address.last_name": address?.last_name || "",
         "shipping_address.address_1": address?.address_1 || "",
+        "shipping_address.address_2": address?.address_2 || "",
         "shipping_address.company": address?.company || "",
         "shipping_address.postal_code": address?.postal_code || "",
         "shipping_address.city": address?.city || "",
@@ -71,17 +75,6 @@ const ShippingAddress = ({
     }
   }
 
-  useEffect(() => {
-    // Ensure cart is not null and has a shipping_address before setting form data
-    if (cart && cart.shipping_address) {
-      setFormAddress(cart?.shipping_address, cart?.email)
-    }
-
-    if (cart && !cart.email && customer?.email) {
-      setFormAddress(undefined, customer.email)
-    }
-  }, [cart]) // Add cart as a dependency
-
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLInputElement | HTMLSelectElement
@@ -95,13 +88,13 @@ const ShippingAddress = ({
 
   return (
     <>
-      {customer && (addressesInRegion?.length || 0) > 0 && (
+      {customer && !!addressesInRegion?.length && (
         <Container className="mb-6 flex flex-col gap-y-4 p-5">
           <p className="text-small-regular">
             {`Hi ${customer.first_name}, do you want to use one of your saved addresses?`}
           </p>
           <AddressSelect
-            addresses={customer.addresses}
+            addresses={addressesInRegion}
             addressInput={
               Object.fromEntries(Object.entries(formData).map(([key, value]) => [key.replace("shipping_address.", ""), value])) as unknown as HttpTypes.StoreCartAddress
             }
@@ -128,14 +121,24 @@ const ShippingAddress = ({
           required
           data-testid="shipping-last-name-input"
         />
+        <div className="col-span-full">
+          <Input
+            label="Address"
+            name="shipping_address.address_1"
+            autoComplete="address-line1"
+            value={formData["shipping_address.address_1"]}
+            onChange={handleChange}
+            required
+            data-testid="shipping-address-input"
+          />
+        </div>
         <Input
-          label="Address"
-          name="shipping_address.address_1"
-          autoComplete="address-line1"
-          value={formData["shipping_address.address_1"]}
+          label="Apt, suite, etc."
+          name="shipping_address.address_2"
+          autoComplete="address-line2"
+          value={formData["shipping_address.address_2"]}
           onChange={handleChange}
-          required
-          data-testid="shipping-address-input"
+          data-testid="shipping-address-2-input"
         />
         <Input
           label="Company"
@@ -149,6 +152,7 @@ const ShippingAddress = ({
           label="Postal code"
           name="shipping_address.postal_code"
           autoComplete="postal-code"
+          inputMode={(formData["shipping_address.country_code"] || "us") === "us" ? "numeric" : undefined}
           value={formData["shipping_address.postal_code"]}
           onChange={handleChange}
           required
@@ -172,10 +176,9 @@ const ShippingAddress = ({
           required
           data-testid="shipping-country-select"
         />
-        <Input
-          label="State / Province"
+        <StateField
+          country={formData["shipping_address.country_code"]}
           name="shipping_address.province"
-          autoComplete="address-level1"
           value={formData["shipping_address.province"]}
           onChange={handleChange}
           data-testid="shipping-province-input"
@@ -208,6 +211,7 @@ const ShippingAddress = ({
         <Input
           label="Phone"
           name="shipping_address.phone"
+          type="tel"
           autoComplete="tel"
           value={formData["shipping_address.phone"]}
           onChange={handleChange}

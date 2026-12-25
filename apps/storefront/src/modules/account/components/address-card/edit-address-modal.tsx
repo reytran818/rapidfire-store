@@ -5,6 +5,7 @@ import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import {
   deleteCustomerAddress,
@@ -143,7 +144,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
 
       <Modal isOpen={state} close={close} data-testid="edit-address-modal">
         <AddressModalTitle close={close}>Edit address</AddressModalTitle>
-        <form action={formAction} className="rf-address-dialog-form">
+        <form action={formAction} ref={keepEntries} className="rf-address-dialog-form">
           <input type="hidden" name="addressId" value={address.id} />
           <Modal.Body>
             <div className="grid w-full gap-3">

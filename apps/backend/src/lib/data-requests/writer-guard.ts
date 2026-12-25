@@ -1,5 +1,6 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { AsyncLocalStorage } from "node:async_hooks"
+import { createHash } from "node:crypto"
 import { SOURCES } from "./inventory"
 import { assertIngestionAllowed } from "./erasure-state"
 import type { Scope } from "./engine"
@@ -16,8 +17,29 @@ async function inContext<T>(context: AsyncLocalStorage<{ active: boolean }>, job
 }
 export const allowErasureWrites = <T>(job: () => Promise<T>) => inContext(erasureContext, job)
 
+/** For every key a customer may have to wait for. Redis renews a lease three times within it, for as long as the work runs. So
+ * it only counts when the process that holds the key dies: until it is over, that cart, that item or the whole shop stands still. */
+export const LOCK_LEASE_SECONDS = 60
+
+/** A mail holds one of these instead of the shop's key: it waits for the mail service, up to half a minute when that is
+ * down, and every cart write would wait with it. An erasure takes them all, so it still excludes every writer. */
+export const MAIL_KEYS = [..."0123456789abcdef"].map((digit) => `data-requests:mail:${digit}`)
+
+/** The same for a payment session or a customer's account at the card company: the payment service asks that company while
+ * it makes or changes one, for up to ten seconds when it does not answer. */
+export const PAYMENT_KEYS = MAIL_KEYS.map((key) => key.replace(":mail:", ":payment:"))
+const ASKS_THE_CARD_COMPANY = new Set(["PaymentSessions", "AccountHolders"])
+const paymentKey = (first: any) =>
+  PAYMENT_KEYS[parseInt(createHash("sha256").update(String(first?.id ?? first?.context?.customer?.id ?? first)).digest("hex")[0], 16)]
+
+/** For sending to one address, and for a change to what that address may be sent: the two never overlap. */
+export function withMailLock<T>(scope: Scope, address: string, job: () => Promise<T>): Promise<T> {
+  const digit = createHash("sha256").update(address.trim().toLowerCase()).digest("hex")[0]
+  return withDataWriteLock(scope, job, `data-requests:mail:${digit}`)
+}
+
 // Acquire the global boundary before any customer/cart/recipient lock, including HTTP handlers and senders.
-export async function withDataWriteLock<T>(scope: Scope, job: () => Promise<T>): Promise<T> {
+export async function withDataWriteLock<T>(scope: Scope, job: () => Promise<T>, key = "data-requests"): Promise<T> {
   const inherited = writerContext.getStore()
   if (inherited?.active) {
     const work = Promise.resolve().then(job)
@@ -25,7 +47,7 @@ export async function withDataWriteLock<T>(scope: Scope, job: () => Promise<T>):
     work.then(() => inherited.pending.delete(work), () => inherited.pending.delete(work))
     return work
   }
-  return scope.resolve("locking").execute("data-requests", async () => {
+  return scope.resolve("locking").execute(key, async () => {
     const state = { active: true, pending: new Set<Promise<unknown>>() }
     return writerContext.run(state, async () => {
       try { return await job() }
@@ -36,7 +58,7 @@ export async function withDataWriteLock<T>(scope: Scope, job: () => Promise<T>):
         state.active = false
       }
     })
-  }, { timeout: 10, expire: 900 })
+  }, { timeout: 10, expire: LOCK_LEASE_SECONDS })
 }
 const guarded = Symbol("erasure-write-guard")
 const CONTEXT_FIELDS = new Set(["manager", "transactionManager", "messageAggregator", "eventGroupId", "requestId"])
@@ -247,7 +269,7 @@ export function installErasureWriteGuards(scope: Scope, modules = [...new Set([.
               }
               return original.apply(this, args)
             }
-            return withDataWriteLock(scope, run)
+            return withDataWriteLock(scope, run, module === "payment" && ASKS_THE_CARD_COMPANY.has(entity) ? paymentKey(args[0]) : undefined)
           }
           Object.assign(wrapped, { [guarded]: true })
           service[method] = wrapped

@@ -23,7 +23,7 @@ jest.mock("next/cache", () => ({
 }))
 jest.mock("next/server", () => ({ after: jest.fn() }))
 // The render's work store: by default Next's page cache holds no copy ("none"); a test may take the store away.
-const renderStore: { current?: { incrementalCache: { get: jest.Mock } } } = {}
+const renderStore: { current?: { incrementalCache: { get: jest.Mock }; page: string } } = {}
 jest.mock("next/dist/server/app-render/work-async-storage.external", () => ({
   workAsyncStorage: { getStore: () => renderStore.current },
 }))
@@ -35,7 +35,7 @@ import { emptyFilters } from "@lib/util/catalog-filters"
 
 beforeEach(() => {
   jest.clearAllMocks()
-  renderStore.current = { incrementalCache: { get: jest.fn(async () => null) } }
+  renderStore.current = { incrementalCache: { get: jest.fn(async () => null) }, page: "/[countryCode]/(main)/store/page" }
 })
 it.each(["all", "category:flower", "brand:alpha"] as const)(
   "keeps static %s pages off the API memo",

@@ -1,5 +1,6 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 import { login } from "@lib/data/customer"
 import { SOCIAL_LABELS } from "@lib/social/shared"
 import SocialButtons from "@modules/account/components/social-buttons"
@@ -60,7 +61,7 @@ const Login = ({ setCurrentView, social }: Props) => {
             {(social.providers.google || social.providers.apple) && <OrDivider />}
           </>
         )}
-        <form className="w-full" action={formAction}>
+        <form className="w-full" action={formAction} ref={keepEntries}>
           <div className="flex flex-col w-full gap-y-2">
             <Input
               label="Email"
@@ -73,6 +74,7 @@ const Login = ({ setCurrentView, social }: Props) => {
               data-testid="email-input"
             />
             <Input
+              key={message?.state === "verification_required" ? "sent" : "password"}
               label="Password"
               name="password"
               type="password"

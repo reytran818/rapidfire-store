@@ -48,10 +48,13 @@ const redisModules = redisUrl
         options: {
           providers: [
             {
-              resolve: "@medusajs/medusa/locking-redis",
+              // Medusa's Redis lock, made safe for a caller that needs several keys (see the module).
+              resolve: "./src/modules/ordered-locking",
               id: "locking-redis",
               is_default: true,
-              options: { redisUrl },
+              // Milliseconds between two questions for a taken key. Every cart write of the shop waits for one shared key,
+              // and Medusa's default of up to 1 s makes a busy minute three times as slow.
+              options: { redisUrl, maximumRetryInterval: 50 },
             },
           ],
         },

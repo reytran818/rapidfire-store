@@ -25,6 +25,7 @@ jest.mock("next/image", () => ({
 }))
 jest.mock("../components/address-select", () => () => null)
 jest.mock("../components/country-select", () => () => null)
+jest.mock("../components/state-field", () => () => null)
 let host: HTMLDivElement
 let root: Root
 beforeEach(() => {

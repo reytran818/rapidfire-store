@@ -14,6 +14,8 @@ const refresh = jest.fn()
 const overlay = { open: jest.fn(), close: jest.fn() }
 const search = new URLSearchParams()
 let countryCode = "us"
+const mockToast = { show: jest.fn(), dismiss: jest.fn() }
+jest.mock("@lib/context/toast-context", () => ({ useToast: () => mockToast }))
 jest.mock("next/navigation", () => ({
   useParams: () => ({ countryCode }),
   useRouter: () => ({ refresh }),
@@ -108,6 +110,16 @@ it("does not settle from a refreshed prop, even when its quantities match", asyn
   await render(cart(1, 17.99))
   expect(text()).toContain("$30.49")
   expect(bag.count).toBe(2)
+})
+
+it("shows the total when the cart ends on another number than was asked for, because another tab changed it", async () => {
+  jest.mocked(setBagQuantity).mockResolvedValue({ ok: true })
+  jest.mocked(retrieveSettledCart).mockResolvedValue(cart(3, 47.99, 3))
+  await render(cart(1, 17.99))
+  await act(async () => { await bag.setQuantity("variant_test", 5) })
+  expect(bag.quantityOf("variant_test")).toBe(3)
+  expect(bag.totalsSettled).toBe(true)
+  expect(text()).toContain("$47.99")
 })
 
 it("reconciles partial success followed by rejection without losing the confirmed quantity", async () => {
@@ -298,5 +310,5 @@ it.each(["success", "refusal", "rejection"])("releases variant busy after countr
   })
   expect(bag.isBusy("variant_test")).toBe(false)
   expect(bag.busy).toBe(false)
-  expect(bag.error).toBeNull()
+  expect(mockToast.show).not.toHaveBeenCalled()
 })

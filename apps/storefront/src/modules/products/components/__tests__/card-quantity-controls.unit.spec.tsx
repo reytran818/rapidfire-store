@@ -3,7 +3,8 @@ import React, { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import ProductTile from "../product-tile"
 import RecCard from "../rec-card"
-import type { CatalogItem } from "@lib/data/catalog"
+import AddToBagButton from "@modules/bag/components/add-to-bag-button"
+import type { CatalogItem, CatalogVariant } from "@lib/data/catalog"
 import type { BuyAgainCard } from "@lib/data/recommendations"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -75,6 +76,8 @@ const tile = {
   variants: [{ id: "tile_v1", label: "3.5 g", price: 30, originalPrice: null, popular: false, purchasable: true, stock: 50 }],
 } as unknown as CatalogItem
 
+const size = { id: "pdp_v1", label: "3.5 g", price: 30, originalPrice: null, popular: false, purchasable: true, stock: 50 } as unknown as CatalogVariant
+
 const buyAgain = {
   id: "p2", handle: "test-gummies", title: "Test gummies", thumbnail: null, brand: null, strain_type: null, tier: null,
   category: null, from_price: 20, currency_code: "usd", in_stock: true, unit: null, reason: null, basis: null,
@@ -105,7 +108,18 @@ const click = (el: Element | null) => {
 describe.each([
   ["product tile", () => <ProductTile item={tile} />, "tile-price-button", "tile_v1"],
   ["recommendation card", () => <RecCard card={buyAgain} />, "rec-price-button", "rec_v1"],
+  ["product page button", () => <AddToBagButton variant={size} currency="usd" productTitle="Test flower" />, "add-product-button", "pdp_v1"],
 ])("%s quantity controls", (_name, render, addTestId, variantId) => {
+  it("the + stands where Add was, for a press that came before the script (early-press.ts)", () => {
+    mount(render())
+    const place = q(addTestId)!.parentElement!
+    const marked = () => Array.from(place.querySelectorAll("[data-again]"))
+    expect(marked()).toEqual([q(addTestId)])
+    click(q(addTestId))
+    expect(q(addTestId)).toBeNull()
+    expect(marked()).toEqual([q("stepper-increase")])
+  })
+
   it("Add turns into working +, - and remove buttons at once, with no loading gap", () => {
     mount(render())
     click(q(addTestId))

@@ -34,6 +34,14 @@ it("validates before purging and never caches its response", async () => {
   expect(revalidatePath).toHaveBeenCalledWith("/[countryCode]/products/alpha", "page")
 })
 
+it("asks Next only for paths it can expire", async () => {
+  expect((await POST(request({ all: true }))).status).toBe(200)
+  const paths = jest.mocked(revalidatePath).mock.calls
+  expect(paths).toContainEqual(["/[countryCode]/products/[handle]", "page"])
+  expect(paths).toContainEqual(["/sitemap.xml", undefined])
+  expect(paths.map(([path]) => path)).not.toContain("/api/product-detail/[handle]") // no type fits a route handler: only a warning
+})
+
 it("returns a retryable failure if cache invalidation fails", async () => {
   jest.mocked(revalidateTag).mockImplementationOnce(() => { throw new Error("cache failure") })
   expect((await POST(request({ all: true }))).status).toBe(503)

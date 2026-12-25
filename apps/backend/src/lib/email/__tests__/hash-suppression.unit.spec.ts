@@ -28,7 +28,7 @@ describe("erasure suppression", () => {
   it("holds the hashed recipient lock through the suppression check and actual delivery", async () => {
     const events: string[] = []
     const world = fakeContainer({}, undefined, {
-      locking: { execute: async (key: string, job: () => Promise<unknown>) => { expect(key).toBe(events.length ? `email-data:${suppressionHash(email)}` : "data-requests"); events.push("acquire"); const result = await job(); events.push("release"); return result } },
+      locking: { execute: async (key: string, job: () => Promise<unknown>) => { expect(key).toEqual(events.length ? `email-data:${suppressionHash(email)}` : expect.stringMatching(/^data-requests:mail:[0-9a-f]$/)); events.push("acquire"); const result = await job(); events.push("release"); return result } },
       emailLifecycle: { listEmailSuppressions: async () => { events.push("suppression"); return [] } },
       notification: { createNotifications: async () => { events.push("delivery"); return [{ id: "noti_example" }] } },
     })

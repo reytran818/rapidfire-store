@@ -4,16 +4,15 @@ import { ActionButton } from "@modules/design"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { isAgeExemptPath } from "@lib/age-exempt"
+import { confirmAge } from "@lib/util/age-gate-boot"
 import { restoreSavedTheme } from "@lib/util/theme"
 import HeroPicture from "@modules/home/components/hero-picture"
 import { useEffect, useRef, useState } from "react"
 
-export const AGE_COOKIE = "rf_age_ok"
-const THIRTY_DAYS = 60 * 60 * 24 * 30
 const LEAVE_URL = "https://www.google.com"
 
 const hasConfirmedAge = () =>
-  document.cookie.split("; ").some((c) => c === `${AGE_COOKIE}=1`)
+  document.cookie.split("; ").includes("rf_age_ok=1")
 
 /**
  * 21+ entry gate. UX only: the date-of-birth attestation is validated again
@@ -50,11 +49,12 @@ export default function AgeGate() {
     }
   }, [pathname])
 
-  // While the gate is up, make everything behind it inert and focus the primary action.
+  // While the gate is up, make everything behind it inert and focus the primary action. A visitor who has already passed
+  // it may be typing in the page when the app starts: `open` is still true then, and inert would take the field away.
   useEffect(() => {
     const content = document.getElementById("rf-content")
     if (!content) return
-    if (open) {
+    if (open && document.documentElement.dataset.ageGate === "pending") {
       content.setAttribute("inert", "")
       confirmRef.current?.focus()
     } else {
@@ -62,13 +62,6 @@ export default function AgeGate() {
     }
     return () => content.removeAttribute("inert")
   }, [open])
-
-  const confirm = () => {
-    const secure = window.location.protocol === "https:" ? "; Secure" : ""
-    document.cookie = `${AGE_COOKIE}=1; Max-Age=${THIRTY_DAYS}; Path=/; SameSite=Lax${secure}`
-    document.documentElement.dataset.ageGate = "ok"
-    setOpen(false)
-  }
 
   // Minimal focus trap between the two controls; Escape intentionally does nothing.
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -131,11 +124,15 @@ export default function AgeGate() {
 
           <div className="mt-6 flex w-full flex-col gap-3">
             <ActionButton
+              id="age-gate-confirm"
               ref={confirmRef}
               size="lg"
               className="uppercase tracking-wider"
               fullWidth
-              onClick={confirm}
+              onClick={() => {
+                confirmAge()
+                setOpen(false)
+              }}
               data-testid="age-gate-confirm"
             >
               I am 21 or older

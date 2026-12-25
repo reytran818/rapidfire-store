@@ -130,6 +130,12 @@ export const UPGRADE_TOUCHPOINTS: UpgradeTouchpoint[] = [
     files: ["medusa-config.ts", "src/lib/file/config.ts", "src/lib/email/config.ts"],
   },
   {
+    id: "ordered-locking",
+    title: "Medusa's Redis lock with its key acquisition replaced",
+    check: "The default export of @medusajs/medusa/locking-redis still has services[0] and loaders, execute still calls acquire_(keys, { ownerId, awaitQueue: true, expire }, token), and a key taken by acquire_ still ends at release(keys, { ownerId }). If Medusa now takes several keys one after the other and hands them back on failure, remove this module and name @medusajs/medusa/locking-redis in medusa-config.ts again.",
+    files: ["src/modules/ordered-locking/index.ts", "medusa-config.ts"],
+  },
+  {
     id: "admin-extensions",
     title: "Admin dashboard routes and widgets",
     check: "@medusajs/admin-sdk defineRouteConfig and defineWidgetConfig, widget injection zones, @medusajs/ui and @medusajs/icons component props.",

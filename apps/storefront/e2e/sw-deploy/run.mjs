@@ -1,6 +1,7 @@
 // Deploy-swap check for the service worker (run by hand, not part of `npm run verify`):
 //
 //   LANE_SW_PORT=12023 lane-heavy node e2e/sw-deploy/run.mjs
+//   (LANE_CHROME=<path to a Chrome> when there is none in ~/.cache/lane-browsers)
 //
 // A tiny fixture server stands in for the storefront. It serves the REAL public/sw.js (with the build id written in,
 // as app/api/sw does) and the REAL inline self-heal script, plus pages whose "app" chunk lives under
@@ -9,11 +10,13 @@
 // and the next navigation must hydrate (the 21+ button works) with no manual cache clearing.
 //
 // Scenarios:
-//   1. the worker that caused the incident (git base 08b972a, stale-while-revalidate) holds old HTML: the dead page
-//      is replaced by the new worker (update check -> activate -> reload of the page that does not answer rf-ping).
+//   1. the worker that caused the incident (git base 08b972a, stale-while-revalidate) holds old HTML: the new worker
+//      takes over by itself (update check -> activate) and the next visit gets the new build.
 //   2. the fixed worker on both sides: the first navigation after the swap already hydrates.
 //   3. stale HTML from the edge with no chunks behind it: the inline script unregisters the worker, clears the
 //      caches and reloads exactly once.
+//   4. a worker starts while a page is still waiting for its scripts and the shopper has moved on to another address: the
+//      page is left alone (it was sent back to the address it was first opened with, out of the checkout).
 import http from "node:http"
 import fs from "node:fs"
 import path from "node:path"
@@ -37,19 +40,18 @@ const swLegacy = execFileSync("git", ["-C", root, "show", "08b972aaf8a71b19a3954
 const healSource = fs.readFileSync(path.join(store, "src/lib/pwa/self-heal.ts"), "utf8")
 const heal = healSource.match(/SELF_HEAL_BOOT = `([\s\S]*)`/)[1].replace("${HEAL_AFTER_MS}", "12000")
 
-const state = { build: "A", legacyWorker: false, withHeal: true, brokenChunks: false, healReloads: 0 }
+const state = { build: "A", legacyWorker: false, withHeal: true, brokenChunks: false, slowChunks: false, healReloads: 0 }
 
 const page = (build) => `<!doctype html><html><head>${state.withHeal ? `<script>${heal}</script>` : ""}</head><body>
 <button id="age" disabled>I am 21 or older</button><span id="state">dead</span>
 <script src="/_next/static/${build}/app-${build}.js" async></script></body></html>`
 
 // What the real bundle does after hydration: mark the document like React, enable the button, register the worker
-// (build id in the URL like pwa-register) and answer the worker's rf-ping.
+// (build id in the URL like pwa-register).
 const chunk = (build) => `
 document["__reactContainer$x"] = {};
 var b = document.getElementById("age"); b.disabled = false;
 b.onclick = function () { document.getElementById("state").textContent = "ok-" + ${JSON.stringify(build)} };
-navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "rf-ping") e.ports[0].postMessage(1) });
 navigator.serviceWorker.register("/sw.js?v=${build}", { scope: "/" });
 function personal() { navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: "rf-personal", value: false }) }
 personal(); navigator.serviceWorker.ready.then(personal); navigator.serviceWorker.addEventListener("controllerchange", personal);
@@ -67,13 +69,13 @@ const server = http.createServer((req, res) => {
   if (m) {
     if (m[1] !== state.build || state.brokenChunks) { res.writeHead(404, stamp); return res.end("gone") }
     // no-store: the browser HTTP cache must not hide the 404 that a chunk of a deleted build really gives.
-    res.writeHead(200, { "content-type": "text/javascript", "cache-control": "no-store", ...stamp })
-    return res.end(chunk(m[1]))
+    const send = () => { res.writeHead(200, { "content-type": "text/javascript", "cache-control": "no-store", ...stamp }); res.end(chunk(m[1])) }
+    return state.slowChunks ? setTimeout(send, 30000) : send()
   }
   if (url.pathname === "/offline.html" || url.pathname.startsWith("/brand/") || url.pathname.startsWith("/pwa/")) {
     res.writeHead(200, { "content-type": "text/html", ...stamp }); return res.end("offline")
   }
-  if (url.pathname === "/us") {
+  if (url.pathname === "/us" || url.pathname === "/us/store") {
     res.writeHead(200, { "content-type": "text/html", "cache-control": "public, s-maxage=300, stale-while-revalidate=60", ...stamp })
     // brokenChunks models stale edge HTML: a page naming the previous build's chunks.
     return res.end(page(state.brokenChunks ? "OLD" : state.build))
@@ -83,7 +85,7 @@ const server = http.createServer((req, res) => {
 
 const chromeDir = path.join(os.homedir(), ".cache/lane-browsers")
 const find = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? find(path.join(dir, e.name)) : /^(chrome|chrome-headless-shell)$/.test(e.name) ? [path.join(dir, e.name)] : [])
-const executablePath = find(chromeDir).sort().at(-1)
+const executablePath = process.env.LANE_CHROME || find(chromeDir).sort().at(-1)
 
 let failed = 0
 const check = (ok, what) => { console.log(`${ok ? "PASS" : "FAIL"}  ${what}`); if (!ok) failed++ }
@@ -138,11 +140,13 @@ server.listen(PORT, "127.0.0.1", async () => {
       console.log(`     (page right after the deploy: ${await text(p)})`)
       // The browser's update check on navigation; asked again every few seconds so the run does not depend on its schedule.
       let ticks = 0
-      const healed = await waitFor(async () => {
+      await waitFor(async () => {
         if (ticks++ % 20 === 0) await p.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r && r.update())).catch(() => {})
-        return (await text(p).catch(() => "")) === "hydrated-B"
+        return !(await p.evaluate(() => caches.keys())).some((n) => n.startsWith("rf-pages") && !n.endsWith("-B"))
       }, 45000)
-      check(healed, `dead page is replaced by build B without clearing anything (dead first: ${dead})`)
+      await p.goto(`${base}/us`)
+      const healed = await waitFor(async () => (await text(p)) === "hydrated-B", 8000)
+      check(healed, `the next visit gets build B without clearing anything (dead first: ${dead})`)
       await p.click("#age")
       check((await text(p)) === "ok-B", "the 21+ button works")
     })
@@ -173,6 +177,19 @@ server.listen(PORT, "127.0.0.1", async () => {
       check(loads === 2, `reloaded exactly once, no loop (navigations: ${loads})`)
       const regs = await p.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length))
       check(regs === 0, "service workers unregistered")
+    })
+
+    await scenario(browser, "4. the worker of a first visit leaves a page alone that is still starting", async (p) => {
+      state.build = "B"; state.legacyWorker = false; state.withHeal = true; state.brokenChunks = false; state.slowChunks = true
+      await p.goto(`${base}/us/store`, { waitUntil: "commit" }) // its script is under way, as on a slow line
+      let loads = 0
+      p.on("request", (r) => { if (r.isNavigationRequest()) loads++ })
+      // What the page before this one had begun: the worker. And the shopper goes on, without a page load.
+      await p.evaluate(() => { history.pushState(null, "", "/us/checkout?step=address"); return navigator.serviceWorker.register("/sw.js?v=B", { scope: "/" }).then(() => {}) })
+      check(await waitFor(async () => (await controlled(p)) !== null), "the worker has started and serves the page")
+      await new Promise((r) => setTimeout(r, 4000)) // it used to wait 2.5 s for an answer, then load the page's first address
+      check(loads === 0 && p.url().endsWith("/us/checkout?step=address"), `the page was not loaded again and shows ${new URL(p.url()).pathname} (loads: ${loads})`)
+      state.slowChunks = false
     })
   } finally {
     await browser.close()

@@ -3,6 +3,7 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import ActionButton from "@modules/design/components/action-button"
 import { Plus } from "@medusajs/icons"
@@ -58,7 +59,7 @@ const AddAddress = ({
 
       <Modal isOpen={state} close={close} data-testid="add-address-modal">
         <AddressModalTitle close={close}>Add address</AddressModalTitle>
-        <form action={formAction} className="rf-address-dialog-form">
+        <form action={formAction} ref={keepEntries} className="rf-address-dialog-form">
           <Modal.Body>
             <div className="grid w-full gap-3">
               <div className="grid gap-3 xsmall:grid-cols-2">

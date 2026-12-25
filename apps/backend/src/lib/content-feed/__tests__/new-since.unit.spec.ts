@@ -76,6 +76,14 @@ describe("newSince", () => {
     expect(newSince({ ...base, ledgerStart: "2026-10-02T00:00:00.000Z" })).toEqual({ new_since: null, history_complete: false })
   })
 
+  it("is unknown for an imported product, also when the ledger is older than the import: it was on sale in the old shop first", () => {
+    expect(newSince({ ...base, publishedAt: "2026-06-18T00:00:00.000Z" })).toEqual({ new_since: null, history_complete: false })
+  })
+
+  it("is known for a product published the moment it was created", () => {
+    expect(newSince({ ...base, publishedAt: base.createdAt })).toEqual({ new_since: "2026-10-03T00:00:00.000Z", history_complete: true })
+  })
+
   it("is unknown without a ledger", () => {
     expect(newSince({ ...base, ledgerStart: null }).new_since).toBeNull()
   })

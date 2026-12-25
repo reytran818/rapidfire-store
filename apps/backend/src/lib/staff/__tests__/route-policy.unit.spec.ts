@@ -503,12 +503,22 @@ describe("route policy: plugin status and versions reads are owner and manager (
   })
 })
 
-describe("route policy: OctoSwitch plugin 0.9.2 /admin/octopay routes are owner-only", () => {
+describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.4 /admin/octopay routes are owner-only", () => {
   const COPY = "copy_01ABCDEFGHJKMNPQRSTVWXYZ12"
   const NEW_ROUTES: Array<[string, string]> = [
     ["GET", "/admin/octopay/tracking-health"],
     ["GET", `/admin/octopay/main-store/copies/${COPY}/refund`],
     ["POST", `/admin/octopay/main-store/copies/${COPY}/refund`],
+    // Plugin 0.9.4: sub-store returns, held order copies for adoption, and the stock key. Owner-only through the catch-all.
+    ["POST", `/admin/octopay/main-store/copies/${COPY}/return`],
+    ["GET", `/admin/octopay/main-store/copies/${COPY}/return`],
+    ["POST", "/admin/octopay/main-store/order-mirror/holds"],
+    ["GET", "/admin/octopay/stock-key"],
+    ["POST", "/admin/octopay/stock-key"],
+    // Plugin 0.9.4 on the /admin/octocart side: the main store's stock key and marking a sub-store return paid.
+    ["GET", "/admin/octocart/forwarding/ref_1/stock-key"],
+    ["POST", "/admin/octocart/forwarding/ref_1/stock-key"],
+    ["POST", "/admin/octocart/forwarding/ref_1/returns/ret_1/mark-paid"],
   ]
 
   it.each(NEW_ROUTES)("%s %s needs settings.edit: owner only", (method, path) => {
@@ -522,7 +532,35 @@ describe("route policy: OctoSwitch plugin 0.9.2 /admin/octopay routes are owner-
     expect(matchRoute("POST", `/admin/octopay/main-store/copies/${COPY}/refund`).policy?.action).toBe("octopay.copy_refund_requested")
   })
 
-  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.2", () => {
+  it("every /admin/octocart/forwarding route the installed plugin registers was reviewed for 0.9.4 and stays owner-only", () => {
+    const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
+    const base = join(pluginRoot, ".medusa/server/src/api/admin/octocart/forwarding")
+    const routes: string[] = []
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name)
+        if (statSync(path).isDirectory()) walk(path)
+        else if (name === "route.js") routes.push("/" + relative(base, dir).split(sep).join("/"))
+      }
+    }
+    walk(base)
+    // A route added by a later release fails here until reviewed. A narrower rule placed above the settings.edit
+    // catch-all for /admin/octocart/* would change the permission asserted below and fail too.
+    expect(routes.sort()).toEqual([
+      "/", "/[referrer]/brand", "/[referrer]/cancel-key", "/[referrer]/cancels/[id]/resolve", "/[referrer]/catalog",
+      "/[referrer]/catalog/accept", "/[referrer]/catalog/ceiling", "/[referrer]/catalog/keep", "/[referrer]/catalog/stock-checked",
+      "/[referrer]/catalog/sync", "/[referrer]/confirmation", "/[referrer]/log", "/[referrer]/orders-key", "/[referrer]/refund-settings",
+      "/[referrer]/returns/[id]/mark-paid", "/[referrer]/settings", "/[referrer]/stock-key", "/[referrer]/stock-settings", "/[referrer]/switch",
+    ].sort())
+    for (const route of routes) {
+      const path = `/admin/octocart/forwarding${route === "/" ? "" : route.replace(/\[[^\]]+\]/g, "x1")}`
+      for (const method of ["GET", "POST", "DELETE"]) {
+        expect({ method, path, permissions: requiredPermissions(matchRoute(method, path), {}) }).toEqual({ method, path, permissions: ["settings.edit"] })
+      }
+    }
+  })
+
+  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.4", () => {
     const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
     const base = join(pluginRoot, ".medusa/server/src/api/admin/octopay")
     const routes: string[] = []
@@ -537,11 +575,12 @@ describe("route policy: OctoSwitch plugin 0.9.2 /admin/octopay routes are owner-
     // A route added by a later plugin release fails here until it is reviewed and given a policy (owner-only by default).
     expect(routes.sort()).toEqual([
       "/guarded-links", "/guarded-links/connect", "/guarded-links/rotate-key", "/main-store", "/main-store/cancel-key",
-      "/main-store/copies/[id]/cancel", "/main-store/copies/[id]/refund", "/main-store/order-mirror", "/main-store/orders",
+      "/main-store/copies/[id]/cancel", "/main-store/copies/[id]/refund", "/main-store/copies/[id]/return", "/main-store/order-mirror",
+      "/main-store/order-mirror/holds", "/main-store/orders",
       "/main-store/orders/[number]", "/main-store/orders/[number]/shipments",
       "/main-store/orders/[number]/shipments/[fulfillment_id]/tracking", "/media/storefronts", "/media/videos",
       "/media/videos/[id]/protection", "/orders/[id]", "/orders/[id]/actions", "/orders/[id]/fulfillments/[fulfillment_id]/tracking",
-      "/orders/[id]/ship-order", "/status", "/stock-holds", "/store-connection", "/store-pairing", "/substore-join", "/supply",
+      "/orders/[id]/ship-order", "/status", "/stock-holds", "/stock-key", "/store-connection", "/store-pairing", "/substore-join", "/supply",
       "/supply/apply", "/supply/decisions", "/supply/plan", "/supply/reconcile", "/supply/release-stale", "/supply/reviews",
       "/tracking-health", "/versions",
     ].sort())

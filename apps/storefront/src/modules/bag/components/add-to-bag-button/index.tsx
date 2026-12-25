@@ -59,10 +59,8 @@ export default function AddToBagButton({
         busy={busy}
         maxReached={atLimit}
         enter={justAdded}
-        onDecrease={() =>
-          bag.setQuantity(variant.id, inBag - 1, { title: productTitle })
-        }
-        onIncrease={() => bag.setQuantity(variant.id, inBag + 1, fly())}
+        onDecrease={() => bag.add(variant.id, -1, { title: productTitle })}
+        onIncrease={() => bag.add(variant.id, 1, fly())}
         className={height === "bar" ? "!min-h-bottom-bar" : undefined}
       />
     )
@@ -78,6 +76,7 @@ export default function AddToBagButton({
         await bag.add(variant.id, 1, fly())
       }}
       disabled={!canAdd}
+      data-again=""
       data-testid="add-product-button"
       className={clx(
         box,

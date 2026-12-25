@@ -116,13 +116,14 @@ export class CheckoutLane {
       "shipping-first-name-input": "Checkout",
       "shipping-last-name-input": "Fixture",
       "shipping-address-input": "1 Fixture Street",
+      "shipping-address-2-input": "Apt 4",
       "shipping-postal-code-input": "90001",
       "shipping-city-input": "Fixture City",
-      "shipping-province-input": "CA",
       "shipping-email-input": this.email,
     }
     for (const [id, value] of Object.entries(fields)) await this.page.getByTestId(id).fill(value)
     await this.page.getByTestId("shipping-country-select").selectOption("us")
+    await this.page.getByTestId("shipping-province-input").selectOption("CA")
     await this.page.getByTestId("submit-address-button").click()
     const shipping = this.page.getByTestId("delivery-option-radio").filter({ hasText: "Standard Shipping" })
     await shipping.click()

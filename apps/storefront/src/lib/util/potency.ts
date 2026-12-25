@@ -1,3 +1,4 @@
+import { formatDay } from "@lib/util/order-date"
 import type { StrainProfile } from "@lib/util/strain"
 
 /**
@@ -109,16 +110,9 @@ export function labInfo(profile?: StrainProfile | null): LabInfo {
       coaUrl = null
     }
   }
-  let testedAt: string | null = null
-  if (profile?.lab_tested_at) {
-    const d = new Date(profile.lab_tested_at)
-    if (!Number.isNaN(d.getTime())) {
-      testedAt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(d)
-    }
-  }
   return {
     labName: profile?.lab_name?.trim() || null,
-    testedAt,
+    testedAt: formatDay(profile?.lab_tested_at) || null,
     coaUrl,
   }
 }

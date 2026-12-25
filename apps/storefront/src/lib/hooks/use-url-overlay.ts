@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 
 /**
  * URL params that drive overlays, so links are shareable and the browser Back
@@ -94,5 +94,6 @@ export function useUrlOverlay() {
     )
   }, [])
 
-  return { open, close }
+  // One object for good: it is part of what the cart tells its readers, and a new one would draw all of them again.
+  return useMemo(() => ({ open, close }), [open, close])
 }

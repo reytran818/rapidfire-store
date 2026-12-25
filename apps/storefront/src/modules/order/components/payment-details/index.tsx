@@ -1,6 +1,7 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
 import {
+  isCashAppProvider,
   isCrypto,
   isOctoPayProvider,
   isStripeLike,
@@ -8,8 +9,8 @@ import {
 } from "@lib/constants"
 import { convertToLocale } from "@lib/util/money"
 import { formatOrderDateTime } from "@lib/util/order-date"
+import { livePayment } from "@modules/checkout/components/cashapp-payment/utils"
 import { HttpTypes } from "@medusajs/types"
-import Divider from "@modules/common/components/divider"
 import { CreditCard } from "@medusajs/icons"
 
 type PaymentDetailsProps = {
@@ -54,6 +55,8 @@ const paymentStatus = (
   }
 
   if (collectionStatus === "authorized") {
+    // Cash App is sent by hand: "authorized" means only that the order was accepted, not that money moved.
+    if (isCashAppProvider(payment.provider_id)) return "Waiting for your payment"
     return "Authorized, waiting to be captured"
   }
 
@@ -147,7 +150,7 @@ const OctoSwitchDetails = ({ data }: { data: PaymentData }) => {
 
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const collection = order.payment_collections?.[0]
-  const payment = collection?.payments?.[0]
+  const payment = livePayment(collection?.payments)
   const data = (payment?.data ?? {}) as PaymentData
 
   return (
@@ -207,8 +210,6 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
           </Text>
         )}
       </div>
-
-      <Divider className="mt-8" />
     </div>
   )
 }

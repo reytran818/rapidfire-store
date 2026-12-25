@@ -5,9 +5,9 @@ import { BAG_PARAM, PRODUCT_PARAM, useUrlOverlay as urlOverlay } from "@lib/hook
 // the one before, through "Customers also bought"), closing the product view must close it, never reveal the previous
 // product's view. One overlay is one history entry: opening another product while one is open replaces it.
 
-jest.mock("react", () => ({ ...jest.requireActual("react"), useCallback: (fn: unknown) => fn }))
+jest.mock("react", () => ({ ...jest.requireActual("react"), useCallback: (fn: unknown) => fn, useMemo: (make: () => unknown) => make() }))
 
-// The hook only memoises two functions (useCallback is mocked above), so it can be called outside a component here.
+// The hook only memoises two functions (useCallback and useMemo are mocked above), so it can be called outside a component here.
 const overlay = urlOverlay()
 const product = () => new URL(window.location.href).searchParams.get(PRODUCT_PARAM)
 

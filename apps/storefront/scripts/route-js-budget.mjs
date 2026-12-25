@@ -65,10 +65,11 @@ export const DEFERRED_IMPORTS = new Set([
   "modules/products/components/product-tile/index.tsx -> @modules/products/components/back-in-stock",
   // Tracking is gated after load/idle, consent and configuration, not initial render.
   "modules/tracking/tracking-boot.tsx -> @lib/tracking/engine",
+  // The notice at collection: only with CONSENT_MODE=notice, and only after the 21+ gate.
+  "modules/tracking/tracking-boot.tsx -> ./consent-notice",
   "lib/tracking/fingerprint.ts -> @fingerprintjs/fingerprintjs",
   "lib/tracking/engine.ts -> ./pixels",
   "lib/context/bag-context.tsx -> @lib/motion/fly-to-bag",
-  "modules/checkout/components/payment-button/cashapp-mount.tsx -> @modules/checkout/components/cashapp-payment",
 ])
 
 const SOURCE_ROOT = fileURLToPath(new URL("../src/", import.meta.url))

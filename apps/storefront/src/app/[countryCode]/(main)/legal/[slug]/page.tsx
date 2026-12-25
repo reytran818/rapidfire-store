@@ -38,10 +38,12 @@ export default async function LegalPage(props: Props) {
 
 // Edge-cached catalog page (docs/edge-caching.md): built once per known legal slug, then served as one static copy to
 // everybody until it is revalidated on demand or the 5 minutes pass. It must not read cookies, headers or searchParams.
-// The slugs are a fixed list in code, so an unknown slug is a plain 404 that is never rendered or stored per request
-// (dynamicParams = false): a crawler or attacker cannot grow the page cache with random addresses.
+// The middleware answers any other address below /legal with a 404 that nothing stores (isUnknownLegalAddress), so a
+// crawler or attacker cannot grow the page cache with random addresses. Never `dynamicParams = false` instead: every
+// catalog change drops the stored copy of this page (its menu shows the catalog), and Next then answers 404 for the
+// real addresses too, until the shop restarts.
 export const revalidate = 300
-export const dynamicParams = false
+export const dynamicParams = true
 export const generateStaticParams = async () => {
   const countries = (process.env.CLOUDFLARE_PURGE_COUNTRIES || process.env.NEXT_PUBLIC_DEFAULT_REGION || "us")
     .split(",")

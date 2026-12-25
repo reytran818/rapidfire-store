@@ -1,4 +1,5 @@
 jest.mock("react", () => ({ ...jest.requireActual("react"), useLayoutEffect: jest.fn(), useEffect: jest.fn(), useState: jest.fn(), useRef: jest.fn(), useContext: jest.fn() }))
+jest.mock("@lib/context/live-context", () => jest.requireActual("@lib/context/__tests__/plain-context"))
 jest.mock("@lib/hooks/use-age-ok", () => ({ useAgeOk: () => true }))
 jest.mock("@modules/personal/rec-section", () => ({ __esModule: true, default: () => null }))
 jest.mock("@lib/data/recommendations", () => ({

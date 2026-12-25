@@ -12,7 +12,7 @@ type Props = {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!await retrieveCustomer()) return { title: "Sign in", robots: { index: false, follow: false } }
   const params = await props.params
-  const order = await retrieveOrder(params.id).catch(() => null)
+  const order = await retrieveOrder(params.id)
 
   if (!order) {
     notFound()
@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function OrderDetailPage(props: Props) {
   if (!await retrieveCustomer()) return null
   const params = await props.params
-  const order = await retrieveOrder(params.id).catch(() => null)
+  const order = await retrieveOrder(params.id)
 
   if (!order) {
     notFound()

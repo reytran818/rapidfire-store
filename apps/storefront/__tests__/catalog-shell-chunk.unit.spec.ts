@@ -14,14 +14,17 @@ const loadConfig = () => {
         if (name === "./check-env-variables") return () => {}
         if (name === "./security-headers") return { securityHeaders: () => [] }
         if (name === "./cache-headers") return { cacheHeaderRules: () => [] }
+        if (name === "./image-hosts") return { imageRemotePatterns: () => [] }
         if (name === "./src/lib/redirects/canonical-host") return { canonicalHostname: () => null }
         if (name === "./build-id") return { resolveBuildId: () => "fixture" }
         if (name === "./scripts/react-dom-replay-patch.cjs") return { CLIENT_BUILD: /react-dom-client/ }
+        if (name === "./scripts/next-action-queue-patch.cjs") return { ACTION_QUEUE: /app-router-instance/ }
         throw new Error(`Unexpected config dependency: ${name}`)
       },
       {
         resolve: (name: string) => {
           if (name === "./scripts/react-dom-replay-loader.cjs") return "/fixture/storefront/scripts/react-dom-replay-loader.cjs"
+          if (name === "./scripts/next-action-queue-loader.cjs") return "/fixture/storefront/scripts/next-action-queue-loader.cjs"
           throw new Error(`Unexpected config resolve: ${name}`)
         },
       }

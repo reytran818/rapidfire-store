@@ -2,12 +2,11 @@
 
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
-import { HttpTypes } from "@medusajs/types"
 import { Button, Heading, Input, Text, clx } from "@modules/common/components/ui"
 import { QRCodeSVG } from "qrcode.react"
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import { getCashAppOrder, reportCashAppPaid } from "./api"
-import { CashAppOrderView, CashAppSessionData } from "./types"
+import { CashAppOrderView } from "./types"
 import { formatPayBy, formatUsd } from "./utils"
 
 export { isCashApp } from "./utils"
@@ -79,7 +78,6 @@ type InstructionsProps = {
   payUrl: string
   recipientName?: string | null
   payBy?: string | null
-  mode: "checkout" | "order"
 }
 
 /** The three things to do in Cash App, with copy buttons, an app link and a QR code. */
@@ -90,17 +88,10 @@ export const CashAppInstructions = ({
   payUrl,
   recipientName,
   payBy,
-  mode,
 }: InstructionsProps) => {
   const payByLabel = formatPayBy(payBy)
   return (
     <div className="rf-payment-instructions flex min-w-0 flex-col gap-y-4" data-testid="cashapp-instructions">
-      {mode === "checkout" && (
-        <Text className="text-small-regular text-fg">
-          Place your order first, then send the payment in Cash App. We confirm every payment by hand and ship
-          once it arrives.
-        </Text>
-      )}
       <ol className="flex flex-col gap-y-2" aria-label="How to pay with Cash App">
         <Field
           step={1}
@@ -131,8 +122,7 @@ export const CashAppInstructions = ({
           </Text>
           {payByLabel && (
             <Text className="text-small-regular text-fg-muted">
-              {mode === "checkout" ? "After you order, pay" : "Please pay"} by {payByLabel}. Unpaid orders are
-              canceled after that.
+              Please pay by {payByLabel}. Unpaid orders are canceled after that.
             </Text>
           )}
         </div>
@@ -141,33 +131,6 @@ export const CashAppInstructions = ({
         Send the exact amount in one payment and include the note, so we can match it to your order.
       </Text>
     </div>
-  )
-}
-
-type CheckoutProps = {
-  paymentSession: HttpTypes.StorePaymentSession
-}
-
-/** Checkout step: shown when the customer picks Cash App, before placing the order. */
-export const CashAppPayment = ({ paymentSession }: CheckoutProps) => {
-  const data = paymentSession.data as unknown as Partial<CashAppSessionData>
-  if (!data?.cashtag || !data.reference || !data.amount || !data.pay_url) {
-    return (
-      <Text className="text-small-regular text-danger" role="alert">
-        Cash App is not available right now. Please choose another payment method.
-      </Text>
-    )
-  }
-  return (
-    <CashAppInstructions
-      mode="checkout"
-      cashtag={data.cashtag}
-      amount={data.amount}
-      reference={data.reference}
-      payUrl={data.pay_url}
-      recipientName={data.recipient_name}
-      payBy={data.expires_at}
-    />
   )
 }
 
@@ -396,7 +359,6 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
       {view.status === "awaiting_payment" && view.cashtag && view.reference && view.pay_url && (
         <>
           <CashAppInstructions
-            mode="order"
             cashtag={view.cashtag}
             amount={view.amount}
             reference={view.reference}
@@ -445,5 +407,3 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     </section>
   )
 }
-
-export default CashAppPayment

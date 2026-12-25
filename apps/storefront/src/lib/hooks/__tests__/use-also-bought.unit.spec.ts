@@ -1,4 +1,5 @@
 jest.mock("react", () => ({ ...jest.requireActual("react"), useLayoutEffect: jest.fn(), useEffect: jest.fn(), useState: jest.fn(), useRef: jest.fn(), useContext: jest.fn() }))
+jest.mock("@lib/context/live-context", () => jest.requireActual("@lib/context/__tests__/plain-context"))
 jest.mock("@lib/data/recommendations", () => ({ getAlsoBought: jest.fn() }))
 import { useLayoutEffect, useEffect, useState, useRef, useContext } from "react"
 import { getAlsoBought, type RecommendationCard } from "@lib/data/recommendations"

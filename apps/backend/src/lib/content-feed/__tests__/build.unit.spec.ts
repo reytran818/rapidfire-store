@@ -111,6 +111,11 @@ describe("buildContentItem", () => {
     expect(buildContentItem(input({ status: "draft" })).in_stock).toBeNull()
   })
 
+  it("never calls a product imported into a fresh store new, nor its import day the day it came into stock", () => {
+    const item = buildContentItem(input({ metadata: { published_at: "2026-06-18T00:00:00.000Z" } }))
+    expect(item).toMatchObject({ new_since: null, first_in_stock_at: null, new_history_complete: false, published_at: "2026-06-18T00:00:00.000Z" })
+  })
+
   it("never calls an imported product new: created before the ledger, new_since is null whatever the dates say", () => {
     const item = buildContentItem(input({ created_at: "2026-09-20T00:00:00.000Z", metadata: { published_at: "2026-10-06T00:00:00.000Z" } }))
     expect(item.new_since).toBeNull()

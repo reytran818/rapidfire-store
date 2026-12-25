@@ -1517,6 +1517,21 @@
     ],
     "inventoryKey": "plugin.octocart_mirror_applied"
   },
+  "public.octocart_mirror_approved": {
+    "columns": [
+      "scope_key",
+      "order_id",
+      "main_order_id",
+      "origin",
+      "referrer",
+      "source",
+      "approved_by",
+      "approved_at",
+      "buyer",
+      "buyer_rule"
+    ],
+    "inventoryKey": "plugin.octocart_mirror_approved"
+  },
   "public.octocart_mirror_cancel_key": {
     "columns": [
       "id",
@@ -1570,7 +1585,9 @@
       "scan_unidentified",
       "scan_invalid",
       "skipped_invalid",
-      "skipped_invalid_since"
+      "skipped_invalid_since",
+      "adoption_cutoff",
+      "review_attention"
     ],
     "inventoryKey": "plugin.octocart_mirror_checkpoint"
   },
@@ -1608,7 +1625,10 @@
       "deleted_at",
       "wake_at",
       "expiry_retry",
-      "capture_differs"
+      "capture_differs",
+      "held_order_id",
+      "held_reason",
+      "held_detail"
     ],
     "inventoryKey": "plugin.octocart_order_mirror"
   },

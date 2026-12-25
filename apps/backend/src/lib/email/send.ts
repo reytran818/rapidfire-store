@@ -1,4 +1,4 @@
-import { withDataWriteLock } from "../data-requests/writer-guard"
+import { LOCK_LEASE_SECONDS, withMailLock } from "../data-requests/writer-guard"
 import { createHash } from "node:crypto"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { erasureBlocksEmail, suppressionHash } from "./suppression-hash"
@@ -131,7 +131,7 @@ export async function sendEmail(
     }
 
     const locking = container.resolve(Modules.LOCKING) as { execute<T>(key: string, job: () => Promise<T>, options: { timeout: number; expire: number }): Promise<T> }
-    return await withDataWriteLock(container, () => locking.execute(`email-data:${suppressionHash(to)}`, async (): Promise<SendResult> => {
+    return await withMailLock(container, to, () => locking.execute(`email-data:${suppressionHash(to)}`, async (): Promise<SendResult> => {
       if (await erasureBlocksEmail(container, to)) {
         logger.info(`[email] skipped (data request suppression) ${ref}`)
         return { status: "skipped", reason: "data request suppression" }
@@ -175,7 +175,7 @@ export async function sendEmail(
       }
       logger.info(`[email] ${config.provider === "local" ? "logged (local provider)" : "sent"} ${ref}`)
       return { status: "sent" }
-    }, { timeout: 10, expire: 900 }))
+    }, { timeout: 10, expire: LOCK_LEASE_SECONDS }))
   } catch (error) {
     const reason = (error as Error)?.message ?? String(error)
     // Two handlers racing on one key (an event replayed while the first is still sending):

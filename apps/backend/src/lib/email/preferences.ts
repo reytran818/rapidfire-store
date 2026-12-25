@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import type EmailLifecycleModuleService from "../../modules/email-lifecycle/service"
 import { suppressionHash } from "./suppression-hash"
+import { withMailLock } from "../data-requests/writer-guard"
 import { EMAIL_LIFECYCLE_MODULE } from "../../modules/email-lifecycle"
 import {
   CONFIRM_TTL_SECONDS,
@@ -143,7 +144,8 @@ export async function unsubscribePreference(
   const row = pref as PreferenceRow
   if (!(await findSuppression(svc, row.email))) {
     try {
-      await svc.createEmailSuppressions({ email: row.email, reason: "unsubscribed", source })
+      // Not between the check and the dispatch of a message that is on its way to this address (marketing.ts).
+      await withMailLock(container, row.email, () => svc.createEmailSuppressions({ email: row.email, reason: "unsubscribed", source }))
     } catch (error) {
       if (!isDuplicate(error)) {
         throw error
@@ -202,7 +204,7 @@ export async function setPreferenceSwitch(
   if (args.enabled && (await findSuppression(svc, pref.email))) {
     return { ok: false, reason: "suppressed" }
   }
-  await svc.updateEmailPreferences({ id: pref.id, [args.field]: args.enabled, source: "account" } as never)
+  await withMailLock(container, pref.email, () => svc.updateEmailPreferences({ id: pref.id, [args.field]: args.enabled, source: "account" } as never))
   return { ok: true }
 }
 
@@ -216,7 +218,7 @@ export async function setCartReminders(
     // Coming back from an unsubscribe (or a complaint) goes through the confirmation email.
     return { ok: false, reason: "suppressed" }
   }
-  await svc.updateEmailPreferences({ id: pref.id, cart_reminders: args.enabled, source: "account" })
+  await withMailLock(container, pref.email, () => svc.updateEmailPreferences({ id: pref.id, cart_reminders: args.enabled, source: "account" }))
   return { ok: true }
 }
 
@@ -349,12 +351,12 @@ export async function turnMarketingOff(
 ): Promise<void> {
   const svc = lifecycleService(container)
   const pref = await ensurePreference(svc, args.email, { customerId: args.customerId, source: "account" })
-  await svc.updateEmailPreferences({
+  await withMailLock(container, pref.email, () => svc.updateEmailPreferences({
     id: pref.id,
     marketing: "none",
     marketing_requested_at: null,
     source: "account",
-  })
+  }))
 }
 
 export { maskEmail }

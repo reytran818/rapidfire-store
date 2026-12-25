@@ -31,6 +31,14 @@ const EDGE_ROUTES = [
   "/:countryCode([a-z]{2})/legal/:slug",
 ]
 
+// Addresses that are not below a two-letter country: "/wp-login.php", "/.env", "/images/products/x". A file or a route of
+// ours is found before this rule applies (next.config.js, afterFiles), except the two API routes with a variable part,
+// which are named here. Without it the country page answers every such
+// address with 200 and a stored copy of about 1 MB, and a full disk also stops the database beside it.
+// Its second half is an address with "." or ".." as a part. A browser resolves those before it asks. Next does not: it would serve
+// and store "/us/categories/x/../../y" as a category page, while the middleware is shown "/us/y" and finds nothing to check.
+const NOT_BELOW_A_COUNTRY = "/:path((?![a-z]{2}(?:/|$)|api/(?:octopay|product-detail)/|_next/(?:static|image|data)(?:/|$)).+|(?:.*/)?(?:\\.|%2e){1,2}(?:/.*)?)"
+
 const PRIVATE_SEGMENTS = ["account", "cart", "checkout", "order", "octopay", "verify-account", "search", "email", "unsubscribe"]
 
 function cacheHeaderRules() {
@@ -47,4 +55,4 @@ function cacheHeaderRules() {
   ]
 }
 
-module.exports = { EDGE, NO_STORE, REVALIDATE, EDGE_ROUTES, PRIVATE_SEGMENTS, cacheHeaderRules }
+module.exports = { EDGE, NO_STORE, REVALIDATE, EDGE_ROUTES, NOT_BELOW_A_COUNTRY, PRIVATE_SEGMENTS, cacheHeaderRules }

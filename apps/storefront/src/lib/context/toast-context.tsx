@@ -1,13 +1,7 @@
 "use client"
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
+import { createLiveContext } from "./live-context"
 
 export type ToastAction = { label: string; onClick: () => void }
 export type Toast = {
@@ -35,14 +29,14 @@ type ToastContextValue = {
   remove: (id: number) => void
 }
 
-const ToastContext = createContext<ToastContextValue | null>(null)
+const [ToastLive, useToasts] = createLiveContext<ToastContextValue | null>(null)
 
 const MAX_VISIBLE = 3
 
 const NOOP = { show: () => 0, dismiss: () => {} }
 
 export const useToast = () => {
-  const ctx = useContext(ToastContext)
+  const ctx = useToasts()
   const show = ctx?.show
   const dismiss = ctx?.dismiss
   // Outside the provider (checkout layout, error pages): a no-op keeps callers simple.
@@ -50,7 +44,7 @@ export const useToast = () => {
 }
 
 export const useToastState = () => {
-  const ctx = useContext(ToastContext)
+  const ctx = useToasts()
   if (!ctx) throw new Error("useToastState must be used within a ToastProvider")
   return ctx
 }
@@ -91,5 +85,5 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     () => ({ toasts, show, dismiss, remove }),
     [toasts, show, dismiss, remove]
   )
-  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>
+  return <ToastLive value={value}>{children}</ToastLive>
 }

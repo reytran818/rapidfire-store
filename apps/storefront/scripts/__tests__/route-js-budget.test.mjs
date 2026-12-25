@@ -444,3 +444,7 @@ test("the complete measure counts what enclosing not-found and loading boundarie
     fs.rmSync(directory, { recursive: true, force: true })
   }
 })
+test("every exception names a file that is still there", () => {
+  const gone = [...DEFERRED_IMPORTS].filter((pair) => !fs.existsSync(fileURLToPath(new URL(`../../src/${pair.split(" -> ")[0]}`, import.meta.url))))
+  assert.deepEqual(gone, [])
+})

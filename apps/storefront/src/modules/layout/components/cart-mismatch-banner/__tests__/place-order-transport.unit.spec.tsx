@@ -29,7 +29,6 @@ jest.mock("@modules/common/components/localized-client-link", () => {
 })
 jest.mock("@lib/data/cart", () => ({ isCryptoSessionVerified: jest.fn() }))
 jest.mock("@modules/checkout/components/crypto-payment", () => () => null)
-jest.mock("@modules/checkout/components/payment-button/cashapp-mount", () => () => null)
 jest.mock("@modules/checkout/components/octopay-theme", () => ({}))
 jest.mock("@octopay/medusa-storefront/react", () => ({ OctoPayCheckoutButton: () => null }))
 jest.mock("@stripe/react-stripe-js", () => ({ useElements: jest.fn(), useStripe: jest.fn() }))

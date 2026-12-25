@@ -1,6 +1,5 @@
 import { getBaseURL } from "@lib/util/env"
-import { THEME_BOOT } from "@lib/util/theme"
-import { AGE_EXEMPT_PATH_SOURCE } from "@lib/age-exempt"
+import { HEAD_BOOT } from "@lib/util/head-boot"
 import AgeGate from "@modules/layout/components/age-gate"
 import TrackingBoot from "@modules/tracking/tracking-boot"
 import ErrorBeacon from "@modules/monitoring/deferred-error-beacon"
@@ -81,15 +80,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 }
 
-// Runs before first paint: skip the age gate for visitors who already confirmed. The unsubscribe and confirm-email
-// pages (bare layout, no catalog, reached from an email link) get "exempt": NOT "ok", so tracking, the bag and the
-// product modal stay off, nothing is recorded as an age confirmation, and the gate returns on any other page
-// (lib/age-exempt.ts).
-const AGE_GATE_BOOT = `try{var d=document.documentElement;d.dataset.ageGate=/(?:^|; )rf_age_ok=1/.test(document.cookie)?"ok":new RegExp(${JSON.stringify(AGE_EXEMPT_PATH_SOURCE)}).test(location.pathname)?"exempt":"pending";/(?:^|; )rf_si=1/.test(document.cookie)&&d.setAttribute("data-signed-in","")}catch(e){}`
-
-// The AGE_GATE_BOOT script also copies the rf_si hint cookie (set by the shell after a signed-in visit) to
-// html[data-signed-in], so the home page can keep room for the signed-in rails that load after hydration.
-
 export default function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html
@@ -97,7 +87,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: AGE_GATE_BOOT + "\n" + THEME_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_BOOT }} />
         {/* Independent of the app bundle: after a deploy a page whose chunks are gone clears the worker and caches and reloads once. */}
         <script dangerouslySetInnerHTML={{ __html: SELF_HEAL_BOOT }} />
       </head>

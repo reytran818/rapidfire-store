@@ -22,6 +22,7 @@ import { storeHasOrders } from "./store-has-orders"
 import { STRAIN_MODULE } from "../modules/strain"
 import StrainModuleService from "../modules/strain/service"
 import { LAB_FIELDS } from "./lab-data/types"
+import { publishedAtPatch } from "./catalog/published-at"
 
 // Convex -> Medusa catalog upsert, keyed by product metadata.legacy_id. Used by
 // src/scripts/import-convex.ts (full sync, drafts missing products).
@@ -361,6 +362,16 @@ export const STAFF_OWNED_VARIANT_METADATA_KEYS = [
   "popular",
   "low_stock_threshold",
 ] as const
+
+/**
+ * The day the old shop added a product, as its publish date. Without it the publish subscriber dates every imported
+ * product today, so the whole catalog shows as "New" for a month and "Newest" cannot tell them apart. Nothing for a
+ * draft (it is new when staff publish it) or a row without a date.
+ */
+function oldShopListingDate(p: ConvexDoc, status: ProductStatus): Record<string, string> | null {
+  const added = new Date(p._creationTime)
+  return Number.isFinite(added.getTime()) ? publishedAtPatch({ status }, added) : null
+}
 
 function withoutKeys<T extends Record<string, unknown>>(
   meta: T,
@@ -1038,6 +1049,7 @@ export async function syncConvexCatalog(
               metadata: {
                 ...metadata,
                 ...planDescriptionUpdate({}, { subtitle, description }, descriptionMode).metadata,
+                ...oldShopListingDate(p, status),
               },
             }],
           },

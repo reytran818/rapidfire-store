@@ -213,9 +213,11 @@ test("Cash App fee is in the instructions; staff Mark paid captures once and log
   const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, cashAppFeeBps: 500 })
   const session = cart.payment_collection.payment_sessions.find((row: any) => row.provider_id === "pp_cashapp_default")
   expect(cents(session.data.amount)).toBe(lane.expectedCents)
+  await expect(page.getByTestId("cashapp-checkout-note")).toContainText(usd(lane.expectedCents! / 100))
+  await expect(page.getByTestId("cashapp-open-link")).toHaveCount(0) // nothing to pay before there is an order
+  const order = await lane.place(cart)
   await expect(page.getByTestId("cashapp-instructions")).toContainText(usd(lane.expectedCents! / 100))
   await expect(page.getByTestId("cashapp-open-link")).toHaveAttribute("href", `https://cash.app/$e2echeckoutfixture/${(lane.expectedCents! / 100).toFixed(2)}`)
-  const order = await lane.place(cart)
   expect(order.payment_status).toBe("authorized")
   await expect(page.getByTestId("cashapp-status")).toContainText(/waiting/i)
   const payment = order.payment_collections.flatMap((collection: any) => collection.payments)[0]

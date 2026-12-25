@@ -1,3 +1,4 @@
+import { formatDeadline } from "@lib/util/order-date"
 import type { HttpTypes } from "@medusajs/types"
 
 /** Cash App provider ids look like pp_cashapp_default. */
@@ -10,21 +11,14 @@ export const formatUsd = (amount: string) => {
     : `$${amount}`
 }
 
-export const formatPayBy = (iso: string | null | undefined) => {
-  if (!iso) return null
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  })
-}
+export const formatPayBy = (iso: string | null | undefined) => formatDeadline(iso) || null
 
-/** True when any payment on the order went through the Cash App provider. */
+type OrderPayment = NonNullable<NonNullable<HttpTypes.StoreOrder["payment_collections"]>[number]["payments"]>[number]
+
+/** The payment an order stands on: a try that failed was cancelled, and the customer paid in another way after it. */
+export const livePayment = (payments?: OrderPayment[] | null): OrderPayment | undefined =>
+  payments?.find((payment) => !(payment as { canceled_at?: string | null }).canceled_at) ?? payments?.[0]
+
+/** True when the order stands on a Cash App payment, not on one that was cancelled for another way to pay. */
 export const hasCashAppPayment = (order: HttpTypes.StoreOrder) =>
-  (order.payment_collections ?? []).some((collection) =>
-    (collection.payments ?? []).some((payment) => isCashApp(payment.provider_id))
-  )
+  (order.payment_collections ?? []).some((collection) => isCashApp(livePayment(collection.payments)?.provider_id))

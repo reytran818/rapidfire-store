@@ -220,7 +220,7 @@ it("rolls back at once and never blocks when the first read hangs and every repl
 
 // Review cart-live-fixes-2, finding 2: an unknown outcome keeps the optimistic count until a real read decides.
 it("keeps the optimistic count for an unknown outcome and settles it from the next successful read", async () => {
-  jest.mocked(setBagQuantity).mockResolvedValue({ ok: false, outcome: "unknown", message: "We could not update your bag. Please try again." })
+  jest.mocked(setBagQuantity).mockResolvedValue({ ok: false, outcome: "unknown", message: "We could not update your cart. Please try again." })
   jest.mocked(retrieveSettledCart).mockRejectedValueOnce(new Error("Offline")).mockResolvedValueOnce(cart(2, 40, "2026-10-11T12:02:00Z"))
   render(cart(1))
   await act(async () => {
@@ -240,7 +240,7 @@ it("keeps the optimistic count for an unknown outcome and settles it from the ne
 it("shows the sent quantity, not the last confirmed one, when a later change has an unknown outcome", async () => {
   jest.mocked(setBagQuantity)
     .mockResolvedValueOnce({ ok: true })
-    .mockResolvedValueOnce({ ok: false, outcome: "unknown", message: "We could not update your bag. Please try again." })
+    .mockResolvedValueOnce({ ok: false, outcome: "unknown", message: "We could not update your cart. Please try again." })
   jest.mocked(retrieveSettledCart)
     .mockResolvedValueOnce(cart(2, 40, "2026-10-11T12:01:00Z"))
     .mockRejectedValueOnce(new Error("Offline"))

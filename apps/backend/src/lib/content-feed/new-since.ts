@@ -58,11 +58,19 @@ const validIso = (value: unknown): string | null =>
 
 export type NewSince = { new_since: string | null; history_complete: boolean }
 
-/** The ledger saw the product's whole stock life only when the product was created after the ledger's first row. */
-export function historyComplete(createdAt: string | Date | null | undefined, ledgerStart: string | Date | null | undefined): boolean {
+/**
+ * The ledger saw the product's whole stock life only when the product was created after the ledger's first row and was not
+ * on sale before that: an imported product carries its listing date from the old shop, which is older than its row here.
+ */
+export function historyComplete(
+  createdAt: string | Date | null | undefined,
+  ledgerStart: string | Date | null | undefined,
+  publishedAt: unknown
+): boolean {
   const created = createdAt ? timeOf(createdAt) : Number.NaN
   const ledger = ledgerStart ? timeOf(ledgerStart) : Number.NaN
-  return Number.isFinite(created) && Number.isFinite(ledger) && created > ledger
+  const published = validIso(publishedAt)
+  return Number.isFinite(created) && Number.isFinite(ledger) && created > ledger && !(published && timeOf(published) < created)
 }
 
 /**
@@ -75,7 +83,7 @@ export function newSince(input: {
   firstInStockAt: string | null
   ledgerStart: string | Date | null | undefined
 }): NewSince {
-  const complete = historyComplete(input.createdAt, input.ledgerStart)
+  const complete = historyComplete(input.createdAt, input.ledgerStart, input.publishedAt)
   const published = validIso(input.publishedAt)
   const stocked = validIso(input.firstInStockAt)
   if (!complete || !published || !stocked) return { new_since: null, history_complete: complete }

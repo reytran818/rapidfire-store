@@ -1,6 +1,7 @@
 "use client"
 
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import React, { useEffect } from "react"
 
@@ -49,7 +50,7 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
   }, [state])
 
   return (
-    <form action={formAction} className="w-full">
+    <form action={formAction} ref={keepEntries} className="w-full">
       <AccountInfo
         label="Phone"
         currentInfo={`${customer.phone}`}

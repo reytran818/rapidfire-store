@@ -3,6 +3,7 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import Input from "@modules/common/components/input"
 import ActionButton from "@modules/design/components/action-button"
@@ -44,7 +45,7 @@ const Register = ({ setCurrentView, social }: Props) => {
         )}
         <SocialButtons providers={social.providers} countryCode={social.countryCode} returnTo={social.returnTo} className="w-full" />
         {(social.providers.google || social.providers.apple) && <OrDivider />}
-        <form className="w-full flex flex-col" action={formAction}>
+        <form className="w-full flex flex-col" action={formAction} ref={keepEntries}>
           <div className="flex flex-col w-full gap-y-2">
             <Input
               label="First name"
@@ -76,6 +77,7 @@ const Register = ({ setCurrentView, social }: Props) => {
               data-testid="phone-input"
             />
             <Input
+              key={message?.state === "verification_required" ? "sent" : "password"}
               label="Password"
               name="password"
               required

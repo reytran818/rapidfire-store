@@ -3,6 +3,7 @@
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
 import { messageOf, runAction, type ActionResult } from "@lib/util/action-result"
+import { usStateCode } from "@lib/util/address"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
 import { redirect, unstable_rethrow } from "next/navigation"
@@ -289,7 +290,7 @@ async function deleteLineItemCore(lineId: string, knownCartId?: string) {
  */
 export type BagChangeResult = { ok: true } | { ok: false; outcome: "refused" | "unknown"; message: string }
 
-const BAG_CHANGE_FALLBACK = "We could not update your bag. Please try again."
+const BAG_CHANGE_FALLBACK = "We could not update your cart. Please try again."
 /** The change was made in a cart this browser no longer uses (another tab signed out or in): nothing was sent. */
 const CART_REPLACED = "Your cart changed. Please try again."
 
@@ -515,16 +516,16 @@ async function applyPromotionsCore(codes: string[]) {
  * The `...Core` functions above throw and are for use inside these wrappers and `setBagQuantity` only.
  */
 export async function updateCart(data: HttpTypes.StoreUpdateCart): Promise<ActionResult<HttpTypes.StoreCart>> {
-  return runAction(() => updateCartCore(data), "We could not update your bag. Please try again.")
+  return runAction(() => updateCartCore(data), "We could not update your cart. Please try again.")
 }
 
 export async function addToCart(input: Parameters<typeof addToCartCore>[0]): Promise<ActionResult> {
-  return runAction(() => addToCartCore(input), "We could not add that to your bag. Please try again.")
+  return runAction(() => addToCartCore(input), "We could not add that to your cart. Please try again.")
 }
 
 export async function updateLineItem(input: { lineId: string; quantity: number }): Promise<ActionResult> {
   // The browser's own cart (cookie) only: a client never names the cart this action writes to.
-  return runAction(() => updateLineItemCore({ lineId: input.lineId, quantity: input.quantity }), "We could not update your bag. Please try again.")
+  return runAction(() => updateLineItemCore({ lineId: input.lineId, quantity: input.quantity }), "We could not update your cart. Please try again.")
 }
 
 export async function deleteLineItem(lineId: string): Promise<ActionResult> {
@@ -556,17 +557,19 @@ const errorMessage = (error: unknown) => messageOf(error)
 
 const readAddress = (formData: FormData, prefix: string) => {
   const field = (name: string) => String(formData.get(`${prefix}.${name}`) ?? "")
+  const province = field("province")
 
   return {
     first_name: field("first_name"),
     last_name: field("last_name"),
     address_1: field("address_1"),
-    address_2: "",
+    address_2: field("address_2"),
     company: field("company"),
     postal_code: field("postal_code"),
     city: field("city"),
     country_code: field("country_code"),
-    province: field("province"),
+    // One spelling for a US state, whatever a browser filled in.
+    province: (field("country_code") === "us" && usStateCode(province)) || province,
     phone: field("phone"),
   }
 }
@@ -586,6 +589,10 @@ export async function setAddresses(
 
     const shippingAddress = readAddress(formData, "shipping_address")
     const sameAsBilling = formData.get("same_as_billing") === "on"
+
+    if (shippingAddress.country_code === "us" && !usStateCode(shippingAddress.province)) {
+      return { ok: false as const, message: "Choose your state." }
+    }
 
     await updateCartCore({
       shipping_address: shippingAddress,

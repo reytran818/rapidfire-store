@@ -5,6 +5,7 @@ import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
 import { withClientFallback } from "@lib/util/client-action"
+import { keepEntries } from "@lib/util/keep-entries"
 
 import { getReviewEligibility, submitReview, type ReviewEligibility } from "@lib/data/review-actions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -93,7 +94,7 @@ export default function ReviewForm({ productId, productName }: { productId: stri
       )
     } else {
       content = (
-        <form action={action} className="flex max-w-xl flex-col gap-4" data-testid="review-form">
+        <form action={action} ref={keepEntries} className="flex max-w-xl flex-col gap-4" data-testid="review-form">
           <input type="hidden" name="product_id" value={productId} />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-body font-bold">Your rating of {productName}</legend>

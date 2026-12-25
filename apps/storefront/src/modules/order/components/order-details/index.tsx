@@ -2,6 +2,7 @@ import { formatOrderDate } from "@lib/util/order-date"
 import { HttpTypes } from "@medusajs/types"
 import { Text } from "@modules/common/components/ui"
 import Sticker from "@modules/common/icons/sticker"
+import { isCashApp, livePayment } from "@modules/checkout/components/cashapp-payment/utils"
 
 type OrderDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -52,7 +53,11 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
           </Text>
           <Text>
             Payment status:{" "}
-            <strong data-testid="order-payment-status">{formatStatus(order.payment_status)}</strong>
+            <strong data-testid="order-payment-status">
+              {order.payment_status === "authorized" && isCashApp(livePayment(order.payment_collections?.[0]?.payments)?.provider_id)
+                ? "Waiting for your payment"
+                : formatStatus(order.payment_status)}
+            </strong>
           </Text>
         </div>
       )}

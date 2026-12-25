@@ -1,4 +1,4 @@
-import { withDataWriteLock } from "../data-requests/writer-guard"
+import { withMailLock } from "../data-requests/writer-guard"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import type { MarketingFooter, RenderedEmail } from "../../modules/email/templates"
 import { type EmailRuntimeConfig, loadEmailRuntimeConfig, POSTAL_ADDRESS_PLACEHOLDER } from "./config"
@@ -87,8 +87,8 @@ export async function sendMarketingEmail(
     logger.warn(`[email] staff test refused: not an exact EMAIL_DEV_ALLOWLIST address ${ref}`)
     return { status: "skipped", reason: "not_a_test_address" }
   }
-  // Preference writes and dispatch share this reentrant boundary across workers.
-  return withDataWriteLock(container, async (): Promise<MarketingSendResult> => {
+  // An unsubscribe or a preference change for this address (preferences.ts) and this dispatch wait for each other, across workers.
+  return withMailLock(container, email ?? input.to, async (): Promise<MarketingSendResult> => {
     const eligibility = email
       ? await checkEligibility(container, email, input.staffTest ? "welcome_offer" : input.kind, {
           requireOptInForReminders: input.requireOptInForReminders,

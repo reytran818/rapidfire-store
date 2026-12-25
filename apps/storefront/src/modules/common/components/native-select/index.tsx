@@ -54,7 +54,7 @@ const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
             defaultValue={defaultValue}
             aria-label={props["aria-label"] ?? placeholder}
             {...props}
-            className="appearance-none flex-1 bg-transparent border-none px-4 py-2.5 text-ui-fg-base duration-150"
+            className="appearance-none flex-1 bg-transparent border-none pl-4 pr-10 py-2.5 text-ui-fg-base duration-150"
           >
             <option disabled value="">
               {placeholder}
