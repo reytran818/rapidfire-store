@@ -8,7 +8,7 @@ import type { OverlayProps } from "./content"
 export type { OverlayProps } from "./content"
 export type { OverlaySize, OverlayVariant } from "./types"
 
-const Content = dynamic(overlayShell.load, { ssr: false })
+const Content = dynamic(overlayShell.draw as typeof overlayShell.load, { ssr: false })
 
 /** Closed overlays contribute no dialog implementation to the initial bundle. */
 export default function Overlay(props: OverlayProps) {

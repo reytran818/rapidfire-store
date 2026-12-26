@@ -21,4 +21,16 @@ describe("overlay intent loader", () => {
     expect(await loader.load()).toEqual({ default: "panel" })
     expect(importer).toHaveBeenCalledTimes(2)
   })
+
+  // A promise would answer after the tap that opens the panel.
+  it("answers at once for drawing when the code is here, and like load() before", async () => {
+    const loader = createIntentLoader<{ default: string }>(jest.fn().mockResolvedValue({ default: "panel" }))
+    expect(loader.draw()).toBe(loader.load())
+    await loader.load()
+    let drawn: unknown
+    const dynamicAsks = loader.draw as typeof loader.load
+    void dynamicAsks().then((part) => ({ ...part, converted: true })).then((part) => { drawn = part })
+    expect(drawn).toEqual({ default: "panel", converted: true })
+    expect(await loader.draw()).toEqual({ default: "panel" })
+  })
 })

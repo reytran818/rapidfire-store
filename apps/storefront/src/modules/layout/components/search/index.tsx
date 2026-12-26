@@ -11,7 +11,7 @@ import { useStaticSearchParams as useSearchParams } from "@lib/hooks/use-url-sea
 import { useState } from "react"
 
 type QuickLink = { label: string; href: string }
-const SearchPanel = dynamic(searchPanel.load, { ssr: false })
+const SearchPanel = dynamic(searchPanel.draw as typeof searchPanel.load, { ssr: false })
 const warm = () => {
   searchPanel.warm()
   overlayShell.warm()

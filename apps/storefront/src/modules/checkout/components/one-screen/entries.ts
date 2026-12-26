@@ -39,14 +39,12 @@ const changed = (one: HTMLInputElement, details: CheckoutDetails, sent: Checkout
 }
 
 /**
- * `byHand`: the choices that the shopper ticked on this visit. The page ticks some by itself, and those are not theirs. `payWith`: how to
- * pay, also while there is nothing to tick for it, because a code covers the whole order or the method is not offered for a while.
+ * `byHand`: the choices that the shopper ticked. The page ticks some by itself, and those are not theirs. `payWith`: how to pay, also while
+ * there is nothing to tick for it, because a code covers the whole order or the method is not offered for a while.
  */
 export function leave(form: HTMLFormElement, whose: Whose, details: CheckoutDetails, sent: CheckoutFields[], byHand: Record<string, string>, payWith: string) {
   const all = controls(form)
-  // How to pay is not saved with the cart, so what they picked on an earlier visit still counts.
-  const picked: Record<string, string | boolean | undefined> = { provider_id: keptFor(whose)?.entries.get("provider_id"), ...byHand }
-  const theirs = (one: HTMLInputElement) => (one.type === "radio" ? one.checked && one.value === picked[one.name] : changed(one, details, sent))
+  const theirs = (one: HTMLInputElement) => (one.type === "radio" ? one.checked && one.value === byHand[one.name] : changed(one, details, sent))
   const groups = new Set(all.filter(theirs).map(({ name }) => groupOf(name)))
   const entries = all
     .filter(({ name, type, checked }) => groups.has(groupOf(name)) && (type !== "radio" || checked))
@@ -55,13 +53,16 @@ export function leave(form: HTMLFormElement, whose: Whose, details: CheckoutDeta
   // It waits for the next visit then, and the page ticks no other one there without a word.
   if (!ticked.provider_id && payWith) {
     ticked.provider_id = payWith
-    if (picked.provider_id === payWith) entries.push(["provider_id", payWith])
+    if (byHand.provider_id === payWith) entries.push(["provider_id", payWith])
   }
   left = { ...whose, entries: new Map(entries), ticked }
 }
 
-/** Puts the entries back. The answer is what was ticked and is no longer offered, by the name of the choice: the page has to say so. */
-export function comeBack(form: HTMLFormElement, whose: Whose): Record<string, string> {
+/**
+ * Puts the entries back. The answer is what was ticked and is no longer offered, by the name of the choice: the page has to say so. How to
+ * pay is not saved with the cart, so what they picked on an earlier visit goes into `byHand` and still counts.
+ */
+export function comeBack(form: HTMLFormElement, whose: Whose, byHand: Record<string, string>): Record<string, string> {
   const kept = keptFor(whose)
   if (!kept) return {}
   const all = controls(form)
@@ -72,5 +73,7 @@ export function comeBack(form: HTMLFormElement, whose: Whose): Record<string, st
     else if (one.type !== "radio") one.value = String(entry)
     else if (one.value === entry && !one.disabled) one.checked = true
   }
+  const payWith = kept.entries.get("provider_id")
+  if (typeof payWith === "string") byHand.provider_id = payWith
   return Object.fromEntries(Object.entries(kept.ticked).filter(([name, value]) => !all.some((one) => one.name === name && one.value === value && !one.disabled)))
 }

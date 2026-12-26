@@ -3,7 +3,7 @@
 import { Dialog } from "@headlessui/react"
 import { dur, ease, prefersReducedMotion } from "@lib/motion/tokens"
 import { clsx as clx } from "clsx"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { OverlayHeader } from "./header"
 import OverlayMessages from "./messages"
 import type { OverlayProps } from "./index"
@@ -64,6 +64,7 @@ export default function SheetOverlay({
   title,
   label,
   bare,
+  typing,
   children,
   className,
   "data-testid": testId,
@@ -211,6 +212,9 @@ export default function SheetOverlay({
     setSnap("full")
     if (!morphing) void animateTo(0)
   }, [apply, animateTo])
+
+  // What the effect below changes is drawn after the tap. A sheet to type in has to be there before (see ./first-field).
+  useLayoutEffect(() => { if (open && typing) setMounted(true) }, [open, typing])
 
   // The open state follows the URL: mount on open, slide out then unmount on close.
   useEffect(() => {

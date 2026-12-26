@@ -47,7 +47,8 @@ export default function DeferredOverlays() {
     const events = ["pointerover", "pointerdown", "focusin"]
     events.forEach((event) => document.addEventListener(event, onIntent, { capture: true, passive: true }))
 
-    // Wait for load, then one idle slot per import so prefetch cannot contend with the LCP image.
+    // Wait for load, then one idle slot per overlay so prefetch cannot contend with the LCP image. The two that are typed in come
+    // with the shell: an iPhone opens its keyboard only when their code is here before the tap (common/components/overlay/first-field).
     let cancelled = false
     let paint = 0
     let idle: number | undefined
@@ -61,14 +62,13 @@ export default function DeferredOverlays() {
         if (!cancelled) stopPreload = m.runFirstVisitPreload(preloadWith.current.router, preloadWith.current.countryCode, landing)
       }).catch(() => {})
     }
-    const loaders = [overlayShell, bagOverlay, productOverlay, searchPanel, menuPanel, deliveryPanel, filterSheet, toastRegion]
+    const loaders = [[overlayShell, searchPanel, deliveryPanel], [bagOverlay], [productOverlay], [menuPanel], [filterSheet], [toastRegion]]
     const next = () => {
       if (cancelled) return
       if (!loaders.length) return preload()
       const warm = () => {
         if (cancelled) return
-        const loader = loaders.shift()!
-        void loader.load().catch(() => {}).then(next)
+        void Promise.all(loaders.shift()!.map((part) => part.load())).catch(() => {}).then(next)
       }
       if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(warm)
       else timer = window.setTimeout(warm, 1000)

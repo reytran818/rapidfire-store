@@ -2,6 +2,7 @@
 
 import Overlay from "@modules/common/components/overlay"
 import OverlayBar from "@modules/common/components/overlay/bar"
+import FirstField from "@modules/common/components/overlay/first-field"
 import ActionButton from "@modules/design/components/action-button"
 import { PinIcon } from "@modules/design/components/icons"
 import { CONSENT_EVENT, readSignals } from "@lib/tracking/consent"
@@ -77,7 +78,7 @@ type DeliveryPanelProps = {
 
 export default function DeliveryPanel({ open, close, saved, draft, setDraft, inputId, save, maxLength }: DeliveryPanelProps) {
   return (
-      <Overlay open={open} onClose={close} size="sm" title="Address label">
+      <Overlay open={open} onClose={close} size="sm" title="Address label" typing>
         <form
           className="flex flex-1 flex-col"
           onSubmit={(e) => {
@@ -97,14 +98,14 @@ export default function DeliveryPanel({ open, close, saved, draft, setDraft, inp
               size={24}
               className="pointer-events-none absolute left-[22px] top-1/2 -translate-y-1/2 text-fg"
             />
-            <input
+            <FirstField
               id={inputId}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={maxLength}
               autoComplete="postal-code"
               placeholder="ZIP code or address"
-              autoFocus
+              enterKeyHint="done"
               className="min-h-[5.0625rem] w-full bg-transparent py-[30px] pl-[63px] pr-[30px] text-base text-fg placeholder:text-fg-muted focus:outline-none"
               data-testid="delivery-input"
             />

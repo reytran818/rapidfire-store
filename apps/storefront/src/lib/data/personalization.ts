@@ -5,8 +5,11 @@ import { getAuthHeaders, getCacheTag, getCartId, setCartId } from "./cookies"
 import { leavePaidCart } from "./paid-cart"
 import { reorder, type ReorderOutcome } from "./recommendations"
 
-/** Most often it became an order and the answer to the press got lost. In another browser something may have been added to it since. */
-const CLOSED = "Your earlier cart is closed. It may have been ordered already, so check your email before you add anything from it again."
+/**
+ * The backend says only that it does not find the cart. Most often it became an order, here with an answer that got lost or in another
+ * browser. But it can also belong to the guest that the shopper was before a sign-in that could not take it along.
+ */
+const NOT_USED = "Your earlier cart could not be used. If you ordered it, the order is in your email. If not, please add its items again."
 
 /**
  * One-tap reorder (server action). Adds the still-available lines of one of
@@ -34,7 +37,7 @@ export async function reorderAction(orderId: string): Promise<ReorderOutcome> {
     result = await reorder(authHeaders, { orderId, cartId: (left && (await getCartId())) || null })
     if (left) result = { ...result, notice: left.notice }
     // Without a cart in the answer nothing could be added, and the browser keeps the one it has.
-    else if (result.ok && result.cart_id) result = { ...result, notice: CLOSED }
+    else if (result.ok && result.cart_id) result = { ...result, notice: NOT_USED }
   }
   if (result.ok) {
     if (result.cart_id && result.cart_id !== currentCartId) {

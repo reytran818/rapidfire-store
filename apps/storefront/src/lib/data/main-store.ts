@@ -37,7 +37,8 @@ export type HandOverState = (typeof STATES)[number] | "refused" | "absent"
 
 /**
  * How the payment on the main store stands. `null` when there was no answer within `limit`, which says nothing about the payment. The
- * main store can be slow, and no press and no page waits for it for long: before an order the backend makes sure of it itself.
+ * main store can be slow, and a press and the pages ask only to give a clear message early: before an order the backend makes sure of it
+ * itself, and that takes up to 8 s for each page still open there. The page after the payment waits longer, for this answer is all it is for.
  */
 export async function handOverState(cartId: string, limit = 2000): Promise<HandOverState | null> {
   try {

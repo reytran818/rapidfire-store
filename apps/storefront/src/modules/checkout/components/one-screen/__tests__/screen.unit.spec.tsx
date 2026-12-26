@@ -120,8 +120,12 @@ afterEach(() => {
   jest.useRealTimers()
 })
 
-const open = async (cart: object = {}, more: Partial<CheckoutScreenProps> = {}, customer: unknown = null) =>
-  act(async () => { root.render(<CheckoutScreen {...propsOf(cart, more, customer)} />) })
+/** As the development server draws it. */
+let strict = false
+const open = async (cart: object = {}, more: Partial<CheckoutScreenProps> = {}, customer: unknown = null) => {
+  const screen = <CheckoutScreen {...propsOf(cart, more, customer)} />
+  await act(async () => { root.render(strict ? <React.StrictMode>{screen}</React.StrictMode> : screen) })
+}
 const field = (name: string) => host.querySelector(`[name="${name}"]`) as HTMLInputElement & HTMLSelectElement
 const enter = (name: string, value: string) =>
   act(() => {
@@ -622,6 +626,27 @@ describe("what the total says", () => {
     expect(setPaymentMethodPricing).toHaveBeenLastCalledWith("cart_1", null)
   })
 
+  // Nothing is left to take it from while a code covers the whole order. Once the code is gone the cart does not say how they pay, so the
+  // server puts it back only when this page asks.
+  it.each([["came while the page was open", true], ["was there when the page opened", false]])("asks for the fee again when a code that covered the whole order is taken away, one that %s", async (_which, later) => {
+    const methods = { payments: [{ ...cashApp, line: "payment_method_fee" }] }
+    const held = { total: 72.99, shipping_total: 12.99, shipping_methods: [{ shipping_option_id: "so_standard" }] }
+    const withFee = { ...held, total: 76.64, credit_lines: [{ amount: -3.65, reference: "payment_method_fee" }] }
+    // It was asked for and came.
+    if (later) for (const cart of [held, withFee]) await open(cart, methods)
+    jest.mocked(setPaymentMethodPricing).mockClear()
+    await open({ ...held, total: 0, shipping_total: 0 }, methods)
+    expect(setPaymentMethodPricing).not.toHaveBeenCalled()
+    let done!: () => void
+    jest.mocked(setPaymentMethodPricing).mockReturnValue(new Promise((resolve) => { done = () => resolve({ ok: true, data: undefined }) }))
+    await open(held, methods)
+    expect(jest.mocked(setPaymentMethodPricing).mock.calls).toEqual([["cart_1", "pp_cashapp_default"]])
+    expect(button().textContent).toBe("Updating total…")
+    await act(async () => done())
+    await open(withFee, methods)
+    expect(button().textContent).toBe("Place order · $76.64")
+  })
+
   it("lets the shopper order when that fails: the press prices the cart again and says what changed", async () => {
     jest.mocked(setPaymentMethodPricing).mockRejectedValue(new TypeError("Failed to fetch"))
     await open({}, { payments: [{ ...cashApp, line: "payment_method_fee" }] })
@@ -1005,6 +1030,17 @@ describe("what was entered before the shopper went to another page", () => {
     expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
   })
 
+  // The order is covered on both visits and the cart holds that method, so nothing makes the page draw once more and put it right.
+  it("ticks no delivery method that is shown and cannot be had", async () => {
+    const free = [{ ...standard, amount: 0 }, { ...express, amount: 0 }]
+    await open({ total: 0 }, { deliveries: free })
+    await pick("shipping_option_id", "so_express")
+    goAway()
+    await open({ total: 0, shipping_methods: [{ shipping_option_id: "so_express", amount: 0 }] }, { deliveries: [free[0], { ...free[1], available: false }] })
+    expect(ticked("shipping_option_id")).toBe("so_standard")
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+  })
+
   // Also when nobody had touched the choice: the shopper saw Main Store ticked, and an order by Cash App is something else.
   it.each([["was chosen", true], ["was ticked by the page", false]])("ticks no other way to pay when the one that %s is no longer offered", async (_who, chosen) => {
     await open({}, { payments: chosen ? [cashApp, mainStore] : [mainStore, cashApp] })
@@ -1019,6 +1055,15 @@ describe("what was entered before the shopper went to another page", () => {
     await pick("provider_id", "pp_cashapp_default")
     await press()
     expect(sent().fields.provider_id).toBe("pp_cashapp_default")
+  })
+
+  // The cart has an open payment with it, from a press on an earlier day for example. Medusa drops that payment when the total changes.
+  it.each([["on this page", false], ["on another page", true]])("ticks no other way to pay when the one of the open payment is gone and the total changes %s", async (_where, leaving) => {
+    await open({}, { payments: [cashApp], payWith: "pp_crypto_default" })
+    expect(ticked("provider_id")).toBeUndefined()
+    if (leaving) goAway()
+    await open({ total: 80 }, { payments: [cashApp] })
+    expect(ticked("provider_id")).toBeUndefined()
   })
 
   it("leaves the main way to pay ticked when it is there now and was not before", async () => {
@@ -1052,6 +1097,50 @@ describe("what was entered before the shopper went to another page", () => {
     goAway()
     await open({ ...held, shipping_methods: [{ shipping_option_id: "so_express", amount: 25 }] })
     expect(ticked("shipping_option_id")).toBe("so_express")
+  })
+
+  const holding = (id: string, amount: number) => ({ email: "ana@example.com", shipping_address: home, billing_address: home, shipping_methods: [{ shipping_option_id: id, amount }] })
+
+  // An address took Express away and the next one brought it back, and all of that was saved. Then the shopper picked the other one in another tab.
+  it("is not a delivery method that came back with its address once the cart holds it again", async () => {
+    await open(holding("so_express", 25))
+    await open(holding("so_express", 25), { deliveries: [standard] })
+    await wait(600)
+    await open(holding("so_standard", 12.99))
+    await wait(600)
+    expect(saved().slice(-2)).toMatchObject([{ shipping_option_id: "so_standard" }, { shipping_option_id: "so_express" }])
+    await open(holding("so_express", 25))
+    // The page is read once more before they leave it.
+    await open(holding("so_standard", 12.99))
+    goAway()
+    await open(holding("so_standard", 12.99))
+    expect(ticked("shipping_option_id")).toBe("so_standard")
+  })
+
+  // The cart before had none, so the page ticked the first one. Then another tab put a cart in this browser for which Express was picked.
+  it.each([["they left before it was saved", false], ["it could not be saved", true]])("is not the delivery method that the page had ticked for the cart before, when %s", async (_which, failing) => {
+    await open()
+    await wait(600)
+    if (failing) jest.mocked(saveCheckout).mockRejectedValue(new TypeError("Failed to fetch"))
+    await open({ ...holding("so_express", 25), id: "cart_2" })
+    if (failing) await wait(600)
+    expect(jest.mocked(saveCheckout).mock.calls.map(([input]) => input.cartId)).toEqual(failing ? ["cart_1", "cart_2"] : ["cart_1"])
+    goAway()
+    await open({ ...holding("so_express", 25), id: "cart_2" })
+    expect(ticked("shipping_option_id")).toBe("so_express")
+  })
+
+  // It was saved, and the page was open once more in between. Then the shopper picked another one in another tab.
+  it("is not a delivery method that the cart held on the visit after it was picked", async () => {
+    await open(holding("so_standard", 12.99))
+    await pick("shipping_option_id", "so_express")
+    await wait(600)
+    goAway()
+    await open(holding("so_express", 25))
+    expect(ticked("shipping_option_id")).toBe("so_express")
+    goAway()
+    await open(holding("so_standard", 12.99))
+    expect(ticked("shipping_option_id")).toBe("so_standard")
   })
 
   // The save never reached the cart, and the page was open once more in between.
@@ -1177,6 +1266,21 @@ describe("what was entered before the shopper went to another page", () => {
     expect(field("email").value).toBe("ana@example.com")
   })
 
+  // The press was faster than the save in the background.
+  it("is that also when only a press had sent the wrong one", async () => {
+    await open(holding("so_standard", 12.99))
+    await click("age-attest-checkbox")
+    enter("email", "wrong@example.com")
+    answerWith({ ok: false, outcome: "refused", message: "You have unpaid Cash App orders. Please pay or cancel them first." })
+    await press()
+    expect(sent().fields.email).toBe("wrong@example.com")
+    expect(saveCheckout).not.toHaveBeenCalled()
+    enter("email", "ana@example.com")
+    goAway()
+    await open({ ...holding("so_standard", 12.99), email: "wrong@example.com" })
+    expect(field("email").value).toBe("ana@example.com")
+  })
+
   // A press that was refused leaves its payment open, and the page opens with the method of that one.
   it("is also the way to pay that the shopper went back to after a press with another one", async () => {
     await open({}, both)
@@ -1209,6 +1313,19 @@ describe("what was entered before the shopper went to another page", () => {
     goAway()
     await open({}, both)
     expect(ticked("provider_id")).toBe(MAIN_STORE)
+  })
+
+  // The page ticks it by itself on the second visit, and another tab puts another cart in this browser then.
+  it("is also the way to pay of an earlier visit when the cart is another one by now", async () => {
+    await open({}, both)
+    await pick("provider_id", "pp_cashapp_default")
+    goAway()
+    await open({}, { ...both, payWith: "pp_cashapp_default" })
+    for (let visit = 0; visit < 2; visit++) {
+      await open({ id: "cart_2" }, both)
+      expect(ticked("provider_id")).toBe("pp_cashapp_default")
+      goAway()
+    }
   })
 
   describe("is also the way to pay while a code covers the whole order: there is no method to tick then", () => {
@@ -1261,6 +1378,14 @@ describe("what was entered before the shopper went to another page", () => {
       expect(ticked("provider_id")).toBeUndefined()
     })
 
+    it("and one that was never shown is not missed", async () => {
+      await open(covered, both)
+      nothingToPay()
+      goAway()
+      await open({}, { payments: [cashApp] })
+      expect(ticked("provider_id")).toBe("pp_cashapp_default")
+    })
+
     it("but the tick of the page itself is no pick", async () => {
       await open({}, both)
       await open(covered, both)
@@ -1311,6 +1436,50 @@ describe("what was entered before the shopper went to another page", () => {
     goAway()
     await open({ id: "cart_2" }, {}, ben)
     expect([field("shipping_address.address_1").value, field("email").value]).toEqual(["", "ben@example.com"])
+  })
+})
+
+// `reactStrictMode`: there React takes a page away as it opens and puts it back, before it draws what was set meanwhile.
+describe("what was entered, with the development server", () => {
+  const both = { payments: [mainStore, cashApp] }
+  beforeEach(() => { strict = true })
+  afterEach(() => { strict = false })
+
+  it("is there again on every later visit", async () => {
+    await open({}, both)
+    enter("email", "ana@example.com")
+    await pick("shipping_option_id", "so_express")
+    await pick("provider_id", "pp_cashapp_default")
+    for (let visit = 0; visit < 2; visit++) {
+      goAway()
+      await open({}, both)
+      expect([field("email").value, ticked("shipping_option_id"), ticked("provider_id")]).toEqual(["ana@example.com", "so_express", "pp_cashapp_default"])
+    }
+  })
+
+  it.each([
+    ["it is not offered for a while", MAIN_STORE, {}, { payments: [cashApp], partial: true }],
+    ["a code covers the whole order for a while", "pp_cashapp_default", { total: 0, shipping_methods: [{ shipping_option_id: "so_standard" }] }, both],
+  ])("is also the way to pay when %s", async (_when, picked, cart, more) => {
+    // The page itself ticks the other one.
+    const page = { ...both, payWith: picked === MAIN_STORE ? "pp_cashapp_default" : MAIN_STORE }
+    await open({}, page)
+    await pick("provider_id", picked)
+    goAway()
+    await open(cart, more)
+    expect(ticked("provider_id")).toBeUndefined()
+    goAway()
+    await open({}, page)
+    expect(ticked("provider_id")).toBe(picked)
+  })
+
+  // The one of the open payment counts from the start then, though nothing is ticked for it.
+  it("goes before the way to pay of an open payment that is gone", async () => {
+    await open({}, { ...both, payWith: MAIN_STORE })
+    await pick("provider_id", "pp_cashapp_default")
+    goAway()
+    await open({}, { payments: [cashApp], payWith: MAIN_STORE })
+    expect(ticked("provider_id")).toBe("pp_cashapp_default")
   })
 })
 
@@ -1436,10 +1605,16 @@ describe("the bar with the button", () => {
     expect([errorOf("email"), away()]).toEqual(["That email does not look right. Check it for typos.", false])
   })
 
+  const css = fs.readFileSync(path.resolve(__dirname, "../../../../../styles/original/bag-checkout.css"), "utf8")
   it("goes back to its place in the page while it is away", () => {
-    const css = fs.readFileSync(path.resolve(__dirname, "../../../../../styles/original/bag-checkout.css"), "utf8")
     expect(css).toMatch(/\.rf-pay-bar \{\s+@apply sticky /)
     expect(css).toMatch(/\.rf-pay-bar\[data-away\] \{\s+position: static;/)
+  })
+
+  // No test here can scroll. The one browser that needs it is WebKit (see the comment beside the rule), and only these pages do.
+  it("stays under the finger in Safari: nothing there corrects the scroll position while the page goes to a mistake", () => {
+    expect(css.match(/overflow-anchor/g)).toHaveLength(1)
+    expect(css).toMatch(/@supports \(font: -apple-system-body\) \{\s+html:has\(\.rf-checkout-page\) \{\s+overflow-anchor: none;\s+\}\s+\}/)
   })
 })
 
@@ -1489,9 +1664,13 @@ describe("before the script is there", () => {
     expect(field("shipping_address.address_1").value).toBe("1 Main St")
   })
 
-  it("the delivery and the payment method can be ticked: the button follows", async () => {
-    await hydrate(() => { tick("so_express"); tick("pp_cashapp_default") }, { payments: [mainStore, cashApp] })
+  it("the delivery and the payment method can be ticked: the button follows, and they are the shopper's on the next visit too", async () => {
+    const both = { payments: [mainStore, cashApp] }
+    await hydrate(() => { tick("so_express"); tick("pp_cashapp_default") }, both)
     expect(button().textContent).toBe("Place order · $85.00")
+    goAway()
+    await open({}, both)
+    expect([ticked("shipping_option_id"), ticked("provider_id")]).toEqual(["so_express", "pp_cashapp_default"])
   })
 
   it("a field can have the focus: the bar with the button makes room for it", async () => {

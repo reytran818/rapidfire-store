@@ -23,6 +23,8 @@ export type OverlayProps = {
   label?: string
   /** Hide the built-in header (the content brings its own close button). */
   bare?: boolean
+  /** Its content has a `FirstField`: on a phone the sheet is there before the tap that opens it is over. The others need not hurry. */
+  typing?: boolean
   children: ReactNode
   "data-testid"?: string
   /** Extra classes for the panel. */

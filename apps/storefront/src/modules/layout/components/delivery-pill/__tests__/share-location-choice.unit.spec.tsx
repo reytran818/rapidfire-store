@@ -24,7 +24,11 @@ async function render() {
   return { host, root }
 }
 
-beforeAll(() => Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }))
+beforeAll(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  // The address field asks whether this is a touch screen.
+  window.matchMedia = (() => ({ matches: false })) as never
+})
 beforeEach(() => {
   setTrackingActive(true)
   document.cookie = "rf_dnss=; Max-Age=0; path=/"

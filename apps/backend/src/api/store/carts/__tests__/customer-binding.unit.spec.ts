@@ -102,6 +102,18 @@ it.each([false, true])("updates anonymous email without adopting the matching ac
   expect(f.cart().email).toBe("buyer@example.com")
 })
 
+// Two tabs of a new shopper: the other cart made the guest after this one had looked for it.
+it("takes the guest that another cart made in the same instant", async () => {
+  const f = fixture()
+  f.customer.createCustomers.mockImplementationOnce(async (data) => {
+    f.customers.push({ id: "cus_guest_other", ...data })
+    throw new Error("Customer with email: new@example.com, has_account: false, already exists.")
+  })
+  await update(f.request({ email: "new@example.com" }) as never, f.response() as never)
+  expect(f.cart()).toMatchObject({ customer_id: "cus_guest_other", email: "new@example.com" })
+  expect(f.customers.filter(({ email }) => email === "new@example.com")).toEqual([{ id: "cus_guest_other", email: "new@example.com", has_account: false }])
+})
+
 it("binds the registered customer only from authenticated identity", async () => {
   const f = fixture()
   await create(f.request({ email: "buyer@example.com" }, "cus_account") as never, f.response() as never)

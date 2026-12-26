@@ -120,8 +120,9 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   const [address, setAddress] = useState({ id: details.savedId, values: details.shipping, turn: 0 })
   const [same, setSame] = useState(details.same)
   const [wanted, setWanted] = useState(totals.shipping_methods[0]?.shipping_option_id ?? undefined)
-  const [payWith, setPayWith] = useState(props.payWith)
-  /** The choices that the shopper ticked on this visit, by their name. */
+  /** Empty until a way to pay has been shown. When the cart has an open payment with one that is gone, that one counts from the start. */
+  const [payWith, setPayWith] = useState(payments.some(({ id }) => id === props.payWith) ? "" : props.payWith)
+  /** The choices that the shopper ticked, by their name. How to pay also from an earlier visit. */
   const byHand = useRef<Record<string, string>>({})
   const paying = useRef("")
   paying.current = payWith
@@ -136,8 +137,8 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   const delivery = deliveryFor(deliveries, wanted)
   const shown = totalsWith(totals, delivery)
   const free = shown.total <= 0
-  // When it is gone nothing takes its place: paying another way is up to the shopper.
-  const method = payments.find(({ id }) => id === payWith) ?? (payWith ? undefined : payments[0])
+  // When the one that counts as chosen is gone, nothing takes its place: paying another way is up to the shopper.
+  const method = payments.find(({ id }) => id === (payWith || props.payWith))
   const money = convertToLocale({ amount: shown.total, currency_code: shown.currency_code })
 
   const router = useRouter()
@@ -157,7 +158,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
     const node = form.current!
     const all = sent.current
     const ticks = byHand.current
-    const gone = comeBack(node, { cartId, owner: owner.current })
+    const gone = comeBack(node, { cartId, owner: owner.current }, ticks)
     // The page has ticked something else in its place. It must not look as if the shopper had wanted that.
     if (gone.shipping_option_id) setWanted(gone.shipping_option_id)
     if (gone.provider_id) setPayWith(gone.provider_id)
@@ -239,7 +240,8 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
     }, PAUSE_MS)
   }
 
-  // A fee or a discount of the method is a line of the cart, so the total is only true once the server has put it there.
+  // A fee or a discount of the method is a line of the cart, so the total is only true once the server has put it there. An order that a
+  // code covers has none, so the server is asked as soon as there is something to pay again.
   const line = totals.credit_lines.find((one) => one?.reference?.startsWith("payment_method_"))?.reference ?? null
   const repriced = !!method && !free && method.line !== line
   const [tried, setTried] = useState("")
@@ -257,7 +259,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
       clearTimeout(patience)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [method?.id, line, cartId])
+  }, [method?.id, line, cartId, repriced])
 
   const presses = useRef(0)
   const press = () => {
@@ -361,6 +363,11 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
     pause()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartId, delivery?.id])
+  const shownMethod = free ? undefined : method?.id
+  // The way to pay that the page ticked counts as chosen as well, once it was shown.
+  useEffect(() => {
+    if (shownMethod) setPayWith((old) => old || shownMethod)
+  }, [shownMethod])
 
   // The answer to a press stands above the button, which can be far below what a shopper looks at.
   const feedback = useRef<HTMLDivElement>(null)

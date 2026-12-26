@@ -185,6 +185,8 @@ describe("orderStage", () => {
     ["shipped", { items: [shipped(2)], fulfillments: [parcel], payment_collections: back(20) }, true],
     ["preparing", { items: [one], payment_collections: back(5) }, true],
     ["preparing", { items: [one], payment_collections: [{ payments: [...back(20)[0].payments, ...back()[0].payments] }] }, true],
+    // Free of charge in the end. The payment of before was given up, so there was no money that could go back.
+    ["preparing", { items: [one], payment_collections: [{ payments: [{ ...open[0].payments[0], canceled_at: "2026-12-25T11:00:00Z" }] }] }, true],
     // Another payment of it is still open.
     ["unpaid", { items: [one], payment_collections: [...back(20), ...open] }, false],
     ["shipped", { items: [shipped(2)], fulfillments: [parcel] }, true],

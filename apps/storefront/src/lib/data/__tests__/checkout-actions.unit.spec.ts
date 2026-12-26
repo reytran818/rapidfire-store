@@ -868,23 +868,23 @@ describe("what was put into the cart after it was handed over", () => {
       expect(jar).toEqual(HANDED)
     })
 
-    // Usually a cookie that outlived its cart. But the cart can also be ordered or paid in another browser, with more in it by now, and
-    // here nobody knows. The plugin says nothing either when it cannot find out whose cart it is.
-    const CLOSED = "Your earlier cart is closed. It may have been ordered already, so check your email before you add anything from it again."
-    it.each([["was not at Main Store from here", false], ["is one about which the plugin says nothing", true]])("which starts a new cart at once when the old one %s, and says that it is closed", async (_which, handed) => {
+    // Usually a cookie that outlived its cart. But the cart can also be ordered or paid in another browser, with more in it by now, or be the
+    // one of a guest that a sign-in did not take along, and here nobody knows. The plugin says nothing either when it cannot find out whose cart it is.
+    const NOT_USED = "Your earlier cart could not be used. If you ordered it, the order is in your email. If not, please add its items again."
+    it.each([["was not at Main Store from here", false], ["is one about which the plugin says nothing", true]])("which starts a new cart at once when the old one %s, and says that the old one could not be used", async (_which, handed) => {
       if (handed) await paidWith(line("a", 2), line("b", 1), line("c", 1))
       else Object.assign(jar, { cart: "cart_1" })
       if (handed) trouble.state = [Object.assign(new Error("conflict"), { status: 409 })]
       sent.length = 0
       again.mockImplementation(async (cart_id) => (cart_id ? { ok: false, status: 404, message: "Cart not found" } : { ok: true, cart_id: "cart_new" }))
-      await expect(reorderAction("order_1")).resolves.toEqual({ ok: true, cart_id: "cart_new", notice: CLOSED })
+      await expect(reorderAction("order_1")).resolves.toEqual({ ok: true, cart_id: "cart_new", notice: NOT_USED })
       expect(again.mock.calls).toEqual([["cart_1"], [null]])
       expect(sent.filter((request) => request === "state")).toHaveLength(handed ? 1 : 0)
       expect(jar.cart).toBe("cart_new")
     })
 
     // The backend makes no cart for nothing. The old one may work for all that is known: it can belong to the guest that they were before the sign-in.
-    it("which adds nothing, because nothing of that order is sold any more: the cart stays, and nobody says that it is closed", async () => {
+    it("which adds nothing, because nothing of that order is sold any more: the cart stays, and nobody says anything about it", async () => {
       Object.assign(jar, { cart: "cart_1" })
       again.mockImplementation(async (cart_id) => (cart_id ? { ok: false, status: 404, message: "Cart not found" } : { ok: true, cart_id: "" }))
       await expect(reorderAction("order_1")).resolves.toEqual({ ok: true, cart_id: "" })

@@ -2,16 +2,18 @@ import { guestOf } from "../customer-binding"
 
 const taken = () => new Error("Customer with email: ana@example.com, has_account: false, already exists.")
 
-/** The customers of a store. A new one is there a moment after it was asked for, and an email has one guest only, as in the database. */
+type Row = { id: string; email: string; has_account: boolean }
+
+/** The customers of a store. A new one is there a moment after it was asked for, and an email has one guest and one account only, as in the database. */
 const store = (delay = 0) => {
-  const rows: { id: string; email: string; has_account: boolean }[] = []
+  const rows: Row[] = []
   return {
     rows,
-    listCustomers: jest.fn(async ({ email }: { email: string }) => rows.filter((row) => row.email === email && !row.has_account)),
-    createCustomers: jest.fn(async ({ email }: { email: string }) => {
+    listCustomers: jest.fn(async (asked: Partial<Row>) => rows.filter((row) => Object.entries(asked).every(([key, value]) => row[key as keyof Row] === value))),
+    createCustomers: jest.fn(async (asked: Omit<Row, "id">) => {
       await new Promise((done) => setTimeout(done, delay))
-      if (rows.some((row) => row.email === email && !row.has_account)) throw taken()
-      const row = { id: `cus_${rows.length + 1}`, email, has_account: false }
+      if (rows.some(({ email, has_account }) => email === asked.email && has_account === asked.has_account)) throw taken()
+      const row = { id: `cus_${rows.length + 1}`, ...asked }
       rows.push(row)
       return row
     }),
@@ -23,7 +25,7 @@ describe("the guest of an email", () => {
     const customers = store()
     customers.rows.push({ id: "cus_account", email: "ana@example.com", has_account: true })
     const guest = await guestOf(customers as never, "ana@example.com")
-    expect(guest.id).toBe("cus_2")
+    expect(guest).toEqual({ id: "cus_2", email: "ana@example.com", has_account: false })
     expect(await guestOf(customers as never, "ana@example.com")).toBe(guest)
     expect(customers.createCustomers).toHaveBeenCalledTimes(1)
   })

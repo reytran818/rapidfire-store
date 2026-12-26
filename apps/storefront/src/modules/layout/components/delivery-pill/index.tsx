@@ -8,7 +8,7 @@ import { PinIcon } from "@modules/design/components/icons"
 import { useStaticSearchParams as useSearchParams } from "@lib/hooks/use-url-search"
 import { useEffect, useId, useState, useSyncExternalStore } from "react"
 
-const Panel = dynamic(deliveryPanel.load, { ssr: false })
+const Panel = dynamic(deliveryPanel.draw as typeof deliveryPanel.load, { ssr: false })
 const warm = () => {
   deliveryPanel.warm()
   overlayShell.warm()

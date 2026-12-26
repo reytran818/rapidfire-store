@@ -12,6 +12,7 @@ import {
 } from "@lib/data/smart-search"
 import { track } from "@lib/tracking/track"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import FirstField from "@modules/common/components/overlay/first-field"
 import { clsx as clx } from "clsx"
 import { CloseIcon, SearchIcon } from "@modules/design/components/icons"
 import ProductTile from "@modules/products/components/product-tile"
@@ -234,7 +235,7 @@ const SearchPanel = ({
     <div className="rf-search-panel flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-header shrink-0 items-center gap-2 border-b border-hairline pl-4 sm:pl-6">
         <SearchIcon size={24} className="hidden shrink-0 small:block" />
-        <input
+        <FirstField
           ref={inputRef}
           type="search"
           role="combobox"
@@ -247,7 +248,6 @@ const SearchPanel = ({
           onKeyDown={onKeyDown}
           placeholder="Search products, brands, or try “indica under $40”"
           aria-label="Search products, brands and categories"
-          autoFocus
           autoComplete="off"
           enterKeyHint="search"
           className="min-h-btn-md min-w-0 flex-1 self-stretch rounded-btn border border-hairline-strong bg-panel-sunken px-3 text-base text-fg placeholder:text-fg-muted"

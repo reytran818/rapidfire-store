@@ -47,6 +47,13 @@ deal, and checks that it leaves Add to cart, Checkout and the bundle receipt fre
 product out in its sheet and in the cart, taps "Undo" there, and scrolls the cart page to its last line. It needs an active
 deal and a first product with two sizes in stock, but no account and no order.
 
+The first field test (`first-field.spec.ts`) opens the search and the delivery address three times each, at 390 px and at 1440 px
+with a mouse, in both engines. The field must have the cursor when the tap ends and keep it, it must take what is typed, and
+closing must give the focus back to the button. On a phone held sideways and on one 320 px wide the address waits for a tap. The
+test sets these sizes itself and leaves the motion on, so it runs in the light projects of iPhone 15 and Chromium 375 only. It taps
+once the shop has loaded the code of its overlays. These browsers open no keyboard: whether an iPhone does needs a look at a real
+one. It needs no account, cart or order.
+
 The layout suite preserves each project's viewport, including the SE's native short height.
 It requires separate empty and UI-populated carts, an open deal builder, an open product sheet and a rendered order
 confirmation, as well as the catalog, account, content, search and delivery states.

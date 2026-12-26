@@ -34,6 +34,14 @@ test("the matrix includes Chromium at 375 and short WebKit in both themes", () =
   assert.doesNotMatch(layout, /setViewportSize/, "the layout run must preserve each project's viewport")
 })
 
+test("the first field test runs once in each browser", () => {
+  const { projects } = load("playwright.config.ts").default
+  // It picks its projects by name. A new name would skip it in that browser, and the run would stay green.
+  const [, names] = fs.readFileSync(path.join(__dirname, "first-field.spec.ts"), "utf8").match(/!\/(.+)\/\.test\(project\.name\)/)
+  const runs = projects.filter(({ name, testMatch }) => new RegExp(names).test(name) && !testMatch)
+  assert.deepEqual(runs.map(({ use }) => use.browserName).sort(), ["chromium", "webkit"])
+})
+
 test("every required surface has a readiness assertion, including open sheets", () => {
   const states = checks.layoutStates("/us/products/fixture", "/us/order/fixture/confirmed")
   for (const [route, ready, open] of [
