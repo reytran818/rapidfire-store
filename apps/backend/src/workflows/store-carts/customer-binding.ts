@@ -1,9 +1,19 @@
-import type { CreateCartWorkflowInputDTO, UpdateCartWorkflowInputDTO } from "@medusajs/framework/types"
+import type { CreateCartWorkflowInputDTO, ICustomerModuleService, UpdateCartWorkflowInputDTO } from "@medusajs/framework/types"
 import { MedusaError, Modules, validateEmail } from "@medusajs/framework/utils"
 import { createStep, createWorkflow, StepResponse, transform, WorkflowResponse } from "@medusajs/framework/workflows-sdk"
 import { acquireLockStep, createCartWorkflow, releaseLockStep, updateCartsStep, updateCartWorkflow } from "@medusajs/medusa/core-flows"
 
 type CustomerInput = { actor_id?: string; cart_id?: string; email?: string | null }
+
+/** The guest of this email. Two carts of one new shopper can get here in the same instant: the slower one takes the guest that the other made. */
+export async function guestOf(customers: Pick<ICustomerModuleService, "listCustomers" | "createCustomers">, email: string): Promise<{ id: string }> {
+  const find = async () => (await customers.listCustomers({ email, has_account: false }, { take: 1 }))[0]
+  return (await find()) ?? customers.createCustomers({ email, has_account: false }).catch(async (error) => {
+    const made = await find()
+    if (!made) throw error
+    return made
+  })
+}
 
 const resolveStoreCartCustomerStep = createStep("resolve-store-cart-customer", async (input: CustomerInput, { container }) => {
   const customers = container.resolve(Modules.CUSTOMER)
@@ -22,8 +32,7 @@ const resolveStoreCartCustomerStep = createStep("resolve-store-cart-customer", a
   if (!email) return new StepResponse({ customer_id: current?.id })
   const validated = validateEmail(email)
   if (current?.email === validated) return new StepResponse({ customer_id: current.id })
-  const [guest] = await customers.listCustomers({ email: validated, has_account: false }, { take: 1 })
-  const customer = guest ?? await customers.createCustomers({ email: validated, has_account: false })
+  const customer = await guestOf(customers, validated)
   // A guest can be reused by another concurrent checkout. Never delete it blindly on compensation.
   return new StepResponse({ customer_id: customer.id })
 })

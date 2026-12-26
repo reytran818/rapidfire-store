@@ -52,11 +52,18 @@ test("errors never echo a credential", () => {
 })
 
 test("transport failures suppress credentials and preserve successful responses", async () => {
-  await assert.rejects(() => safeRequest(async () => { throw new Error("fixture-password-and-token") }), (error) => {
-    assert.equal(error.message, "E2E request failed; sensitive request details suppressed")
-    assert.equal(error.cause, undefined)
-    return true
-  })
+  for (const [message, kind] of [
+    ["fixture-password-and-token", "unknown reason"],
+    ["apiRequestContext.fetch: socket hang up, authorization: Bearer fixture-password-and-token", "socket hang up"],
+    ["apiRequestContext.post: connect ECONNREFUSED 127.0.0.1:12030 fixture-password-and-token", "ECONNREFUSED"],
+    ["apiRequestContext.post: Timeout 30000ms exceeded. fixture-password-and-token", "Timeout"],
+  ]) {
+    await assert.rejects(() => safeRequest(async () => { throw new Error(message) }), (error) => {
+      assert.equal(error.message, `E2E request failed (${kind}); sensitive request details suppressed`)
+      assert.equal(error.cause, undefined)
+      return true
+    })
+  }
   const response = { ok: true }
   assert.equal(await safeRequest(async () => response), response)
 })
@@ -136,7 +143,7 @@ test("refuse the previous lanes and all unrelated tunnel ports", () => {
 test("email monetary fields reject missing, duplicate and malformed totals without revealing the body", () => {
   const { mailView } = require("./safety.cjs")
   assert.equal(typeof mailView, "function", "email diagnostics must use a sanitized view")
-  for (const text of ["fixture-private-marker", "Total: $1.00\nTotal: $2.00", "Total: fixture-private-marker", "Total: $1.234"]) {
+  for (const text of ["fixture-private-marker", "Total (tax included): $1.00\nTotal (tax included): $2.00", "Total (tax included): fixture-private-marker", "Total (tax included): $1.234"]) {
     const view = mailView({ data: { text } })
     assert.equal(view.money.total_cents, null)
     assert.equal(JSON.stringify(view).includes("fixture-private-marker"), false)

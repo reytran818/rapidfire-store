@@ -15,12 +15,12 @@ export default function CheckoutLayout({
       <header className="min-h-header border-b border-hairline">
         <nav aria-label="Checkout" className="content-container grid min-h-header grid-cols-[1fr_auto_1fr] items-center">
           <LocalizedClientLink
-            href="/"
+            href="/cart"
             className="flex min-h-11 items-center gap-x-1 font-ui text-button font-medium text-fg hover:underline"
             data-testid="back-to-cart-link"
           >
             <ChevronDown className="rotate-90" size={16} />
-            <span className="hidden desktop:block">Back to the menu</span>
+            <span className="hidden desktop:block">Back to your cart</span>
             <span className="block desktop:hidden">Back</span>
           </LocalizedClientLink>
           <Logo link={LocalizedClientLink} data-testid="store-link" />

@@ -128,7 +128,7 @@ const CryptoDetails = ({ data }: { data: PaymentData }) => {
   )
 }
 
-const OctoSwitchDetails = ({ data }: { data: PaymentData }) => {
+const MainStoreDetails = ({ data }: { data: PaymentData }) => {
   const reference = text(data.purchase_id) ?? text(data.id)
   const state = text(data.status)
 
@@ -136,7 +136,7 @@ const OctoSwitchDetails = ({ data }: { data: PaymentData }) => {
     <div className="flex flex-col gap-y-1" data-testid="octopay-payment-details">
       {state && (
         <Text className="txt-medium text-ui-fg-subtle">
-          OctoSwitch status: {humanize(state)}
+          Main Store status: {humanize(state)}
         </Text>
       )}
       {reference && (
@@ -199,7 +199,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
               )}
               {isCrypto(payment.provider_id) && <CryptoDetails data={data} />}
               {isOctoPayProvider(payment.provider_id) && (
-                <OctoSwitchDetails data={data} />
+                <MainStoreDetails data={data} />
               )}
             </div>
           </div>

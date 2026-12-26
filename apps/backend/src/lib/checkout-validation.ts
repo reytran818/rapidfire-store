@@ -16,6 +16,7 @@ import { assertNoSystemPaymentInProduction } from "./payment-providers"
 import { assertStoreCreditValid } from "./loyalty/guard"
 import { assertCartPoolStock } from "./inventory/cart-pool-stock"
 import { assertCartLinesStillSold } from "./inventory/cart-line-availability"
+import { assertHandOverEnded } from "./octopay/hand-over"
 import { assertDealsAndFeesRules } from "./pricing-rules/guard"
 
 type CartForValidation = {
@@ -42,11 +43,11 @@ type CartForValidation = {
 //  2. the buyer holds a genuine, HMAC-signed 21+ attestation for this cart;
 //  3. store credit on the cart (a credit line) is still reserved for this customer and within the cap;
 //  4. every line is still a published product in the cart's sales channel (never refused once money has moved);
-//  5. the sizes of one shared pool add up to no more than its stock (never refused once money has moved).
+//  5. the cart is not paid at the main store, and no payment page of it is open there (never refused once money has moved here);
+//  6. the sizes of one shared pool add up to no more than its stock (never refused once money has moved).
 export function validateCartForCompletion(
   cart: CartForValidation,
   options: {
-    now?: Date
     env?: Record<string, string | undefined>
     secret?: string
   } = {}
@@ -54,14 +55,7 @@ export function validateCartForCompletion(
   assertNoSystemPaymentInProduction(cart, options.env)
   assertCryptoCheckoutAllowed(cart, options.env)
 
-  if (
-    !hasValidAgeVerification(
-      cart.metadata,
-      cart.id,
-      options.now,
-      options.secret
-    )
-  ) {
+  if (!hasValidAgeVerification(cart.metadata, cart.id, options.secret)) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
       "Age verification required"
@@ -103,6 +97,8 @@ export function runCheckoutGuards(
     .then(() => assertDealsAndFeesRules(container, cart as Parameters<typeof assertDealsAndFeesRules>[1], { phase: "completion" }))
     // Every line must still be a published product in the cart's sales channel (lib/inventory/cart-line-availability.ts); refused while nothing is paid, a paid cart is placed and staff are alerted.
     .then(() => assertCartLinesStillSold(container, cart, { phase: "completion" }))
+    // Main Store: a cart that was paid at the main store is no order here, and its open payment page there is closed first (lib/octopay/hand-over.ts).
+    .then(() => assertHandOverEnded(container, cart))
     // Stock: the cart's sizes of one shared pool, summed (lib/inventory/cart-pool-stock.ts). Refused while nothing is paid; a paid cart is placed and staff are alerted.
     .then(() => assertCartPoolStock(container, cart, { phase: "completion" }))
     .catch(async (error) => {

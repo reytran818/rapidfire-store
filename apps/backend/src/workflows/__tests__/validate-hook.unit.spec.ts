@@ -28,7 +28,6 @@ function cart(overrides: Record<string, unknown> = {}) {
     metadata: {
       age_verification: createAgeVerification(
         "cart_01",
-        "1990-05-17",
         new Date(),
         SECRET
       ),
@@ -66,8 +65,8 @@ describe("completeCartWorkflow validate hook", () => {
       const forged = cart({
         metadata: {
           age_verification: {
-            dob: "1990-05-17",
             attested_at: new Date().toISOString(),
+            cart_id: "cart_01",
           },
         },
       })
@@ -81,7 +80,6 @@ describe("completeCartWorkflow validate hook", () => {
         metadata: {
           age_verification: createAgeVerification(
             "cart_other",
-            "1990-05-17",
             new Date(),
             SECRET
           ),
@@ -97,29 +95,12 @@ describe("completeCartWorkflow validate hook", () => {
         metadata: {
           age_verification: createAgeVerification(
             "cart_01",
-            "1990-05-17",
             new Date(),
             "attacker-secret"
           ),
         },
       })
       expect(() => loadHandler()({ cart: wrongSecret })).toThrow(
-        "Age verification required"
-      )
-    })
-
-    it("refuses a signed record for someone under 21", () => {
-      const underage = cart({
-        metadata: {
-          age_verification: createAgeVerification(
-            "cart_01",
-            "2012-01-01",
-            new Date(),
-            SECRET
-          ),
-        },
-      })
-      expect(() => loadHandler()({ cart: underage })).toThrow(
         "Age verification required"
       )
     })
@@ -131,7 +112,6 @@ describe("completeCartWorkflow validate hook", () => {
         metadata: {
           age_verification: createAgeVerification(
             "cart_01",
-            "1990-05-17",
             new Date(),
             "jwt-fallback"
           ),

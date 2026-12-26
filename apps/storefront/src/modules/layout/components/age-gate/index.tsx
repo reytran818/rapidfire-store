@@ -15,7 +15,7 @@ const hasConfirmedAge = () =>
   document.cookie.split("; ").includes("rf_age_ok=1")
 
 /**
- * 21+ entry gate. UX only: the date-of-birth attestation is validated again
+ * 21+ entry gate. UX only: the shopper confirms it again at checkout, validated
  * server-side before an order can be completed.
  *
  * The dialog is part of the server HTML so content is never shown unblocked.
@@ -149,8 +149,8 @@ export default function AgeGate() {
           </div>
 
           <p className="mt-5 text-note text-white">
-            Your date of birth is attested again at checkout. We never sell to
-            anyone under 21.
+            You confirm your age again at checkout. We never sell to anyone under
+            21.
           </p>
         </div>
       </div>

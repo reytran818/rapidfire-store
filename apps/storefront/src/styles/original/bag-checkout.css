@@ -76,43 +76,41 @@
   @apply items-start;
 }
 
+/* The space at the sides of checkout does not grow with the text: large text needs that room itself on a small screen. */
+.rf-checkout-page.content-container {
+  @apply px-[16px] sm:px-[24px];
+}
+
 .rf-checkout-step {
-  @apply min-w-0 rounded-panel border border-hairline bg-panel p-4 small:p-6;
+  @apply min-w-0 rounded-panel border border-hairline bg-panel px-[16px] py-4 small:p-6;
+}
+
+/* The caption of a field is one line inside it. In large text on a small screen it gets smaller before it would be cut. --length is
+   its number of characters, each about 0.55 as wide as the text is high; 32px is the space at both sides. */
+.rf-field {
+  container-type: inline-size;
+}
+
+.rf-field > label {
+  font-size: clamp(12px, calc((100cqi - 32px) / (var(--length) * 0.55)), 1em);
+}
+
+.rf-field > :is(input:focus, input:not(:placeholder-shown), select) ~ label {
+  font-size: clamp(12px, calc((100cqi - 32px) / (var(--length) * 0.55)), var(--rf-fs-note));
 }
 
 .rf-step-title {
   @apply font-display text-title font-semibold tracking-tight;
 }
 
-.rf-checkout-step > div:first-child {
-  @apply gap-3;
-}
-
-.rf-checkout-step .rf-step-divider {
-  display: none;
-}
-
-.rf-checkout-edit {
-  @apply inline-flex min-h-11 min-w-11 items-center justify-center font-ui text-button font-medium underline-offset-4;
-}
-
 .rf-checkout-choice {
   @apply border-hairline-strong bg-panel shadow-none;
 }
 
-.rf-checkout-choice:focus-visible,
 .rf-checkout-layout :is(a, button, input, select):focus-visible,
 .rf-cart-page :is(a, button, input, select):focus-visible {
   outline: 2px solid oklch(var(--rf-action-text));
   outline-offset: 2px;
-}
-
-.rf-checkout-summary {
-  @apply w-full;
-}
-
-.rf-checkout-summary .rf-summary-title {
-  @apply mb-2;
 }
 
 .rf-checkout-code button,
@@ -142,21 +140,31 @@
   .rf-cart-summary [data-testid="checkout-button"] {
     @apply w-full;
   }
+
+  .rf-checkout-page .rf-cart-summary {
+    @apply px-[16px];
+  }
 }
 
 
 @media (max-width: 1023px) {
-  .rf-cart-page:has(.rf-cart-checkout-dock) {
-    padding-bottom: calc(var(--rf-btn-h-lg) + 2rem);
-  }
-
   .rf-cart-checkout-dock {
     @apply fixed inset-x-0 z-bag-footer border-t border-hairline bg-panel px-4 py-3;
     bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
   }
 
+  /* Its button, padding and border: toasts and notices sit above it, and so does the last line of the page. */
+  body:has(.rf-cart-checkout-dock) {
+    --rf-bottom-dock: calc(var(--rf-btn-h-lg) + 1.5rem + 1px);
+    padding-bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift) + var(--rf-bottom-dock));
+  }
+
   .rf-cart-page:has(input:focus) .rf-cart-checkout-dock {
     @apply static border-0 p-0;
+  }
+
+  body:has(.rf-cart-page input:focus) {
+    --rf-bottom-dock: 0rem;
   }
 }
 
@@ -164,34 +172,63 @@
 @media (min-width: 1024px) {
   .rf-checkout-page {
     grid-template-columns: minmax(0, 1.6fr) minmax(20rem, 1fr);
-    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "heading heading"
-      "task totals"
-      "task items";
+      "task totals";
   }
 
   .rf-checkout-heading { grid-area: heading; }
   .rf-checkout-totals { grid-area: totals; }
   .rf-checkout-task { grid-area: task; }
-  .rf-checkout-summary { grid-area: items; }
 }
 
-/* Checkout step 4: compact receipt and numbered task headings. */
+/* The page itself goes to the first mistake, which can be a screen away. When a message appears or goes away above what is in sight, a
+   browser corrects the scroll position on its own, so that what a shopper is about to tap stays in its place. The one of WebKit is new
+   (December 2026: in no released Safari yet) and also stopped the page on its way to the mistake, or moved it under the next tap, which
+   missed. So it is off in Safari, the one browser that knows this font. */
+@supports (font: -apple-system-body) {
+  html:has(.rf-checkout-page) {
+    overflow-anchor: none;
+  }
+}
+
+/* The one button of checkout. It stays in sight on phones and tablets, and takes its place at the end of the page while a
+   shopper types, and on a screen too low to give away a part of it. [data-away]: until the tap that ended the typing is over, or
+   the bar would come back right under the finger. */
+@media (max-width: 1023px) and (min-height: 30em) {
+  .rf-pay-bar {
+    @apply sticky bottom-0 z-bag-footer -mx-[16px] border-t border-hairline bg-panel px-[16px] pt-3 sm:-mx-[24px] sm:px-[24px];
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .rf-checkout-page:has(input:not([type="radio"], [type="checkbox"]):focus) .rf-pay-bar,
+  .rf-pay-bar[data-away] {
+    position: static;
+  }
+
+  /* A field that gets the focus never ends up behind it. */
+  html:has(.rf-pay-bar) {
+    scroll-padding-bottom: 9rem;
+  }
+
+  /* The privacy notice sits above it. Measured: on a narrow screen and with large text its lines wrap. */
+  body:has(.rf-pay-bar) {
+    --rf-bottom-dock: var(--rf-pay-bar-measured, 9rem);
+  }
+
+  body:has(.rf-checkout-page input:not([type="radio"], [type="checkbox"]):focus),
+  body:has(.rf-pay-bar[data-away]) {
+    --rf-bottom-dock: 0rem;
+  }
+}
+
+/* Checkout: compact receipt and numbered task headings. */
 .rf-checkout-page .rf-checkout-task-title {
   @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 break-words;
 }
 
 .rf-checkout-page .rf-checkout-task-number {
   @apply shrink-0 font-mono text-micro font-semibold tabular-nums text-action-text;
-}
-
-.rf-checkout-page .rf-checkout-step[data-open] > div:first-child {
-  @apply mb-3 small:mb-4;
-}
-
-.rf-checkout-page .rf-checkout-step[data-open="false"] > div:first-child:last-child {
-  @apply mb-0;
 }
 
 .rf-checkout-totals .rf-cart-totals > div:first-child {
@@ -205,14 +242,6 @@
 .rf-checkout-totals .rf-cart-totals > div:last-child {
   @apply mb-0;
 }
-/* End checkout step 4. */
-
-/* Checkout address controls need enough room for labels and the country disclosure. */
-@media (max-width: 575.98px) {
-  .rf-checkout-step form .grid-cols-2:has([name^="shipping_address."], [name^="billing_address."]) {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  }
-}
 
 /* Shared storefront surfaces */
 .rf-cart-summary,
@@ -220,7 +249,7 @@
   background: oklch(var(--rf-panel));
 }
 
-.rf-checkout-choice[aria-checked="true"] {
+.rf-checkout-choice:has(:checked) {
   background: oklch(var(--rf-panel-sunken));
 }
 

@@ -15,7 +15,8 @@ it("runs every part of the script in the head", () => {
   const noticed: string[] = []
   Object.assign(HTMLElement.prototype, { animate(this: HTMLElement) { noticed.push(this.id); return { cancel: jest.fn() } } })
 
-  new Function(HEAD_BOOT)()
+  const reload = jest.fn()
+  new Function("location", HEAD_BOOT)({ pathname: "/us", reload })
   expect(html.dataset.ageGate).toBe("pending")
   expect(html.hasAttribute("data-signed-in")).toBe(true)
   expect(html.dataset.theme).toBe("dark")
@@ -26,6 +27,10 @@ it("runs every part of the script in the head", () => {
   document.getElementById("add")!.click()
   jest.advanceTimersByTime(10)
   expect(noticed).toEqual(["add"])
+
+  document.body.innerHTML = '<div class="rf-cut-off">This page could not be loaded.</div>'
+  window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }))
+  expect(reload).toHaveBeenCalledTimes(1)
 })
 
 it("is in the head of the root layout", () => {

@@ -4,10 +4,10 @@ import React, { act } from "react"
 import { createRoot, Root } from "react-dom/client"
 import type { HttpTypes } from "@medusajs/types"
 import { BagProvider, useBag } from "../bag-context"
-import { setBagQuantity, retrieveSettledCart } from "@lib/data/cart"
+import { placeOrder, retrieveSettledCart, setBagQuantity, submitCheckout } from "@lib/data/cart"
 import * as actions from "@lib/bag/actions"
 import { cartSettlement } from "@lib/bag/actions"
-import { writeBagSnapshot } from "@lib/bag/snapshot"
+import { readBagSnapshot, writeBagSnapshot } from "@lib/bag/snapshot"
 import MobileCheckoutBar from "@modules/bag/components/mobile-checkout-bar"
 
 const refresh = jest.fn()
@@ -21,13 +21,14 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
   useSearchParams: () => search,
   usePathname: () => "/us",
+  unstable_rethrow: (error: Error) => { if (error.message === "NEXT_REDIRECT") throw error },
 }))
 jest.mock("@lib/data/cart", () => ({
   setBagQuantity: jest.fn(), retrieveSettledCart: jest.fn(), applyPromotions: jest.fn(),
-  setPaymentMethodPricing: jest.fn(), initiatePaymentSession: jest.fn(),
-  updateLineItem: jest.fn(), deleteLineItem: jest.fn(), setShippingMethod: jest.fn(), setAddresses: jest.fn(),
-  verifyCartAge: jest.fn(), placeOrder: jest.fn(),
+  setPaymentMethodPricing: jest.fn(), saveCheckout: jest.fn(), submitCheckout: jest.fn(),
+  updateLineItem: jest.fn(), deleteLineItem: jest.fn(), placeOrder: jest.fn(),
 }))
+jest.mock("@lib/data/delivery", () => ({ selectDeliveryWindow: jest.fn() }))
 jest.mock("@lib/data/customer", () => ({ transferCart: jest.fn() }))
 jest.mock("@lib/data/affiliate", () => ({ syncCartReferral: jest.fn(), applyReferralCode: jest.fn() }))
 jest.mock("@lib/data/personalization", () => ({ reorderAction: jest.fn() }))
@@ -76,6 +77,8 @@ beforeEach(() => {
   jest.resetAllMocks()
   cartSettlement.reset()
   jest.mocked(retrieveSettledCart).mockImplementation(() => new Promise(() => {}))
+  jest.mocked(placeOrder).mockResolvedValue({ ok: false, outcome: "refused", message: "" })
+  jest.mocked(submitCheckout).mockResolvedValue({ ok: true })
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   host = document.createElement("div")
   document.body.appendChild(host)
@@ -185,12 +188,11 @@ const cartWriters: Array<[string, () => Promise<unknown>]> = [
   ["credit apply", () => actions.applyCartStoreCredit("cart_test", null)],
   ["credit remove", () => actions.removeCartStoreCredit("cart_test")],
   ["payment method", () => actions.setPaymentMethodPricing("cart_test", "pp_example")],
-  ["payment session", () => actions.initiatePaymentSession(cart(1, 17.99), { provider_id: "pp_example" })],
   ["legacy quantity", () => actions.updateLineItem({ lineId: "item_test", quantity: 2 })],
   ["legacy remove", () => actions.deleteLineItem("item_test")],
-  ["shipping", () => actions.setShippingMethod({ cartId: "cart_test", shippingMethodId: "ship_test" })],
-  ["addresses", () => actions.setAddresses(null, new FormData())],
-  ["age verification", () => actions.verifyCartAge({ dateOfBirth: "2000-01-01", attested: true })],
+  ["checkout details", () => actions.saveCheckout({ cartId: "cart_test", fields: {} }, jest.fn())],
+  ["checkout", () => actions.submitCheckout({ cartId: "cart_test", fields: {}, shownTotal: 17.99, shownGoods: "" }, jest.fn())],
+  ["delivery window", () => actions.selectDeliveryWindow("2026-12-27T18:00:00.000Z")],
   ["completion", () => actions.placeOrder("cart_test")],
 ]
 
@@ -211,7 +213,7 @@ it.each(cartWriters)("guards %s even when quantities did not change and the bag 
 })
 
 it.each(cartWriters)("reconciles a rejected or lost %s response before settling money", async (_name, mutate) => {
-  for (const writerModule of ["@lib/data/cart", "@lib/data/customer", "@lib/data/affiliate", "@lib/data/personalization", "@lib/data/deals", "@lib/data/loyalty"]) {
+  for (const writerModule of ["@lib/data/cart", "@lib/data/delivery", "@lib/data/customer", "@lib/data/affiliate", "@lib/data/personalization", "@lib/data/deals", "@lib/data/loyalty"]) {
     for (const writer of Object.values(jest.requireMock(writerModule))) {
       if (jest.isMockFunction(writer) && writer !== retrieveSettledCart) writer.mockRejectedValueOnce(new Error("Lost response"))
     }
@@ -228,6 +230,21 @@ it.each(cartWriters)("reconciles a rejected or lost %s response before settling 
   await act(async () => { read.resolve(cart(1, 12.49, 3)); await request })
   expect(bag.totalsSettled).toBe(true)
   expect(text()).toContain("$12.49")
+})
+
+it.each([
+  ["completion", () => actions.placeOrder("cart_test")],
+  ["checkout", () => actions.submitCheckout({ cartId: "cart_test", fields: {}, shownTotal: 17.99, shownGoods: "" }, jest.fn())],
+])("forgets the cart once a %s made it an order, and does not read it once more", async (_name, order) => {
+  // The way to the page of the order. Next runs one server action at a time, so a read that follows would hold that page back.
+  const placed = new Error("NEXT_REDIRECT")
+  jest.mocked(placeOrder).mockRejectedValue(placed)
+  jest.mocked(submitCheckout).mockRejectedValue(placed)
+  writeBagSnapshot(cart(1, 17.99))
+  await expect(order()).rejects.toBe(placed)
+  expect(retrieveSettledCart).not.toHaveBeenCalled()
+  expect(readBagSnapshot()).toBeNull()
+  expect(cartSettlement.getSnapshot()).toMatchObject({ active: 0, unresolved: false, cart: undefined })
 })
 
 it("hides the old amount while a newer stored snapshot supplies the quantities", async () => {

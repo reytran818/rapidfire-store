@@ -221,6 +221,7 @@ function world(providerId = "pp_cashapp_default", amount = 56.99) {
       }
     },
     listOrders: async () => [structuredClone(order)],
+    listReturns: async () => [],
     cancel: async () => {
       order.status = "canceled"
       return [structuredClone(order)]

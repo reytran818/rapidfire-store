@@ -6,6 +6,7 @@ import { parseBody } from "../../../../lib/email/http"
 import { lifecycleService } from "../../../../lib/email/preferences"
 import { resolveTokenSecret, verifyToken } from "../../../../lib/email/tokens"
 import { type RestoreDeps, restoreIntoNewCart } from "../../../../lib/lifecycle/cart-restore"
+import { paidAtMainStore } from "../../../../lib/octopay/hand-over"
 
 const Body = z.object({ token: z.string().max(600) }).strict()
 
@@ -32,7 +33,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const query = scope.resolve(ContainerRegistrationKeys.QUERY)
   const svc = lifecycleService(scope)
   const [row] = await svc.listAbandonedCarts({ cart_id: checked.payload.i }, { take: 1 })
-  if (row && row.status === "recovered") {
+  if ((row && row.status === "recovered") || (await paidAtMainStore(scope, checked.payload.i))) {
     res.status(410).json({ ok: false, reason: "completed" })
     return
   }

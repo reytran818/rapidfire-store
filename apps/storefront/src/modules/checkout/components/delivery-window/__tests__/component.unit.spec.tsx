@@ -3,15 +3,14 @@ import React, { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import DeliveryWindow from "../index"
 import { availabilityKey } from "../logic"
+import { selectDeliveryWindow } from "@lib/bag/actions"
 import * as data from "@lib/data/delivery"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const refresh = jest.fn()
 jest.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }))
-jest.mock("@lib/data/delivery", () => ({
-  getDeliveryWindows: jest.fn(),
-  selectDeliveryWindow: jest.fn(),
-}))
+jest.mock("@lib/data/delivery", () => ({ getDeliveryWindows: jest.fn() }))
+jest.mock("@lib/bag/actions", () => ({ selectDeliveryWindow: jest.fn() }))
 jest.mock(
   "@modules/common/components/localized-client-link",
   () =>
@@ -32,7 +31,7 @@ jest.mock("@modules/common/components/ui", () => ({
 }))
 
 const getWindows = data.getDeliveryWindows as jest.Mock
-const select = data.selectDeliveryWindow as jest.Mock
+const select = selectDeliveryWindow as jest.Mock
 const w = (h: number) => ({
   start: `2030-01-01T${h}:00:00Z`,
   end: `2030-01-01T${h + 1}:00:00Z`,
@@ -58,9 +57,9 @@ const failed = () => ({
 
 let container: HTMLDivElement
 let root: Root
-const mount = async (a: data.DeliveryAvailability) => {
+const mount = async (a: data.DeliveryAvailability, errors?: Record<string, string>) => {
   await act(async () => {
-    root.render(<DeliveryWindow stepNumber={2} cartId="c" hasAddress availability={a} />)
+    root.render(<DeliveryWindow stepNumber={2} cartId="c" hasAddress availability={a} errors={errors} />)
   })
 }
 const rerender = (a: data.DeliveryAvailability) => mount(a)
@@ -327,4 +326,43 @@ it("numbers the window and highlights the panel while a reservation is needed", 
   await rerender(avail({ selected: A, payment_recovery: true }))
   expect(container.querySelector("h2")?.textContent).toBe("02Delivery window")
   expect(container.querySelector("section")?.dataset.open).toBe("false")
+})
+
+// The checkout's press reads this field: empty means that a window has to be reserved first.
+describe("the field for the press", () => {
+  const field = () => container.querySelector<HTMLInputElement>('[name="delivery_window"]')
+  const message = () => container.querySelector('[data-testid="field-error"]')?.textContent
+  const wrong = { delivery_window: "Reserve a delivery window first." }
+
+  it("is empty until a window is reserved, and says what is missing until then", async () => {
+    await mount(avail(), wrong)
+    expect(field()!.value).toBe("")
+    expect(message()).toBe(wrong.delivery_window)
+    await pick(A.start)
+    expect(field()!.value).toBe("")
+    select.mockResolvedValue({ ok: true })
+    getWindows.mockResolvedValue(avail({ selected: A }))
+    await click("Reserve delivery window")
+    expect(field()!.value).toBe(A.start)
+    expect(message()).toBeUndefined()
+  })
+
+  it("holds the reserved window, but not while another one is picked that is not reserved", async () => {
+    await mount(avail({ selected: A }), wrong)
+    expect(field()!.value).toBe(A.start)
+    expect(message()).toBeUndefined()
+    await pick(B.start)
+    expect(field()!.value).toBe("")
+    expect(message()).toBe(wrong.delivery_window)
+    await pick("")
+    expect(field()!.value).toBe(A.start)
+  })
+
+  it.each([
+    ["a payment is under way", avail({ selected: A, payment_recovery: true, payment_renewal: true })],
+    ["the windows could not be read", failed()],
+  ])("is absent when %s, so the backend decides", async (_name, availability) => {
+    await mount(availability)
+    expect(field()).toBeNull()
+  })
 })

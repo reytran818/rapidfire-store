@@ -1,4 +1,4 @@
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { LOYALTY_MODULE } from "../../../modules/loyalty"
 import { planRepay, planTakeBack } from "../../../modules/loyalty/lib/redeem"
 import { DEFAULT_LOYALTY_SETTINGS, resolveSettings, type LoyaltySettings } from "../../../modules/loyalty/lib/settings"
@@ -101,6 +101,14 @@ export class FakeLoyaltyService {
 
 export type FakeOrders = Record<string, Row>
 
+/** The order module's reads of the returns, answered from the made-up orders; `rounds` holds each time something was received. */
+export const fakeReturns = (orders: FakeOrders) => ({
+  listReturns: async ({ order_id }: Row) => (orders[order_id]?.returns ?? []).map(({ items: _lines, ...row }: Row) => row),
+  listReturnItems: async ({ return_id }: Row) => Object.values(orders).flatMap((order) => order.returns ?? [])
+    .filter((row: Row) => return_id.includes(row.id)).flatMap((row: Row) => (row.items ?? []).map((line: Row) => ({ ...line, return_id: row.id }))),
+  listOrderChanges: async ({ return_id }: Row) => Object.values(orders).flatMap((order) => order.rounds ?? []).filter((row: Row) => return_id.includes(row.return_id)),
+})
+
 export function makeScope(service: FakeLoyaltyService, orders: FakeOrders = {}) {
   const links: Row[] = []
   const query = {
@@ -137,6 +145,7 @@ export function makeScope(service: FakeLoyaltyService, orders: FakeOrders = {}) 
       if (key === LOYALTY_MODULE) return service
       if (key === ContainerRegistrationKeys.QUERY) return query
       if (key === ContainerRegistrationKeys.LINK) return link
+      if (key === Modules.ORDER) return fakeReturns(orders)
       if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
       throw new Error(`Could not resolve ${key}`)
     },

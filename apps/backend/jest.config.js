@@ -27,6 +27,8 @@ if (process.env.TEST_TYPE === "integration:http") {
   if (changed) process.env.DB_HOST = host;
   module.exports.globalSetup = "./integration-tests/http-preflight.js";
   module.exports.setupFiles = [...module.exports.setupFiles, "./integration-tests/http-setup.js"];
+  // Each suite starts without the database of the one before, also when the runner gave up before it dropped that.
+  module.exports.setupFilesAfterEnv = ["./integration-tests/http-fresh-database.js"];
 } else if (process.env.TEST_TYPE === "integration:modules") {
   module.exports.testMatch = ["**/src/modules/*/__tests__/**/*.[jt]s", "**/integration-tests/modules/*.spec.[jt]s"];
   // Refuses a DB_TEMP_NAME (or a derived _cart/_customer/_order name) the runner must not create and clear.

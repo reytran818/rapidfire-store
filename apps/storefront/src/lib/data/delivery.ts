@@ -47,7 +47,7 @@ export async function selectDeliveryWindow(
   if (!cartId)
     return {
       ok: false,
-      message: "Your bag could not be found. Refresh and try again.",
+      message: "Your cart could not be found. Refresh and try again.",
     }
   try {
     await sdk.client.fetch(`/store/carts/${cartId}/delivery-window`, {

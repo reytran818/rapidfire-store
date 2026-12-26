@@ -503,7 +503,7 @@ describe("route policy: plugin status and versions reads are owner and manager (
   })
 })
 
-describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.6 /admin/octopay routes are owner-only", () => {
+describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.7 /admin/octopay routes are owner-only", () => {
   const COPY = "copy_01ABCDEFGHJKMNPQRSTVWXYZ12"
   const NEW_ROUTES: Array<[string, string]> = [
     ["GET", "/admin/octopay/tracking-health"],
@@ -553,7 +553,7 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.6 /admin/octopay routes a
     expect(matchRoute("POST", `/admin/octopay/main-store/copies/${COPY}/refund`).policy?.action).toBe("octopay.copy_refund_requested")
   })
 
-  it("every /admin/octocart/forwarding route the installed plugin registers was reviewed for 0.9.6 and stays owner-only", () => {
+  it("every /admin/octocart/forwarding route the installed plugin registers was reviewed for 0.9.7 and stays owner-only", () => {
     const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
     const base = join(pluginRoot, ".medusa/server/src/api/admin/octocart/forwarding")
     const routes: string[] = []
@@ -582,7 +582,7 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.6 /admin/octopay routes a
     }
   })
 
-  it("every other /admin/octocart address the installed plugin registers was reviewed for 0.9.6, with the permission it needs", () => {
+  it("every other /admin/octocart address the installed plugin registers was reviewed for 0.9.7, with the permission it needs", () => {
     const base = join(require.resolve("@octopay/medusa/package.json"), "..", ".medusa/server/src/api/admin/octocart")
     const found = new Set<string>()
     const walk = (dir: string) => {
@@ -627,7 +627,7 @@ describe("route policy: OctoSwitch plugin 0.9.2 to 0.9.6 /admin/octopay routes a
     ])
   })
 
-  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.6", () => {
+  it("every /admin/octopay route the installed plugin registers was reviewed for 0.9.7", () => {
     const pluginRoot = join(require.resolve("@octopay/medusa/package.json"), "..")
     const base = join(pluginRoot, ".medusa/server/src/api/admin/octopay")
     const routes: string[] = []

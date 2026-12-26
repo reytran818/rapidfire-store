@@ -13,20 +13,22 @@ function laneWithTotal(reportedCents, mailCents = reportedCents, rates = { itemT
     toHaveAttribute: async (name, value) => { uiAttributes.push([received.id, name, value]) }, toHaveURL: async () => {},
     toBeVisible: async () => {}, toContainText: async () => {},
   })
+  expect.poll = (read) => ({ toBe: async (expected) => assert.equal(await read(), expected) })
   const source = ts.transpileModule(fs.readFileSync(path.join(__dirname, "fixtures.ts"), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText
   vm.runInNewContext(source, {
     exports: module.exports, module, __dirname,
-    require: (name) => name === "@playwright/test" ? { test: { extend: () => ({}) }, expect } : require(name),
+    require: (name) => name === "@playwright/test" ? { test: { extend: () => ({}) }, expect } : name === "./watch-page" ? {} : require(name),
   })
   const click = { click: async () => {}, fill: async () => {}, selectOption: async () => {}, check: async () => {}, filter: () => click }
   const page = {
-    getByRole: () => ({ filter: () => click }), getByTestId: (id) => ({ ...click, id }),
+    getByTestId: (id) => ({ ...click, id }),
     url: () => "/us/order/fixture-order/confirmed",
   }
   const cart = {
     id: "fixture-cart", total: reportedCents / 100, item_subtotal: 99, item_total: 99, shipping_total: 3.99, tax_total: 0, shipping_methods: [{ shipping_option_id: "fixture-shipping" }],
+    shipping_address: { address_1: "1 Fixture Street" }, metadata: { age_verification: {} },
     payment_collection: { amount: reportedCents / 100, payment_sessions: [{ amount: reportedCents / 100 }] },
     credit_lines: [{ reference: "store-credit", amount: 25 }],
   }
@@ -42,8 +44,13 @@ function laneWithTotal(reportedCents, mailCents = reportedCents, rates = { itemT
 const creditTerms = { itemSubtotalCents: 9900, shippingCents: 399, storeCreditCents: 2500 }
 
 test("cart, collection and session cannot all overcharge by ignoring a retained store-credit line", async () => {
-  const { lane } = laneWithTotal(10299)
+  const { lane, cart } = laneWithTotal(10299)
   await assert.rejects(() => lane.payment(/Test payment/, creditTerms), /7799/)
+  assert.throws(() => lane.checkPayment(cart), /7799/)
+  cart.payment_collection.amount = 77.99
+  assert.throws(() => lane.checkPayment(cart), /7799/)
+  cart.payment_collection.payment_sessions[0].amount = 77.99
+  assert.equal(lane.checkPayment(cart), cart)
 })
 
 test("order and payment amounts cannot ignore credit even when the checkout cart is correct", async () => {

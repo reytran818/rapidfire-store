@@ -6,7 +6,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { spawnSync } from "node:child_process"
 import { EXPECTED_ROUTES } from "../check-edge-routes-static.mjs"
-import { collectDynamicFiles, collectManifestFiles, collectRouteFiles, checkBudgets, CATALOG_ROUTES, DEFERRED_IMPORTS, measureRoutes, routeSources } from "../route-js-budget.mjs"
+import { collectDynamicFiles, collectManifestFiles, collectRouteFiles, checkBudgets, CATALOG_ROUTES, CHECKOUT_ROUTE, DEFERRED_IMPORTS, ENFORCED_ROUTES, measureRoutes, routeSources } from "../route-js-budget.mjs"
 
 /** Writes each route's client reference manifest (Next's server/app/<route>_client-reference-manifest.js). */
 function writeClientManifests(directory, routes, clientModules = () => ({})) {
@@ -114,10 +114,10 @@ test("the npm postbuild hook fails a real oversized fixture and accepts a small 
   const directory = fs.mkdtempSync(path.join(process.env.LANE_OUT ?? os.tmpdir(), "js-budget-"))
   try {
     fs.mkdirSync(path.join(directory, "static/chunks"), { recursive: true })
-    const pages = Object.fromEntries(CATALOG_ROUTES.map((route) => [route, ["static/chunks/fixture.js"]]))
+    const pages = Object.fromEntries(ENFORCED_ROUTES.map((route) => [route, ["static/chunks/fixture.js"]]))
     fs.writeFileSync(path.join(directory, "app-build-manifest.json"), JSON.stringify({ pages }))
     fs.writeFileSync(path.join(directory, "react-loadable-manifest.json"), "{}")
-    writeClientManifests(directory, CATALOG_ROUTES)
+    writeClientManifests(directory, ENFORCED_ROUTES)
     // The postbuild hook also checks that every edge route is prerendered (check-edge-routes-static.mjs).
     fs.writeFileSync(
       path.join(directory, "prerender-manifest.json"),
@@ -161,7 +161,7 @@ for (const [component, target] of [
   test(`counts oversized dynamic chunks for populated ${component} on first render`, () => {
     const directory = fs.mkdtempSync(path.join(process.env.LANE_OUT ?? os.tmpdir(), "js-dynamic-budget-"))
     try {
-      const pages = Object.fromEntries(CATALOG_ROUTES.map((route) => [route, ["page.js"]]))
+      const pages = Object.fromEntries(ENFORCED_ROUTES.map((route) => [route, ["page.js"]]))
       fs.writeFileSync(path.join(directory, "app-build-manifest.json"), JSON.stringify({ pages }))
       fs.writeFileSync(path.join(directory, "page.js"), "/* page */")
       const bytes = Buffer.alloc(200000)
@@ -177,7 +177,7 @@ for (const [component, target] of [
         [`src/modules/${component}.tsx -> ${target}`]: { files: ["page.js", "dynamic.js", "style.css"] },
       }))
       assert.ok(checkBudgets(measureRoutes(directory)).some((error) => error.startsWith(CATALOG_ROUTES[3])))
-      writeClientManifests(directory, CATALOG_ROUTES)
+      writeClientManifests(directory, ENFORCED_ROUTES)
       const postbuild = spawnSync("npm", ["run", "postbuild"], {
         cwd: fileURLToPath(new URL("../../", import.meta.url)),
         env: { ...process.env, NEXT_DIST_DIR: directory },
@@ -337,6 +337,15 @@ test("catalog routes import the narrow cart writer modules, never the full write
   for (const route of CATALOG_ROUTES) assert.ok(!routeSources(route).has(actions), `${route} imports lib/bag/actions`)
 })
 
+test("no catalog route carries the parts of an open overlay", () => {
+  // The product view is drawn by its page and by the sheet: what only the sheet needs comes with the sheet.
+  for (const file of ["bar", "messages", "content", "sheet"]) {
+    const part = fileURLToPath(new URL(`../../src/modules/common/components/overlay/${file}.tsx`, import.meta.url))
+    assert.ok(fs.existsSync(part))
+    for (const route of CATALOG_ROUTES) assert.ok(!routeSources(route).has(part), `${route} imports overlay/${file}`)
+  }
+})
+
 test("enforces both brand routes at the 150000-byte target, with no reported-only bucket", async () => {
   const budget = await import("../route-js-budget.mjs")
   assert.equal(budget.REPORTED_ROUTES, undefined)
@@ -348,7 +357,29 @@ test("enforces both brand routes at the 150000-byte target, with no reported-onl
   }
 })
 
-test("next.config groups the framework code of every enforced route into one shared chunk", () => {
+test("holds the checkout to the 150000-byte target and leaves only its payment step out", () => {
+  assert.ok(ENFORCED_ROUTES.includes(CHECKOUT_ROUTE) && !CATALOG_ROUTES.includes(CHECKOUT_ROUTE))
+  assert.equal(checkBudgets([{ route: CHECKOUT_ROUTE, bytes: 150000 }]).length, 0)
+  assert.equal(checkBudgets([{ route: CHECKOUT_ROUTE, bytes: 150001 }]).length, 1)
+  const sourceRoot = fileURLToPath(new URL("../../src/", import.meta.url))
+  const sources = routeSources(CHECKOUT_ROUTE)
+  const left = [...DEFERRED_IMPORTS].filter((pair) => pair.startsWith("modules/checkout/"))
+  assert.deepEqual(left, ["modules/checkout/components/payment-step/index.tsx -> ./payment"])
+  // The screen, its codes, store credit and delivery windows are first-view code, also while a switch keeps them off.
+  for (const part of ["one-screen", "discount-code", "store-credit", "delivery-window", "payment-step"]) {
+    assert.ok(sources.has(path.resolve(sourceRoot, `modules/checkout/components/${part}/index.tsx`)), part)
+  }
+  assert.ok(!sources.has(path.resolve(sourceRoot, "modules/checkout/components/payment-step/payment.tsx")))
+})
+
+test("next.config keeps the payment step in one file, so the loader on every page names one", () => {
+  const config = fs.readFileSync(new URL("../../next.config.js", import.meta.url), "utf8")
+  const step = fs.readFileSync(new URL("../../src/modules/checkout/components/payment-step/index.tsx", import.meta.url), "utf8")
+  const name = step.match(/webpackChunkName: "([^"]+)"/)?.[1]
+  assert.ok(name && config.includes(`chunk.name !== "${name}"`))
+})
+
+test("next.config groups the framework code of every catalog route into one shared chunk", () => {
   const config = fs.readFileSync(new URL("../../next.config.js", import.meta.url), "utf8")
   const list = config.match(/catalogFramework = \{[\s\S]*?\]\.includes\(chunk\.name\)/)?.[0] ?? ""
   for (const route of CATALOG_ROUTES) assert.ok(list.includes(`"app${route}"`), `${route} missing from catalogFramework`)
@@ -360,11 +391,11 @@ const postbuildEnv = (directory) => spawnSync("npm", ["run", "postbuild"], {
   encoding: "utf8",
 })
 
-/** A fixture build where every catalog route's entry chunk references client module 7 and the manifests map it. */
+/** A fixture build where every enforced route's entry chunk references client module 7 and the manifests map it. */
 function manifestFixture(directory) {
   fs.mkdirSync(path.join(directory, "static/chunks/app"), { recursive: true })
-  const pages = Object.fromEntries(CATALOG_ROUTES.map((route, i) => [route, [`static/chunks/app/page-${i}.js`]]))
-  CATALOG_ROUTES.forEach((_, i) => fs.writeFileSync(path.join(directory, `static/chunks/app/page-${i}.js`), "Promise.resolve().then(n.bind(n,7))"))
+  const pages = Object.fromEntries(ENFORCED_ROUTES.map((route, i) => [route, [`static/chunks/app/page-${i}.js`]]))
+  ENFORCED_ROUTES.forEach((_, i) => fs.writeFileSync(path.join(directory, `static/chunks/app/page-${i}.js`), "Promise.resolve().then(n.bind(n,7))"))
   fs.writeFileSync(path.join(directory, "app-build-manifest.json"), JSON.stringify({ pages }))
   fs.writeFileSync(path.join(directory, "react-loadable-manifest.json"), "{}")
   fs.writeFileSync(
@@ -381,25 +412,26 @@ for (const [route, limit] of [
   ["/[countryCode]/(main)/products/[handle]/page", 160000],
   ["/[countryCode]/(main)/page", 152000],
   ["/[countryCode]/(main)/brands/[slug]/page", 150000],
+  [CHECKOUT_ROUTE, 150000],
 ]) {
   test(`postbuild fails ${route} over ${limit} bytes on the complete measure, though the layout collector stays under`, () => {
     const directory = fs.mkdtempSync(path.join(process.env.LANE_OUT ?? os.tmpdir(), "js-complete-budget-"))
     try {
       manifestFixture(directory)
       // Every route maps module 7 to a small chunk, except this one, whose merged manifest names a home chunk.
-      writeClientManifests(directory, CATALOG_ROUTES, (r) => ({
+      writeClientManifests(directory, ENFORCED_ROUTES, (r) => ({
         "/a.tsx": { id: 7, chunks: ["1", r === route ? "static/chunks/home-big.js" : "static/chunks/small.js"] },
       }))
-      const collector = measureRoutes(directory)
+      const collector = measureRoutes(directory, undefined, ENFORCED_ROUTES)
       assert.ok(collector.every((row) => row.bytes < 1000))
-      const complete = measureRoutes(directory, undefined, CATALOG_ROUTES, { complete: true })
+      const complete = measureRoutes(directory, undefined, ENFORCED_ROUTES, { complete: true })
       assert.deepEqual(checkBudgets(complete).map((error) => error.split(":")[0]), [route])
       assert.ok(complete.find((row) => row.route === route).bytes > limit)
       const red = postbuildEnv(directory)
       assert.equal(red.status, 1)
       assert.match(red.stderr, /CATALOG JS BUDGET RED/)
       assert.ok(red.stderr.includes(`${route}: `))
-      writeClientManifests(directory, CATALOG_ROUTES, () => ({ "/a.tsx": { id: 7, chunks: ["1", "static/chunks/small.js"] } }))
+      writeClientManifests(directory, ENFORCED_ROUTES, () => ({ "/a.tsx": { id: 7, chunks: ["1", "static/chunks/small.js"] } }))
       const green = postbuildEnv(directory)
       assert.equal(green.status, 0, green.stderr)
       assert.match(green.stdout, /CATALOG JS BUDGET GREEN/)
@@ -422,14 +454,14 @@ test("the complete measure fails closed without a route's client reference manif
   }
 })
 
-test("the complete measure counts what enclosing not-found and loading boundaries reference, not their own entry chunks", () => {
+for (const boundary of ["/[countryCode]/(main)/not-found", "/global-error"]) test(`the complete measure counts what ${boundary} references, not its own entry chunk`, () => {
   const directory = fs.mkdtempSync(path.join(process.env.LANE_OUT ?? os.tmpdir(), "js-boundary-budget-"))
   try {
     manifestFixture(directory)
-    // Entry chunks reference nothing; the (main) not-found boundary references module 9.
+    // Entry chunks reference nothing; the boundary references module 9.
     CATALOG_ROUTES.forEach((_, i) => fs.writeFileSync(path.join(directory, `static/chunks/app/page-${i}.js`), "/* page */"))
     const manifest = JSON.parse(fs.readFileSync(path.join(directory, "app-build-manifest.json"), "utf8"))
-    manifest.pages["/[countryCode]/(main)/not-found"] = ["static/chunks/app/not-found-big.js"]
+    manifest.pages[boundary] = ["static/chunks/app/not-found-big.js"]
     fs.writeFileSync(path.join(directory, "app-build-manifest.json"), JSON.stringify(manifest))
     fs.writeFileSync(path.join(directory, "static/chunks/app/not-found-big.js"), `Promise.resolve().then(n.bind(n,9))${noise(200000)}`)
     writeClientManifests(directory, CATALOG_ROUTES, () => ({ "/link.tsx": { id: 9, chunks: ["1", "static/chunks/small.js"] } }))

@@ -1,4 +1,4 @@
-import { addCustomerAddress, login, updateCustomerAddress } from "../customer"
+import { addCustomerAddress, login, signInAgain, updateCustomerAddress } from "../customer"
 
 const fetchError = (status: number, message: string) => Object.assign(new Error(message), { status, name: "FetchError" })
 
@@ -54,6 +54,62 @@ it("login succeeds when the transfer works", async () => {
   sdk.auth.login.mockResolvedValue("token")
   sdk.store.cart.transferCart.mockResolvedValue({})
   await expect(login(null, form({ email: "a@example.com", password: "pw" }))).resolves.toEqual({ state: "success" })
+})
+
+describe("a sign-in that another page asked for", () => {
+  const { redirect } = jest.requireMock("next/navigation") as { redirect: jest.Mock }
+  const signIn = (return_to?: string) => {
+    const data = form({ email: "a@example.com", password: "pw" })
+    if (return_to !== undefined) data.set("return_to", return_to)
+    return login(null, data)
+  }
+
+  beforeEach(() => {
+    redirect.mockClear()
+    sdk.auth.login.mockResolvedValue("token")
+    sdk.store.cart.transferCart.mockResolvedValue({})
+  })
+
+  it("goes back there once it worked", async () => {
+    await signIn("/us/checkout")
+    expect(redirect).toHaveBeenCalledWith("/us/checkout")
+  })
+
+  it("goes nowhere when the password was wrong", async () => {
+    sdk.auth.login.mockRejectedValue(fetchError(401, "Invalid email or password"))
+    await expect(signIn("/us/checkout")).resolves.toMatchObject({ state: "error" })
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  it.each([undefined, "", "/checkout", "//evil.example/us/", "https://evil.example/us/", "/\\evil.example/us/"])("stays on the account page for %p", async (return_to) => {
+    await expect(signIn(return_to)).resolves.toEqual({ state: "success" })
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  // The browser drops the "..", and Next would open what is left, "//evil.example/", as another site.
+  it.each(["/us/..//evil.example/", "/us/%2e%2e%2f%2fevil.example/", "/us/https://evil.example"])("never leads to another site: %s", async (return_to) => {
+    await signIn(return_to)
+    expect(redirect).toHaveBeenCalledWith("/us/account")
+  })
+
+  it("is asked for again when it ran out at checkout, and the cart stays in this browser", async () => {
+    const cookies = jest.requireMock("../cookies") as Record<string, jest.Mock>
+    cookies.removeCartId.mockClear()
+    await signInAgain("/us/checkout")
+    expect(cookies.removeAuthToken).toHaveBeenCalled()
+    expect(cookies.removeCartId).not.toHaveBeenCalled()
+    expect(redirect).toHaveBeenCalledWith("/us/account?returnTo=%2Fus%2Fcheckout")
+  })
+
+  // The page asks for it by its own address, and anybody can send this action something else.
+  it.each([
+    ["/us/checkout/return", "/us/account?returnTo=%2Fus%2Fcheckout%2Freturn"],
+    ["//evil.example/us/", "/us/account?returnTo=%2F%2Fevil.example%2Fus%2F"],
+    ["/../evil/", "/us/account?returnTo=%2F..%2Fevil%2F"],
+  ])("leads from %s to the sign-in of this shop, and back after its own check", async (page, address) => {
+    await signInAgain(page)
+    expect(redirect).toHaveBeenCalledWith(address)
+  })
 })
 
 it("address create and update show the server's message, never an error dump", async () => {

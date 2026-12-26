@@ -2,110 +2,59 @@
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
-import { messageOf, runAction, type ActionResult } from "@lib/util/action-result"
-import { usStateCode } from "@lib/util/address"
+import { messageOf, runAction, ShopperMessage, type ActionResult } from "@lib/util/action-result"
+import { addedSince } from "@lib/util/added-since"
+import { isCartAgeVerified } from "@lib/util/age"
+import { changedDetails, deliveryOptionOf } from "@lib/util/checkout-changes"
+import { ageErrors, detailErrors, firstError, readFields, type CheckoutFields, type FieldErrors } from "@lib/util/checkout-fields"
+import { cartGoods } from "@lib/util/checkout-view"
+import { isLockContention } from "@lib/util/lock-contention"
+import { convertToLocale } from "@lib/util/money"
+import { MAIN_STORE, isCashAppProvider, isOctoPayProvider, isOrderedFirst } from "@lib/util/payment-provider"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
 import { redirect, unstable_rethrow } from "next/navigation"
 import {
-  getAgeVerifiedCartId,
   getAuthHeaders,
   getCacheOptions,
   getCacheTag,
   getCartId,
-  removeAgeVerifiedCartId,
+  getHandedOverCart,
   removeCartId,
-  setAgeVerifiedCartId,
+  removeHandedOverCart,
   setCartId,
+  setHandedOverCart,
 } from "./cookies"
 import { withShopperIp } from "@lib/util/shopper-ip"
 import { ORDER_UNCONFIRMED, isCompletionRefusal } from "@lib/util/order-outcome"
 import { getRegion } from "./regions"
 import { getLocale } from "./locale-actions"
 import { syncCartReferral } from "./affiliate"
+import { handOver, handOverState, isSignedOut } from "./main-store"
+import { readOwnCart } from "./own-cart"
 
 /**
- * Retrieves a cart by its ID. If no ID is provided, it will use the cart ID from the cookies.
- * @param cartId - optional - The ID of the cart to retrieve.
- * @returns The cart object if found, or null if not found.
+ * A cart for the browser. The payment that is open on it stays here: a Cash App one holds the cashtag and the link to pay, which
+ * belong to the page of an order, and a press that was stopped or refused leaves one on the cart.
  */
-export async function retrieveCart(cartId?: string, fields?: string) {
-  const id = cartId || (await getCartId())
-  fields ??=
-    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name, *credit_lines"
+const withoutPayment = (cart: HttpTypes.StoreCart | null): HttpTypes.StoreCart | null => cart && { ...cart, payment_collection: undefined }
 
-  if (!id) {
-    return null
-  }
-
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
-  return await sdk.client
-    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${id}`, {
-      method: "GET",
-      query: {
-        fields,
-      },
-      headers,
-      cache: "no-store",
-    })
-    .then(({ cart }: { cart: HttpTypes.StoreCart }) => cart)
-    .catch(() => null)
-}
-
-const CART_FIELDS =
-  "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name, *credit_lines"
-
-/**
- * The shopper's cart, or null when there is none: no cart cookie, or the backend no longer has that cart (404).
- * Any other failure (timeout, server error, offline) throws: a cart that could not be read must never look empty,
- * and must never be replaced by a new one.
- */
-// action-throws-ok: read for the cart page and getOrSetCart, which turn the failure into an honest message
-export async function readCartOrMissing(fields: string = CART_FIELDS): Promise<HttpTypes.StoreCart | null> {
-  const id = await getCartId()
-  if (!id) return null
-  try {
-    const { cart } = await sdk.client.fetch<HttpTypes.StoreCartResponse>(`/store/carts/${id}`, {
-      method: "GET",
-      query: { fields },
-      headers: { ...(await getAuthHeaders()) },
-      cache: "no-store",
-    })
-    return cart
-  } catch (error) {
-    if (isMissingCart(error)) return null
-    throw error
-  }
-}
-
-/** True only for the backend's answer that the cart does not exist (404). Every other failure is not "missing". */
-function isMissingCart(error: unknown): boolean {
-  return (error as { status?: unknown } | null)?.status === 404
+/** The shopper's cart for the cart page and the shell, or null when there is none. A cart that could not be read throws (`readOwnCart`). */
+// action-throws-ok: read for server components and route handlers, which turn the failure into an honest message
+export async function readCartOrMissing(): Promise<HttpTypes.StoreCart | null> {
+  return withoutPayment(await readOwnCart())
 }
 
 /**
- * Authoritative reconciliation. Null only for no cookie or a confirmed missing cart (404); any other failure must
- * throw rather than masquerade as an empty cart.
+ * Authoritative reconciliation. Null only for no cookie, a confirmed missing cart (404) or a cart that is an order already (what is
+ * added next starts a new one); any other failure must throw rather than masquerade as an empty cart.
  */
 // action-throws-ok: read for server components and callers that catch; a failure must not look like an empty result
 export async function retrieveSettledCart(): Promise<HttpTypes.StoreCart | null> {
-  const id = await getCartId()
-  if (!id) return null
-  try {
-    const { cart } = await sdk.client.fetch<HttpTypes.StoreCartResponse>(`/store/carts/${id}`, {
-      method: "GET",
-      query: { fields: "*items, *items.product, *items.variant, *items.metadata, +items.total, *promotions, +shipping_methods.name, *credit_lines" },
-      headers: { ...(await getAuthHeaders()) },
-      cache: "no-store",
-    })
-    return cart
-  } catch (error) {
-    if (isMissingCart(error)) return null
-    throw error
-  }
+  const cart = await readOwnCart(
+    "*items, *items.product, *items.variant, *items.metadata, +items.total, *promotions, +shipping_methods.name, *credit_lines"
+  )
+  return cart?.completed_at ? null : withoutPayment(cart)
 }
 
 // action-throws-ok: helper only called inside the try of an action that returns the failure
@@ -116,8 +65,10 @@ export async function getOrSetCart(countryCode: string) {
     throw new Error(`Region not found for country code: ${countryCode}`)
   }
 
-  // A cart that could not be read throws here (the action reports it); only a missing cart is replaced.
-  let cart = await readCartOrMissing("id,region_id")
+  // A cart that could not be read throws here (the action reports it). Only a missing cart is replaced, and one that is an order
+  // already: when the answer to that order got lost, this browser still holds its cookie.
+  const held = await readOwnCart("id,region_id,completed_at")
+  let cart = held?.completed_at ? null : held
 
   const headers = {
     ...(await getAuthHeaders()),
@@ -164,9 +115,6 @@ async function updateCartCore(data: HttpTypes.StoreUpdateCart) {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
 
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag)
-
       return cart
     })
     .catch(medusaError)
@@ -212,9 +160,6 @@ async function addToCartCore({
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
-
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag)
     })
     .catch(medusaError)
 }
@@ -248,9 +193,6 @@ async function updateLineItemCore({
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
-
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag)
     })
     .catch(medusaError)
 }
@@ -275,9 +217,6 @@ async function deleteLineItemCore(lineId: string, knownCartId?: string) {
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
-
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag)
     })
     .catch(medusaError)
 }
@@ -383,9 +322,10 @@ async function setShippingMethodCore({
 
   return sdk.store.cart
     .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
-    .then(async () => {
+    .then(async ({ cart }) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
+      return cart
     })
     .catch(medusaError)
 }
@@ -395,48 +335,28 @@ async function setShippingMethodCore({
  * crypto discount / Cash App fee line from the cart's own totals and refreshes the payment collection, so a crypto
  * quote and the Cash App instructions are built from the final price. Switching method comes through here too.
  * Never throws for a provider that carries no price: only a refused request is reported.
+ * Gives the cart's total with that method.
  */
 async function setPaymentMethodPricingCore(cartId: string, providerId: string | null) {
   const headers = {
     ...(await getAuthHeaders()),
   }
-  await sdk.client
-    .fetch(`/store/carts/${cartId}/payment-pricing`, {
+  return sdk.client
+    .fetch<{ payment_pricing: { total: number } }>(`/store/carts/${cartId}/payment-pricing`, {
       method: "POST",
       body: { provider_id: providerId },
       headers,
     })
-    .then(async () => {
+    .then(async (answer) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
+      return answer.payment_pricing.total
     })
     .catch(medusaError)
 }
 
 /** Waits before each retry of the payment collection creation after lock contention; 3 attempts at most. */
 const COLLECTION_RETRY_MS = [400, 1200]
-
-/**
- * The one answer that means "the cart lock was busy", exactly as it reaches the storefront: Medusa's collection
- * workflow takes the cart lock with a 2 s wait (@medusajs/core-flows dist/cart/workflows/create-payment-collection-for-cart.js:63-67),
- * the Redis lock gives up with MedusaError CONFLICT "Timed-out acquiring lock." (@medusajs/locking-redis
- * dist/services/redis-lock.js:299), and the framework error handler sends every CONFLICT as 409 with this fixed text
- * (@medusajs/framework dist/http/middlewares/error-handler.js:51-55). The js-sdk FetchError keeps only status and message.
- */
-const LOCK_CONTENTION_MESSAGE =
-  "The request conflicted with another request. You may retry the request with the provided Idempotency-Key."
-
-/**
- * True only for that 409 with that exact text. A refusal is never retried, whatever its wording ("Cart is locked",
- * the crypto cart lock "Your crypto payment is being confirmed; changes are locked."), nor is any other 409, a 5xx or
- * a network failure. Without Redis locking (in-memory lock) a lock timeout is a generic 500 and is NOT retried.
- */
-function isLockContention(error: unknown): boolean {
-  const status = (error as { status?: unknown } | null)?.status
-  // message-ok: only compared with Medusa's fixed contention text, never shown
-  const message = error instanceof Error ? error.message : ""
-  return status === 409 && message === LOCK_CONTENTION_MESSAGE
-}
 
 /** The cart's payment collection id, created when missing. Retries only lock contention, never a refusal. */
 async function ensurePaymentCollection(cartId: string, headers: Record<string, string>): Promise<string | undefined> {
@@ -459,16 +379,17 @@ async function ensurePaymentCollection(cartId: string, headers: Record<string, s
   }
 }
 
-async function initiatePaymentSessionCore(
-  cart: HttpTypes.StoreCart,
-  data: HttpTypes.StoreInitializePaymentSession
-) {
+const NOT_AVAILABLE = "This payment method is not available right now. Please choose another one."
+
+/** The payment that is open on the cart for this method. */
+const openPaymentOf = (collection: HttpTypes.StorePaymentCollection | undefined, providerId: string) =>
+  collection?.payment_sessions?.find((one) => one.provider_id === providerId && (one.status === "pending" || one.status === "authorized"))
+
+/** Opens the payment for what the cart costs now. The cart must be priced for the method already (`setPaymentMethodPricingCore`). */
+async function openPaymentCore(cart: HttpTypes.StoreCart, providerId: string) {
   const headers = {
     ...(await getAuthHeaders()),
   }
-
-  // The price depends on the method (crypto discount, Cash App fee): settle it first.
-  await setPaymentMethodPricingCore(cart.id, data.provider_id)
 
   // The first payment start of a cart also creates its payment collection, and Medusa's workflow for that waits only
   // 2 s for the cart lock: a backend still busy with the step before (the pricing write, its refresh) refused the
@@ -477,14 +398,19 @@ async function initiatePaymentSessionCore(
   // retried briefly on its own (isLockContention); every refusal is reported at once.
   const collectionId = cart.payment_collection?.id ?? (await ensurePaymentCollection(cart.id, headers).catch(medusaError))
 
-  return sdk.store.payment
-    .initiatePaymentSession(collectionId ? { ...cart, payment_collection: { id: collectionId } as HttpTypes.StoreCart["payment_collection"] } : cart, data, {}, headers)
-    .then(async (resp) => {
-      const cartCacheTag = await getCacheTag("carts")
-      revalidateTag(cartCacheTag)
-      return resp
-    })
+  const { payment_collection } = await sdk.store.payment
+    .initiatePaymentSession(
+      collectionId ? { ...cart, payment_collection: { id: collectionId } as HttpTypes.StoreCart["payment_collection"] } : cart,
+      { provider_id: providerId },
+      {},
+      headers
+    )
     .catch(medusaError)
+  revalidateTag(await getCacheTag("carts"))
+
+  const session = openPaymentOf(payment_collection, providerId)
+  if (!session) throw new ShopperMessage(NOT_AVAILABLE)
+  return session
 }
 
 async function applyPromotionsCore(codes: string[]) {
@@ -500,12 +426,11 @@ async function applyPromotionsCore(codes: string[]) {
 
   return sdk.store.cart
     .update(cartId, { promo_codes: codes }, {}, headers)
-    .then(async () => {
+    .then(async ({ cart }) => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag)
 
-      const fulfillmentCacheTag = await getCacheTag("fulfillment")
-      revalidateTag(fulfillmentCacheTag)
+      return (cart.promotions ?? []).flatMap(({ code }) => code ?? [])
     })
     .catch(medusaError)
 }
@@ -515,10 +440,6 @@ async function applyPromotionsCore(codes: string[]) {
  * an error thrown from a server action in production (tech-debt 26). Callers show `message` in an aria-live region.
  * The `...Core` functions above throw and are for use inside these wrappers and `setBagQuantity` only.
  */
-export async function updateCart(data: HttpTypes.StoreUpdateCart): Promise<ActionResult<HttpTypes.StoreCart>> {
-  return runAction(() => updateCartCore(data), "We could not update your cart. Please try again.")
-}
-
 export async function addToCart(input: Parameters<typeof addToCartCore>[0]): Promise<ActionResult> {
   return runAction(() => addToCartCore(input), "We could not add that to your cart. Please try again.")
 }
@@ -532,126 +453,279 @@ export async function deleteLineItem(lineId: string): Promise<ActionResult> {
   return runAction(() => deleteLineItemCore(lineId), "We could not remove that item. Please try again.")
 }
 
-export async function setShippingMethod(input: Parameters<typeof setShippingMethodCore>[0]): Promise<ActionResult> {
-  return runAction(() => setShippingMethodCore(input), "We could not set the delivery method. Please try again.")
-}
-
 export async function setPaymentMethodPricing(cartId: string, providerId: string | null): Promise<ActionResult> {
-  return runAction(() => setPaymentMethodPricingCore(cartId, providerId), "We could not set the payment method. Please try again.")
-}
-
-export async function initiatePaymentSession(
-  cart: HttpTypes.StoreCart,
-  data: HttpTypes.StoreInitializePaymentSession
-): Promise<ActionResult> {
   return runAction(async () => {
-    await initiatePaymentSessionCore(cart, data)
-  }, "We could not start that payment method. Please try again.")
+    await setPaymentMethodPricingCore(cartId, providerId)
+  }, "We could not set the payment method. Please try again.")
 }
 
-export async function applyPromotions(codes: string[]): Promise<ActionResult> {
+/** Answers with the codes the cart holds now: Medusa leaves out a code that changes nothing on this cart, and does not say so. */
+export async function applyPromotions(codes: string[]): Promise<ActionResult<string[]>> {
   return runAction(() => applyPromotionsCore(codes), "We could not apply that code. Please try again.")
 }
 
-const errorMessage = (error: unknown) => messageOf(error)
+/** What the checkout form sends: the cart it was drawn for and everything typed, picked and ticked. */
+export type CheckoutInput = { cartId: string; fields: CheckoutFields }
+/** The press sends what it agrees to as well: the total on the button and the goods beside it (`cartGoods`). */
+type OrderInput = CheckoutInput & { shownTotal: number; shownGoods: string }
 
-const readAddress = (formData: FormData, prefix: string) => {
-  const field = (name: string) => String(formData.get(`${prefix}.${name}`) ?? "")
-  const province = field("province")
+const CHECKOUT_FAILED = "We could not save your details. Check your connection and try again."
+const CHECKOUT_CHANGED = "Your cart changed. Check it, then place your order."
+/** What the backend answers when the cart belongs to an account and this browser is not signed in to it, or not any more. */
+const SIGN_IN_FIRST = "Sign in to update this cart"
 
-  return {
-    first_name: field("first_name"),
-    last_name: field("last_name"),
-    address_1: field("address_1"),
-    address_2: field("address_2"),
-    company: field("company"),
-    postal_code: field("postal_code"),
-    city: field("city"),
-    country_code: field("country_code"),
-    // One spelling for a US state, whatever a browser filled in.
-    province: (field("country_code") === "us" && usStateCode(province)) || province,
-    phone: field("phone"),
-  }
-}
-
-export async function setAddresses(
-  _currentState: unknown,
-  formData: FormData
-) {
-  try {
-    if (!formData) {
-      throw new Error("No form data found when setting addresses")
-    }
-    const cartId = await getCartId()
-    if (!cartId) {
-      throw new Error("No existing cart found when setting addresses")
-    }
-
-    const shippingAddress = readAddress(formData, "shipping_address")
-    const sameAsBilling = formData.get("same_as_billing") === "on"
-
-    if (shippingAddress.country_code === "us" && !usStateCode(shippingAddress.province)) {
-      return { ok: false as const, message: "Choose your state." }
-    }
-
-    await updateCartCore({
-      shipping_address: shippingAddress,
-      billing_address: sameAsBilling
-        ? shippingAddress
-        : readAddress(formData, "billing_address"),
-      email: String(formData.get("email") ?? ""),
+async function readCheckoutCart(cartId: string): Promise<HttpTypes.StoreCart> {
+  const { cart } = await sdk.client
+    .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${encodeURIComponent(cartId)}`, {
+      method: "GET",
+      headers: { ...(await getAuthHeaders()) },
+      cache: "no-store",
     })
-  } catch (e) {
-    return { ok: false as const, message: errorMessage(e) }
-  }
-
-  redirect(
-    `/${formData.get("shipping_address.country_code")}/checkout?step=delivery`
-  )
+    .catch(async (error: { status?: number }) => {
+      if (error?.status !== 404) throw error
+      // It is gone. The page is drawn again without it, and the backend's words, which name it by its id, stay here.
+      revalidateTag(await getCacheTag("carts"))
+      throw new ShopperMessage(CHECKOUT_CHANGED)
+    })
+  return cart
 }
 
-export type AgeVerificationResult =
-  | { success: true }
-  | { success: false; error: string }
+/** A refusal that belongs to one field of the form. */
+class FieldRefusal extends Error {
+  constructor(readonly field: string, readonly text: string) {
+    super(text)
+  }
+}
+
+/** Why a step failed: a text beside its field or beside the button, or `signIn` for a sign-in that ran out (one lasts a day). */
+type Failure = { message: string; errors?: FieldErrors; signIn?: boolean }
+
+const failed = (error: unknown): Failure => {
+  if (error instanceof FieldRefusal) return { message: "", errors: { [error.field]: error.text } }
+  const message = isLockContention(error) ? CHECKOUT_FAILED : messageOf(error, CHECKOUT_FAILED)
+  return message === SIGN_IN_FIRST ? { message: "", signIn: true } : { message }
+}
+
+/** Whether a payment is open that comes before its order (a crypto transfer, a card of this store). Its shopper can be paying at this moment. */
+const isBeingPaid = (cart: HttpTypes.StoreCart) =>
+  !!cart.payment_collection?.payment_sessions?.some(
+    ({ provider_id, status }) => !isOrderedFirst(provider_id) && (status === "pending" || status === "authorized")
+  )
 
 /**
- * Sends the date of birth and the "21 or older" attestation to the backend,
- * which validates them and stores the result on the cart. Errors are returned
- * (not thrown) so the server's own message reaches the form in production.
+ * Writes every part of the form that is complete and that the cart does not hold yet. One after the other, never side by
+ * side: each write settles the cart's totals, and the 21+ record is kept with the rest of the cart's metadata.
+ *
+ * That record is the shopper's own tick, signed by the backend for this cart. An order (`ordering`) gets a new one from the tick
+ * of this very press, so a record that the backend does not take any more (signed with an earlier key) never stands in the way.
+ * A tick that is taken away takes the record with it, and so does a form that opens without one on a record of before 2026-12-25,
+ * which held a date of birth: Medusa drops a key of the metadata that is written as "". Not while the cart is being paid, in another
+ * tab for example: money that has moved gets no order without the record.
  */
-export async function verifyCartAge(input: {
-  dateOfBirth: string
-  attested: boolean
-}): Promise<AgeVerificationResult> {
-  const cartId = await getCartId()
-
-  if (!cartId) {
-    return { success: false, error: "No cart found. Add an item to your cart first." }
+async function saveCompleteParts(cart: HttpTypes.StoreCart, fields: CheckoutFields, ordering = false): Promise<HttpTypes.StoreCart> {
+  const details = firstError(detailErrors(fields)) ? null : changedDetails(cart, fields)
+  if (details) cart = await updateCartCore(details)
+  // Read from the cart as it is after the address: another address can take the chosen delivery option away.
+  const option = fields.shipping_option_id
+  if (option && deliveryOptionOf(cart) !== option) {
+    try {
+      cart = await setShippingMethodCore({ cartId: cart.id, shippingMethodId: option })
+    } catch (error) {
+      if (!isDefiniteRefusal(error)) throw error
+      // The page is drawn again with the methods there are now.
+      revalidateTag(await getCacheTag("carts"))
+      throw new FieldRefusal("shipping_option_id", messageOf(error))
+    }
   }
-
-  const headers = {
-    ...(await getAuthHeaders()),
+  if (fields.attested && (ordering || !isCartAgeVerified(cart))) {
+    await sdk.client
+      .fetch(`/store/carts/${cart.id}/age-verification`, { method: "POST", headers: { ...(await getAuthHeaders()) }, body: { attested: true } })
+      .catch(medusaError)
+    revalidateTag(await getCacheTag("carts"))
+  } else if (!fields.attested && cart.metadata?.age_verification && !isBeingPaid(cart)) {
+    cart = await updateCartCore({ metadata: { age_verification: "" } })
   }
+  return cart
+}
 
+export type SaveCheckoutResult = { ok: true } | ({ ok: false } & Failure)
+
+/**
+ * Saves the checkout form while the shopper goes on: contact and addresses once they are complete, the delivery option,
+ * the 21+ record. `submitCheckout` repeats whatever got lost here, so a failure needs no answer unless it names a field.
+ */
+export async function saveCheckout(input: CheckoutInput): Promise<SaveCheckoutResult> {
   try {
-    await sdk.client.fetch(`/store/carts/${cartId}/age-verification`, {
-      method: "POST",
-      headers,
-      body: {
-        date_of_birth: input.dateOfBirth,
-        attested: input.attested,
-      },
-    })
-  } catch (err) {
-    return { success: false, error: messageOf(err, "We could not verify your age. Please try again.") }
+    const cart = await readCheckoutCart(input.cartId)
+    if (cart.completed_at || (await getCartId()) !== cart.id) return { ok: false, message: CART_REPLACED }
+    await saveCompleteParts(cart, readFields(input.fields))
+    return { ok: true }
+  } catch (error) {
+    unstable_rethrow(error)
+    return { ok: false, ...failed(error) }
   }
+}
 
-  await setAgeVerifiedCartId(cartId)
+/**
+ * `stopped`: this press sent no order. It says nothing about an earlier press whose answer was lost. `refused` and
+ * `unknown` are the answers of `placeOrder`.
+ */
+type CheckoutFailure = { ok: false; outcome: "stopped" | PlaceOrderFailure["outcome"] } & Failure
 
-  const cartCacheTag = await getCacheTag("carts")
-  revalidateTag(cartCacheTag)
+const stopped = (why: Failure): CheckoutFailure => ({ ok: false, outcome: "stopped", ...why })
 
-  return { success: true }
+/**
+ * The one press of the checkout: saves what the cart does not hold yet, opens the payment and places the order, in one
+ * trip. `{ ok: true }` means that the shopper pays first: on the page at `url`, or in a step of this store when there is none.
+ * A cart that is paid on the main store already gets the page that says so.
+ *
+ * The press agrees to what stood on the page: when the cart holds other goods by now, or comes to another total, the order is not
+ * placed. The page is drawn again with what is true, and the next press agrees to that. The total is compared before a payment is
+ * opened, so a press that is stopped leaves none behind. The backend still judges everything (`runCheckoutGuards`).
+ */
+export async function submitCheckout(input: OrderInput): Promise<CheckoutFailure | { ok: true; url?: string }> {
+  const { cartId, shownTotal } = input
+  const fields = readFields(input.fields)
+  try {
+    const [found, handedOver] = await Promise.all([readCheckoutCart(cartId), handOverState(cartId)])
+    // An earlier press placed the order and its answer was lost: completing the same cart returns that one order.
+    if (found.completed_at) return await placeOrder(cartId)
+    // Paid on the main store, and this is a form that the browser kept from before: no second order with another method.
+    if (handedOver === "paid") {
+      if ((await getHandedOverCart())?.id !== cartId) await setHandedOverCart({ id: cartId })
+      return { ok: true, url: "/checkout/return" }
+    }
+    // Another tab put another cart in this browser, or something else in this one. The page is drawn again, so the next press
+    // orders what the shopper sees.
+    if ((await getCartId()) !== cartId || cartGoods(found) !== input.shownGoods) {
+      revalidateTag(await getCacheTag("carts"))
+      return stopped({ message: CHECKOUT_CHANGED })
+    }
+
+    const wrong: FieldErrors = {
+      ...detailErrors(fields),
+      ...(fields.shipping_option_id ? {} : { shipping_option_id: "Choose a delivery method." }),
+      ...ageErrors(fields),
+    }
+    if (firstError(wrong)) return stopped({ message: "", errors: wrong })
+
+    const cart = await saveCompleteParts(found, fields, true)
+
+    const cents = (amount: number) => Math.round(amount * 100)
+    // The tick was written a moment ago, so this answer brings the page with what is true now.
+    const changed = (total: number) => {
+      const money = (amount: number) => convertToLocale({ amount, currency_code: cart.currency_code })
+      return stopped({ message: `Your total changed from ${money(shownTotal)} to ${money(total)}. Check it, then place your order.` })
+    }
+    // A promotion code can pay for everything, and then no method is needed.
+    const method = Number(cart.total) > 0 ? fields.provider_id : ""
+    if (!method && Number(cart.total) > 0) {
+      // A page with nothing to pay offered no method, so there was nothing to choose.
+      return cents(shownTotal) > 0 ? stopped({ message: "", errors: { provider_id: "Choose a payment method." } }) : changed(Number(cart.total))
+    }
+
+    const attempt = async (anew: boolean) => {
+      // A payment that is open already is kept (`reused`), unless it is wanted `anew`: opening another one deletes it, and an
+      // earlier press whose answer was lost may be placing the order with it at this moment. Any change of the cart's total has
+      // deleted it by now. The main store, and a card of this store, open theirs on a page of their own.
+      const open = anew || isOctoPayProvider(method) ? undefined : openPaymentOf(cart.payment_collection, method)
+      const answered = <Answer>(answer: Answer) => ({ answer, reused: !!open })
+      // The main store sets its own price for its payment methods.
+      const total = open ? Number(open.amount) : await setPaymentMethodPricingCore(cartId, method && method !== MAIN_STORE ? method : null)
+      if (cents(total) !== cents(shownTotal)) return { answer: changed(total), reused: false }
+      if (cents(total) <= 0) return answered(await placeOrder(cartId))
+      if (method === MAIN_STORE) {
+        const url = await handOver(cartId)
+        await setHandedOverCart(cart)
+        return answered({ ok: true as const, url })
+      }
+      if (!isOctoPayProvider(method)) {
+        const session = open ?? (await openPaymentCore(cart, method))
+        // A Cash App order without these could not be paid: they are the instructions on its page.
+        if (isCashAppProvider(method) && !["cashtag", "reference", "amount", "pay_url"].every((key) => session.data?.[key])) {
+          throw new ShopperMessage(NOT_AVAILABLE)
+        }
+        // A price that moved between the two requests.
+        if (cents(Number(session.amount)) !== cents(shownTotal)) return { answer: changed(Number(session.amount)), reused: false }
+      }
+      return answered(isOrderedFirst(method) ? await placeOrder(cartId) : { ok: true as const })
+    }
+    const { answer, reused } = await attempt(false)
+    if (!reused || answer.ok || answer.outcome !== "refused") return answer
+    // The payment of an earlier press can be worn out: its price is not today's, or an order that failed has used it up. The
+    // backend's words do not say whether that was the reason, but they do say that nothing was ordered, so every refusal of a
+    // kept payment gets one more try with a new one.
+    return (await attempt(true)).answer
+  } catch (error) {
+    unstable_rethrow(error)
+    // The order of an earlier press can land while this one is being prepared, which refuses every change to the cart.
+    const placed = await readCheckoutCart(cartId).then((cart) => !!cart.completed_at).catch(() => false)
+    if (placed) return await placeOrder(cartId)
+    return stopped(failed(error))
+  }
+}
+
+/**
+ * `state`: how the payment stands, `null` when nobody can say just now. `gone`: no cart of this browser is being paid there, or not any
+ * more. `signed-out`: the cart belongs to an account, only that account is told, and nobody is signed in.
+ * `added`: about what was put into the paid cart afterwards. `waiting`: it could not be moved just now, so ask again. `short`: some of it
+ * is not sold any more. `unknown`: this browser does not know what was handed over, so it cannot tell.
+ */
+export type MainStoreOrder = { state: "paid" | "pending" | "failed" | "none" | "gone" | "signed-out" | null; added?: "waiting" | "short" | "unknown" }
+
+/**
+ * How the payment on Main Store's page stands, for the page that the shopper comes back to. A paid cart has become an order on the
+ * main store, so it is done here as well and its cookie goes. It is the cart that was handed over, which is not always the one that
+ * this browser holds by now.
+ */
+export async function checkMainStoreOrder(countryCode: string): Promise<MainStoreOrder> {
+  const handedOver = await getHandedOverCart()
+  const cartId = handedOver?.id ?? (await getCartId())
+  if (!cartId) return { state: "gone" }
+  // The shopper waits for this very answer: longer than the backend waits for the main store (8 s), not as long as the page (15 s).
+  const state = await handOverState(cartId, 10_000)
+  if (state === "paid") return { state, added: await letGoOfPaid(cartId, handedOver?.lines, countryCode) }
+  // This cart was never handed over. "Your payment did not complete" would be wrong for somebody who paid for the one before.
+  if (!handedOver && state) return { state: state === "pending" || state === "failed" ? state : "gone" }
+  // The plugin says nothing at the slightest doubt about whose cart it is. Signing in helps only somebody who is signed out by now.
+  if (state === "refused") return { state: handedOver?.account && (await isSignedOut()) ? "signed-out" : null }
+  return { state: state === "absent" ? null : state }
+}
+
+/**
+ * What was handed over is paid. What was put into the cart afterwards is not, so it moves to a cart of its own: the paid one can never be
+ * ordered again. A deal is never among it, because the backend adds none before the payment there is closed.
+ */
+async function letGoOfPaid(cartId: string, lines: ReadonlyMap<string, number> | undefined, countryCode: string): Promise<MainStoreOrder["added"]> {
+  const here = (await getCartId()) === cartId
+  let added: MainStoreOrder["added"] = here && !lines ? "unknown" : undefined
+  if (here && lines) {
+    try {
+      const rest = addedSince((await readOwnCart("id,items.id,items.variant_id,items.quantity"))?.items ?? [], lines)
+      // The first of it opens the new cart.
+      if (rest.length) await removeCartId()
+      for (const size of rest) {
+        await addToCartCore({ ...size, countryCode }).catch((error) => {
+          // "Too many requests" says nothing about the size.
+          if (!isDefiniteRefusal(error) || error.status === 429) throw error
+          added = "short"
+        })
+      }
+    } catch {
+      // This browser keeps the paid cart, and the next look at it leads here again (`paidOnMainStore`), to a new cart from the start.
+      await setCartId(cartId)
+      return "waiting"
+    }
+  }
+  await letGoOf(cartId)
+  return added
+}
+
+/** This browser is done with a cart that is an order now. It keeps another cart that was started since. */
+async function letGoOf(cartId: string) {
+  if ((await getCartId()) === cartId) await removeCartId()
+  if ((await getHandedOverCart())?.id === cartId) await removeHandedOverCart()
+  revalidateTag(await getCacheTag("carts"))
 }
 
 /**
@@ -683,11 +757,6 @@ export async function isCryptoSessionVerified(
   return false
 }
 
-/** True when this storefront session already got a success answer for the cart. */
-export async function isCartAgeVerifiedByCookie(cartId: string) {
-  return (await getAgeVerifiedCartId()) === cartId
-}
-
 /**
  * `refused`: the backend answered that it did not place the order. `unknown`: the answer was lost or does not say
  * (the order may exist); the shopper may retry with the same cart id, which returns that order if it was placed.
@@ -705,9 +774,7 @@ export type PlaceOrderFailure = { ok: false; message: string; outcome: "refused"
  * Runs inside `withShopperIp`, so the backend's per-IP Cash App cap sees the
  * shopper's address (tech-debt 11) rather than this server's.
  */
-export async function placeOrder(
-  cartId?: string
-): Promise<PlaceOrderFailure | HttpTypes.StoreCart> {
+export async function placeOrder(cartId?: string): Promise<PlaceOrderFailure> {
   const id = cartId || (await getCartId())
 
   if (!id) {
@@ -748,8 +815,7 @@ export async function placeOrder(
     const orderCacheTag = await getCacheTag("orders")
     revalidateTag(orderCacheTag)
 
-    await removeCartId()
-    await removeAgeVerifiedCartId()
+    await letGoOf(id)
     redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
   }
 

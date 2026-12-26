@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { assertCryptoPaymentsEnabled } from "../crypto-payments"
 import { assertCartPoolStock } from "../inventory/cart-pool-stock"
 import { assertCartLinesStillSold } from "../inventory/cart-line-availability"
+import { endHandOver } from "../octopay/hand-over"
 import { assertDealsAndFeesRules, type CartForPricingGuard } from "./guard"
 
 // The Deals & fees guard BEFORE money can move. completeCartWorkflow runs it at the end, but a crypto quote fixes an exact
@@ -83,6 +84,8 @@ export function preMoneyGuard(resolver: Resolver) {
       const { cartId, provider } = await resolver(req, query)
       if (cartId) {
         await assertCartPricedForPayment(req.scope as never, cartId, provider)
+        // No second payment beside one at the main store. Not part of the function above: the hand-over to that store calls it too.
+        await endHandOver(req.scope, cartId)
       }
     } catch (error) {
       return next(error)

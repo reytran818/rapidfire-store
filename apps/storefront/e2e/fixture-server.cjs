@@ -37,6 +37,8 @@ module.exports = async function fixtureServer({ container }) {
     ["emailLifecycle", "AbandonedCarts"],
     ["emailLifecycle", "EmailPreferences"],
     ["emailLifecycle", "EmailSuppressions"],
+    // Before the carts: the database refuses to delete a cart that still has a credit line (store credit, Cash App fee).
+    [Modules.CART, "CreditLines"],
     [Modules.CART, "Carts", "cart_id"],
     [Modules.ORDER, "Orders", "order_id"],
     [Modules.PAYMENT, "PaymentCollections", "payment_collection_id"],
@@ -66,10 +68,25 @@ module.exports = async function fixtureServer({ container }) {
   let fixtureProductIds = []
   const journal = path.join(artifacts, "cleanup-journal.json")
 
+  // The shop never loses its last owner, and its database enforces that. So the first staff account this suite makes stays
+  // on the copy, and the next browser project or run accepts exactly that one account, as long as it is the owner. More
+  // than one, or one with another role, is nothing this suite leaves behind and is refused like any other data.
+  async function keptOwner() {
+    const rows = (key, plural, select) => service(key)[`list${plural}`]({}, { select, take: null, withDeleted: true })
+    const users = (await rows(Modules.USER, "Users", ["id", "email"])).filter((user) => /^checkout-admin-[a-f0-9]{32}@example\.com$/.test(user.email))
+    if (users.length !== 1) return new Set()
+    const [{ id }] = users
+    const roles = (await rows("staff", "StaffRoleAssignments", ["id", "user_id", "role"])).filter((role) => role.user_id === id)
+    if (roles.length !== 1 || roles[0].role !== "owner") return new Set()
+    const identities = (await rows(Modules.AUTH, "AuthIdentities", ["id", "app_metadata"])).filter((identity) => identity.app_metadata?.user_id === id)
+    return new Set([id, roles[0].id, ...identities.map((identity) => identity.id)])
+  }
+
   async function catalogOnly() {
-    for (const [key, plural] of definitions.slice(0, 22)) {
-      const rows = await service(key)[`list${plural}`]({}, { select: ["id"], take: 1, withDeleted: true })
-      if (rows.length) throw new Error(`E2E refuses non-catalog data in ${key}.${plural}`)
+    const kept = await keptOwner()
+    for (const definition of definitions.slice(0, 23)) {
+      const rows = (await ids(definition)).filter((id) => !kept.has(id))
+      if (rows.length) throw new Error(`E2E refuses non-catalog data in ${label(definition)}`)
     }
     const loyalty = await service("loyalty").getSettings()
     const deals = await service("deals").getSettings()
@@ -115,7 +132,8 @@ module.exports = async function fixtureServer({ container }) {
     const [region] = (await query.graph({ entity: "region", fields: ["id", "payment_providers.id"], filters: { id: regionId } })).data
     providers = region.payment_providers.map((provider) => provider.id)
     // No personal data or credential is written in this journal.
-    fs.writeFileSync(journal, JSON.stringify({ baseline, original, regionId, providers }), { mode: 0o600 })
+    const writeJournal = () => fs.writeFileSync(journal, JSON.stringify({ baseline, original, regionId, providers }), { mode: 0o600 })
+    writeJournal()
     suiteState = { baseline, original, providers, auditStart, inventoryStart }
     const suffix = randomUUID().replace(/-/g, "")
     const email = `checkout-admin-${suffix}@example.com`
@@ -125,6 +143,14 @@ module.exports = async function fixtureServer({ container }) {
     if (!registered.success || !registered.authIdentity) throw new Error("E2E could not create fixture staff identity")
     await service(Modules.AUTH).updateAuthIdentities({ id: registered.authIdentity.id, app_metadata: { user_id: users[0].id } })
     await service("staff").createStaffRoleAssignments({ user_id: users[0].id, role: "owner", assigned_by: "e2e-fixture" })
+    if (!baseline["staff.StaffRoleAssignments"].length) {
+      const kept = await keptOwner()
+      for (const definition of definitions) {
+        const known = baseline[label(definition)]
+        for (const id of await ids(definition)) if (kept.has(id) && !known.includes(id)) known.push(id)
+      }
+      writeJournal()
+    }
     const categories = await service(Modules.PRODUCT).createProductCategories([{ name: "Checkout fixtures", handle: `checkout-fixtures-${suffix}`, is_active: true, is_internal: false }])
     const [profile] = (await query.graph({ entity: "shipping_profile", fields: ["id"], filters: { type: "default" } })).data
     const [location] = (await query.graph({ entity: "stock_location", fields: ["id"] })).data
@@ -152,8 +178,8 @@ module.exports = async function fixtureServer({ container }) {
     trackedInventoryIds = inventoryIds
     await service(Modules.INVENTORY).createInventoryLevels(inventoryIds.map((id) => ({ inventory_item_id: id, location_id: location.id, stocked_quantity: 20 })))
     const deal = await service("deals").createDeals({
-      id: `checkout-bundle-${suffix}`, title: "Checkout fixture bundle", status: "draft", category_handles: [categories[0].handle],
-      variations: [{ total_units: 2, denomination_per_unit: 0.125, unit_label: "oz", fixed_price_cents: 15000 }],
+      id: `checkout-bundle-${suffix}`, title: "Checkout fixture mix", status: "draft", category_handles: [categories[0].handle],
+      variations: [{ total_units: 2, denomination_per_unit: 0.125, unit_label: "oz", fixed_price_cents: 9500 }],
       default_variation_index: 0, max_per_strain: 1, low_stock_threshold: 0, sort_order: 0,
     })
     return {
@@ -168,7 +194,7 @@ module.exports = async function fixtureServer({ container }) {
 
   async function importedCustomer({ email }) {
     if (!/^checkout-[a-z0-9-]+@example\.com$/.test(email)) throw new Error("E2E refuses a non-fixture address")
-    const { result: customers } = await flows.createCustomersWorkflow(container).run({ input: { customers: [{
+    const { result: customers } = await flows.createCustomersWorkflow(container).run({ input: { customersData: [{
       email, first_name: "Checkout", last_name: "Fixture", has_account: true,
       metadata: { legacy_user_id: `fixture-${randomUUID()}` },
     }] } })
@@ -390,7 +416,7 @@ module.exports = async function fixtureServer({ container }) {
         process.stdout.write(`E2E_RPC:${JSON.stringify({ id: message.id, result })}\n`)
       } catch (error) {
         // Do not forward exception messages from providers or database clients: they can contain credentials.
-        const table = nonCatalogTable(error, definitions.slice(0, 22).map(label))
+        const table = nonCatalogTable(error, definitions.slice(0, 23).map(label))
         process.stdout.write(`E2E_RPC:${JSON.stringify({ id: message.id, error: table
           ? `E2E refuses non-catalog data in ${table}; no private values read`
           : `E2E fixture command failed: ${message.method}; cleanup journal preserved if needed` })}\n`)
@@ -400,3 +426,6 @@ module.exports = async function fixtureServer({ container }) {
     await finish()
   }
 }
+
+// `medusa exec` runs the default export. A function of its own: with module.exports itself Medusa looks for a default without end.
+module.exports.default = (context) => module.exports(context)

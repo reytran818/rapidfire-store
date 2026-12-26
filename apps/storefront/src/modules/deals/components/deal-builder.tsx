@@ -9,7 +9,7 @@ import { BAG_PARAM, useUrlOverlay } from "@lib/hooks/use-url-overlay"
 import { useRouteRefresh } from "@lib/revalidation/route-refresh"
 import Panel from "@modules/design/components/panel"
 import Stepper from "@modules/design/components/stepper"
-import { type MouseEvent, type ReactNode, useEffect, useId, useMemo, useState } from "react"
+import { type MouseEvent, type ReactNode, Suspense, useEffect, useId, useMemo, useState } from "react"
 import DealReceipt from "./deal-receipt"
 import { dealCategoryName, filterDealProducts, type DealFilters } from "./presentation"
 
@@ -17,6 +17,12 @@ const storageKey = (dealId: string, variation: number) => `rf_deal_picks_v1:${de
 const emptyFilters: DealFilters = { search: "", brand: "", category: "", sort: "name" }
 const noBrandNames: Record<string, string> = {}
 const quoteFallback = "We could not price that bundle. Please try again."
+const arrivingDetails = (
+  <>
+    <span className="rf-deal-v2-photo bg-panel-raised" />
+    <span className="min-h-4 w-3/4 bg-panel-raised" />
+  </>
+)
 
 export type DealBuilderSlots = {
   heading: ReactNode
@@ -208,6 +214,8 @@ export default function DealBuilder({
         variationIndex,
         selections: Object.entries(picks).map(([product_id, quantity]) => ({ product_id, quantity })),
       })
+      // About the cart that was there before, so it is told wherever the shopper is by now.
+      if (result.notice) toast.show({ message: result.notice, duration: 7000 })
       if (!current()) return
       if (!result.ok) {
         setAddError(result.message)
@@ -335,7 +343,9 @@ export default function DealBuilder({
               const atLimit = remaining <= 0 || qty >= product.max_units
               return (
                 <Panel as="li" key={product.product_id} className="rf-deal-v2-product" data-testid="deal-product" data-picked={qty > 0 || undefined}>
-                  {product.details}
+                  {/* The server sends a row's picture and text in pieces that can arrive after the list. Only they wait;
+                      without this boundary the whole builder is taken off the screen until the last piece is there. */}
+                  <Suspense fallback={arrivingDetails}>{product.details}</Suspense>
                   <div className="rf-deal-v2-product-controls">
                     <div className="text-note text-fg-muted">
                       {qty > 0 && <p className="font-bold">{qty} picked</p>}

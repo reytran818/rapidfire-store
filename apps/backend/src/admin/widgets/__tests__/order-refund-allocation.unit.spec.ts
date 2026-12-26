@@ -4,6 +4,7 @@ import { transformSync } from "@swc/core"
 import { allocationFromRefund, allocationNote } from "../../../modules/loyalty/lib/refund-allocation"
 import { toCents } from "../../../modules/affiliate/lib/money"
 import * as refundCeiling from "../../../modules/loyalty/lib/refund-ceiling"
+import * as returnReceipts from "../../../modules/loyalty/lib/return-receipts"
 
 const React = require("react")
 const { JSDOM } = require("jsdom")
@@ -27,6 +28,7 @@ let refunds: Map<string, number>
 let nextKey: number
 let locks: Map<string, Promise<unknown>>
 let order: any
+let rounds: any[] | undefined
 
 // Each mounted widget has a separate tab global and storage-event delivery queue.
 // Refund requests commit by key immediately, with independently deferred responses.
@@ -57,6 +59,7 @@ async function openTab(name: string) {
     return result
   } } }
   const fetch = (path: string, init: RequestInit) => {
+    if (!init.method && path.includes("/changes?")) return Promise.resolve({ ok: true, json: async () => ({ order_changes: rounds }) })
     if (!init.method) {
       const fields = new URL(path, "https://example.com").searchParams.get("fields")!.split(",")
       // Mirror the serialized order response: unrequested raw fields never reach the widget.
@@ -94,6 +97,7 @@ async function openTab(name: string) {
     if (id === "../../modules/loyalty/lib/refund-allocation") return { allocationFromRefund, allocationNote }
     if (id === "../../modules/affiliate/lib/money") return { toCents }
     if (id === "../../modules/loyalty/lib/refund-ceiling") return refundCeiling
+    if (id === "../../modules/loyalty/lib/return-receipts") return returnReceipts
     return require(id)
   }, component, component.exports, tabWindow, storage, navigator, fetch, { randomUUID: () => `operation_${++nextKey}` })
   const host = document.createElement("div")
@@ -122,7 +126,7 @@ async function submit(tab: Tab, index = 0) {
 }
 function stored() { return JSON.parse(saved.get("staff-refund-order:order_fixture") ?? "null") }
 beforeEach(() => {
-  saved = new Map(); tabs = []; events = []; posted = []; refunds = new Map(); nextKey = 0; locks = new Map()
+  saved = new Map(); tabs = []; events = []; posted = []; refunds = new Map(); nextKey = 0; locks = new Map(); rounds = []
   order = { currency_code: "usd", status: "pending", returns: [], payment_collections: [{ payments: [{ id: "pay_fixture", captures: [{ amount: 100 }], refunds: [] }] }] }
 })
 afterEach(async () => {
@@ -131,6 +135,15 @@ afterEach(async () => {
     tab.host.remove()
     tab.window.close()
   }
+})
+
+it("shows everything that came back on a return, over all rounds, and no number before it is known", async () => {
+  order.returns = [{ id: "return_1", display_id: 1, canceled_at: null, items: [{ id: "back_1", item_id: "line_a", quantity: 4, received_quantity: 1, item: { title: "Example product" } }] }]
+  const round = (quantity: number, action = "RECEIVE_RETURN_ITEM") => ({ return_id: "return_1", actions: [{ action, details: { reference_id: "line_a", quantity } }] })
+  rounds = [round(2), round(1, "RECEIVE_DAMAGED_RETURN_ITEM")]
+  expect(form(await openTab("A")).textContent).toContain("Example product (3 of 4 received)")
+  rounds = undefined
+  expect(form(await openTab("B")).textContent).toContain("Example product (… of 4 received)")
 })
 
 it.each(["success", "refund_not_started"])("keeps K2 after a delayed K1 %s in another tab and reloads the same retry", async (outcome) => {

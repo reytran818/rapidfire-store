@@ -1,25 +1,25 @@
 "use client"
 
 import { Toast, useToastState } from "@lib/context/toast-context"
+import { useToastHost } from "@lib/context/toast-host"
 import { clsx as clx } from "clsx"
 import { useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 
 /**
- * Toasts slide up from the bottom, above the mobile tab bar (and the checkout
- * bar when it is showing): `bottom` follows --rf-bottom-offset plus
- * --rf-bottom-lift. Polite live region for info and success, assertive for
- * errors. Pauses while hovered or focused. Motion: transform and opacity only,
+ * Toasts slide up from the bottom, above the mobile tab bar and the page's own
+ * bar (Add to cart, Checkout) when there is one: `.rf-shell-notice` sets
+ * `bottom`. While a dialog is open they are inside it (OverlayMessages).
+ * Polite live region for info and success, assertive for errors.
+ * Pauses while hovered or focused. Motion: transform and opacity only,
  * collapsed to an instant change under prefers-reduced-motion (globals.css).
  */
 export default function ToastRegion() {
   const { toasts, dismiss, remove } = useToastState()
-  return (
+  const host = useToastHost()
+  const region = (
     <div
-      className="pointer-events-none fixed inset-x-0 z-toast flex flex-col items-center gap-2 px-4"
-      style={{
-        bottom:
-          "calc(var(--rf-bottom-offset) + var(--rf-bottom-lift, 0px) + 12px)",
-      }}
+      className="rf-shell-notice pointer-events-none fixed inset-x-0 z-toast flex flex-col items-center gap-2 px-4"
     >
       {toasts.map((toast) => (
         <ToastItem
@@ -31,6 +31,7 @@ export default function ToastRegion() {
       ))}
     </div>
   )
+  return host ? createPortal(region, host) : region
 }
 
 function ToastItem({
@@ -97,10 +98,7 @@ function ToastItem({
             onDismiss()
           }}
           data-testid="toast-action"
-          className={clx(
-            "-my-1 flex min-h-11 shrink-0 items-center rounded-btn px-3 font-display font-bold underline underline-offset-4",
-            toast.tone === "error" ? "text-fg" : "text-canvas"
-          )}
+          className="-my-1 flex min-h-11 shrink-0 items-center rounded-btn px-3 font-display font-bold text-fg underline underline-offset-4"
         >
           {toast.action.label}
         </button>

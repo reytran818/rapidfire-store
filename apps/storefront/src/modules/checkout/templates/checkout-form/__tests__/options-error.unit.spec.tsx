@@ -5,23 +5,27 @@ import CheckoutForm from "../index"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
 
-// A failed shipping or payment read used to render nothing: the checkout page showed the summary with no steps and no
-// message. An EMPTY list is not a failure and still renders the steps.
+// A failed shipping or payment read used to render nothing: the checkout page showed the summary with no form and no
+// message. An EMPTY list is not a failure and still renders the form.
 
 const mockRouter = { refresh: jest.fn(), push: jest.fn(), replace: jest.fn() }
-jest.mock("next/navigation", () => ({ useRouter: () => mockRouter }))
-jest.mock("@lib/data/cart", () => ({ isCartAgeVerifiedByCookie: async () => true }))
-jest.mock("@lib/data/delivery", () => ({ getDeliveryWindows: async () => ({ enabled: false }) }))
+jest.mock("next/navigation", () => ({ useRouter: () => mockRouter, redirect: jest.fn() }))
+jest.mock("@lib/constants", () => ({ isSelectablePaymentProvider: () => true, paymentInfoMap: {} }))
+jest.mock("@lib/data/affiliate", () => ({ getAffiliateConfig: async () => null }))
+jest.mock("@lib/data/customer", () => ({ retrieveCustomer: async () => null }))
 jest.mock("@lib/data/deals", () => ({ getPricingRules: async () => ({}) }))
+jest.mock("@lib/data/delivery", () => ({ getDeliveryWindows: async () => ({ enabled: false }) }))
 jest.mock("@lib/data/fulfillment", () => ({ listCartShippingMethods: jest.fn() }))
+jest.mock("@lib/data/main-store", () => ({ mainStoreJoined: async () => null, handOverState: jest.fn() }))
 jest.mock("@lib/data/payment", () => ({ listCartPaymentMethods: jest.fn() }))
-jest.mock("@lib/util/age", () => ({ isCartAgeVerified: () => true }))
-jest.mock("@modules/checkout/components/addresses", () => () => "[Address]")
-jest.mock("@modules/checkout/components/delivery-window", () => () => "[Window]")
-jest.mock("@modules/checkout/components/shipping", () => () => "[Delivery]")
-jest.mock("@modules/checkout/components/age-verification", () => () => "[Age]")
-jest.mock("@modules/checkout/components/payment", () => () => "[Payment]")
-jest.mock("@modules/checkout/components/review", () => () => "[Review]")
+jest.mock("@modules/affiliate/referral-code-field", () => () => null)
+jest.mock("@modules/checkout/components/discount-code", () => () => null)
+jest.mock("@modules/checkout/components/one-screen", () => function Screen() { return <input aria-label="Email" /> })
+jest.mock("@modules/checkout/components/one-screen/summary", () => () => null)
+jest.mock("@modules/checkout/components/order-items", () => () => null)
+jest.mock("@modules/checkout/components/payment-step", () => () => null)
+jest.mock("@modules/checkout/components/store-credit", () => () => null)
+jest.mock("@modules/common/components/localized-client-link/outer", () => () => null)
 
 const URL_WITH_RETURN = "/us/checkout?step=payment&payment_return=abc"
 
@@ -45,10 +49,14 @@ const buildForm = async (shipping: unknown, payment: unknown) => {
   jest.mocked(listCartShippingMethods).mockResolvedValue(shipping as never)
   jest.mocked(listCartPaymentMethods).mockResolvedValue(payment as never)
   return CheckoutForm({
-    cart: { id: "cart_a" } as NonNullable<Parameters<typeof CheckoutForm>[0]["cart"]>,
-    customer: null,
+    cart: { id: "cart_a", currency_code: "usd" } as Parameters<typeof CheckoutForm>[0]["cart"],
+    countryCode: "us",
+    step: "payment",
   })
 }
+
+/** The checkout, which here is one field. */
+const emailField = () => host.querySelector<HTMLInputElement>('[aria-label="Email"]')
 
 const renderForm = async (shipping: unknown, payment: unknown) => {
   const element = await buildForm(shipping, payment)
@@ -105,7 +113,7 @@ const alertBox = () => host.querySelector('[data-testid="checkout-options-error"
 const status = () => host.querySelector('[role="status"]')
 const retryButton = () => host.querySelector("button") as HTMLButtonElement
 const click = () => act(async () => retryButton().click())
-const STILL_FAILING = "We still could not load checkout. Try again in a moment."
+const STILL_FAILING = "That did not work. Try again in a moment."
 
 it.each<[string, unknown, unknown]>([
   ["shipping methods", null, []],
@@ -120,18 +128,30 @@ it.each<[string, unknown, unknown]>([
   expect(box!.querySelector("h2")!.textContent).toBe("We could not load checkout")
   expect(box!.querySelector("p")!.textContent).toBe("Your items are still saved. Select Try again to reload this page.")
   expect(retryButton().textContent).toBe("Try again")
-  expect(host.textContent).not.toContain("[Address]")
-  expect(host.textContent).not.toContain("[Payment]")
+  expect(emailField()).toBeNull()
 })
 
 it.each<[string, unknown[], unknown[]]>([
   ["loaded", [{ id: "so_a" }], [{ id: "pp_a" }]],
   ["empty", [], []],
-])("renders the steps and no error when both lists are %s", async (_name, shipping, payment) => {
+])("renders the form and no error when both lists are %s", async (_name, shipping, payment) => {
   await renderForm(shipping, payment)
 
   expect(alertBox()).toBeNull()
-  expect(host.textContent).toBe("[Address][Delivery][Age][Payment][Review]")
+  expect(emailField()).not.toBeNull()
+})
+
+// Every save draws the page again. One failed read there took the whole form away, with everything typed into it.
+it("keeps the form and what was typed when a later read fails, and takes the next good one", async () => {
+  await renderForm([], [])
+  const field = emailField()!
+  field.value = "ana@example.com"
+  for (const [shipping, payment] of [[null, []], [[], null], [[], []]]) {
+    await renderForm(shipping, payment)
+    expect(alertBox()).toBeNull()
+    expect(emailField()).toBe(field)
+    expect(field.value).toBe("ana@example.com")
+  }
 })
 
 it("Try again re-reads the page at the same URL and cannot be pressed again while it runs", async () => {
@@ -193,5 +213,5 @@ it("never shows the still-failing text when the retry succeeds", async () => {
   expect(seen.filter((text) => text.includes(STILL_FAILING))).toEqual([])
   expect(alertBox()).toBeNull()
   expect(status()).toBeNull()
-  expect(host.textContent).toBe("[Address][Delivery][Age][Payment][Review]")
+  expect(emailField()).not.toBeNull()
 })

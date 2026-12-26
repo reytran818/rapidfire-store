@@ -1,7 +1,18 @@
 import { expect, test, type Page } from "@playwright/test"
 import fs from "node:fs"
 import path from "node:path"
-import { checkAccessibility, checkCompactCart, checkTouchViewport } from "./checks"
+import { checkAccessibility, checkTabBar, checkTheme, checkTouchViewport, chooseTheme } from "./checks"
+import { watchPage } from "../watch-page"
+
+let scriptErrors: string[]
+test.beforeEach(async ({ page, colorScheme }) => {
+  scriptErrors = await watchPage(page)
+  await chooseTheme(page, colorScheme)
+})
+test.afterEach(async ({ page, colorScheme }) => {
+  expect(scriptErrors, "script errors on the page").toEqual([])
+  await checkTheme(page, colorScheme)
+})
 
 async function addFromCatalog(page: Page, capture: string) {
   await page.goto("/us")
@@ -15,20 +26,25 @@ async function addFromCatalog(page: Page, capture: string) {
   await checkTouchViewport(page)
   await checkAccessibility(page)
   await page.getByTestId("product-modal-close").click()
-  await expect(page.getByTestId("mobile-checkout-total")).toBeVisible()
-  await checkCompactCart(page)
+  await expect(page.getByTestId("product-modal")).toBeHidden()
+  await expect(page.getByTestId("tab-bag")).toHaveAttribute("aria-label", "Cart, 1 item")
+  await checkTabBar(page)
   await checkAccessibility(page)
   await checkTouchViewport(page)
   const shots = path.join(process.env.LANE_OUT!, "shots")
   fs.mkdirSync(shots, { recursive: true })
   await page.screenshot({ path: path.join(shots, `${capture}.png`) })
-  await page.getByTestId("mobile-checkout-bar").click()
-  await expect(page.getByTestId("mobile-checkout-bar")).toBeHidden()
-  await page.getByTestId("apply-promo-button").click()
+  await page.getByTestId("tab-bag").click()
+  const bag = page.getByTestId("bag-modal")
+  await expect(bag).toBeVisible()
+  await expect(bag.getByTestId("cart-item")).toHaveCount(1)
+  await bag.getByTestId("apply-promo-button").click()
   await checkTouchViewport(page)
   await checkAccessibility(page)
-  await expect(page.getByTestId("checkout-button")).toBeEnabled()
-  await expect(page.getByTestId("checkout-button")).toHaveAttribute("href", /\/checkout\?step=/)
+  await expect(bag.getByTestId("cart-subtotal")).toBeVisible()
+  await expect(bag.getByTestId("checkout-button")).toBeEnabled()
+  await expect(bag.getByTestId("checkout-button")).toHaveAttribute("href", /\/checkout$/)
+  await page.screenshot({ path: path.join(shots, `${capture}-cart.png`) })
 }
 
 test("sign out, reload and add a new bag still makes checkout ready", async ({ page }, info) => {
@@ -54,10 +70,12 @@ test("sign out, reload and add a new bag still makes checkout ready", async ({ p
   await page.getByTestId("logout-button").filter({ visible: true }).click()
   await expect(page.getByTestId("login-page")).toBeVisible()
   await page.reload()
-  await expect(page.getByTestId("mobile-checkout-bar")).toBeHidden()
+  // The next person on this phone must not see the cart of the one who signed out.
+  await expect(page.getByTestId("tab-bag")).toHaveAttribute("aria-label", "Cart, 0 items")
+  await expect(page.getByTestId("tab-bag-count")).toBeHidden()
   await addFromCatalog(page, `${info.project.name}-after-signout`)
-  await page.getByTestId("checkout-button").click()
-  await expect(page).toHaveURL(/\/checkout\?step=address/)
+  await page.getByTestId("bag-modal").getByTestId("checkout-button").click()
+  await expect(page).toHaveURL(/\/checkout$/)
   await expect(page.getByTestId("shipping-address-input")).toBeVisible()
   await checkTouchViewport(page)
   const address = {
@@ -71,20 +89,25 @@ test("sign out, reload and add a new bag still makes checkout ready", async ({ p
   for (const [id, value] of Object.entries(address)) await page.getByTestId(id).fill(value)
   await page.getByTestId("shipping-country-select").selectOption("us")
   await page.getByTestId("shipping-province-input").selectOption("CA")
-  await page.getByTestId("submit-address-button").click()
   await page.getByTestId("delivery-option-radio").filter({ hasText: "Standard Shipping" }).click()
-  await checkTouchViewport(page)
-  await page.getByTestId("submit-delivery-option-button").click()
-  await expect(page.getByTestId("age-dob-input")).toBeVisible()
+  await page.getByTestId("age-attest-checkbox").focus()
+  await expect(page.getByTestId("submit-order-button")).toBeInViewport()
   await checkTouchViewport(page)
   await checkAccessibility(page)
-  // Focus the DOB control without attesting, selecting a provider or placing an order.
+  // The 21+ tick has the focus and stays empty: nothing is attested, no provider is chosen and no order is placed.
 })
 
-test("the mini-cart stays readable while an existing quantity is updating", async ({ page }, info) => {
+test("the cart page marks its totals while a new quantity is being saved", async ({ page }, info) => {
   await page.goto("/us")
   await page.getByTestId("age-gate-confirm").click()
   await addFromCatalog(page, `${info.project.name}-before-quantity`)
+  await page.goto("/us/cart")
+  const cart = page.getByTestId("cart-container")
+  const quantity = cart.getByTestId("product-select-button").filter({ visible: true })
+  await expect(quantity).toHaveValue("1")
+  const subtotal = cart.getByTestId("cart-subtotal")
+  const before = Number(await subtotal.getAttribute("data-value"))
+  expect(before).toBeGreaterThan(0)
   let held = false
   let release!: () => void
   const paused = new Promise<void>((resolve) => { release = resolve })
@@ -96,19 +119,23 @@ test("the mini-cart stays readable while an existing quantity is updating", asyn
     }
     await route.continue()
   })
+  const updating = cart.getByTestId("cart-updating-region").filter({ has: page.getByTestId("cart-subtotal") })
   try {
-    await page.getByTestId("bag-modal").getByTestId("stepper-increase").first().click()
+    await quantity.selectOption("2")
     await expect.poll(() => held).toBe(true)
-    await page.getByTestId("bag-modal").getByTestId("overlay-close").click()
-    await expect(page.getByTestId("mobile-checkout-bar")).toHaveAttribute("aria-busy", "true")
-    await expect(page.getByTestId("mobile-checkout-total")).toBeHidden()
-    await checkCompactCart(page)
+    await expect(quantity).toHaveValue("2")
+    await expect(updating).toHaveAttribute("aria-busy", "true")
+    await expect(updating.getByTestId("cart-updating-label")).toBeVisible()
+    await checkTabBar(page)
     await checkTouchViewport(page)
     await checkAccessibility(page)
     await page.screenshot({ path: path.join(process.env.LANE_OUT!, "shots", `${info.project.name}-pending-quantity.png`) })
   } finally {
     release()
-    await expect(page.getByTestId("mobile-checkout-total")).toBeVisible()
-    await page.unroute("**/*")
   }
+  await expect(updating).not.toHaveAttribute("aria-busy", "true")
+  await expect(updating.getByTestId("cart-updating-label")).toBeHidden()
+  await expect(quantity).toHaveValue("2")
+  expect(Number(await subtotal.getAttribute("data-value"))).toBeGreaterThan(before)
+  await page.unroute("**/*")
 })

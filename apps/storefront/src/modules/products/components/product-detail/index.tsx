@@ -7,6 +7,7 @@ import { DetailProduct } from "@lib/util/product-detail"
 import AddToBagButton from "@modules/bag/components/add-to-bag-button"
 import BackInStockButton from "@modules/products/components/back-in-stock"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import MeasuredBlock from "@modules/layout/components/measured-block"
 import { ChipBolt } from "@modules/common/icons/sticker"
 import { clsx as clx } from "clsx"
 import Badge from "@modules/design/components/badge"
@@ -22,7 +23,7 @@ import { useParams } from "next/navigation"
 import { productShareUrl, shareProduct } from "./share"
 import { ShareIcon } from "@modules/design/components/icons/share-icon"
 import ProductPhoto from "@modules/products/components/product-photo"
-import { useEffect, useId, useMemo, useState } from "react"
+import { type ElementType, useEffect, useId, useMemo, useState } from "react"
 
 const AlsoBoughtClient = dynamic(
   () => import("@modules/personal/also-bought-client"),
@@ -36,6 +37,8 @@ type ProductDetailProps = {
   initialVariantId?: string
   /** Closes the modal (modal mode only). */
   onClose?: () => void
+  /** The modal's bar at the bottom (modal mode only). The modal brings it along: the page must not download it. */
+  Bar?: ElementType
   /** Presentation gate for a demo host. Never enables or bypasses ordering. */
   orderingDisabled?: boolean
 }
@@ -67,6 +70,7 @@ export default function ProductDetail({
   mode,
   initialVariantId,
   onClose,
+  Bar = "div",
   orderingDisabled = false,
 }: ProductDetailProps) {
   const demoNoteId = useId()
@@ -608,17 +612,18 @@ export default function ProductDetail({
     </div>
   )
 
-  const footer = (
-    <div
-      className={clx(
-        "rf-product-sticky z-pdp-bar pb-4 pt-2 small:hidden",
-        mode === "page"
-          ? "rf-product-footer sticky small:bottom-0 -mx-2 bg-canvas px-2"
-          : "shrink-0 bg-panel px-4",
-      )}
+  const footer = mode === "page" ? (
+    // Measured, so that toasts and notices sit above it (--rf-bottom-dock).
+    <MeasuredBlock
+      name="--rf-product-bar-measured"
+      className="rf-product-sticky rf-product-footer sticky z-pdp-bar -mx-2 bg-canvas px-2 pb-4 pt-2 small:bottom-0 small:hidden"
     >
       {cta("bar")}
-    </div>
+    </MeasuredBlock>
+  ) : (
+    <Bar className="rf-product-sticky z-pdp-bar shrink-0 bg-panel px-4 pb-4 pt-2 small:hidden">
+      {cta("bar")}
+    </Bar>
   )
 
   if (mode === "modal") {

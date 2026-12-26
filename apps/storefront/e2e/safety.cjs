@@ -65,13 +65,17 @@ function cents(amount) {
   return Math.round(Number(amount) * 100)
 }
 
-/** @template T
+const requestFailures = ["socket hang up", "ECONNRESET", "ECONNREFUSED", "EPIPE", "ETIMEDOUT", "Timeout", "disposed", "aborted", "closed"]
+
+/** The message of a failed request can hold addresses, tokens and passwords: of it only one of the words above is passed on.
+ * @template T
  * @param {() => Promise<T>} request
  * @returns {Promise<T>}
  */
 async function safeRequest(request) {
-  try { return await request() } catch {
-    throw new Error("E2E request failed; sensitive request details suppressed")
+  try { return await request() } catch (error) {
+    const kind = requestFailures.find((word) => String(error?.message).includes(word)) ?? "unknown reason"
+    throw new Error(`E2E request failed (${kind}); sensitive request details suppressed`)
   }
 }
 
@@ -166,7 +170,7 @@ function mailView(row) {
   }
   return {
     id: row.id, status: row.status, template: row.template, resource_id: row.resource_id,
-    money: { total_cents: money("Total"), amount_cents: money("Amount"), store_credit_cents: money("Store credit") },
+    money: { total_cents: money("Total (tax included)"), amount_cents: money("Amount"), store_credit_cents: money("Store credit") },
     checks: {
       reset_link: text.includes("/us/account/reset-password?"),
       claim_window: text.includes("15 minutes"),

@@ -221,6 +221,9 @@ async function checkEthereumExplorer(deps: LiveCheckDeps): Promise<ServiceReport
 
 function checkOctoSwitch(deps: LiveCheckDeps): ServiceReport {
   const name = "octoswitch"
+  if (deps.env.OCTOPAY_SUBSTORE === "true") {
+    return report(name, "skipped", "this store is a sub-store: the admin's OctoSwitch page shows whether it is joined to the main store")
+  }
   if (!clean(deps.env.OCTOPAY_API_KEY)) return report(name, "not_configured", "OCTOPAY_API_KEY is not set: card checkout is off")
   const mode = deps.env.OCTOPAY_MODE === "live" ? "live" : "sandbox"
   return report(

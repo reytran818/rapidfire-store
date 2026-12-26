@@ -1,10 +1,9 @@
 "use client"
 
 // The `/pure` entry: the main `@stripe/stripe-js` entry injects https://js.stripe.com as an import side effect, which
-// requested a third-party script on every checkout visit even with no card provider. Stripe.js is now requested only
-// when a card (Stripe-like) session exists, a publishable key is configured AND the shopper reaches the payment or
-// review step. The wrapper surrounds every checkout step, so a pending card session alone (for example a fresh load
-// of ?step=address) must not start Stripe.
+// requested a third-party script on every checkout visit even with no card provider. Stripe.js is requested only
+// when a card (Stripe-like) session exists, a publishable key is configured AND the address names the step that pays it:
+// a pending card session alone must not start Stripe.
 import { loadStripe } from "@stripe/stripe-js/pure"
 import type { Stripe } from "@stripe/stripe-js"
 import React from "react"

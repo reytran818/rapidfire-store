@@ -37,6 +37,12 @@ describe("a failed cart read never replaces the shopper's cart", () => {
     expect(setCartId).toHaveBeenCalledWith("cart_new")
   })
 
+  it("a cart that is an order already is replaced too: when the answer to that order got lost, its cookie is still here", async () => {
+    jest.mocked(sdk.client.fetch).mockResolvedValue({ cart: { id: "cart_existing", region_id: "reg_us", completed_at: "2026-12-26T01:00:00.000Z" } })
+    expect(await getOrSetCart("us")).toMatchObject({ id: "cart_new" })
+    expect(setCartId).toHaveBeenCalledWith("cart_new")
+  })
+
   it("reuses the existing cart when the read works", async () => {
     jest.mocked(sdk.client.fetch).mockResolvedValue({ cart: { id: "cart_existing", region_id: "reg_us" } })
     expect(await getOrSetCart("us")).toMatchObject({ id: "cart_existing" })

@@ -8,7 +8,7 @@ const session = (data: Record<string, unknown> = {}, status = "pending", provide
 const cart = (sessions: ReturnType<typeof session>[], completed_at?: string) => ({
   id: "cart_crypto_switch",
   completed_at,
-  metadata: { age_verification: createAgeVerification("cart_crypto_switch", "1990-01-01", new Date(), secret) },
+  metadata: { age_verification: createAgeVerification("cart_crypto_switch", new Date(), secret) },
   payment_collection: { payment_sessions: sessions },
 })
 

@@ -18,7 +18,7 @@ import { POST as CANCEL } from "../../../api/admin/orders/[id]/cancel/route"
 import { POST as CLEAR } from "../../../api/admin/payments/[id]/refund/clear-unconfirmed/route"
 import { STAFF_MODULE } from "../../../modules/staff"
 import { allocatedRefundPaymentWorkflow, assertOrderCancellationSafe } from "../refund-payment"
-import { FakeLoyaltyService } from "../../../lib/loyalty/__tests__/fakes"
+import { fakeReturns, FakeLoyaltyService } from "../../../lib/loyalty/__tests__/fakes"
 import { allocationNote } from "../../../modules/loyalty/lib/refund-allocation"
 
 jest.setTimeout(30_000)
@@ -75,6 +75,7 @@ function world() {
   register(Modules.PAYMENT, { retrievePayment: async () => structuredClone(payment), refundPayment,
     updatePayment })
   register(Modules.ORDER, {
+    ...fakeReturns({ [order.id]: order }),
     retrieveOrder: async () => structuredClone(order),
     listOrderTransactions: async (filters: any) => transactions.filter((row) => matches(row, filters)), addOrderTransactions,
     deleteOrderTransactions: async (ids: string[]) => { for (let i = transactions.length - 1; i >= 0; i--) if (ids.includes(transactions[i].id)) transactions.splice(i, 1) },

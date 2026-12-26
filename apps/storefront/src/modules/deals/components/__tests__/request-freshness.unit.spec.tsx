@@ -23,8 +23,9 @@ jest.mock("@lib/hooks/use-url-overlay", () => ({
   BAG_PARAM: "bag",
   useUrlOverlay: () => ({ open: mockOpenOverlay }),
 }))
+const mockShow = jest.fn()
 jest.mock("@lib/context/toast-context", () => ({
-  useToast: () => ({ show: jest.fn() }),
+  useToast: () => ({ show: mockShow }),
 }))
 jest.mock("@lib/bag/bundles", () => ({ addBundleToBag: jest.fn() }))
 jest.mock("@lib/data/deals", () => ({
@@ -174,6 +175,39 @@ it("shows every bundle size in a named selector and changes selection without in
     await act(async () => chips[2].click())
     expect(chips.map((chip) => chip.getAttribute("aria-pressed"))).toEqual(["false", "false", "true"])
     expect(getDealBuilder).toHaveBeenLastCalledWith(deal.id, 2)
+  } finally {
+    act(() => root.unmount())
+  }
+})
+
+it("stays on screen while the pictures and texts of its rows arrive, and asks for them once", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  const arriving = deferred<{ default: () => React.ReactNode }>()
+  const Details = React.lazy(() => arriving.promise)
+  jest.mocked(getDealBuilder).mockReset().mockResolvedValue({
+    ...brandLabels,
+    deal,
+    variation_index: 0,
+    products: [{ ...product, details: <Details /> }],
+  })
+  const host = document.createElement("div")
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(
+      <React.StrictMode>
+        <React.Suspense fallback="The card's own placeholder">
+          <DealBuilder countryCode="us" deal={deal} slots={builderSlots} />
+        </React.Suspense>
+      </React.StrictMode>
+    ))
+    expect(host.textContent).not.toContain("The card's own placeholder")
+    expect(host.querySelector('[data-testid="deal-product"]')).not.toBeNull()
+    const asked = jest.mocked(getDealBuilder).mock.calls.length
+    await act(async () => arriving.resolve({ default: () => "Picture and text" }))
+    expect(host.querySelector('[data-testid="deal-product"]')!.textContent).toContain("Picture and text")
+    // In development React repeats the effects of a part that was hidden and comes back: the builder then asked again,
+    // was hidden again by the new answer, and so on.
+    expect(getDealBuilder).toHaveBeenCalledTimes(asked)
   } finally {
     act(() => root.unmount())
   }
@@ -451,5 +485,42 @@ it("keeps keyboard focus on the other quantity button when the pressed one disab
   } finally {
     act(() => root.unmount())
     host.remove()
+  }
+})
+
+// The cart that was there before was paid at Main Store, and this is the only place that says so. Also when the deal itself is refused then.
+it.each([
+  [{ ok: true, total_cents: 100, savings_cents: 0, title: "Test bundle", notice: "Your earlier cart is paid and ordered." }, ["Your earlier cart is paid and ordered.", "Test bundle added to your cart"]],
+  [{ ok: false, message: "Pick 4 units.", notice: "Your earlier cart is paid and ordered." }, ["Your earlier cart is paid and ordered."]],
+  [{ ok: true, total_cents: 100, savings_cents: 0, title: "Test bundle" }, ["Test bundle added to your cart"]],
+] as Array<[BundleAddResult, string[]]>)("tells what happened to the cart before, beside the answer to the deal (%#)", async (answer, told) => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  localStorage.clear()
+  mockShow.mockClear()
+  jest.mocked(getDealBuilder).mockResolvedValue({ ...brandLabels, deal, variation_index: 0, products: [withDetails(product)] })
+  jest.mocked(quoteBundle).mockReset().mockResolvedValue(quote)
+  jest.mocked(addBundleToBag).mockReset().mockResolvedValue(answer)
+  const host = document.createElement("div")
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(<DealBuilder countryCode="us" deal={deal} slots={builderSlots} />))
+    await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Increase quantity of Test product"]')!.click())
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="deal-add"]')!.click())
+    expect(mockShow.mock.calls.map(([toast]) => toast.message)).toEqual(told)
+
+    // Also to somebody who went on to another page before the answer was there.
+    if (!answer.notice) return
+    await act(async () => root.render(null))
+    await act(async () => root.render(<DealBuilder countryCode="us" deal={deal} slots={builderSlots} />))
+    if (answer.ok) await act(async () => host.querySelector<HTMLButtonElement>('[aria-label="Increase quantity of Test product"]')!.click())
+    const late = deferred<BundleAddResult>()
+    jest.mocked(addBundleToBag).mockReturnValueOnce(late.promise)
+    mockShow.mockClear()
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="deal-add"]')!.click())
+    await act(async () => root.render(null))
+    await act(async () => late.resolve(answer))
+    expect(mockShow.mock.calls.map(([toast]) => toast.message)).toEqual([answer.notice])
+  } finally {
+    act(() => root.unmount())
   }
 })

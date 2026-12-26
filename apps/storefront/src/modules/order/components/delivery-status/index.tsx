@@ -4,6 +4,7 @@ import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
 import { getOrderDelivery, type OrderDeliveryData } from "@lib/data/delivery"
 import { Heading } from "@modules/common/components/ui"
+import OrderProgress from "@modules/order/components/order-progress"
 import { useEffect, useState } from "react"
 
 export default function DeliveryStatus({
@@ -77,20 +78,14 @@ export default function DeliveryStatus({
           }).format(new Date(data.delivery.eta))}
         </p>
       )}
-      <ol aria-label="Order progress" className="original-order-progress">
-        {[
+      <OrderProgress
+        steps={[
           ["Placed", true],
           ["Paid", timeline.paid],
           ["Out for delivery", timeline.out],
           ["Delivered", timeline.delivered],
-        ].map(([label, done]) => (
-          <li key={String(label)} className={done ? "original-step-complete" : "original-step-pending"}>
-            <span className={done ? "font-semibold" : "text-ui-fg-subtle"}>
-              {label}: {done ? "Complete" : "Pending"}
-            </span>
-          </li>
-        ))}
-      </ol>
+        ]}
+      />
     </section>
   )
 }

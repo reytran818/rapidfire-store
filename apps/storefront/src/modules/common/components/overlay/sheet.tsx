@@ -5,6 +5,7 @@ import { dur, ease, prefersReducedMotion } from "@lib/motion/tokens"
 import { clsx as clx } from "clsx"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { OverlayHeader } from "./header"
+import OverlayMessages from "./messages"
 import type { OverlayProps } from "./index"
 
 type Snap = "full" | "half"
@@ -414,6 +415,7 @@ export default function SheetOverlay({
           {children}
         </Dialog.Panel>
       </div>
+      <OverlayMessages />
     </Dialog>
   )
 }

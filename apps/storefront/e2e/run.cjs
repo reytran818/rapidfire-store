@@ -118,6 +118,11 @@ async function main() {
   await ready(`${backendUrl}/health`, backend)
   const storefront = start("lane-dev", ["storefront"], env, true)
   await ready(`${storefrontUrl}/us`, storefront)
+  // The development server builds a page on its first visit and then reloads whichever page is open, which would interrupt
+  // a test. So every page the tests open is built before the first one starts.
+  for (const page of ["store", "account", "deals", "cart", "checkout", "order/none/confirmed"]) {
+    await fetch(`${storefrontUrl}/us/${page}`, { signal: AbortSignal.timeout(120_000), redirect: "manual" }).catch(() => {})
+  }
   const child = start(process.execPath, [cli, "test", "-c", path.join(__dirname, "playwright.config.ts"), ...args], env)
   process.exitCode = await new Promise((resolve) => child.once("exit", (code) => resolve(code ?? 1)))
 }

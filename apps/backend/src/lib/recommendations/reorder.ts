@@ -4,6 +4,7 @@ import {
 } from "@medusajs/framework/utils"
 import { addToCartWorkflow, createCartWorkflow } from "@medusajs/medusa/core-flows"
 import { cartIsLocked, CART_LOCKED_MESSAGE } from "../../modules/crypto-payment/lib/cart-lock"
+import { paidAtMainStore } from "../octopay/hand-over"
 import type { LiveVariantState } from "./cards"
 import { loadCurrentCatalog, loadLiveVariants } from "./live"
 import { isCancelledBeforePayment, resolveLine, resolveOrderLines } from "./orders"
@@ -203,7 +204,8 @@ export type ReorderResult = {
  * the store region. Lines go in through Medusa's `addToCartWorkflow`, the same
  * core flow behind POST /store/carts/:id/line-items, so pricing, stock
  * validation and the cart hooks all apply. A cart whose crypto payment is
- * being confirmed stays locked, as on the normal cart routes.
+ * being confirmed stays locked, as on the normal cart routes. A cart that was
+ * paid at the main store counts as completed.
  */
 export async function reorderIntoCart(
   scope: Scope,
@@ -234,7 +236,7 @@ export async function reorderIntoCart(
   if (cartId) {
     const { data } = await query.graph({ entity: "cart", fields: CART_FIELDS, filters: { id: cartId } })
     const cart = (data as CartRow[])[0]
-    if (!cart || cart.completed_at || (cart.customer_id && cart.customer_id !== input.customer_id)) {
+    if (!cart || cart.completed_at || (cart.customer_id && cart.customer_id !== input.customer_id) || (await paidAtMainStore(scope, cart.id))) {
       throw new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found")
     }
     if (cartIsLocked(cart)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE, REORDER_REFUSED_CODE)
@@ -248,7 +250,7 @@ export async function reorderIntoCart(
       pagination: { take: 1, order: { created_at: "DESC" } },
     })
     const cart = (data as CartRow[])[0]
-    if (cart) {
+    if (cart && !(await paidAtMainStore(scope, cart.id))) {
       if (cartIsLocked(cart)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE, REORDER_REFUSED_CODE)
       cartId = cart.id
       cartChannel = cart.sales_channel_id ?? null

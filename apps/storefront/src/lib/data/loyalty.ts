@@ -127,7 +127,6 @@ const STORE_CREDIT_FALLBACK = "Store credit could not be updated"
 
 async function revalidateCart() {
   revalidateTag(await getCacheTag("carts"))
-  revalidateTag(await getCacheTag("fulfillment"))
 }
 
 /**

@@ -8,11 +8,11 @@ jest.mock("../cookies", () => ({
   getCacheOptions: jest.fn(async () => ({})),
   getCacheTag: jest.fn(async () => "carts"),
   getCartId: jest.fn(),
-  getAgeVerifiedCartId: jest.fn(),
-  removeAgeVerifiedCartId: jest.fn(),
   removeCartId: jest.fn(),
-  setAgeVerifiedCartId: jest.fn(),
   setCartId: jest.fn(),
+  getHandedOverCart: jest.fn(),
+  setHandedOverCart: jest.fn(),
+  removeHandedOverCart: jest.fn(),
 }))
 jest.mock("next/cache", () => ({ revalidateTag: jest.fn() }))
 jest.mock("next/navigation", () => ({ redirect: jest.fn(), unstable_rethrow: () => undefined }))
@@ -24,136 +24,128 @@ jest.mock("@lib/util/shopper-ip", () => ({ withShopperIp: jest.fn((job: () => un
 import { sdk } from "@lib/config"
 import { isActionFailure } from "@lib/util/action-failure"
 import { ORDER_UNCONFIRMED } from "@lib/util/order-outcome"
-import { initiatePaymentSession, setPaymentMethodPricing, placeOrder } from "../cart"
+import { setPaymentMethodPricing, placeOrder, submitCheckout } from "../cart"
 
 const fetchMock = sdk.client.fetch as unknown as jest.Mock
 const startMock = sdk.store.payment.initiatePaymentSession as unknown as jest.Mock
 const refusal = (message: string) => Object.assign(new Error(message), { message, status: 400 })
-const cart = { id: "cart_1" } as never
+const cookies = jest.requireMock("../cookies") as Record<string, jest.Mock>
 
 beforeEach(() => {
   fetchMock.mockReset()
   startMock.mockReset()
 })
 
-describe("initiatePaymentSession", () => {
-  it("returns the backend's text when the start of the payment is refused, instead of throwing", async () => {
-    fetchMock.mockResolvedValue({})
-    startMock.mockRejectedValue(refusal("The sizes in your bag add up to more than we have of Blue Dream. Please lower a quantity or remove one, and try again."))
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_octopay_native" })
-    expect(isActionFailure(result)).toBe(true)
-    expect((result as { message: string }).message).toContain("Blue Dream")
-  })
-
-  it("returns the refusal of the pricing step too and does not start a session", async () => {
-    fetchMock.mockRejectedValue(refusal("Your crypto payment is being confirmed; changes are locked."))
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_crypto_default" })
-    expect(result).toEqual({ ok: false, message: expect.stringContaining("changes are locked") })
-    expect(startMock).not.toHaveBeenCalled()
-  })
-
-  it("returns the session on success", async () => {
-    fetchMock.mockResolvedValue({})
-    startMock.mockResolvedValue({ payment_collection: { id: "paycol_1" } })
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_cashapp_default" })
-    expect(isActionFailure(result)).toBe(false)
-    expect(result).toEqual({ ok: true, data: undefined })
-  })
-})
-
-describe("initiatePaymentSession on a cart with no payment collection yet (QA 2026-12-08)", () => {
+/** One press of Place order on a cart that is otherwise ready: only the payment is left to start. */
+describe("the start of the payment", () => {
+  const address = {
+    first_name: "Ana", last_name: "Diaz", address_1: "12 Oak St", address_2: "", company: "", city: "Los Angeles",
+    province: "CA", postal_code: "90001", country_code: "us", phone: "",
+  }
+  const cart: Record<string, unknown> = {
+    id: "cart_1", currency_code: "usd", total: 20, email: "ana@example.com", shipping_address: address, billing_address: address,
+    shipping_methods: [{ shipping_option_id: "so_1" }], metadata: null,
+  }
+  const fields: Record<string, string> = {
+    email: "ana@example.com", same_as_billing: "on", shipping_option_id: "so_1", attested: "on",
+    ...Object.fromEntries(Object.entries(address).map(([name, value]) => [`shipping_address.${name}`, value])),
+  }
+  let pricing: jest.Mock
+  let collection: jest.Mock
+  const start = (provider_id: string, change: Record<string, unknown> = {}) => {
+    fetchMock.mockImplementation(async (url: string, init: { method: string }) => {
+      if (init.method === "GET") return { cart: { ...cart, ...change } }
+      if (url.endsWith("/payment-pricing")) return pricing()
+      return url === "/store/payment-collections" ? collection() : {}
+    })
+    return submitCheckout({ cartId: "cart_1", fields: { ...fields, provider_id }, shownTotal: 20, shownGoods: "" })
+  }
   // What the js-sdk throws for Medusa's lock contention: the Redis lock rejects with MedusaError CONFLICT
   // "Timed-out acquiring lock." (@medusajs/locking-redis dist/services/redis-lock.js:299) and the framework error
   // handler answers it 409 with this fixed text (@medusajs/framework dist/http/middlewares/error-handler.js:51-55).
-  const lockTimeout = () =>
-    Object.assign(
-      new Error("The request conflicted with another request. You may retry the request with the provided Idempotency-Key."),
-      { status: 409, statusText: "Conflict" }
-    )
-  const collectionCalls = () => fetchMock.mock.calls.filter(([url]) => url === "/store/payment-collections")
+  const contention = "The request conflicted with another request. You may retry the request with the provided Idempotency-Key."
+  const lockTimeout = () => Object.assign(new Error(contention), { status: 409, statusText: "Conflict" })
 
-  it("retries the collection creation after a lock timeout and starts the session on the first click", async () => {
-    jest.useFakeTimers({ advanceTimers: true })
-    fetchMock
-      .mockResolvedValueOnce({}) // payment pricing
-      .mockRejectedValueOnce(lockTimeout()) // collection: cart lock still held
-      .mockResolvedValueOnce({ payment_collection: { id: "paycol_1" } })
-    startMock.mockResolvedValue({ payment_collection: { id: "paycol_1" } })
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
-    jest.useRealTimers()
-    expect(result).toEqual({ ok: true, data: undefined })
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/store/payment-collections")).toHaveLength(2)
-    expect(startMock).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "cart_1", payment_collection: { id: "paycol_1" } }),
-      { provider_id: "pp_system_default" },
-      {},
-      {}
-    )
+  beforeEach(() => {
+    cookies.getCartId.mockReset().mockResolvedValue("cart_1")
+    pricing = jest.fn().mockResolvedValue({ payment_pricing: { total: 20 } })
+    collection = jest.fn().mockResolvedValue({ payment_collection: { id: "paycol_1" } })
+    startMock.mockImplementation(async (_cart: unknown, { provider_id }: { provider_id: string }) => ({
+      payment_collection: { id: "paycol_1", payment_sessions: [{ provider_id, status: "pending", amount: 20 }] },
+    }))
   })
 
-  it("does not retry a refusal of the collection, and reports it", async () => {
-    fetchMock.mockResolvedValueOnce({}).mockRejectedValueOnce(refusal("Cart cart_1 is completed"))
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
-    expect(result).toEqual({ ok: false, message: expect.stringContaining("completed") })
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/store/payment-collections")).toHaveLength(1)
+  it("returns the backend's text when the start of the payment is refused, instead of throwing", async () => {
+    startMock.mockRejectedValue(refusal("The sizes in your bag add up to more than we have of Blue Dream. Please lower a quantity or remove one, and try again."))
+    expect(await start("pp_crypto_default")).toMatchObject({ ok: false, outcome: "stopped", message: expect.stringContaining("Blue Dream") })
+  })
+
+  it("returns the refusal of the pricing step too and does not start a session", async () => {
+    pricing.mockRejectedValue(refusal("Your crypto payment is being confirmed; changes are locked."))
+    expect(await start("pp_crypto_default")).toMatchObject({ ok: false, message: expect.stringContaining("changes are locked") })
     expect(startMock).not.toHaveBeenCalled()
   })
 
-  it("gives up after three busy answers, with the plain message", async () => {
-    jest.useFakeTimers({ advanceTimers: true })
-    fetchMock.mockResolvedValueOnce({}).mockRejectedValue(lockTimeout())
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
-    jest.useRealTimers()
-    expect(result).toEqual({ ok: false, message: "We could not start that payment method. Please try again." })
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/store/payment-collections")).toHaveLength(3)
-  })
+  describe("on a cart with no payment collection yet (QA 2026-12-08)", () => {
+    it("retries the collection creation after a lock timeout and starts the session on the first press", async () => {
+      jest.useFakeTimers({ advanceTimers: true })
+      collection.mockRejectedValueOnce(lockTimeout())
+      const result = await start("pp_crypto_default")
+      jest.useRealTimers()
+      expect(result).toEqual({ ok: true })
+      expect(collection).toHaveBeenCalledTimes(2)
+      expect(startMock).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "cart_1", payment_collection: { id: "paycol_1" } }),
+        { provider_id: "pp_crypto_default" },
+        {},
+        {}
+      )
+    })
 
-  // Review round 1, finding 3: only that exact contention answer is retried. Everything else is reported at once.
-  it.each([
-    ["a 400 refusal that mentions a lock", Object.assign(new Error("Cart is locked"), { status: 400 })],
-    [
-      "the crypto cart lock",
-      Object.assign(new Error("Your crypto payment is being confirmed; changes are locked."), { status: 400 }),
-    ],
-    ["a 409 that is not lock contention", Object.assign(new Error("Cart is already being completed"), { status: 409 })],
-    ["a 5xx without the lock signature", Object.assign(new Error("An unknown error occurred."), { status: 500 })],
-    [
-      "the contention text with another status",
-      Object.assign(
-        new Error("The request conflicted with another request. You may retry the request with the provided Idempotency-Key."),
-        { status: 500 }
-      ),
-    ],
-    ["a network failure", new Error("fetch failed")],
-  ])("does not retry %s", async (_label, error) => {
-    fetchMock.mockResolvedValueOnce({}).mockRejectedValueOnce(error)
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
-    expect(result.ok).toBe(false)
-    expect(collectionCalls()).toHaveLength(1)
-    expect(startMock).not.toHaveBeenCalled()
-  })
+    it("does not retry a refusal of the collection, and reports it", async () => {
+      collection.mockRejectedValue(refusal("Cart cart_1 is completed"))
+      expect(await start("pp_crypto_default")).toMatchObject({ ok: false, message: expect.stringContaining("completed") })
+      expect(collection).toHaveBeenCalledTimes(1)
+      expect(startMock).not.toHaveBeenCalled()
+    })
 
-  it("keeps the crypto cart lock message for the shopper", async () => {
-    fetchMock
-      .mockResolvedValueOnce({})
-      .mockRejectedValueOnce(Object.assign(new Error("Your crypto payment is being confirmed; changes are locked."), { status: 400 }))
-    const result = await initiatePaymentSession(cart, { provider_id: "pp_system_default" })
-    expect(result).toEqual({ ok: false, message: expect.stringContaining("being confirmed") })
-  })
+    it("gives up after three busy answers, with the plain message", async () => {
+      jest.useFakeTimers({ advanceTimers: true })
+      collection.mockRejectedValue(lockTimeout())
+      const result = await start("pp_crypto_default")
+      jest.useRealTimers()
+      expect(result).toMatchObject({ ok: false, message: "We could not save your details. Check your connection and try again." })
+      expect(collection).toHaveBeenCalledTimes(3)
+    })
 
-  it("uses the collection the cart already has without creating one", async () => {
-    fetchMock.mockResolvedValue({})
-    startMock.mockResolvedValue({})
-    await initiatePaymentSession({ id: "cart_1", payment_collection: { id: "paycol_9" } } as never, { provider_id: "pp_system_default" })
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/store/payment-collections")).toHaveLength(0)
+    // Review round 1, finding 3: only that exact contention answer is retried. Everything else is reported at once.
+    it.each([
+      ["a 400 refusal that mentions a lock", "Cart is locked", 400],
+      ["the crypto cart lock", "Your crypto payment is being confirmed; changes are locked.", 400],
+      ["a 409 that is not lock contention", "Cart is already being completed", 409],
+      ["a 5xx without the lock signature", "An unknown error occurred.", 500],
+      ["the contention text with another status", contention, 500],
+      ["a network failure", "fetch failed", undefined],
+    ])("does not retry %s", async (_label, message, status) => {
+      collection.mockRejectedValue(Object.assign(new Error(message), { status }))
+      expect(await start("pp_crypto_default")).toMatchObject({ ok: false })
+      expect(collection).toHaveBeenCalledTimes(1)
+      expect(startMock).not.toHaveBeenCalled()
+    })
+
+    it("uses the collection the cart already has without creating one", async () => {
+      await start("pp_crypto_default", { payment_collection: { id: "paycol_9" } })
+      expect(collection).not.toHaveBeenCalled()
+      expect(startMock).toHaveBeenCalledTimes(1)
+    })
   })
 })
 
 describe("setPaymentMethodPricing", () => {
-  it("returns the refusal text and succeeds with nothing to report", async () => {
+  it("returns the refusal text, and the new total on success", async () => {
     fetchMock.mockRejectedValueOnce(refusal("choose your payment method again"))
     expect(await setPaymentMethodPricing("cart_1", "pp_cashapp_default")).toEqual({ ok: false, message: expect.stringContaining("hoose your payment method again") })
-    fetchMock.mockResolvedValueOnce({})
+    fetchMock.mockResolvedValueOnce({ payment_pricing: { total: 20 } })
     expect(await setPaymentMethodPricing("cart_1", "pp_cashapp_default")).toEqual({ ok: true, data: undefined })
   })
 })
@@ -177,7 +169,6 @@ describe("placeOrder completion-result errors", () => {
 
 describe("placeOrder outcomes", () => {
   const complete = () => sdk.store.cart.complete as unknown as jest.Mock
-  const cookies = jest.requireMock("../cookies") as Record<string, jest.Mock>
   const { redirect } = jest.requireMock("next/navigation") as { redirect: jest.Mock }
   const unknown = { ok: false, outcome: "unknown", message: ORDER_UNCONFIRMED }
 

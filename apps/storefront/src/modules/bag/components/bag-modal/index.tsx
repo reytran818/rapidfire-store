@@ -13,6 +13,7 @@ import BundleLabel from "@modules/deals/components/bundle-label"
 import StoreCreditControl from "@modules/checkout/components/store-credit"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Overlay from "@modules/common/components/overlay"
+import OverlayBar from "@modules/common/components/overlay/bar"
 import { clx } from "@modules/common/components/ui"
 import { ActionButton, Stepper } from "@modules/design"
 import ProductRail from "@modules/products/components/product-rail"
@@ -30,12 +31,6 @@ import { removedLines } from "./ghosts"
 type BagLine = HttpTypes.StoreCartLineItem
 
 const UPSELL_SIZE = 10
-
-const checkoutStep = (cart: HttpTypes.StoreCart) => {
-  if (!cart.shipping_address?.address_1 || !cart.email) return "address"
-  if (!cart.shipping_methods?.length) return "delivery"
-  return "payment"
-}
 
 const money = (amount: number, currency: string) =>
   convertToLocale({ amount, currency_code: currency })
@@ -398,7 +393,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
             <div className="mt-4">{rails}</div>
           </div>
 
-          <div className="rf-cart-footer z-bag-footer grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-hairline bg-panel px-4 pb-4 pt-3">
+          <OverlayBar className="rf-cart-footer z-bag-footer grid shrink-0 grid-cols-[auto_minmax(0,1fr)] gap-3 border-t border-hairline bg-panel px-4 pb-4 pt-3">
             <ActionButton
               variant="outline"
               size="lg"
@@ -413,7 +408,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
               <ActionButton
                 variant="primary"
                 size="lg"
-                href={`/checkout?step=${checkoutStep(cart)}`}
+                href="/checkout"
                 data-testid="checkout-button"
               >
                 Checkout
@@ -423,7 +418,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                 Checkout
               </ActionButton>
             )}
-          </div>
+          </OverlayBar>
         </>
       )}
     </Overlay>

@@ -1,6 +1,7 @@
 import { createMedusaContainer, Modules } from "@medusajs/framework/utils"
 import { AgeVerificationSchema } from "../validators"
 import { POST } from "../route"
+import middlewares from "../../../../../middlewares"
 import { validateCartForCompletion } from "../../../../../../lib/checkout-validation"
 
 const SECRET = "route-test-secret"
@@ -36,20 +37,13 @@ function scopeWith(cartModule: ReturnType<typeof fakeCartModule>) {
 async function call(
   scope: ReturnType<typeof scopeWith>,
   cartId: string,
-  body: { date_of_birth: string; attested: boolean }
+  body: { attested: boolean } = { attested: true }
 ) {
   const req: any = { scope, params: { id: cartId }, validatedBody: body }
   let payload: any
   const res: any = { json: (value: unknown) => (payload = value) }
   await POST(req, res)
   return payload
-}
-
-function yearsAgo(years: number, offsetDays = 0): string {
-  const d = new Date()
-  d.setUTCFullYear(d.getUTCFullYear() - years)
-  d.setUTCDate(d.getUTCDate() + offsetDays)
-  return d.toISOString().slice(0, 10)
 }
 
 describe("POST /store/carts/:id/age-verification", () => {
@@ -64,19 +58,17 @@ describe("POST /store/carts/:id/age-verification", () => {
     const carts = { cart_a: { id: "cart_a", metadata: { note: "kept" } } }
     const cartModule = fakeCartModule(carts)
 
-    const body = await call(scopeWith(cartModule), "cart_a", {
-      date_of_birth: yearsAgo(30),
-      attested: true,
-    })
+    const body = await call(scopeWith(cartModule), "cart_a")
 
     const stored = carts.cart_a.metadata as any
     expect(stored.note).toBe("kept")
     expect(stored.age_verification).toEqual(body.age_verification)
-    expect(stored.age_verification).toMatchObject({
-      dob: yearsAgo(30),
+    // The time of the tick, the cart and the signature: no date of birth is kept.
+    expect(stored.age_verification).toEqual({
+      attested_at: expect.any(String),
       cart_id: "cart_a",
+      sig: expect.stringMatching(/^[0-9a-f]{64}$/),
     })
-    expect(stored.age_verification.sig).toMatch(/^[0-9a-f]{64}$/)
     expect(() =>
       validateCartForCompletion({ id: "cart_a", metadata: stored })
     ).not.toThrow()
@@ -90,25 +82,17 @@ describe("POST /store/carts/:id/age-verification", () => {
     delete process.env.AGE_VERIFICATION_SECRET
     process.env.JWT_SECRET = "jwt-fallback"
     const carts = { cart_a: { id: "cart_a", metadata: null } }
-    await call(scopeWith(fakeCartModule(carts)), "cart_a", {
-      date_of_birth: yearsAgo(40),
-      attested: true,
-    })
+    await call(scopeWith(fakeCartModule(carts)), "cart_a")
     expect(() =>
       validateCartForCompletion({ id: "cart_a", metadata: carts.cart_a.metadata })
     ).not.toThrow()
   })
 
-  it("refuses and stores nothing for someone under 21", async () => {
+  it("refuses and stores nothing without the tick", async () => {
     const carts = { cart_a: { id: "cart_a", metadata: {} } }
     const cartModule = fakeCartModule(carts)
-    await expect(
-      call(scopeWith(cartModule), "cart_a", {
-        date_of_birth: yearsAgo(20),
-        attested: true,
-      })
-    ).rejects.toMatchObject({
-      message: "You must be 21 or older to buy",
+    await expect(call(scopeWith(cartModule), "cart_a", { attested: false })).rejects.toMatchObject({
+      message: "Age attestation is required",
     })
     expect(cartModule.updateCarts).not.toHaveBeenCalled()
   })
@@ -117,37 +101,33 @@ describe("POST /store/carts/:id/age-verification", () => {
     const carts = {
       cart_a: { id: "cart_a", metadata: {}, completed_at: new Date() },
     }
-    await expect(
-      call(scopeWith(fakeCartModule(carts)), "cart_a", {
-        date_of_birth: yearsAgo(30),
-        attested: true,
-      })
-    ).rejects.toMatchObject({ message: "Cart is already completed" })
+    await expect(call(scopeWith(fakeCartModule(carts)), "cart_a")).rejects.toMatchObject({ message: "Cart is already completed" })
   })
 
   it("refuses an unknown cart", async () => {
-    await expect(
-      call(scopeWith(fakeCartModule({})), "cart_missing", {
-        date_of_birth: yearsAgo(30),
-        attested: true,
-      })
-    ).rejects.toMatchObject({ message: expect.stringContaining("not found") })
+    await expect(call(scopeWith(fakeCartModule({})), "cart_missing")).rejects.toMatchObject({ message: expect.stringContaining("not found") })
   })
 })
 
 describe("AgeVerificationSchema", () => {
-  it("requires YYYY-MM-DD and attested=true", () => {
-    expect(
-      AgeVerificationSchema.safeParse({ date_of_birth: "1990-05-17", attested: true })
-        .success
-    ).toBe(true)
-    expect(
-      AgeVerificationSchema.safeParse({ date_of_birth: "05/17/1990", attested: true })
-        .success
-    ).toBe(false)
-    expect(
-      AgeVerificationSchema.safeParse({ date_of_birth: "1990-05-17", attested: false })
-        .success
-    ).toBe(false)
+  it("takes the tick and nothing less", () => {
+    expect(AgeVerificationSchema.safeParse({ attested: true }).success).toBe(true)
+    for (const attested of [false, "true", "on", 1, undefined]) {
+      expect(AgeVerificationSchema.safeParse({ attested }).success).toBe(false)
+    }
+  })
+
+  it("is what the route is asked with: a date of birth is refused, not only ignored", async () => {
+    const entry = middlewares.routes!.find(({ matcher }) => matcher === "/store/carts/:id/age-verification")!
+    const answer = async (body: unknown) => {
+      const req: any = { body }
+      const next = jest.fn()
+      await entry.middlewares![0](req, {} as never, next)
+      return next.mock.calls[0][0] ?? req.validatedBody
+    }
+    expect(await answer({ attested: true })).toEqual({ attested: true })
+    for (const body of [{}, { attested: false }, { date_of_birth: "1990-01-01" }, { attested: true, date_of_birth: "1990-01-01" }]) {
+      expect(await answer(body)).toMatchObject({ type: "invalid_data" })
+    }
   })
 })

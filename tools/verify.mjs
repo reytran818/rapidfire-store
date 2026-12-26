@@ -144,6 +144,21 @@ const STAGES = [
     args: ["--test", "scripts/__tests__/verify-old-site-redirects.test.mjs"],
   },
   {
+    // Tests of the browser-test kit itself (apps/storefront/e2e); no browser, database or service. A change of the kit
+    // broke 60 of them unnoticed while nothing ran them here.
+    name: "storefront browser-test kit",
+    group: "storefront",
+    cwd: STOREFRONT,
+    cmd: process.execPath,
+    args: [
+      "--test",
+      "--test-concurrency=1",
+      ...fs.readdirSync(path.join(STOREFRONT, "e2e")).filter((f) => f.endsWith(".test.cjs")).map((f) => `e2e/${f}`),
+      "e2e/mobile/harness.test.cjs",
+      "e2e/mobile/responsive-dom.test.cjs",
+    ],
+  },
+  {
     name: "storefront lint",
     group: "storefront",
     cwd: STOREFRONT,

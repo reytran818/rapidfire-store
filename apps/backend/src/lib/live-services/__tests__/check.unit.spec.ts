@@ -372,6 +372,11 @@ describe("octoswitch", () => {
     const reports = await runLiveServiceChecks(deps({ env: { OCTOPAY_API_KEY: "octo-secret-key", OCTOPAY_MODE: "live" } }))
     expect(byService(reports, "octoswitch").detail).toContain("live")
   })
+
+  it("sends staff to the admin page when this store is a sub-store, whatever merchant key is left over", async () => {
+    const octo = byService(await runLiveServiceChecks(deps({ env: { OCTOPAY_SUBSTORE: "true", OCTOPAY_API_KEY: "octo-secret-key" } })), "octoswitch")
+    expect(octo).toMatchObject({ status: "skipped", detail: expect.stringContaining("sub-store") })
+  })
 })
 
 describe("cash app", () => {

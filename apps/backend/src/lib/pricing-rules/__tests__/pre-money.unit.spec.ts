@@ -118,6 +118,20 @@ describe("assertCartPricedForPayment (the guard BEFORE money moves)", () => {
       }
     })
 
+    it("each of them refuses a cart that was paid at the main store, and lets it through when it never went there", async () => {
+      let paid: unknown = { id: "paid" }
+      const bridge = { options: { role: "sub-brand" }, findRecord: async () => paid, records: async () => [] }
+      const services = { ...poolServices(20, sums), octocartBridge: bridge }
+      const routes = [
+        [guardNewPaymentSession, { provider_id: "pp_cashapp_default" }, { id: "paycol_1" }],
+        [guardCryptoRequote, {}, { id: "payses_1" }],
+        [guardOctoSwitchStart, { cart_id: "cart_1" }, {}],
+      ] as const
+      for (const [middleware, body, params] of routes) expect((await run(middleware, services, body as never, params as never))?.message).toMatch("This cart was ordered already.")
+      paid = null
+      for (const [middleware, body, params] of routes) expect(await run(middleware, services, body as never, params as never)).toBeUndefined()
+    })
+
     it("refuses a single line over the stock before payment (it used to be found only after the shopper paid)", async () => {
       const error = await run(guardNewPaymentSession, poolServices(12, [poolLine("a", 13)]), { provider_id: "pp_octopay_native" }, { id: "paycol_1" })
       expect(error?.message).toMatch(/Blue Dream.*more than we have/)

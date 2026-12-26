@@ -123,7 +123,7 @@ describe("delivery reservation transactions", () => {
     await f.mutate({ action: "bind", cart_id: "cart_a", collection_id: "paycol_a" })
     const cart = {
       id: "cart_a",
-      metadata: { age_verification: createAgeVerification("cart_a", "1990-05-17", new Date()) },
+      metadata: { age_verification: createAgeVerification("cart_a", new Date()) },
       shipping_address: { postal_code: "90001" },
       payment_collection: {
         id: "paycol_a",

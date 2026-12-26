@@ -106,7 +106,7 @@ medusaIntegrationTestRunner({
           input: { region_id: shared.regionId, sales_channel_id: shared.channelId, currency_code: "usd", email: "buyer@example.com", items: lines },
         })
         await updateCartWorkflow(container).run({
-          input: { id: cart.id, metadata: { age_verification: createAgeVerification(cart.id, "1990-05-17", new Date(), SECRET) } },
+          input: { id: cart.id, metadata: { age_verification: createAgeVerification(cart.id, new Date(), SECRET) } },
         })
         await addShippingMethodToCartWorkflow(container).run({ input: { cart_id: cart.id, options: [{ id: shared.shippingOptionId }] } })
         await createPaymentCollectionForCartWorkflow(container).run({ input: { cart_id: cart.id } })

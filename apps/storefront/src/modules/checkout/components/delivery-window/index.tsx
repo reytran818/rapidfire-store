@@ -3,15 +3,14 @@
 import CheckoutStepNumber from "../checkout-step-number"
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
-import {
-  type DeliveryAvailability,
-  getDeliveryWindows,
-  selectDeliveryWindow,
-} from "@lib/data/delivery"
+import { selectDeliveryWindow } from "@lib/bag/actions"
+import { type DeliveryAvailability, getDeliveryWindows } from "@lib/data/delivery"
+import type { FieldErrors } from "@lib/util/checkout-fields"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Button, Heading, Text } from "@modules/common/components/ui"
+import { FieldError } from "../one-screen/fields"
 import {
   availabilityKey,
   pickableWindows,
@@ -23,12 +22,15 @@ type Props = {
   cartId: string
   hasAddress: boolean
   availability: DeliveryAvailability
+  /** What is wrong with the form that this part stands in. */
+  errors?: FieldErrors
 }
 export default function DeliveryWindow({
   stepNumber,
   cartId,
   hasAddress,
   availability,
+  errors = {},
 }: Props) {
   const [data, setData] = useState(availability)
   const [chosen, setChosen] = useState(availability.selected?.start ?? "")
@@ -145,6 +147,7 @@ export default function DeliveryWindow({
     <Heading
       level="h2"
       id="delivery-window-heading"
+      tabIndex={-1}
       className="rf-step-title rf-checkout-task-title"
     >
       <CheckoutStepNumber number={stepNumber} />
@@ -183,6 +186,8 @@ export default function DeliveryWindow({
     )
   }
   const windows = pickableWindows(data)
+  // Another window that was picked and not reserved is not the shopper's yet.
+  const reserved = data.selected && (!chosen || chosen === data.selected.start) ? data.selected.start : ""
   const refresh = () =>
     run(async () => {
       setError(null)
@@ -213,6 +218,9 @@ export default function DeliveryWindow({
       data-open={isOpen}
     >
       {title}
+      {/* The press looks at this field. Without it the backend alone decides: about a payment that is under way, and after a failed read. */}
+      {!data.payment_recovery && !data.error && <input type="hidden" name="delivery_window" value={reserved} />}
+      {!reserved && <FieldError name="delivery_window" errors={errors} />}
       {!hasAddress ? (
         <Text>Enter your delivery address to see available windows.</Text>
       ) : (

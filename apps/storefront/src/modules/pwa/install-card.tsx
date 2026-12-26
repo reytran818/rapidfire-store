@@ -12,9 +12,6 @@ export default function InstallCard({ canPrompt, onInstall, onDismiss }: {
       aria-label="Install the Rapid Fire app"
       data-testid="install-prompt"
       className="rf-shell-notice rf-toast-in fixed inset-x-0 z-tabbar mx-auto flex w-[calc(100%-32px)] max-w-[460px] items-center gap-3 rounded-btn border border-hairline-strong bg-canvas p-3"
-      style={{
-        bottom: "calc(var(--rf-bottom-offset) + var(--rf-bottom-lift, 0px) + 12px)",
-      }}
     >
       <div className="min-w-0 flex-1">
         <p className="font-display text-body font-bold">Add Rapid Fire to your home screen</p>

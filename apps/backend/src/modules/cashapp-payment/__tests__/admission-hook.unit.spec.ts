@@ -43,7 +43,7 @@ async function fixture() {
   for (const [key, value] of Object.entries(services)) container.register(key, { resolve: () => value } as never)
   const cart = {
     id: "cart_hook", email: "buyer@example.com",
-    metadata: { age_verification: createAgeVerification("cart_hook", "1990-05-17", new Date(), "admission-test-secret") },
+    metadata: { age_verification: createAgeVerification("cart_hook", new Date(), "admission-test-secret") },
     payment_collection: { payment_sessions: [{ id: "ps_hook", provider_id: "pp_cashapp_default", status: "pending" }] },
   }
   return { container, cart, rows }

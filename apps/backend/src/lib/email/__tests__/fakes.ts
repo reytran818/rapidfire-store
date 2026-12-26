@@ -195,7 +195,7 @@ export function rawOrder(overrides: Partial<RawOrder> = {}): RawOrder {
     created_at: "2026-10-11T03:00:00.000Z",
     email: "buyer@example.test",
     currency_code: "usd",
-    metadata: { age_verification: { dob: "1990-01-01" } },
+    metadata: { age_verification: { attested_at: "2026-10-11T20:00:00.000Z" } },
     customer: { first_name: "Sam", has_account: true },
     total: { numeric_: 56.99 },
     item_subtotal: { numeric_: 44 },

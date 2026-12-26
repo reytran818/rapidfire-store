@@ -154,7 +154,7 @@ describe("every fulfillment and shipment route is guarded", () => {
     //   plugin's own capture evidence, NOT this project's requirePaidBeforeFulfillment: for an order mapped to an
     //   OctoPay purchase the plugin's "/admin/orders/*" middleware answers POST /admin/orders/:id/fulfillments and
     //   .../shipments itself, before the guards in src/api/middlewares.ts run. Open owner item in DECISIONS.md
-    //   ("OctoSwitch plugin 0.9.0 replaces 0.5.2", unchanged up to 0.9.6 with the options this store passes); card payments
+    //   ("OctoSwitch plugin 0.9.0 replaces 0.5.2", unchanged up to 0.9.7 with the options this store passes); card payments
     //   must not go live until it is closed.
     expect(users).toEqual(["lib/forwarded-shipments.js", "lib/guards.js", "workflows/octopay-direct-stages.js"])
   })

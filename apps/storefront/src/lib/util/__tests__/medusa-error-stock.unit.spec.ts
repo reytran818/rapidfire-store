@@ -27,6 +27,12 @@ it.each([
   expect(error.message).not.toMatch(/iitem_|sloc_|variant/)
 })
 
+it("tells a shopper that a delivery method is not offered for the address", () => {
+  const error = thrown(fetchError("Shipping Options are invalid for cart."))
+  expect(error.message).toBe("This delivery method is not available for your address. Please choose another one.")
+  expect(error.status).toBe(400)
+})
+
 it("keeps every other refusal's own text", () => {
   expect(thrown(fetchError("Age verification required")).message).toBe("Age verification required")
 })

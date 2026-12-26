@@ -360,29 +360,3 @@ RadioGroupItem.displayName = "RadioGroupItem"
 export const RadioGroup = /*#__PURE__*/ Object.assign(RadioGroupRoot, {
   Item: RadioGroupItem,
 })
-
-// Checkbox Component
-type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
-  label?: string
-}
-
-export const Checkbox = /*#__PURE__*/ forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ className, label, id, ...props }, ref) => {
-    return (
-      <div className="flex items-center gap-2">
-        <input
-          ref={ref}
-          type="checkbox"
-          id={id}
-          className={clsx(
-            "h-4 w-4 rounded-btn accent-black border-hairline-strong",
-            className
-          )}
-          {...props}
-        />
-        {label && <Label htmlFor={id}>{label}</Label>}
-      </div>
-    )
-  }
-)
-Checkbox.displayName = "Checkbox"

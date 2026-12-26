@@ -92,6 +92,22 @@ const octopayPlugins = process.env.OCTOPAY_API_KEY
     ]
   : []
 
+// Rapid Fire is a sub-store of the main store (owner, 2026-12-25): it takes no card itself and sends the cart to the main
+// store's checkout (POST /store/forward-checkout, guarded by src/lib/octopay/forward-guard.ts). In this role the plugin knows no merchant
+// and no key, so it replaces the set-up above. Off unless OCTOPAY_SUBSTORE is exactly "true"; an owner then joins the store to the main
+// store on the admin's OctoSwitch page.
+const substorePlugins = process.env.OCTOPAY_SUBSTORE === "true"
+  ? [
+      {
+        resolve: "@octopay/medusa",
+        options: {
+          role: "sub-brand",
+          ownerActorIds: (process.env.OCTOPAY_OWNER_USER_IDS ?? "").split(",").map((id) => id.trim()).filter(Boolean),
+        },
+      },
+    ]
+  : null
+
 // null when no social provider is configured (dormant)
 const socialAuthModule = buildAuthModule()
 const authMethodsPerActor = buildAuthMethodsPerActor()
@@ -187,5 +203,5 @@ module.exports = defineConfig({
     ...(socialAuthModule ? [socialAuthModule] : []),
     ...redisModules,
   ],
-  plugins: octopayPlugins,
+  plugins: substorePlugins ?? octopayPlugins,
 })

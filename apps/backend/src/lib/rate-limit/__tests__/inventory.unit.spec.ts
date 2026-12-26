@@ -25,7 +25,7 @@ const closed = [
   "delivery-hold",
   "affiliate-apply-ip", "affiliate-apply-global", "reviews-write-customer", "reviews-write-ip",
   "reviews-write-global", "reviews-report-ip", "reviews-report-global", "email-unsubscribe-replay", "social-auth",
-  "stock-alert-request",
+  "stock-alert-request", "order-lookup-ip", "order-lookup-email-ip", "order-lookup-email", "order-lookup-number",
 ]
 const open = [
   "affiliate-landing-ip", "affiliate-landing-global", "affiliate-cart-ip", "affiliate-cart-global",
@@ -34,7 +34,7 @@ const open = [
   "visitor-events-minute", "visitor-events-day", "visitor-events-global",
   "loyalty-read", "loyalty-write-ip", "loyalty-write-cart", "deal-quote", "deal-products", "bundle-add", "payment-pricing",
   "client-errors-ip", "client-errors-global", "client-errors-dedup", "cashapp-report-order", "cashapp-report-ip", "crypto-submit-session",
-  "stock-alert-confirm",
+  "stock-alert-confirm", "forward-checkout-ip",
 ]
 const savedUrl = process.env.REDIS_URL
 const store = new MemoryRateLimitStore()
@@ -46,6 +46,7 @@ beforeAll(() => {
   getStore.mockReturnValue(store)
   require("../../../api/middlewares")
   require("../../../api/store/client-errors/route")
+  require("../../../api/store/order-lookup/route")
   require("../../../api/store/crypto/payment-sessions/[id]/submit-tx/route")
   inventory = require("../index").inventory
 })

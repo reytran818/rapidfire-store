@@ -19,12 +19,14 @@ const loadConfig = () => {
         if (name === "./build-id") return { resolveBuildId: () => "fixture" }
         if (name === "./scripts/react-dom-replay-patch.cjs") return { CLIENT_BUILD: /react-dom-client/ }
         if (name === "./scripts/next-action-queue-patch.cjs") return { ACTION_QUEUE: /app-router-instance/ }
+        if (name === "./scripts/next-lost-request-patch.cjs") return { PAGE_REQUEST: /fetch-server-response/ }
         throw new Error(`Unexpected config dependency: ${name}`)
       },
       {
         resolve: (name: string) => {
           if (name === "./scripts/react-dom-replay-loader.cjs") return "/fixture/storefront/scripts/react-dom-replay-loader.cjs"
           if (name === "./scripts/next-action-queue-loader.cjs") return "/fixture/storefront/scripts/next-action-queue-loader.cjs"
+          if (name === "./scripts/next-lost-request-loader.cjs") return "/fixture/storefront/scripts/next-lost-request-loader.cjs"
           throw new Error(`Unexpected config resolve: ${name}`)
         },
       }
@@ -55,6 +57,8 @@ const E = {
   store: entry("app/[countryCode]/(main)/store/page", [mainApp]),
   category: entry("app/[countryCode]/(main)/categories/[...category]/page", [mainApp]),
   brand: entry("app/[countryCode]/(main)/brands/[slug]/page", [mainApp]),
+  brandError: entry("app/[countryCode]/(main)/brands/[slug]/error", [mainApp]),
+  lastError: entry("app/global-error", [mainApp]),
   home: entry("app/[countryCode]/(main)/page", [mainApp]),
   cart: entry("app/[countryCode]/(main)/cart/page", [mainApp]),
   checkoutLayout: entry("app/[countryCode]/(checkout)/layout", [mainApp]),
@@ -145,6 +149,16 @@ it("keeps root-layout code in the chunk every route already loads", () => {
   const link = "/fixture/storefront/src/modules/common/components/localized-client-link/index.tsx"
   expect(all.catalogPrimitives.test(...moduleIn(link, E.main, E.bareLayout))).toBe(true)
   expect(all.catalogPrimitives.test(...moduleIn(link, E.main, E.checkoutLayout))).toBe(true)
+})
+
+it("keeps one copy of what the error pages need, because they load with every page", () => {
+  const all = groups()
+  expect(all.rootShell.test(...moduleIn("/fixture/storefront/src/app/global-error.tsx", E.lastError))).toBe(true)
+  expect(all.rootShell.test(...moduleIn("/fixture/storefront/src/modules/common/components/catalog-read-error/index.tsx", E.lastError, E.brandError))).toBe(true)
+  // A route keeps the few lines of its own error page. Checkout and bare pages stay as they are.
+  expect(all.rootShell.test(...moduleIn("/fixture/storefront/src/app/[countryCode]/(main)/brands/[slug]/error.tsx", E.brandError))).toBe(false)
+  expect(all.catalogFramework.chunks(chunkOf(E.brandError))).toBe(true)
+  expect(all.catalogFramework.chunks(chunkOf(E.unsubscribe))).toBe(false)
 })
 
 it("shares listing code only between the store, category and brand pages", () => {

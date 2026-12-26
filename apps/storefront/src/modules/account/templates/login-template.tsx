@@ -38,7 +38,7 @@ const LoginTemplate = (social: SocialLoginProps) => {
   return (
     <div className="original-auth-wrap flex w-full justify-center">
       {currentView === LOGIN_VIEW.SIGN_IN && (
-        <Login setCurrentView={setCurrentView} social={entry} />
+        <Login setCurrentView={setCurrentView} social={entry} from={returnTo === pathname ? undefined : returnTo} />
       )}
       {currentView === LOGIN_VIEW.REGISTER && (
         <Register setCurrentView={setCurrentView} social={entry} />

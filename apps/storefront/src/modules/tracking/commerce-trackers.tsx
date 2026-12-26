@@ -1,8 +1,8 @@
 "use client"
 
+import { cartTrackItems, type CartLike } from "@lib/tracking/cart-items"
 import { track } from "@lib/tracking/track"
 import type { TrackItem } from "@lib/tracking/types"
-import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 
 // Reports checkout start and the finished order. Props are catalogue ids,
@@ -73,24 +73,6 @@ export function TrackPurchase({
   return null
 }
 
-type CartLike = {
-  id: string
-  currency_code?: string | null
-  total?: number | null
-  items?: { product_id?: string | null; variant_id?: string | null; product_title?: string | null; title?: string | null; unit_price?: number | null; quantity?: number | null }[] | null
-}
-
-/** Catalogue facts of a cart's lines (ids, title, unit price, quantity): never an address or a name. */
-export function cartTrackItems(cart: CartLike | null | undefined): TrackItem[] {
-  return (cart?.items ?? []).map((l) => ({
-    productId: l.product_id ?? null,
-    variantId: l.variant_id ?? null,
-    title: l.product_title ?? l.title ?? null,
-    price: l.unit_price ?? null,
-    quantity: l.quantity ?? 1,
-  }))
-}
-
 /** `view_cart` each time the cart is shown (the cart page, or the cart sheet when it opens). */
 export function TrackViewCart({ cart, open = true }: { cart: CartLike | null | undefined; open?: boolean }) {
   const shown = !!(open && cart?.items?.length)
@@ -103,44 +85,47 @@ export function TrackViewCart({ cart, open = true }: { cart: CartLike | null | u
   return null
 }
 
-const STEPS = ["address", "delivery", "age", "shipping", "payment", "review"] as const
-type Step = (typeof STEPS)[number]
-
 /**
- * Checkout progress: the step reached (from ?step=), the shipping option chosen (add_shipping_info) and the
- * payment method chosen (add_payment_info and payment_method). Each is reported once per cart and value.
+ * Checkout progress on its one screen: how far the shopper has come (`step`), the delivery option (add_shipping_info) and the
+ * payment method (add_payment_info and payment_method). An option is ticked from the start, so the screen passes it once the
+ * parts before it are done. Each is reported once per cart and value.
  */
 export function TrackCheckoutProgress({
-  cart,
+  cartId,
+  items,
+  value,
+  currency,
+  step,
   shippingOption,
   paymentProvider,
 }: {
-  cart: CartLike
+  cartId: string
+  items: TrackItem[]
+  value: number
+  currency: string
+  step: "address" | "age" | "payment" | "review"
   shippingOption: string | null
   paymentProvider: string | null
 }) {
-  const step = useSearchParams().get("step")
-  const money = () => ({ items: cartTrackItems(cart), value: Number(cart.total ?? 0), currency: cart.currency_code ?? null })
   useEffect(() => {
-    if (!step || !(STEPS as readonly string[]).includes(step)) return
-    const key = `rf:t-step:${cart.id}:${step}`
+    const key = `rf:t-step:${cartId}:${step}`
     if (seen(key)) return
-    track({ type: "checkout_step", step: step as Step }, () => remember(key))
-  }, [cart.id, step])
+    track({ type: "checkout_step", step }, () => remember(key))
+  }, [cartId, step])
   useEffect(() => {
     if (!shippingOption) return
-    const key = `rf:t-ship:${cart.id}:${shippingOption}`
+    const key = `rf:t-ship:${cartId}:${shippingOption}`
     if (seen(key)) return
-    track({ type: "add_shipping_info", option: shippingOption, ...money() }, () => remember(key))
+    track({ type: "add_shipping_info", option: shippingOption, items, value, currency }, () => remember(key))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart.id, shippingOption])
+  }, [cartId, shippingOption])
   useEffect(() => {
     if (!paymentProvider || !/^pp_[a-z0-9_-]{1,60}$/.test(paymentProvider)) return
-    const key = `rf:t-pay:${cart.id}:${paymentProvider}`
+    const key = `rf:t-pay:${cartId}:${paymentProvider}`
     if (seen(key)) return
     track({ type: "payment_method", provider: paymentProvider })
-    track({ type: "add_payment_info", provider: paymentProvider, ...money() }, () => remember(key))
+    track({ type: "add_payment_info", provider: paymentProvider, items, value, currency }, () => remember(key))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart.id, paymentProvider])
+  }, [cartId, paymentProvider])
   return null
 }

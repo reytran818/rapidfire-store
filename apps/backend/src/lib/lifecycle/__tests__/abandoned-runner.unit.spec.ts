@@ -20,7 +20,7 @@ afterAll(() => {
 })
 
 // A genuine signed 21+ record for this cart (what POST /store/carts/:id/age-verification stores).
-const ageMeta = (cartId: string) => ({ age_verification: createAgeVerification(cartId, "1990-01-01", new Date(T0)) })
+const ageMeta = (cartId: string) => ({ age_verification: createAgeVerification(cartId, new Date(T0)) })
 
 type CartRow = Record<string, any>
 const cartRow = (over: CartRow = {}): CartRow => ({
@@ -43,7 +43,7 @@ const cartRow = (over: CartRow = {}): CartRow => ({
   ...over,
 })
 
-function setup(opts: { carts?: CartRow[]; orders?: CartRow[]; settings?: Record<string, unknown>; stock?: Record<string, any>; failWith?: string } = {}) {
+function setup(opts: { carts?: CartRow[]; orders?: CartRow[]; settings?: Record<string, unknown>; stock?: Record<string, any>; failWith?: string; bridge?: unknown } = {}) {
   const lifecycle = fakeLifecycleService({
     abandoned_enabled: true,
     abandoned_enabled_at: ago(24 * 10),
@@ -89,7 +89,7 @@ function setup(opts: { carts?: CartRow[]; orders?: CartRow[]; settings?: Record<
     }),
   }
   const notifications = fakeNotificationModule({ failWith: opts.failWith })
-  const world = fakeContainer({}, notifications, { emailLifecycle: lifecycle.service, query })
+  const world = fakeContainer({}, notifications, { emailLifecycle: lifecycle.service, query, ...(opts.bridge ? { octocartBridge: opts.bridge } : {}) })
   return { ...world, lifecycle, state }
 }
 
@@ -103,6 +103,17 @@ describe("abandoned-cart runner", () => {
     expect(summary.enabled).toBe(false)
     expect(w.delivered).toHaveLength(0)
     expect(w.lifecycle.carts.size).toBe(0)
+  })
+
+  it("sends nothing about a cart that was paid at the main store or is on its way there, and reminds again when it came back", async () => {
+    const after = async (paid: unknown, state: string) => {
+      const w = setup({ bridge: { options: { role: "sub-brand" }, findRecord: async () => paid, records: async () => [{ state, facts: { transfer_id: "transfer_1" } }] } })
+      const summary = await run(w)
+      return [summary.sent, w.delivered.length, summary.skipped["skip:main_store"] ?? 0]
+    }
+    expect(await after({ id: "paid" }, "closed")).toEqual([0, 0, 1])
+    expect(await after(null, "sent")).toEqual([0, 0, 1])
+    expect(await after(null, "closed")).toEqual([1, 1, 0])
   })
 
   it("sends the first reminder at 24 h with a signed restore link and an unsubscribe footer", async () => {
@@ -643,7 +654,7 @@ describe("default audience, age record and greeting (review fixes)", () => {
   })
 
   it("a cart with no age record, or a forged or copied one, is never mailed even for an opted-in address", async () => {
-    const forged = { age_verification: { ...ageMeta("cart_1").age_verification, dob: "2010-01-01" } }
+    const forged = { age_verification: { ...ageMeta("cart_1").age_verification, attested_at: new Date(T0 + 1).toISOString() } }
     const copied = ageMeta("cart_other")
     for (const metadata of [{}, forged, copied, null as never]) {
       const w = setup({ carts: [cartRow({ metadata })] })

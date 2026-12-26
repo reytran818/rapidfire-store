@@ -186,6 +186,7 @@
     --rf-tabbar-h: 0rem;
     --rf-bottom-offset: 0rem;
     --rf-bottom-lift: 0rem; /* extra height of the checkout bar, for toasts */
+    --rf-bottom-dock: 0rem; /* height of the page's own bar (Add to cart, Checkout), for toasts and notices */
 
     --rf-modal-product-w: 90rem;
     --rf-modal-bag-w: 48rem;
@@ -380,6 +381,9 @@
     }
     .rf-product-footer {
       bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
+    }
+    body:has(.rf-product-footer) {
+      --rf-bottom-dock: var(--rf-product-bar-measured, calc(var(--rf-bottom-bar-h) + 1.5rem));
     }
   }
 
@@ -725,6 +729,28 @@ html:not([data-age-gate="ok"]):not([data-age-gate="exempt"]) body {
 }
 
 @layer components {
+  /* Toasts and notices float above every bar at the bottom: the tabs, the mini-cart and the page's own bar. */
+  .rf-shell-notice {
+    bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift) + var(--rf-bottom-dock) + 12px);
+  }
+
+  /* Toasts in an open dialog (OverlayMessages): its own bar counts (OverlayBar), not the bars of the page behind it. */
+  .rf-overlay-messages {
+    --rf-bottom-offset: 0rem;
+    --rf-bottom-lift: 0rem;
+    --rf-bottom-dock: max(var(--rf-overlay-bar-measured, 0rem), env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The privacy notice is long. On a small and low screen (a small phone held sideways) it lies over the page's own bar
+     until it is answered: no line is lost above the top edge, and its OK is not behind the product bar. A wider phone has
+     no tab bar, so there it fits above the Checkout bar. */
+  @media (max-width: 767.98px) and (max-height: 30rem) {
+    .rf-shell-notice.rf-privacy-notice {
+      --rf-bottom-dock: 0rem;
+      z-index: calc(var(--rf-z-pdp-bar) + 1);
+    }
+  }
+
   @keyframes rf-toast-in {
     from {
       opacity: 0;
@@ -865,6 +891,20 @@ html:not([data-age-gate="ok"]):not([data-age-gate="exempt"]) body {
   .rf-tab-indicator {
     transition: transform var(--rf-dur-base) var(--rf-ease-spring);
   }
+}
+
+/* An error page that may only be there because the visitor is leaving (lib/util/cut-off.ts): nothing for 3 seconds, then
+   its text. As tall as the screen until then, so that the footer does not jump up. The 3 seconds are a delay because the
+   reduced-motion rule above shortens durations. */
+@keyframes rf-cut-off {
+  from,
+  to {
+    visibility: hidden;
+    min-height: 100dvh;
+  }
+}
+.rf-cut-off {
+  animation: rf-cut-off 1ms 3s backwards;
 }
 
 /* ---- View Transitions ---------------------------------------------------
@@ -1366,8 +1406,8 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
 }
 /* Keep item controls and amounts readable when phone text is enlarged. */
 @media (max-width: 1023px) {
-  :is(.rf-cart-page, .rf-checkout-summary) table,
-  :is(.rf-cart-page, .rf-checkout-summary) tbody {
+  .rf-cart-page table,
+  .rf-cart-page tbody {
     display: block;
     inline-size: 100%;
   }
@@ -1379,17 +1419,17 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] {
+  .rf-cart-page [data-testid="product-row"] {
     @apply gap-4 py-4;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
   }
-  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] > td {
+  .rf-cart-page [data-testid="product-row"] > td {
     min-inline-size: 0;
     max-inline-size: 100%;
     padding: 0 !important;
   }
-  :is(.rf-cart-page, .rf-checkout-summary) [data-testid="product-row"] > td:last-child {
+  .rf-cart-page [data-testid="product-row"] > td:last-child {
     grid-column: 1 / -1;
     justify-self: end;
   }
@@ -1397,7 +1437,6 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
     max-inline-size: 100%;
     flex-wrap: wrap;
   }
-  .rf-checkout-summary { min-inline-size: 0; }
 }
 
 /* Shared storefront surfaces */

@@ -181,6 +181,13 @@ it.each([["sign in", <Login key="f" setCurrentView={view} social={social} />], [
     expect(value("email")).toBe("new@example.com")
   })
 
+it("the sign-in form says which page asked for it, so the shopper can go back there", async () => {
+  const form = await show(<Login setCurrentView={view} social={social} from="/us/checkout" />, "")
+  await fill(form)
+  await submit(form)
+  expect(sent[0]).toContainEqual(["return_to", "/us/checkout"])
+})
+
 it("shows the account email without offering an edit that could not be saved", async () => {
   await act(async () => { root.render(<ProfileEmail customer={customer} />) })
   expect(host.querySelector('[data-testid="current-info"]')?.textContent).toBe("ana@example.com")

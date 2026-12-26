@@ -211,20 +211,25 @@ async function cartBundleItems(container: Pick<MedusaContainer, "resolve">, cart
   return byInstance
 }
 
-/** Adds a whole bundle to a cart: re-validated, priced and signed by the server; stock is checked by Medusa. */
+/**
+ * Adds a whole bundle to a cart: re-validated, priced and signed by the server; stock is checked by Medusa. `beforeAdding` runs once the
+ * pick is found good, and stops it by throwing.
+ */
 export async function addBundleToCart(
   container: MedusaContainer,
-  input: { cartId: string; dealId: string; variationIndex: number; selections: BundleSelection[]; salesChannelId?: string | null; regionId?: string | null }
+  input: { cartId: string; dealId: string; variationIndex: number; selections: BundleSelection[]; salesChannelId?: string | null; regionId?: string | null },
+  beforeAdding: () => Promise<void> = async () => undefined
 ): Promise<{ instance_id: string; total_cents: number; list_cents: number; savings_cents: number; title: string }> {
   // Two adds at once must not both pass the bag limit: serialised per cart under a key of its own (addToCartWorkflow
   // takes the cart lock itself, so that one cannot be held here).
   const locking = container.resolve(Modules.LOCKING) as { execute: <T>(keys: string, job: () => Promise<T>, args?: { timeout?: number }) => Promise<T> }
-  return locking.execute(`bundle-add:${input.cartId}`, () => addBundleLocked(container, input), { timeout: 10 })
+  return locking.execute(`bundle-add:${input.cartId}`, () => addBundleLocked(container, input, beforeAdding), { timeout: 10 })
 }
 
 async function addBundleLocked(
   container: MedusaContainer,
-  input: { cartId: string; dealId: string; variationIndex: number; selections: BundleSelection[]; salesChannelId?: string | null; regionId?: string | null }
+  input: { cartId: string; dealId: string; variationIndex: number; selections: BundleSelection[]; salesChannelId?: string | null; regionId?: string | null },
+  beforeAdding: () => Promise<void>
 ): Promise<{ instance_id: string; total_cents: number; list_cents: number; savings_cents: number; title: string }> {
   const deal = await loadDeal(container, input.dealId)
   const existing = await cartBundleItems(container, input.cartId)
@@ -271,6 +276,7 @@ async function addBundleLocked(
       },
     }
   })
+  await beforeAdding()
   await addToCartWorkflow(container).run({ input: { cart_id: input.cartId, items } })
   return {
     instance_id: instanceId,

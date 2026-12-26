@@ -53,11 +53,11 @@ export function safeReturnTo(raw: string | null | undefined, countryCode: string
   }
   if (
     !decoded.startsWith("/") ||
-    decoded.startsWith("//") ||
+    // At the start, in "https://" and in "/us/..//host": a browser drops the "..", and what is left names another site.
+    decoded.includes("//") ||
     decoded.includes("\\") ||
     // eslint-disable-next-line no-control-regex
-    /[\u0000-\u001f]/.test(decoded) ||
-    decoded.includes("://")
+    /[\u0000-\u001f]/.test(decoded)
   ) {
     return fallback
   }

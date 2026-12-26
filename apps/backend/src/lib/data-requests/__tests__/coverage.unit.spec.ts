@@ -290,7 +290,7 @@ it("CCPA5: discovers bundled and configured plugin models and rejects an omitted
 })
 
 it("CCPA5: inspects bracketed archive paths with a bsdtar-style tar in PATH", () => {
-  const archive = join(__dirname, "../../../../../../vendor/octopay-medusa-0.9.6.tgz")
+  const archive = join(__dirname, "../../../../../../vendor/octopay-medusa-0.9.7.tgz")
   const bracketedPath = "package/.medusa/server/src/api/admin/octocart/payments/[id]/capture/route.js"
   expect(() => execFileSync("tar", ["-xOzf", archive, bracketedPath], { env: process.env, stdio: "pipe" })).toThrow("unescaped bracket pattern")
   const subprocess = jest.spyOn(require("node:child_process"), "execFileSync")

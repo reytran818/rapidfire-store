@@ -22,14 +22,15 @@ export default function ConsentNotice() {
   }, [])
 
   // The notice floats over the page, so the page gets room beneath its last line (the footer links
-  // must stay reachable) for as long as the notice is shown.
+  // must stay reachable) for as long as the notice is shown: the bars it sits above, itself and a gap.
   useEffect(() => {
     const el = ref.current
     if (!visible || !el) return
     const body = document.body
     const before = body.style.paddingBottom
     const fit = () => {
-      body.style.paddingBottom = `${Math.ceil(el.getBoundingClientRect().height) + 24}px`
+      const room = Math.ceil(el.getBoundingClientRect().height) + 24
+      body.style.paddingBottom = `calc(var(--rf-bottom-offset) + var(--rf-bottom-lift) + var(--rf-bottom-dock) + ${room}px)`
     }
     fit()
     window.addEventListener("resize", fit)
@@ -51,8 +52,7 @@ export default function ConsentNotice() {
       ref={ref}
       aria-label="Privacy notice"
       data-testid="consent-notice"
-      className="rf-shell-notice rf-toast-in fixed inset-x-0 z-tabbar mx-auto flex w-[calc(100%-32px)] max-w-[560px] flex-col gap-3 rounded-btn border border-hairline-strong bg-canvas p-4"
-      style={{ bottom: "calc(var(--rf-bottom-offset) + var(--rf-bottom-lift, 0px) + 12px)" }}
+      className="rf-shell-notice rf-privacy-notice rf-toast-in fixed inset-x-0 z-tabbar mx-auto flex w-[calc(100%-32px)] max-w-[560px] flex-col gap-3 rounded-btn border border-hairline-strong bg-canvas p-4"
     >
       <p className="text-note text-fg">
         {NOTICE_TEXT}{" "}

@@ -28,6 +28,11 @@ export const CATALOG_ROUTES = [
   "/[countryCode]/(main)/brands/[slug]/page",
 ]
 
+/** The checkout: the same target, no accepted overage. No catalog route: it imports every cart writer and is never edge cached. */
+export const CHECKOUT_ROUTE = "/[countryCode]/(checkout)/checkout/page"
+/** Every route whose size fails a build. */
+export const ENFORCED_ROUTES = [...CATALOG_ROUTES, CHECKOUT_ROUTE]
+
 // Exclusions are importer + target pairs, never a target alone: another caller
 // could render that same component immediately. Follow imports from each page
 // and its layouts, including conditional populated rails/reviews. No catalog
@@ -70,6 +75,8 @@ export const DEFERRED_IMPORTS = new Set([
   "lib/tracking/fingerprint.ts -> @fingerprintjs/fingerprintjs",
   "lib/tracking/engine.ts -> ./pixels",
   "lib/context/bag-context.tsx -> @lib/motion/fly-to-bag",
+  // Paying in crypto or by card before there is an order: only a press on Place order with such a method leads there.
+  "modules/checkout/components/payment-step/index.tsx -> ./payment",
 ])
 
 const SOURCE_ROOT = fileURLToPath(new URL("../src/", import.meta.url))
@@ -107,11 +114,11 @@ function routeEntries(route) {
 // merged client manifest names for every client component they reference, like a layout's.
 const BOUNDARY_FILES = ["template", "loading", "error", "not-found"]
 
-/** app-build-manifest keys of the boundaries that enclose a route (root level included). */
+/** app-build-manifest keys of the boundaries that enclose a route (root level included), and the last error page: every page names it. */
 export function boundaryEntries(route) {
   const segments = route.split("/").filter(Boolean)
   const levels = ["", ...segments.slice(0, -1).map((_, i) => `/${segments.slice(0, i + 1).join("/")}`)]
-  return levels.flatMap((level) => BOUNDARY_FILES.map((file) => `${level}/${file}`))
+  return ["/global-error", ...levels.flatMap((level) => BOUNDARY_FILES.map((file) => `${level}/${file}`))]
 }
 
 /** The boundaries' own client entry chunks (static/chunks/app/...), read only for their references. */
@@ -260,7 +267,7 @@ export function measureRoutes(distDir, sourceRoot = SOURCE_ROOT, routes = CATALO
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const distDir = path.resolve(process.argv[2] ?? process.env.NEXT_DIST_DIR ?? ".next")
   // The complete measure, including manifest-loaded chunks: the limits apply to what a cold visit downloads.
-  const rows = measureRoutes(distDir, process.argv[3] ? path.resolve(process.argv[3]) : SOURCE_ROOT, CATALOG_ROUTES, { complete: true })
+  const rows = measureRoutes(distDir, process.argv[3] ? path.resolve(process.argv[3]) : SOURCE_ROOT, ENFORCED_ROUTES, { complete: true })
   for (const { route, bytes } of rows) console.log(`${route}: ${(bytes / 1000).toFixed(2)} KB gzip (${bytes} bytes)`)
   const errors = checkBudgets(rows)
   if (errors.length) {

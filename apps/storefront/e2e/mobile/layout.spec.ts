@@ -1,7 +1,18 @@
 import { expect, test } from "@playwright/test"
 import fs from "node:fs"
 import path from "node:path"
-import { checkLayoutState, checkTouchViewport, layoutStates } from "./checks"
+import { checkLayoutState, checkTheme, checkTouchViewport, chooseTheme, layoutStates } from "./checks"
+import { watchPage } from "../watch-page"
+
+let scriptErrors: string[]
+test.beforeEach(async ({ page, colorScheme }) => {
+  scriptErrors = await watchPage(page)
+  await chooseTheme(page, colorScheme)
+})
+test.afterEach(async ({ page, colorScheme }) => {
+  expect(scriptErrors, "script errors on the page").toEqual([])
+  await checkTheme(page, colorScheme)
+})
 
 test("phone pages and focused inputs stay within the viewport", async ({ page }, info) => {
   await page.goto("/us")
@@ -36,9 +47,12 @@ test("phone pages and focused inputs stay within the viewport", async ({ page },
   })
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300)
   await expect.poll(async () => (await page.getByTestId("site-header").boundingBox())?.y).toBe(header!.y)
-  await expect(page.getByTestId("delivery-pill")).toBeInViewport()
   await expect(page.getByTestId("nav-store-link")).toBeInViewport()
-  await page.getByTestId("delivery-pill").click()
+  // Phones keep the address in the bar that stays. From 768 px on it sits in a strip below and scrolls away with the page.
+  if (width >= 768) await page.evaluate(() => scrollTo(0, 0))
+  const delivery = page.getByTestId("delivery-pill").filter({ visible: true })
+  await expect(delivery).toBeInViewport()
+  await delivery.click()
   await expect(page.getByTestId("delivery-input")).toBeVisible()
   await checkTouchViewport(page)
 })

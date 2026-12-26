@@ -305,7 +305,7 @@ describe("runCheckoutGuards (the validate hook body)", () => {
     await w.order({ ip: "203.0.113.9" })
     const cart = {
       ...(await w.cart({ email: "fresh@example.test", customer_id: null })),
-      metadata: { age_verification: createAgeVerification("cart_new", "1990-05-17", new Date(), SECRET) },
+      metadata: { age_verification: createAgeVerification("cart_new", new Date(), SECRET) },
     }
     const services: Record<string, unknown> = {
       cashAppLedger: w.ledger,
@@ -329,7 +329,7 @@ describe("runCheckoutGuards (the validate hook body)", () => {
     ).toThrow("Age verification required")
     const cart = {
       id: "cart_y",
-      metadata: { age_verification: createAgeVerification("cart_y", "1990-05-17", new Date(), SECRET) },
+      metadata: { age_verification: createAgeVerification("cart_y", new Date(), SECRET) },
       payment_collection: { payment_sessions: [{ id: "ps", provider_id: "pp_crypto_default" }] },
     }
     // The other guards (store credit, Deals & fees) read the cart and the settings; a cart with nothing for them passes.
@@ -448,7 +448,7 @@ it("a later checkout validation failure releases the admission made earlier in t
   process.env.AGE_VERIFICATION_SECRET = "rollback-validation-secret"
   try {
     const cart = { ...(await w.cart()), metadata: {
-      age_verification: createAgeVerification("cart_new", "1990-05-17", new Date(), "rollback-validation-secret"),
+      age_verification: createAgeVerification("cart_new", new Date(), "rollback-validation-secret"),
     } }
     jest.requireMock("../../../lib/delivery/guard").assertDeliveryWindow.mockRejectedValueOnce(new Error("delivery validation failed"))
     const services: Record<string, unknown> = { cashAppLedger: w.ledger, query: w.query, payment: w.deps.payments, deals: dealsStub }

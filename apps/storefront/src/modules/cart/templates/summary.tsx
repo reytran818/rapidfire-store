@@ -14,19 +14,7 @@ type SummaryProps = {
   cart: HttpTypes.StoreCart
 }
 
-function getCheckoutStep(cart: HttpTypes.StoreCart) {
-  if (!cart?.shipping_address?.address_1 || !cart.email) {
-    return "address"
-  } else if (cart?.shipping_methods?.length === 0) {
-    return "delivery"
-  } else {
-    return "payment"
-  }
-}
-
 const Summary = ({ cart }: SummaryProps) => {
-  const step = getCheckoutStep(cart)
-
   return (
     <div data-rf-accent="receipt" className="flex min-w-0 flex-col gap-4">
       <Heading level="h2" className="rf-summary-title flex items-center gap-2">
@@ -39,7 +27,7 @@ const Summary = ({ cart }: SummaryProps) => {
       <CartTotals totals={cart} />
       <div className="rf-cart-checkout-dock">
         <ActionButton
-          href={"/checkout?step=" + step}
+          href="/checkout"
           size="lg"
           fullWidth
           data-testid="checkout-button"

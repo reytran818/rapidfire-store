@@ -3,6 +3,7 @@ import path from "node:path"
 import { randomUUID } from "node:crypto"
 import { Bridge } from "./bridge-client.cjs"
 import { allowedDestination, backendUrl, cents, safeRequest, expectedCheckout } from "./safety.cjs"
+import { watchPage } from "./watch-page"
 import { restoreAll, closeAndCleanup } from "./cleanup.cjs"
 
 type Row = Record<string, any>
@@ -37,7 +38,8 @@ export class CheckoutLane {
       throw new Error("E2E refuses an unexpected API route")
     }
     const response = await safeRequest(() => this.harness.api.fetch(`${backendUrl}${route}`, {
-      method, data, maxRedirects: 0,
+      // The server may close a kept connection just as it is used again. A read is then sent once more, a write never.
+      method, data, maxRedirects: 0, maxRetries: method === "GET" ? 2 : 0,
       headers: { ...(admin ? { authorization: `Bearer ${this.harness.adminToken}` } : token ? { authorization: `Bearer ${token}` } : {}) },
     }))
     if (!response.ok()) throw new Error(`E2E API refused ${method} ${route.split("?")[0]} (${response.status()})`)
@@ -96,11 +98,19 @@ export class CheckoutLane {
     await expect(this.page.getByTestId("product-modal")).toBeVisible()
     await this.page.getByTestId("product-options").getByTestId("option-button").filter({ hasText: sizeLabel(size) }).click()
     await this.page.getByTestId("add-product-button").filter({ visible: true }).click()
-    await expect.poll(async () => (await this.cart()).items?.length || 0).toBe(1)
+    await this.savedItems(1)
     await this.page.goto("/us/store?bag=1")
     await expect(this.page.getByTestId("bag-modal")).toBeVisible()
     await expect(this.page.getByTestId("bag-items")).toContainText(product.title)
     return this.cart()
+  }
+
+  /** The bag shows an item at once and saves it a moment later: the cookie comes with the first saved item. */
+  async savedItems(count: number) {
+    await expect.poll(async () => {
+      const saved = (await this.page.context().cookies()).some((entry) => entry.name === "_medusa_cart_id")
+      return saved ? (await this.cart()).items?.length || 0 : 0
+    }).toBe(count)
   }
 
   async cart(): Promise<Row> {
@@ -109,6 +119,10 @@ export class CheckoutLane {
     return (await this.api(`/store/carts/${cookie.value}?fields=+credit_lines.*,+payment_collection.payment_sessions.*`)).cart
   }
 
+  /**
+   * Fills in the checkout's one screen. Contact, address, delivery and the 21+ tick are saved while the shopper goes on, so the
+   * cart holds them before the only button is pressed.
+   */
   async addressAndShipping(terms: ShippingTerms) {
     await this.page.getByTestId("checkout-button").click()
     await expect(this.page).toHaveURL(/\/checkout/)
@@ -124,11 +138,13 @@ export class CheckoutLane {
     for (const [id, value] of Object.entries(fields)) await this.page.getByTestId(id).fill(value)
     await this.page.getByTestId("shipping-country-select").selectOption("us")
     await this.page.getByTestId("shipping-province-input").selectOption("CA")
-    await this.page.getByTestId("submit-address-button").click()
     const shipping = this.page.getByTestId("delivery-option-radio").filter({ hasText: "Standard Shipping" })
     await shipping.click()
-    await this.page.getByTestId("submit-delivery-option-button").click()
-    await expect(this.page.getByTestId("age-dob-input")).toBeVisible()
+    await this.page.getByTestId("age-attest-checkbox").check()
+    await expect.poll(async () => {
+      const saved = await this.cart()
+      return Boolean(saved.shipping_address?.address_1 && saved.shipping_methods?.length && saved.metadata?.age_verification)
+    }).toBe(true)
     const cart = await this.cart()
     const rates = await this.harness.bridge.call("taxProfile", { shippingOptionId: cart.shipping_methods[0].shipping_option_id })
     // Shipping rules read item_total: fixture prices minus promotions, including item tax.
@@ -139,32 +155,26 @@ export class CheckoutLane {
       items.itemTotalCents >= 14900 ? 0 : items.itemTotalCents >= 9900 ? 399 : 1299
     const expected = expectedCheckout({ itemSubtotalCents: 0, shippingCents, ...rates })
     expect(cents(cart.shipping_total)).toBe(expected.shippingTotalCents)
-    // Shipping and the signed DOB record are separate checkout steps.
-    await this.page.getByTestId("age-dob-input").fill("1990-01-01")
-    await this.page.getByTestId("age-attest-checkbox").check()
-    await this.page.getByTestId("submit-age-button").click()
-    await expect(this.page.getByTestId("age-verified-summary")).toBeVisible()
     return shippingCents
   }
 
+  /** Picks a payment method and checks the money before the press. The payment itself opens with the press. */
   async payment(name: RegExp, terms: CheckoutTerms) {
-    await this.page.getByRole("radio").filter({ hasText: name }).click()
-    await this.page.getByTestId("submit-payment-button").click()
-    await expect(this.page).toHaveURL(/step=review/)
-    const cart = await this.cart()
-    const rates = await this.harness.bridge.call("taxProfile", { shippingOptionId: cart.shipping_methods[0].shipping_option_id })
+    const { shipping_methods } = await this.cart()
+    const rates = await this.harness.bridge.call("taxProfile", { shippingOptionId: shipping_methods[0].shipping_option_id })
     const expected = expectedCheckout({ ...terms, ...rates })
     this.expected = expected
     this.expectedCents = expected.totalCents
     this.expectedTaxCents = expected.taxCents
     this.expectedShippingCents = expected.shippingTotalCents
+    await this.page.getByTestId("payment-option-radio").filter({ hasText: name }).click()
+    // The fee or the discount of a method is a line of the cart, so the button shows its total once the server has answered.
+    await expect(this.page.getByTestId("submit-order-button")).toContainText(usd(expected.totalCents / 100))
+    const cart = await this.cart()
     expect(cents(cart.total)).toBe(expected.totalCents)
     expect(cents(cart.item_total)).toBe(expected.itemTotalCents)
     expect(cents(cart.shipping_total)).toBe(expected.shippingTotalCents)
     expect(cents(cart.tax_total)).toBe(expected.taxCents)
-    expect(cents(cart.payment_collection.amount)).toBe(expected.totalCents)
-    expect(cart.payment_collection.payment_sessions.length).toBe(1)
-    for (const session of cart.payment_collection.payment_sessions) expect(cents(session.amount)).toBe(expected.totalCents)
     for (const [reference, amountCents, testId] of [
       ["payment_method_discount", expected.cryptoDiscountCents, "cart-crypto-discount"],
       ["payment_method_fee", -expected.cashAppFeeCents, "cart-cashapp-fee"],
@@ -180,6 +190,22 @@ export class CheckoutLane {
     return cart
   }
 
+  /** The cart with its payment opened, the way a press leaves it when the order then fails. For orders that must be refused. */
+  async openPayment(provider: string) {
+    const { payment_collection: collection } = await this.api("/store/payment-collections", "POST", { cart_id: (await this.cart()).id })
+    await this.api(`/store/payment-collections/${collection.id}/payment-sessions`, "POST", { provider_id: provider })
+    return this.checkPayment(await this.cart())
+  }
+
+  /** One open payment, for exactly what the shopper owes. */
+  checkPayment(cart: Row) {
+    if (this.expectedCents === null) throw new Error("E2E requires independent totals before a payment")
+    expect(cents(cart.payment_collection.amount)).toBe(this.expectedCents)
+    expect(cart.payment_collection.payment_sessions.length).toBe(1)
+    for (const session of cart.payment_collection.payment_sessions) expect(cents(session.amount)).toBe(this.expectedCents)
+    return cart
+  }
+
   async assertCartTotal() {
     await expect(this.page.getByTestId("cart-total")).toHaveAttribute("data-value", String(this.expectedCents! / 100))
   }
@@ -190,7 +216,7 @@ export class CheckoutLane {
     await expect(this.page.getByTestId("order-complete-container")).toBeVisible()
     const id = this.page.url().match(/\/order\/([^/]+)\/confirmed/)?.[1]
     if (!id) throw new Error("E2E did not reach the confirmation route")
-    const order = (await this.api(`/admin/orders/${id}?fields=+credit_lines.*,+payment_collections.payments.*`, "GET", undefined, true)).order
+    const order = (await this.api(`/admin/orders/${id}?fields=+discount_subtotal,+credit_lines.*,+payment_collections.payments.*`, "GET", undefined, true)).order
     expect(cents(order.total)).toBe(this.expectedCents)
     expect(cents(order.tax_total)).toBe(this.expectedTaxCents)
     expect(cents(order.shipping_total)).toBe(this.expectedShippingCents)
@@ -282,6 +308,7 @@ export const test = base.extend<{ lane: CheckoutLane }, { harness: Harness }>({
     }
   }, { scope: "worker", timeout: 120_000 }],
   lane: async ({ page, harness }, use) => {
+    const scriptErrors = await watchPage(page)
     await page.context().route("**/*", (route) => {
       const url = new URL(route.request().url())
       return allowedDestination(url.hostname, url.port || (url.protocol === "https:" ? 443 : 80)) ? route.continue() : route.abort("blockedbyclient")
@@ -296,6 +323,7 @@ export const test = base.extend<{ lane: CheckoutLane }, { harness: Harness }>({
     try {
       await lane.enableProviders()
       await use(lane)
+      expect(scriptErrors, "script errors on the page").toEqual([])
     } finally {
       await closeAndCleanup(() => page.close(), () => lane.restore())
     }

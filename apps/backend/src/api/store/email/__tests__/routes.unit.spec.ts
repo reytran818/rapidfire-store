@@ -31,12 +31,12 @@ function call(handler: (req: never, res: never) => Promise<void>, req: Record<st
   return handler(req as never, res as never).then(() => out)
 }
 
-function scope(carts: any[] = [], settings = {}) {
+function scope(carts: any[] = [], settings = {}, services: Record<string, unknown> = {}) {
   const lifecycle = fakeLifecycleService(settings)
   const query = {
     graph: async ({ entity, filters }: any) => ({ data: entity === "cart" ? carts.filter((c) => c.id === filters.id) : [] }),
   }
-  const w = fakeContainer({}, undefined, { emailLifecycle: lifecycle.service, query })
+  const w = fakeContainer({}, undefined, { emailLifecycle: lifecycle.service, query, ...services })
   return { ...w, lifecycle, scope: w.container }
 }
 
@@ -111,6 +111,17 @@ describe("POST /store/cart-recovery/restore", () => {
     const recovered = scope([full()])
     await (recovered.lifecycle.service as any).createAbandonedCarts({ cart_id: "cart_1", email: "a@example.test", status: "recovered" })
     expect((await call(restore, { body: { token: cartToken("cart_1", SECRET) }, scope: recovered.scope, auth_context: {} })).status).toBe(410)
+  })
+
+  it("answers the same for a cart that was paid at the main store: it is an order there", async () => {
+    let paid: unknown = { id: "paid" }
+    const octocartBridge = { options: { role: "sub-brand" }, findRecord: async (_namespace: string, key: string) => key === "cart_1" && paid, records: async () => [] }
+    const w = scope([full()], {}, { octocartBridge })
+    const open = () => call(restore, { body: { token: cartToken("cart_1", SECRET) }, scope: w.scope, auth_context: {} })
+    expect(await open()).toMatchObject({ status: 410, json: { ok: false, reason: "completed" } })
+    expect(mockRun.create).not.toHaveBeenCalled()
+    paid = null
+    expect((await open()).status).toBe(200)
   })
 
   it("an unknown cart gives the same answer as a bad token", async () => {

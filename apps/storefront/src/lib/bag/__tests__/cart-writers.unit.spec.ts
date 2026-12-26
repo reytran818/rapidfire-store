@@ -4,8 +4,9 @@ import ts from "typescript"
 
 // These endpoints write a cart, even when their names sound like reads or attribution.
 const writers: Record<string, string[]> = {
-  "@lib/data/cart": ["setBagQuantity", "addToCart", "updateCart", "updateLineItem", "deleteLineItem", "applyPromotions", "setShippingMethod", "setPaymentMethodPricing", "initiatePaymentSession", "setAddresses", "verifyCartAge", "placeOrder"],
+  "@lib/data/cart": ["setBagQuantity", "addToCart", "updateLineItem", "deleteLineItem", "applyPromotions", "setPaymentMethodPricing", "saveCheckout", "submitCheckout", "checkMainStoreOrder", "placeOrder"],
   "@lib/data/deals": ["addBundleToBag", "removeBundleFromBag"],
+  "@lib/data/delivery": ["selectDeliveryWindow"],
   "@lib/data/loyalty": ["applyCartStoreCredit", "removeCartStoreCredit", "getCartStoreCredit"],
   "@lib/data/personalization": ["reorderAction"],
   "@lib/data/customer": ["transferCart"],
@@ -17,13 +18,23 @@ const files = (directory: string): string[] => fs.readdirSync(directory, { withF
   return entry.isDirectory() ? files(target) : /\.[jt]sx?$/.test(entry.name) ? [target] : []
 })
 
+const src = path.resolve(__dirname, "../..", "..")
+/** Comments may stand before it. */
+const USE_CLIENT = /^(?:\s|\/\/.*\n|\/\*[\s\S]*?\*\/)*["']use client["']/
+
+it("knows the writers by the names they have", () => {
+  for (const [module, names] of Object.entries(writers)) {
+    const source = fs.readFileSync(path.join(src, `${module.replace("@lib/", "lib/")}.ts`), "utf8")
+    for (const name of names) expect(source).toMatch(new RegExp(`^export (async function|const) ${name}\\b`, "m"))
+  }
+})
+
 it("routes every client cart writer through the shared settlement guard", () => {
-  const src = path.resolve(__dirname, "../..", "..")
   const bypasses: string[] = []
   for (const file of files(src)) {
     if (/\/lib\/bag\/(actions|queue|reorder|bundles)\.ts$/.test(file)) continue
     const source = fs.readFileSync(file, "utf8")
-    if (!source.startsWith('"use client"')) continue
+    if (!USE_CLIENT.test(source)) continue
     const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true)
     for (const statement of ast.statements) {
       if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue

@@ -7,6 +7,11 @@ module.exports = {
   testEnvironment: "node",
   moduleFileExtensions: ["js", "ts", "tsx", "json"],
   testMatch: ["<rootDir>/src/**/__tests__/**/*.unit.spec.[jt]s?(x)", "<rootDir>/__tests__/**/*.unit.spec.[jt]s?(x)"],
-  moduleNameMapper: { "^@lib/(.*)$": "<rootDir>/src/lib/$1", "^@modules/(.*)$": "<rootDir>/src/modules/$1" },
+  moduleNameMapper: {
+    "^@lib/(.*)$": "<rootDir>/src/lib/$1",
+    "^@modules/(.*)$": "<rootDir>/src/modules/$1",
+    // One React for the shop and its libraries, as in the build (scripts/one-react.cjs): next to them npm puts React 18.
+    "^(react|react-dom|react/jsx-runtime|react/jsx-dev-runtime)$": "<rootDir>/node_modules/$1",
+  },
   modulePathIgnorePatterns: ["<rootDir>/.next", "<rootDir>/.next-"],
 }

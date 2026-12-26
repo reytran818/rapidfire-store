@@ -10,7 +10,7 @@ const source = (over: Record<string, unknown> = {}): SourceCart & Record<string,
   customer: { has_account: false },
   email: "victim@example.test",
   shipping_address: { first_name: "Vic", address_1: "1 Private St", phone: "+15555550100" },
-  metadata: { age_verification: { dob: "1990-01-01", sig: "x" } },
+  metadata: { age_verification: { attested_at: "2026-10-11T20:00:00.000Z", sig: "x" } },
   promotions: [{ code: "SECRET" }],
   items: [
     { variant_id: "variant_a", quantity: 2 },
@@ -48,7 +48,7 @@ describe("restoreIntoNewCart", () => {
     ])
     // nothing personal went anywhere, and the original cart id is never returned as the cart to use
     const everything = JSON.stringify([created, added])
-    for (const secret of ["victim@example.test", "1 Private St", "+1555", "age_verification", "1990-01-01", "SECRET", "cus_guest"]) {
+    for (const secret of ["victim@example.test", "1 Private St", "+1555", "age_verification", "2026-10-11T20:00:00.000Z", "SECRET", "cus_guest"]) {
       expect(everything).not.toContain(secret)
     }
     expect((out as { cart_id: string }).cart_id).not.toBe("cart_orig")

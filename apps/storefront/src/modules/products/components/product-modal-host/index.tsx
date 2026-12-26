@@ -6,6 +6,7 @@ import { loadProduct, peekProduct } from "@lib/data/product-cache"
 import { useAgeOk } from "@lib/hooks/use-age-ok"
 import type { DetailProduct } from "@lib/util/product-detail"
 import Overlay from "@modules/common/components/overlay"
+import OverlayBar from "@modules/common/components/overlay/bar"
 import ActionButton from "@modules/design/components/action-button"
 import { CloseIcon } from "@modules/design/components/icons"
 import { useParams } from "next/navigation"
@@ -190,6 +191,7 @@ export default function ProductModalHost() {
           mode="modal"
           orderingDisabled={process.env.NEXT_PUBLIC_DEMO_MODE === "true"}
           onClose={close}
+          Bar={OverlayBar}
         />
       )}
     </Overlay>

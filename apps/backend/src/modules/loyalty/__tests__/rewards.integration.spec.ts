@@ -6,12 +6,12 @@ import LoyaltyLedgerEntry from "../models/loyalty-ledger-entry"
 import LoyaltyEarning from "../models/loyalty-earning"
 import LoyaltyHold from "../models/loyalty-hold"
 import LoyaltySetting from "../models/loyalty-setting"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { reconcileOrderRewards } from "../../../lib/loyalty/earning"
 import { earnCents } from "../lib/earn"
 import { prepareAllocatedRefund } from "../../../lib/loyalty/refund"
 import { allocationNote } from "../lib/refund-allocation"
-import { makeOrder } from "../../../lib/loyalty/__tests__/fakes"
+import { fakeReturns, makeOrder } from "../../../lib/loyalty/__tests__/fakes"
 
 jest.setTimeout(60000)
 
@@ -71,6 +71,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
             const scope = { resolve: (key: string) => {
               if (key === LOYALTY_MODULE) return service
               if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+              if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
               if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
               throw new Error(`Missing test dependency: ${key}`)
             } }
@@ -116,6 +117,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         const scope = { resolve: (key: string) => {
           if (key === LOYALTY_MODULE) return service
           if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+          if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
           if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
           throw new Error(`Missing test dependency: ${key}`)
         } }
@@ -156,6 +158,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         const scope = { resolve: (key: string) => {
           if (key === LOYALTY_MODULE) return service
           if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+          if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
           if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
           throw new Error(`Missing test dependency: ${key}`)
         } }
@@ -189,6 +192,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         const scope = { resolve: (key: string) => {
           if (key === LOYALTY_MODULE) return service
           if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+          if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
           if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
           throw new Error(`Missing test dependency: ${key}`)
         } }
@@ -228,6 +232,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         const scope = { resolve: (key: string) => {
           if (key === LOYALTY_MODULE) return service
           if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+          if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
           if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
           throw new Error(`Missing test dependency: ${key}`)
         } }
@@ -238,7 +243,8 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         order.payment_collections[0].refunded_amount = 48.75
         order.payment_collections[0].payments[0].refunds = [{ id: "boundary_refund", amount: 48.75,
           metadata: { rewards_allocation: { items_cents: 4875, shipping_cents: 0, tax_cents: 0, return_links: [{ return_item_id: "boundary_return", amount_cents: 4875 }] } } }]
-        order.items = [{ id: "boundary_item", unit_price: 48.75, detail: { quantity: 1, return_received_quantity: 1 } }]
+        order.items = [{ id: "boundary_item", unit_price: 48.75, detail: { quantity: 1, return_received_quantity: 1 } },
+          { id: "kept_item", unit_price: 51.25, detail: { quantity: 1, return_received_quantity: 0 } }]
         order.returns = [{ id: "boundary", items: [{ id: "boundary_return", item_id: "boundary_item", quantity: 1, received_quantity: 1 }] }]
         await run()
         await run()
@@ -274,6 +280,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
         const scope = { resolve: (key: string) => {
           if (key === LOYALTY_MODULE) return service
           if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+          if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
           if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
           throw new Error(`Missing test dependency: ${key}`)
         } }
@@ -312,6 +319,7 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
           const scope = { resolve: (key: string) => {
             if (key === LOYALTY_MODULE) return service
             if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }: { entity: string }) => ({ data: entity === "order" ? [order] : [] }) }
+            if (key === Modules.ORDER) return fakeReturns({ [order.id]: order })
             if (key === ContainerRegistrationKeys.LOGGER) return { info() {}, warn() {}, error() {} }
             throw new Error(`Missing test dependency: ${key}`)
           } }

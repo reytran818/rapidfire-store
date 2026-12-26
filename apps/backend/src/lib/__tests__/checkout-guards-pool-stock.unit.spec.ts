@@ -37,7 +37,7 @@ function world(available: number, items = [line("a", 8), line("b", 12)], complet
 
 const cart = (sessions: unknown[]) => ({
   id: "cart_1",
-  metadata: { age_verification: createAgeVerification("cart_1", "1990-05-17", new Date(), SECRET) },
+  metadata: { age_verification: createAgeVerification("cart_1", new Date(), SECRET) },
   payment_collection: { payment_sessions: sessions as never },
 })
 
@@ -52,6 +52,13 @@ describe("runCheckoutGuards: shared pool stock", () => {
 
   it("refuses 8 + 12 on a pool of 12 at completion while nothing is paid", async () => {
     await expect(runCheckoutGuards(cart([]), world(12).container)).rejects.toThrow(/Blue Dream.*lower a quantity or remove one/)
+  })
+
+  it("asks before the stock whether the cart was paid at the main store", async () => {
+    const { container } = world(12)
+    const bridge = { options: { role: "sub-brand" }, findRecord: async () => ({ id: "paid" }), records: async () => [] }
+    const joined = { resolve: (key: string) => (key === "octocartBridge" ? bridge : (container as { resolve(key: string): unknown }).resolve(key)) } as never
+    await expect(runCheckoutGuards(cart([]), joined)).rejects.toThrow("This cart was ordered already.")
   })
 
   it("passes when the pool holds the sum", async () => {

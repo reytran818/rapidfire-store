@@ -1,3 +1,4 @@
+import { MAIN_STORE, isManual } from "@lib/util/payment-provider"
 import { CreditCard, CurrencyDollar } from "@medusajs/icons"
 import Bancontact from "@modules/common/icons/bancontact"
 import Ideal from "@modules/common/icons/ideal"
@@ -33,9 +34,13 @@ export const paymentInfoMap: Record<
     title: "Test payment (development only)",
     icon: <CreditCard />,
   },
-  // OctoSwitch hosted card checkout (@octopay/medusa)
+  // Main Store (@octopay/medusa): paid on the main store, or with a card account of this store's own.
+  [MAIN_STORE]: {
+    title: "Main Store",
+    icon: <CreditCard />,
+  },
   pp_octopay_native: {
-    title: "Card (OctoSwitch)",
+    title: "Main Store",
     icon: <CreditCard />,
   },
   // Crypto payment provider (crypto lane registers id "default" -> pp_crypto_default)
@@ -51,22 +56,7 @@ export const paymentInfoMap: Record<
   // Add more payment providers here
 }
 
-// This only checks if it is native stripe or medusa payments for card payments, it ignores the other stripe-based providers
-export const isStripeLike = (providerId?: string) => {
-  return (
-    providerId?.startsWith("pp_stripe_") || providerId?.startsWith("pp_medusa-")
-  )
-}
-
-export { isOctoPayProvider } from "@octopay/medusa-storefront"
-
-/** Cash App provider ids look like pp_cashapp_default. */
-export const isCashAppProvider = (providerId?: string | null) =>
-  !!providerId?.startsWith("pp_cashapp")
-
-export const isCrypto = (providerId?: string | null) => {
-  return !!providerId?.startsWith("pp_crypto")
-}
+export { isCashAppProvider, isCrypto, isManual, isOctoPayProvider, isStripeLike } from "@lib/util/payment-provider"
 
 /**
  * Providers that can be offered as a payment option at checkout.
@@ -88,15 +78,3 @@ export const isSelectablePaymentProvider = (providerId: string) => {
   }
   return true
 }
-
-export const isManual = (providerId?: string) => {
-  return providerId?.startsWith("pp_system_default")
-}
-
-/**
- * Whether paying continues after the order is reviewed (a card page, crypto transfer or Cash App instructions), which
- * the payment summary announces as "Another step will appear". The test provider pays nothing and no step follows,
- * so it must not say so.
- */
-export const hasFollowUpPaymentStep = (providerId?: string | null) =>
-  !!providerId && !isManual(providerId)

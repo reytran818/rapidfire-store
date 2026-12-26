@@ -58,6 +58,83 @@ describe("data request access", () => {
     expect(execute.mock.calls[0][0]).toEqual(["cart-data:cart_example", "customer-data:cus_example"])
   })
 
+  it("locks the cart that the hand-over to the main store names in its body, and none for a question about it", async () => {
+    const execute = jest.fn(async (_keys: string[] | string, job: () => Promise<void>) => job())
+    const scope = { resolve: (key: string) => key === "locking" ? { execute } : key === "cart" ? { retrieveCart: async () => ({ customer_id: "cus_example" }) } : { listEmailSuppressions: async () => [] } }
+    const ask = async (originalUrl: string, body: unknown) => {
+      const response = new EventEmitter()
+      const next = jest.fn(() => response.emit("finish"))
+      await serialiseCustomerRequest({ scope, originalUrl, method: "POST", body } as never, response as never, next as never)
+      expect(next).toHaveBeenCalledWith()
+    }
+    // The router takes the first two for the same address. The others get a 404 there, and one lock too many does no harm.
+    const same = ["/store/forward-checkout", "/Store/Forward-Checkout/?x=1", "/store/forward%2Dcheckout", "/%73tore/forward-checkout"]
+    for (const url of same) await ask(url, { cart_id: "cart_example" })
+    expect(execute.mock.calls.map(([keys]) => keys)).toEqual(same.map(() => ["cart-data:cart_example", "customer-data:cus_example"]))
+    execute.mockClear()
+    await ask("/store/forward-checkout/status", { cart_id: "cart_example" })
+    await ask("/store/forward-checkout", {})
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  it("lets nothing of a signed-in customer wait for how the payment at the main store stands, and tells an erased one nothing", async () => {
+    const execute = jest.fn(async (_keys: string[] | string, job: () => Promise<void>) => job())
+    let erased = false
+    const listEmailSuppressions = async (filters: unknown) => (erased && JSON.stringify(filters).includes("data-request:cus_example") ? [{ id: "supp_example" }] : [])
+    const scope = { resolve: (key: string) => key === "locking" ? { execute } : { listEmailSuppressions } }
+    const ask = async (originalUrl: string) => {
+      const response = new EventEmitter()
+      const next = jest.fn(() => response.emit("finish"))
+      await serialiseCustomerRequest({ auth_context: { actor_type: "customer", actor_id: "cus_example" }, scope, originalUrl, method: "POST", body: { cart_id: "cart_example" } } as never, response as never, next as never)
+      return next.mock.calls as unknown[][]
+    }
+    for (const url of ["/store/forward-checkout/status", "/Store/Forward-Checkout/Status/?x=1"]) expect(await ask(url)).toEqual([[]])
+    expect(execute).not.toHaveBeenCalled()
+    // Sending the cart there is a write like any other.
+    expect(await ask("/store/forward-checkout")).toEqual([[]])
+    expect(execute.mock.calls.map(([keys]) => keys)).toEqual([["cart-data:cart_example", "customer-data:cus_example"]])
+    erased = true
+    expect(await ask("/store/forward-checkout/status")).toEqual([[expect.objectContaining({ message: "This customer account has been removed" })]])
+  })
+
+  it("locks a cart however its address is written, and stops at none that cannot be read", async () => {
+    const execute = jest.fn(async (_keys: string[] | string, job: () => Promise<void>) => job())
+    const scope = { resolve: (key: string) => key === "locking" ? { execute } : key === "cart" ? { retrieveCart: async () => ({ customer_id: undefined }) } : { listEmailSuppressions: async () => [] } }
+    const ask = async (originalUrl: string) => {
+      const response = new EventEmitter()
+      const next = jest.fn(() => response.emit("finish"))
+      await serialiseCustomerRequest({ scope, originalUrl, method: "POST" } as never, response as never, next as never)
+      expect(next).toHaveBeenCalledWith()
+    }
+    const same = ["/store/carts/cart_example/complete", "/STORE/Carts/cart_example/Complete", "/store/carts/%63art_example/complete", "/store/%63arts/cart_example"]
+    for (const url of same) await ask(url)
+    expect(execute.mock.calls.map(([keys]) => keys)).toEqual(same.map(() => ["cart-data:cart_example"]))
+    execute.mockClear()
+    await ask("/store/carts/%zz/complete")
+    expect(execute).not.toHaveBeenCalled()
+  })
+
+  it("locks the cart that a new payment here is for, although its address names only the collection", async () => {
+    const execute = jest.fn(async (_keys: string[] | string, job: () => Promise<void>) => job())
+    const graph = jest.fn(async ({ filters }: { filters: { id: string } }) => ({ data: filters.id === "pay_col_1" ? [{ id: "pay_col_1", cart: { id: "cart_example" } }] : [{ id: filters.id, cart: null }] }))
+    const scope = { resolve: (key: string) => key === "locking" ? { execute } : key === "query" ? { graph } : key === "cart" ? { retrieveCart: async () => ({ customer_id: "cus_example" }) } : { listEmailSuppressions: async () => [] } }
+    const start = async (originalUrl: string) => {
+      const response = new EventEmitter()
+      const next = jest.fn(() => response.emit("finish"))
+      await serialiseCustomerRequest({ scope, originalUrl, method: "POST", body: { provider_id: "pp_crypto_default" } } as never, response as never, next as never)
+      return next.mock.calls as unknown[][]
+    }
+    expect(await start("/store/payment-collections/pay_col_1/payment-sessions")).toEqual([[]])
+    expect(execute.mock.calls.map(([keys]) => keys)).toEqual([["cart-data:cart_example", "customer-data:cus_example"]])
+    // The collection of an order, for example: there is no cart to protect.
+    execute.mockClear()
+    expect(await start("/store/payment-collections/pay_col_2/payment-sessions/")).toEqual([[]])
+    expect(execute).not.toHaveBeenCalled()
+    // Nobody pays without the lock because the cart could not be read.
+    graph.mockRejectedValueOnce(new Error("database gone"))
+    expect(await start("/store/payment-collections/pay_col_1/payment-sessions")).toEqual([[expect.objectContaining({ message: "Customer account status unavailable" })]])
+  })
+
   it("does not release a write lock just because the client disconnected", async () => {
     const response = new EventEmitter()
     let released = false

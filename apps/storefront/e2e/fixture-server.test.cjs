@@ -6,9 +6,11 @@ const path = require("node:path")
 const { Modules, ContainerRegistrationKeys } = require("@medusajs/framework/utils")
 
 // Execute the pipe fixture itself with isolated module services. No DB, process or socket is started.
-async function runFixture({ preflight = false, leaveFlag = false, mailOnly = false, completion, guardBypass = false, reserveOnRefusal = false, staleAmount = false, canceledPayment = false } = {}) {
+async function runFixture({ preflight = false, prepare = false, seed = {}, leaveFlag = false, mailOnly = false, completion, guardBypass = false, reserveOnRefusal = false, staleAmount = false, canceledPayment = false } = {}) {
   const rows = new Map([["staff.StaffFlags", [{ id: "baseline-flag" }]]])
-  if (preflight) rows.set("staff.StaffFlags", [])
+  if (preflight || prepare) rows.set("staff.StaffFlags", [])
+  for (const [table, value] of Object.entries(seed)) rows.set(table, value)
+  const add = (table, row) => rows.set(table, [...(rows.get(table) || []), row])
   const backups = []
   let audit = 10
   let inventory = 20
@@ -35,7 +37,17 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
           return { amount: input.amount }
         }
         if (method === "getSettings") return async () => ({ program_enabled: false })
+        if (method === "register") return async () => {
+          add(`${key}.AuthIdentities`, { id: "fixture-identity" })
+          return { success: true, authIdentity: { id: "fixture-identity" } }
+        }
+        if (method === "updateAuthIdentities") return async ({ id, ...change }) => Object.assign(rows.get(`${key}.AuthIdentities`).find((row) => row.id === id), change)
         if (method === "saveSettings" || method.startsWith("update")) return async () => {}
+        if (method.startsWith("create")) return async (input) => [input].flat().map((row, index) => {
+          const created = { id: `fixture-${method.slice(6)}-${index}`, ...row }
+          add(`${key}.${method.slice(6)}`, created)
+          return created
+        })
         if (method === "listAndCountStaffAuditEntries") return async () => [[], audit]
         if (method === "listAndCountInventoryMovements") return async () => [[], inventory]
         if (method.startsWith("list")) return async (_, config) => {
@@ -54,14 +66,14 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
     return services.get(key)
   }
   const lines = async function* () {
-    if (preflight) {
-      yield JSON.stringify({ id: 1, method: "preflight" })
+    if (preflight || prepare) {
+      yield JSON.stringify({ id: 1, method: preflight ? "preflight" : "prepare" })
       return
     }
     if (mailOnly) {
       rows.set(`${Modules.NOTIFICATION}.Notifications`, [{
         id: "fixture-mail", status: "success", template: "order-confirmation", resource_id: "fixture-order",
-        data: { text: "Ship to\nfixture-private-marker\nTotal: $77.99\nStore credit: -$25.00" },
+        data: { text: "Ship to\nfixture-private-marker\nTotal (tax included): $77.99\nStore credit: -$25.00" },
       }])
       yield JSON.stringify({ id: 1, method: "mail", input: { email: "checkout-fixture@example.com", template: "order-confirmation" } })
       return
@@ -83,6 +95,8 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
       return
     }
     rows.set(`${Modules.ORDER}.Orders`, [{ id: "fixture-order", status: "completed" }])
+    rows.set(`${Modules.CART}.Carts`, [{ id: "fixture-cart" }])
+    rows.set(`${Modules.CART}.CreditLines`, [{ id: "fixture-credit" }])
     audit += 3
     inventory += 2
     yield JSON.stringify({ id: 2, method: "cleanup" })
@@ -109,6 +123,11 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
       rows.get("staff.StaffFlags").push({ id: "fixture-follow-up", target_id: "fixture-order" })
     } }),
     updateRegionsWorkflow: () => ({ run: async () => {} }),
+    createUsersWorkflow: () => ({ run: async ({ input }) => {
+      const users = input.users.map((user, index) => ({ id: `fixture-user-${index}`, ...user }))
+      for (const user of users) add(`${Modules.USER}.Users`, user)
+      return { result: users }
+    } }),
   }
   const module = { exports: {} }
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "fixture-server.cjs"), "utf8"), {
@@ -117,12 +136,13 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
       if (name === "node:fs") return {
         mkdirSync: () => {},
         writeFileSync: (file, value) => files.set(path.basename(file), JSON.parse(value)),
-        existsSync: () => false,
+        existsSync: (file) => prepare && file.endsWith("catalog-before.dump"),
       }
       if (name === "node:child_process") return { execFileSync: (...args) => backups.push(args) }
       if (name === "node:readline") return { createInterface: lines }
       if (name === "@medusajs/medusa/core-flows") return flows
       if (name.endsWith("first-order-promotion")) return { syncFirstOrderPromotion: async () => {} }
+      if (name.endsWith("deals/catalog")) return { loadStoreContext: async () => ({ region_id: "fixture-region", sales_channel_id: "fixture-channel" }) }
       return require(name)
     },
     process: {
@@ -135,6 +155,7 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
       stdout: { write: (line) => outputs.push(JSON.parse(line.slice(8))) },
     },
     setTimeout: (callback) => callback(),
+    Error,
   }, { filename: "fixture-server.cjs" })
   let finalError
   try {
@@ -142,7 +163,7 @@ async function runFixture({ preflight = false, leaveFlag = false, mailOnly = fal
       if (key === ContainerRegistrationKeys.LINK) return { delete: async () => [[]] }
       if (key === ContainerRegistrationKeys.QUERY) return { graph: async ({ entity }) => ({ data: entity === "cart" ? [{
         id: "fixture-cart", payment_collection: { payment_sessions: [{ id: "fixture-session", provider_id: "pp_cashapp_default" }] },
-      }] : [] }) }
+      }] : entity === "region" ? [{ id: "fixture-region", payment_providers: [] }] : [] }) }
       return service(key)
     } } })
   } catch (error) { finalError = error.message }
@@ -169,6 +190,53 @@ test("cleanup discloses retained inventory and audit history without deleting ei
   assert.equal(result.outputs[1].result?.retained_inventory_rows, 2)
   assert.equal(result.files.get("cleanup-summary.json").retained_inventory_rows, 2)
   assert.equal(result.deletions.some((table) => /InventoryMovements|StaffAuditEntries/.test(table)), false)
+})
+
+test("cleanup removes the credit lines of a cart before the cart, as the database demands", async () => {
+  const { deletions } = await runFixture()
+  const credit = deletions.indexOf(`${Modules.CART}.CreditLines`)
+  assert.ok(credit >= 0 && credit < deletions.indexOf(`${Modules.CART}.Carts`))
+})
+
+const staff = (accounts, roles = accounts.map((_, index) => [index, "owner"])) => ({
+  [`${Modules.USER}.Users`]: accounts.map((email, index) => ({ id: `user-${index}`, email })),
+  "staff.StaffRoleAssignments": roles.map(([index, role], row) => ({ id: `role-${row}`, user_id: `user-${index}`, role })),
+  [`${Modules.AUTH}.AuthIdentities`]: accounts.map((_, index) => ({ id: `identity-${index}`, app_metadata: { user_id: `user-${index}` } })),
+})
+const kept = (digit) => `checkout-admin-${digit.repeat(32)}@example.com`
+
+test("a new run accepts the one owner an earlier run had to leave on the copy", async () => {
+  const { outputs } = await runFixture({ preflight: true, seed: staff([kept("a")]) })
+  assert.equal(outputs[0].result?.backup_created, true)
+})
+
+for (const [name, seed, table] of [
+  ["a second left-over account", staff([kept("a"), kept("b")]), "AuthIdentities"],
+  ["a left-over account without a role", staff([kept("a")], []), "AuthIdentities"],
+  ["a left-over account with another role", staff([kept("a")], [[0, "support"]]), "AuthIdentities"],
+  ["a left-over account with two roles", staff([kept("a")], [[0, "owner"], [0, "owner"]]), "AuthIdentities"],
+  ["a real staff account", staff(["owner@example.com"]), "AuthIdentities"],
+  ["the role of a real person next to the kept owner", {
+    ...staff([kept("a")]),
+    "staff.StaffRoleAssignments": [{ id: "role-0", user_id: "user-0", role: "owner" }, { id: "role-1", user_id: "someone", role: "owner" }],
+  }, "StaffRoleAssignments"],
+]) test(`a new run refuses ${name}`, async () => {
+  const { outputs, backups } = await runFixture({ preflight: true, seed })
+  assert.equal(outputs[0].result, undefined)
+  assert.match(outputs[0].error, new RegExp(`refuses non-catalog data in [a-z]+\\.${table};`))
+  assert.equal(backups.length, 0)
+})
+
+test("the first staff account joins the baseline and the journal, so no clean-up takes the last owner", async () => {
+  // The stand-in shop has no shipping profile, so the preparation stops after the staff account and is cleaned up again.
+  const { outputs, files, rows } = await runFixture({ prepare: true })
+  assert.match(outputs[0].error, /failed: prepare/)
+  const { baseline } = files.get("cleanup-journal.json")
+  assert.deepEqual(baseline[`${Modules.USER}.Users`], ["fixture-user-0"])
+  assert.deepEqual(baseline["staff.StaffRoleAssignments"], ["fixture-StaffRoleAssignments-0"])
+  assert.deepEqual(baseline[`${Modules.AUTH}.AuthIdentities`], ["fixture-identity"])
+  assert.equal(rows.get(`${Modules.USER}.Users`).length, 1)
+  assert.deepEqual(rows.get(`${Modules.PRODUCT}.ProductCategories`), [])
 })
 
 test("mail RPC exposes monetary fields while private body text stays inside the fixture", async () => {

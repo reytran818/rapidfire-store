@@ -133,7 +133,7 @@ export default async function verifyDealsFees({ container }: ExecArgs) {
     if (opts.shipping !== false) {
       await addShippingMethodToCartWorkflow(container).run({ input: { cart_id: cart.id, options: [{ id: shippingOption.id }] } })
     }
-    await setCartAgeVerificationWorkflow(container).run({ input: { cart_id: cart.id, date_of_birth: "1990-01-01", attested: true } })
+    await setCartAgeVerificationWorkflow(container).run({ input: { cart_id: cart.id, attested: true } })
     return cart.id as string
   }
   const getCart = async (id: string): Promise<Row> =>
@@ -493,7 +493,7 @@ export default async function verifyDealsFees({ container }: ExecArgs) {
     const address = { first_name: "Verify", last_name: "Deals", address_1: "1 Test St", city: "Los Angeles", country_code: "us", province: "CA", postal_code: "90001", phone: "5555550100" }
     await updateCartWorkflow(container).run({ input: { id: full, shipping_address: address, billing_address: address } })
     await addShippingMethodToCartWorkflow(container).run({ input: { cart_id: full, options: [{ id: shippingOption.id }] } })
-    await setCartAgeVerificationWorkflow(container).run({ input: { cart_id: full, date_of_birth: "1990-01-01", attested: true } })
+    await setCartAgeVerificationWorkflow(container).run({ input: { cart_id: full, attested: true } })
     cart = await startSession(full, "pp_crypto_default", { chain: "polygon", token: "usdc" })
     const itemTotal = cents(cart.item_total)
     const expectedDiscount = Math.floor((itemTotal * 5 + 50) / 100)

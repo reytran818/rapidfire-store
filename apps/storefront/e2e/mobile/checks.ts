@@ -1,10 +1,23 @@
 import { expect, type Page } from "@playwright/test"
 
+type Theme = "light" | "dark" | "no-preference" | null | undefined
+
+/** The shop is light until the visitor picks dark in its menu. What the device prefers does not count, so a dark test picks it. */
+export async function chooseTheme(page: Page, theme: Theme) {
+  if (theme === "dark") await page.addInitScript(() => { try { localStorage.setItem("rf_theme", "dark") } catch { /* a frame without storage */ } })
+}
+
+export async function checkTheme(page: Page, theme: Theme) {
+  expect(await page.evaluate(() => document.documentElement.dataset.theme ?? "light"), "the theme of the page").toBe(theme)
+}
+
 export async function checkTouchViewport(page: Page) {
+  // iPhones zoom into a field whose text is smaller than 16 px. The shop uses smaller text from its desktop width on.
+  const phone = page.viewportSize()!.width < 1024
   for (const input of await page.locator("input:not([type='hidden']):not([type='checkbox']):not([type='radio']), select, textarea").all()) {
     if (!(await input.isVisible())) continue
     await input.focus()
-    expect(await input.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
+    if (phone) expect(await input.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
     expect(await page.evaluate(() => visualViewport?.scale)).toBe(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -19,43 +32,43 @@ type Rect = {
   left: number
   right: number
 }
-type CompactCartGeometry = {
+type TabBarGeometry = {
   bar: Rect
-  tabs: Rect
-  account: Rect
+  tabs: Rect[]
   viewport: Rect
   textFits: boolean
   contentPadding: number
 }
 
-export function assertCompactCartGeometry(geometry: CompactCartGeometry) {
-  const { bar, tabs, account, viewport } = geometry
-  for (const rect of [bar, tabs, account]) {
+const TABS = ["tab-shop", "tab-search", "tab-bag", "tab-account"]
+
+export function assertTabBarGeometry({ bar, tabs, viewport, textFits, contentPadding }: TabBarGeometry) {
+  expect(tabs).toHaveLength(TABS.length)
+  for (const rect of [bar, ...tabs]) {
     expect(rect.top).toBeGreaterThanOrEqual(viewport.top)
     expect(rect.bottom).toBeLessThanOrEqual(viewport.bottom)
-    expect(rect.bottom).toBeGreaterThan(rect.top)
     expect(rect.left).toBeGreaterThanOrEqual(viewport.left)
     expect(rect.right).toBeLessThanOrEqual(viewport.right)
   }
-  expect(bar.bottom).toBeLessThanOrEqual(tabs.top)
-  expect(bar.bottom).toBeLessThanOrEqual(account.top)
-  expect(account.top).toBeGreaterThanOrEqual(tabs.top)
-  expect(account.bottom).toBeLessThanOrEqual(tabs.bottom)
-  expect(bar.left).toBeGreaterThanOrEqual(viewport.left + 8)
-  expect(bar.right).toBeLessThanOrEqual(viewport.right - 8)
-  expect(bar.bottom - bar.top).toBeGreaterThanOrEqual(52)
-  expect(bar.bottom - bar.top).toBeLessThanOrEqual(56)
-  expect(account.right - account.left).toBeGreaterThanOrEqual(44)
-  expect(account.bottom - account.top).toBeGreaterThanOrEqual(44)
-  expect(geometry.textFits).toBe(true)
-  expect(geometry.contentPadding).toBeGreaterThanOrEqual(viewport.bottom - bar.top)
+  tabs.forEach((tab, index) => {
+    expect(tab.top).toBeGreaterThanOrEqual(bar.top)
+    expect(tab.bottom).toBeLessThanOrEqual(bar.bottom)
+    expect(tab.right - tab.left).toBeGreaterThanOrEqual(44)
+    expect(tab.bottom - tab.top).toBeGreaterThanOrEqual(44)
+    // Half a pixel for the rounding of a quarter of the screen.
+    if (index) expect(tab.left).toBeGreaterThanOrEqual(tabs[index - 1].right - 0.5)
+  })
+  expect(textFits).toBe(true)
+  // The end of the page stays reachable above the bar.
+  expect(contentPadding).toBeGreaterThanOrEqual(viewport.bottom - bar.top)
 }
 
-export async function checkCompactCart(page: Page) {
-  for (const id of ["mobile-checkout-bar", "tab-bar", "tab-account"]) {
+/** The bar at the bottom of a phone, with the cart and its count. */
+export async function checkTabBar(page: Page) {
+  for (const id of ["tab-bar", ...TABS]) {
     await expect(page.getByTestId(id)).toBeVisible()
   }
-  const geometry = await page.evaluate(() => {
+  const geometry = await page.evaluate((ids) => {
     const rect = (id: string) => {
       const box = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect()
       return { top: box.top, bottom: box.bottom, left: box.left, right: box.right }
@@ -64,14 +77,18 @@ export async function checkCompactCart(page: Page) {
     const top = viewport?.offsetTop ?? 0
     const left = viewport?.offsetLeft ?? 0
     return {
-      bar: rect("mobile-checkout-bar"), tabs: rect("tab-bar"), account: rect("tab-account"),
+      bar: rect("tab-bar"), tabs: ids.map(rect),
       viewport: { top, left, bottom: top + (viewport?.height ?? innerHeight), right: left + (viewport?.width ?? innerWidth) },
-      textFits: Array.from(document.querySelectorAll("[data-testid='mobile-checkout-bar'] span"))
-        .every((span) => span.scrollWidth <= span.clientWidth),
+      // A word that is too long for its tab goes on in a second line, so it has more than one box.
+      textFits: Array.from(document.querySelectorAll("[data-testid='tab-bar'] [data-tab-label]")).every((label) => {
+        const text = document.createRange()
+        text.selectNodeContents(label)
+        return text.getClientRects().length <= label.textContent!.trim().split(/\s+/).length
+      }),
       contentPadding: parseFloat(getComputedStyle(document.body).paddingBottom),
     }
-  })
-  assertCompactCartGeometry(geometry)
+  }, TABS)
+  assertTabBarGeometry(geometry)
 }
 
 type LayoutState = {
@@ -142,7 +159,12 @@ export async function checkLayoutState(page: Page, state: ReturnType<typeof layo
   }
   await page.goto(state.route, { waitUntil: "domcontentloaded" })
   await expect(page.getByTestId("nav-store-link")).toBeVisible()
-  if (state.open) await page.getByTestId(state.open).first().click()
+  if (state.open) {
+    const opener = page.getByTestId(state.open).first()
+    // A product link that is tapped before its script is there opens the full page. What opens over the page is checked here.
+    await expect.poll(() => opener.evaluate((node) => Object.keys(node).some((key) => key.startsWith("__reactProps$")))).toBe(true)
+    await opener.click()
+  }
   await expect(page.getByTestId(state.ready).first()).toBeVisible()
   if (state.ready === "product-container" || state.ready === "product-modal") {
     await checkProductReady(page, state.ready)
@@ -152,7 +174,7 @@ export async function checkLayoutState(page: Page, state: ReturnType<typeof layo
     await expect(products).toBeVisible()
     const row = products.getByTestId("deal-product").first()
     await expect(row).toBeVisible()
-    await expect(row.getByTestId("deal-product-add")).toBeVisible()
+    await expect(row.getByTestId("stepper-increase")).toBeVisible()
   }
   if (state.cart) {
     const cart = page.getByTestId("cart-container")
@@ -165,7 +187,7 @@ export async function checkLayoutState(page: Page, state: ReturnType<typeof layo
       const row = cart.getByTestId("product-row").first()
       await expect(row).toBeVisible()
       const quantity = row.getByTestId("product-select-button").filter({ visible: true })
-      const remove = row.getByRole("button", { name: /^Remove .+ from bag$/ }).filter({ visible: true })
+      const remove = row.getByRole("button", { name: /^Remove .+ from cart$/ }).filter({ visible: true })
       for (const control of [quantity, remove]) {
         await expect(control).toBeVisible()
         await expect(control).toBeEnabled()
@@ -174,7 +196,7 @@ export async function checkLayoutState(page: Page, state: ReturnType<typeof layo
         await expect(cart.getByTestId(id)).toBeVisible()
       }
       await expect(cart.getByTestId("cart-total")).toHaveAttribute("data-value", /^\d+(?:\.\d+)?$/)
-      await expect(cart.getByTestId("checkout-button")).toHaveAttribute("href", /\/checkout\?step=/)
+      await expect(cart.getByTestId("checkout-button")).toHaveAttribute("href", /\/checkout$/)
     }
   }
   await checkTouchViewport(page)

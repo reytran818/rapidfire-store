@@ -1,23 +1,20 @@
-import { BigNumber, ContainerRegistrationKeys, getLineItemTotals, MathBN } from "@medusajs/framework/utils"
+import { BigNumber, ContainerRegistrationKeys, getLineItemTotals, MathBN, Modules, OrderChangeStatus, OrderChangeType } from "@medusajs/framework/utils"
 import { toCents } from "../../modules/affiliate/lib/money"
 import { AFFILIATE_ORDER_FIELDS, orderMoney as affiliateOrderMoney, type RawAffiliateOrder } from "../affiliate/order-load"
 import { remainingReward, type RewardReturn, type RewardRefund } from "../../modules/loyalty/lib/earn"
 import { allocationFromRefund, type RefundAllocation } from "../../modules/loyalty/lib/refund-allocation"
+import { receivedUnits, type ReceiptRound } from "../../modules/loyalty/lib/return-receipts"
 import { STORE_CREDIT_REFERENCE, type Scope } from "./service"
 
 // The order as the rewards maths needs it. It reuses the affiliate programme's order reader, so "paid" (captured in
 // full, not cancelled; Cash App only after Mark paid, crypto after verification) and captured/refunded cash totals
 // agree. Rewards additionally load each refund allocation and use item discounts for returned-item value.
+// Never name a field of nested items here (like "returns.items.id"): Medusa then gives the order's own items back without
+// their quantity, and the order total shrinks to the delivery fee, so no paid order would ever earn anything.
 export const REWARDS_ORDER_FIELDS = [
   ...AFFILIATE_ORDER_FIELDS,
   "item_discount_total",
   "items.id",
-  "returns.id",
-  "returns.canceled_at",
-  "returns.items.id",
-  "returns.items.item_id",
-  "returns.items.quantity",
-  "returns.items.received_quantity",
   "items.is_tax_inclusive",
   "items.tax_lines.rate",
   "items.adjustments.amount",
@@ -34,6 +31,9 @@ export const REWARDS_ORDER_FIELDS = [
   "credit_lines.reference_id",
 ]
 
+/** `received_quantity` is everything received on this return so far, in however many rounds. */
+type ReturnLine = { id: string; item_id: string; quantity: unknown; received_quantity: unknown }
+
 type Refund = { id: string; amount?: unknown; metadata?: Record<string, unknown> | null; note?: string | null }
 
 export type RewardsOrder = Omit<RawAffiliateOrder, "items" | "payment_collections"> & {
@@ -47,9 +47,7 @@ export type RewardsOrder = Omit<RawAffiliateOrder, "items" | "payment_collection
     tax_lines?: Array<{ rate: number }>
     adjustments?: Array<{ amount: number; is_tax_inclusive?: boolean }>
   } | null> | null
-  returns?: Array<{ id: string; canceled_at?: Date | string | null; items?: Array<{
-    id: string; item_id: string; quantity: unknown; received_quantity: unknown
-  }> }>
+  returns?: Array<{ id: string; canceled_at?: Date | string | null; items?: ReturnLine[] }>
   shipping_tax_total?: unknown
   item_discount_total?: unknown
   credit_lines?: Array<{ amount?: unknown; reference?: string | null; reference_id?: string | null } | null> | null
@@ -60,7 +58,23 @@ export async function loadRewardsOrder(scope: Scope, orderId: string): Promise<R
     graph: (a: { entity: string; fields: string[]; filters?: Record<string, unknown> }) => Promise<{ data: unknown[] }>
   }
   const { data } = await query.graph({ entity: "order", fields: REWARDS_ORDER_FIELDS, filters: { id: orderId } })
-  return (data[0] as RewardsOrder | undefined) ?? null
+  const order = data[0] as RewardsOrder | undefined
+  if (!order) return null
+  // The returns come straight from the order module, naming only what is used: without the two fields of the first read
+  // Medusa adds the whole order to every return, which takes seconds on a big order while its refund lock is held.
+  const orders = scope.resolve<{
+    listReturns(filters: { order_id: string }, config: { select: string[] }): Promise<Array<{ id: string; canceled_at?: Date | string | null }>>
+    listReturnItems(filters: { return_id: string[] }, config: { select: string[] }): Promise<Array<ReturnLine & { return_id: string }>>
+    listOrderChanges(filters: { return_id: string[]; change_type: string; status: string }, config: { select: string[]; relations: string[] }): Promise<ReceiptRound[]>
+  }>(Modules.ORDER)
+  const returns = await orders.listReturns({ order_id: orderId }, { select: ["id", "canceled_at"] })
+  if (!returns.length) return { ...order, returns: [] }
+  const return_id = returns.map((row) => row.id)
+  const lines = await orders.listReturnItems({ return_id }, { select: ["id", "item_id", "return_id", "quantity", "received_quantity"] })
+  const rounds = await orders.listOrderChanges({ return_id, change_type: OrderChangeType.RETURN_RECEIVE, status: OrderChangeStatus.CONFIRMED },
+    { select: ["return_id", "actions.action", "actions.details"], relations: ["actions"] })
+  return { ...order, returns: returns.map((row) => ({ ...row,
+    items: lines.filter((line) => line.return_id === row.id).map((line) => ({ ...line, received_quantity: receivedUnits(line, rounds) })) })) }
 }
 
 /** Store credit paid on the order, in cents (only credit lines carrying our reference; Medusa also books refunds as credit lines). */
@@ -157,38 +171,45 @@ export function rewardReturnsOf(order: RewardsOrder, itemValueCents?: number): R
     const returnLines = (order.returns ?? [])
       .flatMap((row) => (row.items ?? []).map((line) => ({ ...line, canceled: !!row.canceled_at }))).filter((row) => row.item_id === item.id)
       .sort((a, b) => a.id.localeCompare(b.id))
-    let requested = 0
-    let received = 0
     const seen = new Set<string>()
     for (const row of returnLines) {
       if (seen.has(row.id)) throw new Error("Duplicate return line in order projection")
       seen.add(row.id)
-      const count = Number(row.quantity)
-      const receipt = Number(row.received_quantity)
-      if (!Number.isFinite(count) || count < 0 || !Number.isFinite(receipt) || receipt < 0 || receipt > count || count > quantity || received + receipt > quantity || (!row.canceled && requested + count > quantity)) {
-        throw new Error("Return quantities exceed the order line")
-      }
+    }
+    // Staff can record more units than the customer bought: a second return opened for units that are already back, or a
+    // whole parcel received on one of two open returns. Medusa keeps such rows for good, so they never stop a refund;
+    // at most the units of the order line count.
+    const units = (value: unknown) => {
+      const count = Number(value)
+      if (!Number.isFinite(count) || count < 0) throw new Error("Return quantities could not be read")
+      return count
+    }
+    // A return can ask for units that are already back on another one. What is still out is all they can wait for.
+    const back = Math.max(returnLines.reduce((sum, row) => sum + units(row.received_quantity), 0), Number(item.detail?.return_received_quantity ?? 0))
+    const outCents = lineCents - valueFor(Math.min(quantity, back))
+    let received = 0
+    for (const row of returnLines) {
+      const requested = Math.min(quantity, units(row.quantity))
+      const receipt = Math.min(units(row.received_quantity), quantity - received)
       // Round the total received value once, partitioning its cents by stable return-line ID.
       // A request's ceiling is stable when later requests arrive and bounds any rounded receipt or cash refund.
       // Keep historical refund links valid at their original unrounded ceiling.
       // Only received value uses the partitioned cents; overlap remains capped by receipt.
+      const count = Math.max(requested, receipt)
       const originalCeiling = MathBN.mult(MathBN.div(MathBN.mult(value, count), quantity), 100).integerValue(2).toNumber()
       const valueCents = Math.max(valueFor(count, 2), originalCeiling)
       const receivedCents = valueFor(received + receipt) - valueFor(received)
-      if (!row.canceled) requested += count
+      // A canceled return waits for nothing.
+      const openCents = row.canceled ? 0 : receipt > requested ? valueFor(received + requested) - valueFor(received + receipt) : valueCents - receivedCents
       received += receipt
-      observations.push({ id: row.id, valueCents, receivedCents })
+      observations.push({ id: row.id, itemId: item.id, valueCents, receivedCents, openCents, outCents })
     }
-    const detailReceived = Number(item.detail?.return_received_quantity ?? 0)
-    if (detailReceived > received) {
+    const missing = Math.min(quantity, Number(item.detail?.return_received_quantity ?? 0)) - received
+    if (missing > 0) {
       // Older aggregate-only observations still count as independent loss. They cannot be linked to a refund.
-      const cents = valueFor(Math.min(quantity, detailReceived)) - valueFor(received)
+      const cents = valueFor(received + missing) - valueFor(received)
       observations.push({ id: `unattributed-return:${item.id ?? observations.length}`, valueCents: cents, receivedCents: cents })
     }
-  }
-  const knownItems = new Set((order.items ?? []).map((row) => row?.id))
-  if ((order.returns ?? []).some((row) => (row.items ?? []).some((item) => !knownItems.has(item.item_id)))) {
-    throw new Error("Return line does not belong to the order")
   }
   return observations
 }
@@ -279,7 +300,7 @@ export function orderMoney(order: RewardsOrder, options: { reverseOnFullCashRefu
         const ownCents = toCents(refund.amount)
         const amountCents = shares.get(refund.id) ?? ownCents
         // The allocation is recorded in the row's own rounding; the shared cent goes to item money (or is taken back).
-        refunds.push({ id: refund.id, amountCents, allocation: shiftAllocation(allocationFromRefund(refund, ownCents), amountCents - ownCents) })
+        refunds.push({ id: refund.id, amountCents, allocation: shiftAllocation(allocationFromRefund(refund, ownCents), amountCents - ownCents), booked: true })
       }
     }
     const totals = new Map(refunds.map((row) => [row.id, row.amountCents]))

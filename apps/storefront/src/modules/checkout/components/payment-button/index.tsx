@@ -1,29 +1,19 @@
 "use client"
 
-import { track } from "@lib/tracking/track"
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
-import {
-  isCashAppProvider,
-  isCrypto,
-  isManual,
-  isOctoPayProvider,
-  isStripeLike,
-} from "@lib/constants"
-import { placeOrder } from "@lib/bag/actions"
-import { ORDER_UNCONFIRMED } from "@lib/util/order-outcome"
+import { isCrypto, isOctoPayProvider, isStripeLike } from "@lib/constants"
 import { isCryptoSessionVerified } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import CryptoPayment from "@modules/checkout/components/crypto-payment"
-import { CashAppCheckoutNote } from "../cashapp-payment/checkout-note"
 import { Button } from "@modules/common/components/ui"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import "@modules/checkout/components/octopay-theme"
 import { OctoPayCheckoutButton } from "@octopay/medusa-storefront/react"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { unstable_rethrow, useParams, useSearchParams } from "next/navigation"
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import ErrorMessage from "../error-message"
+import { useParams, useSearchParams } from "next/navigation"
+import React, { useEffect, useRef, useState } from "react"
+import { PlaceOrderFeedback, usePlaceOrder } from "../place-order"
+
+export { PlaceOrderFeedback, usePlaceOrder }
 
 const ORDER_FAILED = "We could not place your order. Please try again."
 
@@ -33,138 +23,6 @@ const ORDER_FAILED = "We could not place your order. Please try again."
 const OCTOSWITCH_MESSAGES = {
   startFailed:
     "We could not start your payment. Check your cart, for example a product whose sizes add up to more than we have, and your connection, then try again. Nothing has been charged.",
-}
-
-/**
- * Places the order once, for the cart id given here (kept for retries: the server clears the cart cookie before its
- * redirect, so a retry after a lost answer must still name the original cart, whose completion returns its one order).
- * `placeOrder` RETURNS `{ ok: false, outcome, message }` when it did not redirect: `refused` shows the backend's text,
- * `unknown` (the answer was lost) and a thrown transport failure set `unconfirmed` and show ORDER_UNCONFIRMED: the
- * order may exist, so it is never called a failure or a success, and nothing about the attempt is stored anywhere.
- * Trying again completes the same cart id, which returns its one order if it was placed. On success it redirects:
- * Next delivers that redirect to the caller as a thrown error, which must be
- * rethrown (Next's router handles it), never shown as a failure. The button
- * stays locked from the first click until a failure comes back, so a second
- * click or a slow redirect can never submit twice.
- */
-export const usePlaceOrder = (cartId: string, dependencies: readonly unknown[] = []) => {
-  const [submitting, setSubmitting] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [unconfirmed, setUnconfirmed] = useState(false)
-  const locked = useRef(false)
-  const requests = useRequestGeneration(dependencies)
-
-  const previousDependencies = useRef(dependencies)
-  useEffect(() => {
-    const previous = previousDependencies.current
-    if (previous.length === dependencies.length && dependencies.every((value, index) => Object.is(value, previous[index]))) return
-    previousDependencies.current = dependencies
-    locked.current = false
-    setSubmitting(false)
-    setErrorMessage(null)
-    setUnconfirmed(false)
-  }, [dependencies])
-
-  /** Takes the lock; false when an attempt is already running. */
-  const lock = useCallback(() => {
-    if (locked.current) return false
-    locked.current = true
-    setSubmitting(true)
-    setErrorMessage(null)
-    setUnconfirmed(false)
-    return true
-  }, [])
-
-  /** Releases the lock, with the message to show (if any). */
-  const unlock = useCallback((message: string | null = null, outcomeUnknown = false) => {
-    // The kind of failure only, never its text (it can quote the cart).
-    if (message) track({ type: "order_error", kind: "place_order" })
-    locked.current = false
-    setSubmitting(false)
-    setErrorMessage(message)
-    setUnconfirmed(outcomeUnknown)
-  }, [])
-
-  /** Completes the cart. Call with the lock held. */
-  const complete = useCallback(async () => {
-    const current = requests.begin()
-    let message: string | null = ORDER_UNCONFIRMED
-    let unknown = true
-    let navigating = false
-    try {
-      const result = await placeOrder(cartId)
-      if (result && "ok" in result) {
-        unknown = result.outcome !== "refused"
-        message = unknown ? ORDER_UNCONFIRMED : result.message
-      } else {
-        message = null
-        unknown = false
-      }
-    } catch (error) {
-      try {
-        unstable_rethrow(error)
-      } catch (controlFlow) {
-        // Keep the submission lock while Next handles a successful redirect.
-        navigating = true
-        throw controlFlow
-      }
-    } finally {
-      if (current() && !navigating) unlock(message, unknown && message !== null)
-    }
-  }, [unlock, requests, cartId])
-
-  /** Lock, complete, unlock: the whole click for the simple methods. */
-  const submit = useCallback(async () => {
-    if (!lock()) return
-    await complete()
-  }, [lock, complete])
-
-  return { submitting, errorMessage, unconfirmed, lock, unlock, complete, submit }
-}
-
-/**
- * What the shopper sees after Place order did not redirect. A refusal is a plain error. An unknown outcome (the answer
- * was lost) is announced as such, never as a failure or a success, with the orders page to check and a Try again that
- * completes the same cart (it returns that cart's one order if it was placed).
- */
-export const PlaceOrderFeedback = ({
-  order,
-  error,
-  "data-testid": dataTestId,
-}: {
-  order: Pick<ReturnType<typeof usePlaceOrder>, "errorMessage" | "unconfirmed" | "submitting" | "submit">
-  /** Another message for this step (crypto verification), shown when Place order has nothing to say. */
-  error?: string | null
-  "data-testid"?: string
-}) => {
-  if (!order.unconfirmed) return <ErrorMessage error={order.errorMessage || error} data-testid={dataTestId} />
-  return (
-    <div
-      role="alert"
-      className="rf-checkout-error mt-3 border border-hairline-strong bg-panel-raised p-4 text-body text-fg"
-      data-testid={dataTestId}
-    >
-      <p className="font-bold text-danger">{ORDER_UNCONFIRMED}</p>
-      <p className="mt-1 text-fg-muted">Trying again uses this same cart, so it will not place a second order.</p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <LocalizedClientLink
-          href="/account/orders"
-          className="inline-flex min-h-btn-md items-center rounded-btn bg-fg px-4 font-display font-bold text-canvas"
-          data-testid="order-unconfirmed-orders-link"
-        >
-          See my orders
-        </LocalizedClientLink>
-        <Button
-          variant="secondary"
-          isLoading={order.submitting}
-          onClick={order.submit}
-          data-testid="order-unconfirmed-retry"
-        >
-          Try again
-        </Button>
-      </div>
-    </div>
-  )
 }
 
 type PaymentButtonProps = {
@@ -188,11 +46,11 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
       (session) => session.status === "pending"
     ) ?? cart.payment_collection?.payment_sessions?.[0]
 
-  // OctoSwitch is chosen on the payment step and carried in ?pm=.
-  const chosen = useSearchParams().get("pm")
+  // Main Store's card step opens before there is a session, so the address names it (?pm=). An open payment has the last word.
+  const pm = useSearchParams().get("pm")
 
   switch (true) {
-    case isOctoPayProvider(chosen):
+    case isOctoPayProvider(paymentSession?.provider_id ?? pm):
       return (
         <div data-testid={dataTestId}>
           <OctoPayCheckoutButton
@@ -211,15 +69,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           notReady={notReady}
         />
       )
-    case isCashAppProvider(paymentSession?.provider_id) && !!paymentSession:
-      return (
-        <CashAppPaymentButton
-          cartId={cart.id}
-          paymentSession={paymentSession!}
-          notReady={notReady}
-          data-testid={dataTestId}
-        />
-      )
     case isStripeLike(paymentSession?.provider_id):
       return (
         <StripePaymentButton
@@ -227,10 +76,6 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           cart={cart}
           data-testid={dataTestId}
         />
-      )
-    case isManual(paymentSession?.provider_id):
-      return (
-        <ManualTestPaymentButton cartId={cart.id} notReady={notReady} data-testid={dataTestId} />
       )
     default:
       return <Button disabled>Select a payment method</Button>
@@ -318,74 +163,6 @@ export const CryptoPaymentButton = ({
     </div>
   )
 }
-
-// Cash App: the customer places the order first, then sends the payment in
-// Cash App. Here a note says so; the cashtag, QR code and "Open Cash App" are
-// on the order page only. Staff confirm the payment by hand.
-const CashAppPaymentButton = ({
-  cartId,
-  paymentSession,
-  notReady,
-  "data-testid": dataTestId,
-}: {
-  cartId: string
-  paymentSession: HttpTypes.StorePaymentSession
-  notReady: boolean
-  "data-testid"?: string
-}) => {
-  const order = usePlaceOrder(cartId, [paymentSession.id])
-  const { submitting, errorMessage, submit } = order
-
-  return (
-    <div className="flex flex-col gap-y-6" data-testid="cashapp-payment-step">
-      <CashAppCheckoutNote paymentSession={paymentSession} />
-      <div>
-        <Button
-          disabled={notReady}
-          isLoading={submitting}
-          onClick={submit}
-          size="large"
-          data-testid={dataTestId ?? "submit-order-button"}
-        >
-          Place order
-        </Button>
-        {isCashAppCap(errorMessage) ? (
-          <div
-            role="alert"
-            className="mt-3 rounded-btn border border-hairline-strong bg-panel p-4 text-body text-danger"
-            data-testid="cashapp-cap-message"
-          >
-            <p className="font-display font-bold text-danger">
-              You have unpaid Cash App orders
-            </p>
-            <p className="mt-1 text-fg">
-              Please pay or cancel them before placing another one. Your cart
-              is still here.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              <LocalizedClientLink
-                href="/account/orders"
-                className="inline-flex min-h-btn-md items-center rounded-btn bg-fg px-4 font-display font-bold text-canvas"
-                data-testid="cashapp-cap-orders-link"
-              >
-                See my orders
-              </LocalizedClientLink>
-              <span className="self-center text-fg-muted">
-                or choose another payment method above.
-              </span>
-            </div>
-          </div>
-        ) : (
-          <PlaceOrderFeedback order={order} data-testid="cashapp-payment-error-message" />
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** The checkout guard's refusal when a buyer holds too many open unpaid Cash App orders. */
-const isCashAppCap = (message: string | null) =>
-  !!message && /unpaid cash app orders/i.test(message)
 
 const StripePaymentButton = ({
   cart,
@@ -483,26 +260,6 @@ const StripePaymentButton = ({
         Place order
       </Button>
       <PlaceOrderFeedback order={order} data-testid="stripe-payment-error-message" />
-    </>
-  )
-}
-
-const ManualTestPaymentButton = ({ cartId, notReady }: { cartId: string; notReady: boolean; "data-testid"?: string }) => {
-  const order = usePlaceOrder(cartId)
-  const { submitting, submit } = order
-
-  return (
-    <>
-      <Button
-        disabled={notReady}
-        isLoading={submitting}
-        onClick={submit}
-        size="large"
-        data-testid="submit-order-button"
-      >
-        Place order
-      </Button>
-      <PlaceOrderFeedback order={order} data-testid="manual-payment-error-message" />
     </>
   )
 }

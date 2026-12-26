@@ -2,9 +2,10 @@
 
 import { sdk } from "@lib/config"
 import { revalidateTag } from "next/cache"
-import { getAuthHeaders, getCacheTag, getCartId } from "./cookies"
+import { getAuthHeaders, getCacheTag, getCartId, getHandedOverCart, removeHandedOverCart } from "./cookies"
 import { getOrSetCart } from "./cart"
 import { getCatalogMeta } from "./catalog"
+import { leavePaidCart } from "./paid-cart"
 import { messageOf } from "@lib/util/action-result"
 import { dealProductDetails } from "@modules/deals/components/deal-product-details"
 import { brandLabel } from "@modules/deals/components/presentation"
@@ -16,9 +17,11 @@ export type PricingRules = {
   crypto_discount_percent: number | null
   cashapp_fee_percent: number | null
   first_order_free_shipping: { min_subtotal_cents: number } | null
+  /** The rewards programme is on. Asking a cart for its store credit is a write (it can repair the cart), so checkout asks only then. */
+  store_credit: boolean
 }
 
-const NO_RULES: PricingRules = { crypto_discount_percent: null, cashapp_fee_percent: null, first_order_free_shipping: null }
+const NO_RULES: PricingRules = { crypto_discount_percent: null, cashapp_fee_percent: null, first_order_free_shipping: null, store_credit: true }
 
 /** Which price rules are on (display only). Never cached: the owner can switch a rule at any time. */
 export async function getPricingRules(): Promise<PricingRules> {
@@ -147,15 +150,19 @@ export async function quoteBundle(input: {
   }
 }
 
-export type BundleAddResult = { ok: true; total_cents: number; savings_cents: number; title: string } | { ok: false; message: string }
+/** `notice`: what happened to the cart that was there before, to be told as well. */
+export type BundleAddResult = ({ ok: true; total_cents: number; savings_cents: number; title: string } | { ok: false; message: string }) & { notice?: string }
+
+type BundleInput = { countryCode: string; dealId: string; variationIndex: number; selections: Array<{ product_id: string; quantity: number }> }
 
 /** Adds a whole bundle to the bag. Returns a result instead of throwing (Next hides thrown action messages in production). */
-export async function addBundleToBag(input: {
-  countryCode: string
-  dealId: string
-  variationIndex: number
-  selections: Array<{ product_id: string; quantity: number }>
-}): Promise<BundleAddResult> {
+export async function addBundleToBag(input: BundleInput): Promise<BundleAddResult> {
+  const result = await addBundle(input)
+  const left = result.ok ? null : await leavePaidCart(input.countryCode)
+  return left?.moved ? { ...(await addBundle(input)), notice: left.notice } : result
+}
+
+async function addBundle(input: BundleInput): Promise<BundleAddResult> {
   try {
     const cart = await getOrSetCart(input.countryCode)
     if (!cart) {
@@ -170,8 +177,9 @@ export async function addBundleToBag(input: {
         headers,
       }
     )
+    // The backend adds a deal only when no payment of this cart is open at Main Store any more. Nothing of it is there now.
+    if ((await getHandedOverCart())?.id === cart.id) await removeHandedOverCart()
     revalidateTag(await getCacheTag("carts"))
-    revalidateTag(await getCacheTag("fulfillment"))
     return { ok: true, total_cents: r.bundle.total_cents, savings_cents: r.bundle.savings_cents, title: r.bundle.title }
   } catch (error) {
     return { ok: false, message: messageOf(error) }
@@ -188,7 +196,6 @@ export async function removeBundleFromBag(instanceId: string): Promise<{ ok: boo
     const headers = { ...(await getAuthHeaders()) }
     await sdk.client.fetch(`/store/carts/${cartId}/bundles/${encodeURIComponent(instanceId)}`, { method: "DELETE", headers })
     revalidateTag(await getCacheTag("carts"))
-    revalidateTag(await getCacheTag("fulfillment"))
     return { ok: true }
   } catch (error) {
     return { ok: false, message: messageOf(error) }

@@ -1,4 +1,5 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { addToCartWorkflow } from "@medusajs/medusa/core-flows"
 import { DEALS_MODULE } from "../../../modules/deals"
 import { addBundleToCart, prepareBundle, removeBundleFromCart } from "../bundle-service"
 import type { DealConfig } from "../config"
@@ -55,7 +56,7 @@ function setup(fixedCents: number | null) {
     selections: [{ product_id: "product_a", quantity: 3 }],
     ctx: { region_id: "reg_example", sales_channel_id: "sc_example", currency_code: "usd" },
   })
-  return { prepare, warn, graph }
+  return { prepare, warn, graph, deal }
 }
 
 describe("prepareBundle fixed-price assessment wiring", () => {
@@ -108,5 +109,40 @@ describe("bundle cart notices", () => {
 
   it("names the cart when a bundle is missing", async () => {
     await expect(removeBundleFromCart(container([]), "cart_example", "bundle_missing")).rejects.toThrow("That bundle is not in your cart")
+  })
+})
+
+describe("what has to happen before a bundle goes into the cart", () => {
+  const steps: string[] = []
+  function add(quantity: number, beforeAdding: () => Promise<void>) {
+    const { graph, deal } = setup(null)
+    const services: Record<string, unknown> = {
+      [ContainerRegistrationKeys.QUERY]: { graph: async (input: { entity: string }) => (["cart", "store", "region"].includes(input.entity) ? { data: [{ id: `${input.entity}_example`, items: [], currency_code: "usd" }] } : graph(input)) },
+      [ContainerRegistrationKeys.LOGGER]: { warn: jest.fn() },
+      [DEALS_MODULE]: { listDeals: async () => [deal], getSettings: async () => ({ deal_max_saving_percent: 40 }) },
+      [Modules.LOCKING]: { execute: async (_key: string, job: () => Promise<unknown>) => job() },
+    }
+    return addBundleToCart({ resolve: (key: string) => services[key] } as never, {
+      cartId: "cart_example", dealId: "deal_example", variationIndex: 0, selections: [{ product_id: "product_a", quantity }], salesChannelId: "sc_example",
+    }, beforeAdding)
+  }
+  beforeEach(() => {
+    process.env.AGE_VERIFICATION_SECRET = "test-secret"
+    steps.length = 0
+    jest.mocked(addToCartWorkflow).mockReset().mockReturnValue({ run: async () => { steps.push("added") } } as never)
+  })
+  afterEach(() => { delete process.env.AGE_VERIFICATION_SECRET })
+  const before = async () => { await Promise.resolve(); steps.push("before") }
+
+  it("is done once the pick is good, and never for one that is refused", async () => {
+    await expect(add(2, before)).rejects.toThrow()
+    expect(steps).toEqual([])
+    await expect(add(3, before)).resolves.toMatchObject({ total_cents: 6000 })
+    expect(steps).toEqual(["before", "added"])
+  })
+
+  it("keeps the bundle out when it fails", async () => {
+    await expect(add(3, async () => { throw new Error("This cart was ordered already.") })).rejects.toThrow("This cart was ordered already.")
+    expect(steps).toEqual([])
   })
 })

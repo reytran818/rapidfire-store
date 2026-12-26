@@ -29,6 +29,7 @@ import { emailLifecycleRoutes } from "../lib/email/rate-limits"
 import { inventoryLedgerRoutes } from "../lib/inventory/request-hooks"
 import { deliveryRoutes } from "../lib/delivery/routes"
 import { dealsRoutes } from "../lib/pricing-rules/routes"
+import { forwardCheckoutRoutes } from "../lib/octopay/forward-guard"
 import { publicOrderResponse } from "./store/orders/public-response"
 import { publicCartResponse } from "./store/carts/public-response"
 import { publicMetadataResponse } from "../lib/public-metadata"
@@ -178,6 +179,8 @@ export default defineMiddlewares({
     ...cryptoCartLockRoutes,
     // Deals & fees: payment-method pricing, mix-and-match bundles, deal quotes (src/lib/pricing-rules/routes.ts).
     ...dealsRoutes,
+    // Main Store: what completion would refuse is refused before a cart goes to the main store (src/lib/octopay/forward-guard.ts).
+    ...forwardCheckoutRoutes,
     ...deliveryRoutes,
     // Affiliate program: public landing / cart attribution / application routes are rate limited.
     ...affiliateRoutes,

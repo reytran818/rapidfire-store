@@ -17,27 +17,31 @@ const clx = (...values) => values.flatMap((value) => typeof value === "string" ?
   Object.entries(value || {}).filter(([, enabled]) => enabled).map(([key]) => key)).join(" ")
 const element = (tag) => ({ children, ...props }) => h(tag, props, children)
 const empty = () => null
+// Every other module of the shop: its components show nothing, its functions give nothing.
+const nothing = new Proxy({ __esModule: true, default: empty }, { get: (known, name) => name in known ? known[name] : empty })
 const stubs = {
+  "next/dynamic": { __esModule: true, default: () => empty },
+  "next/navigation": { useParams: () => ({ countryCode: "us" }) },
   "@lib/context/bag-context": { useBag: () => ({ quantityOf: () => quantity, isBusy: () => false }) },
   "@lib/util/format-price": { formatPrice: () => "$10.00" },
   "@lib/util/bundle-line": { bundleOf: () => null },
-  "@lib/data/recommendations": { recordRecentlyViewed: empty },
+  "@lib/data/recently-viewed": { recordRecentlyViewed: empty },
   "@lib/tracking/track": { track: empty },
   "@lib/bag/actions": {},
+  "@lib/revalidation/route-refresh": { useRouteRefresh: () => empty },
+  "@modules/cart/components/cart-updating": { useCartUpdating: () => ({ begin: empty, end: empty }) },
   "@medusajs/icons": { Spinner: empty, Trash: empty },
   "@modules/common/components/ui": {
     clx, Text: element("p"), IconBadge: element("div"),
     Table: { Row: element("tr"), Cell: element("td") },
   },
-  "@modules/design": {
-    productBadges: () => [], Badge: empty, CloseIcon: empty, FlameIcon: empty,
-    SpecChip: empty, StatTile: empty, StrainLabel: empty, TagIcon: empty, PlusIcon: empty,
-  },
+  "@modules/design": { PlusIcon: empty },
+  "@modules/design/components/badge": { __esModule: true, default: empty, productBadges: () => [] },
 }
 const realComponents = new Set([
   "@modules/products/components/product-detail", "@modules/bag/components/add-to-bag-button",
   "@modules/cart/components/item", "@modules/cart/components/cart-item-select",
-  "@modules/common/components/delete-button",
+  "@modules/common/components/delete-button", "@modules/layout/components/measured-block",
 ])
 function load(filename) {
   const loaded = new Module(filename, module)
@@ -45,10 +49,10 @@ function load(filename) {
   loaded.paths = Module._nodeModulePaths(__dirname)
   loaded.require = (name) => {
     if (name === "react") return { ...React, useLayoutEffect: React.useEffect }
-    if (name === "./icons") return { MinusIcon: empty, PlusIcon: empty, TrashIcon: empty }
     if (stubs[name]) return stubs[name]
     if (realComponents.has(name)) return load(path.join(source, name.replace("@modules/", "modules/"), "index.tsx"))
-    if (name.startsWith("@modules/")) return { __esModule: true, default: empty }
+    if (name.startsWith("@modules/") || (name.startsWith("./") && filename.endsWith(".tsx"))) return nothing
+    if (name.startsWith("@lib/")) return load(path.join(source, `${name.slice(1)}.ts`))
     return require(name)
   }
   loaded._compile(ts.transpileModule(fs.readFileSync(filename, "utf8"), {
@@ -67,8 +71,12 @@ const product = {
 }
 const item = { id: "line", product_title: "Catalog fixture", title: "Catalog fixture", quantity: 1 }
 
+// Without the lane's Chrome (npm run verify) the tests are skipped, but the components above still have to load: this file
+// had not loaded since 2026-12-02, and nobody noticed because nothing ran it.
+const skip = process.env.LANE_CHROME_PORT ? false : "needs the lane's Chrome (LANE_CHROME_PORT)"
 let browser
 before(async () => {
+  if (skip) return
   // Only the lane's existing Chrome is used; these tests never start services or read env files.
   const port = Number(process.env.LANE_CHROME_PORT)
   assert.ok(Number.isInteger(port) && port >= 12000 && port <= 12999, "Supply the lane Chrome debugging port")
@@ -76,8 +84,8 @@ before(async () => {
 })
 after(async () => { await browser?.close() })
 
-async function fixture(width, theme, run) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme })
+async function fixture(width, run) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const page = await context.newPage()
   try {
     await run(page)
@@ -96,7 +104,7 @@ function cartMarkup() {
     h("table", null, h("tbody", null, h(Item, { item, currencyCode: "usd" }))),
     h("p", { "data-testid": "cart-subtotal" }, "$10.00"),
     h("p", { "data-testid": "cart-total", "data-value": "10" }, "$10.00"),
-    h("a", { "data-testid": "checkout-button", href: "/us/checkout?step=address" }, "Checkout"))
+    h("a", { "data-testid": "checkout-button", href: "/us/checkout" }, "Checkout"))
 }
 async function show(page, markup) {
   // The responsive visibility rules use the production breakpoint configuration.
@@ -108,10 +116,11 @@ async function show(page, markup) {
     </head><body><a data-testid="nav-store-link" href="/us">Menu</a><main>${renderToStaticMarkup(markup)}</main></body></html>`)
 }
 
-for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
+// No theme here: the page below has no colours, only the rules that show and hide.
+for (const width of [375, 1440]) {
   for (const mode of ["page", "modal"]) for (const count of [0, 1]) {
-    test(`product ${mode} readiness accepts the rendered ${count ? "stepper" : "add control"} at ${width} ${theme}`, async () => {
-      await fixture(width, theme, async (page) => {
+    test(`product ${mode} readiness accepts the rendered ${count ? "stepper" : "add control"} at ${width}`, { skip }, async () => {
+      await fixture(width, async (page) => {
         await show(page, productMarkup(mode, count))
         const ready = mode === "page" ? "product-container" : "product-modal"
         // Stop after readiness: this regression concerns selectors, not fixture styling or axe.
@@ -125,8 +134,8 @@ for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
       })
     })
   }
-  test(`populated cart uses visible responsive controls and the real delete button at ${width} ${theme}`, async () => {
-    await fixture(width, theme, async (page) => {
+  test(`populated cart uses visible responsive controls and the real delete button at ${width}`, { skip }, async () => {
+    await fixture(width, async (page) => {
       let added = false
       const sentinel = new Error("cart controls complete")
       const proxy = new Proxy(page, { get(target, key) {
@@ -143,8 +152,8 @@ for (const width of [375, 1440]) for (const theme of ["light", "dark"]) {
           } else {
             assert.ok(added, "the visible product control must be clicked before cart navigation")
             await show(page, cartMarkup())
-            assert.equal(await page.getByTestId("product-select-button").count(), 2)
-            assert.equal(await page.getByTestId("product-delete-button").count(), 0)
+            // The narrow and the wide layout bring their own controls, and one of the two is always hidden.
+            for (const id of ["product-select-button", "product-delete-button"]) assert.equal(await page.getByTestId(id).count(), 2)
           }
         }
         if (key === "locator") return () => { throw sentinel }

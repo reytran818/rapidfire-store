@@ -135,9 +135,11 @@ export type ReorderResult = {
   }[]
 }
 
-export type ReorderOutcome =
+/** `notice`: what happened to the cart that was there before, to be told as well. */
+export type ReorderOutcome = (
   | ({ ok: true } & ReorderResult)
   | { ok: false; status: number; message: string }
+) & { notice?: string }
 
 // ---------------------------------------------------------------------------
 // Requests

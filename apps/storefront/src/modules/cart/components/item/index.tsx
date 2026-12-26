@@ -2,7 +2,7 @@
 
 import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 
-import { Table, Text, clx } from "@modules/common/components/ui"
+import { Table, Text } from "@modules/common/components/ui"
 import { updateLineItem } from "@lib/bag/actions"
 import { bundleOf } from "@lib/util/bundle-line"
 import { quantityOptions } from "@lib/util/quantity-options"
@@ -28,11 +28,10 @@ const SETTLE_CAP_MS = 10_000
 
 type ItemProps = {
   item: HttpTypes.StoreCartLineItem
-  type?: "full" | "preview"
   currencyCode: string
 }
 
-const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
+const Item = ({ item, currencyCode }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // A deal-bundle line: priced by the server as part of its bundle, so it is removed as a whole, never edited.
@@ -112,7 +111,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
 
   const quantityControls = (
     <>
-      {type === "full" && bundle && (
+      {bundle && (
         <>
           <div className="flex flex-col items-start gap-1 w-28">
             <Text className="txt-small text-ui-fg-subtle">Qty {item.quantity}</Text>
@@ -121,7 +120,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </>
       )}
 
-      {type === "full" && !bundle && (
+      {!bundle && (
         <>
           <div className="flex gap-2 items-center w-28">
             <DeleteButton
@@ -157,17 +156,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           aria-label={item.product_title ?? item.title}
-          className={clx("flex", {
-            "w-16": type === "preview",
-            "desktop:w-24 w-12": type === "full",
-          })}
+          className="flex w-12 desktop:w-24"
         >
           <Thumbnail
             thumbnail={item.thumbnail}
             alt={item.product_title ?? item.title}
             images={item.variant?.product?.images}
             size="square"
-            sizes={type === "preview" ? "64px" : "(min-width: 1024px) 96px, 48px"}
+            sizes="(min-width: 1024px) 96px, 48px"
           />
         </LocalizedClientLink>
       </Table.Cell>
@@ -181,41 +177,23 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </Text>
         <LineItemOptions variant={item.variant} data-testid="product-variant" />
         {bundle && <BundleLabel bundle={bundle} />}
-        {type === "full" && <div className="mt-3 desktop:hidden">{quantityControls}</div>}
+        <div className="mt-3 desktop:hidden">{quantityControls}</div>
       </Table.Cell>
 
-      {type === "full" && (
-        <Table.Cell className="hidden desktop:table-cell">
-          {quantityControls}
-        </Table.Cell>
-      )}
+      <Table.Cell className="hidden desktop:table-cell">
+        {quantityControls}
+      </Table.Cell>
 
-      {type === "full" && (
-        <Table.Cell className="hidden desktop:table-cell">
-          <LineItemUnitPrice
-            item={item}
-            style="tight"
-            currencyCode={currencyCode}
-          />
-        </Table.Cell>
-      )}
+      <Table.Cell className="hidden desktop:table-cell">
+        <LineItemUnitPrice
+          item={item}
+          style="tight"
+          currencyCode={currencyCode}
+        />
+      </Table.Cell>
 
       <Table.Cell className="!pr-0" aria-busy={pending || undefined}>
-        <span
-          className={clx("!pr-0", {
-            "flex flex-col items-end h-full justify-center": type === "preview",
-          })}
-        >
-          {type === "preview" && (
-            <span className="flex gap-x-1 ">
-              <Text className="text-ui-fg-muted">{item.quantity}x </Text>
-              <LineItemUnitPrice
-                item={item}
-                style="tight"
-                currencyCode={currencyCode}
-              />
-            </span>
-          )}
+        <span className="!pr-0">
           <LineItemPrice
             item={item}
             style="tight"

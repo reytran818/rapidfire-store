@@ -5,6 +5,7 @@ export type BundleMeta = {
   instance_id: string
   deal_id?: string
   deal_title?: string
+  variation_index?: number
   variation_label?: string
   bundle_total_cents?: number
   list_unit_cents?: number

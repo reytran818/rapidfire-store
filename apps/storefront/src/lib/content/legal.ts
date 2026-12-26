@@ -171,7 +171,7 @@ export function legalSections(slug: string, facts?: PrivacyFacts): Section[] | n
           id: "rule",
           heading: "21 and older only",
           blocks: [
-            p("You must be 21 or older to order. The site asks for your age when you arrive, and you confirm your date of birth again at checkout. An order cannot be placed without that confirmation."),
+            p("You must be 21 or older to order. The site asks for your age when you arrive, and you confirm that you are 21 or older again at checkout. An order cannot be placed without that confirmation."),
             counsel("the legal basis and wording of the age requirement."),
           ],
         },

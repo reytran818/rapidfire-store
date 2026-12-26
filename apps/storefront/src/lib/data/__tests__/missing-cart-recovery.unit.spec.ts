@@ -61,6 +61,15 @@ describe("setBagQuantity when the cookie cart no longer exists", () => {
     expect(sdk.store.cart.create).not.toHaveBeenCalled()
     expect(sdk.store.cart.deleteLineItem).not.toHaveBeenCalled()
   })
+  it("a cart that is an order already gets no change: an add starts a new cart, and a change made in it is refused", async () => {
+    const items = [{ id: "item_ordered", variant_id: "variant_test", quantity: 1 }]
+    jest.mocked(sdk.client.fetch).mockResolvedValue({ cart: { id: "cart_gone", region_id: "reg_us", completed_at: "2026-12-26T01:00:00.000Z", items } })
+    expect(await setBagQuantity({ ...input, quantity: 2, cartId: "cart_gone" })).toEqual({ ok: false, outcome: "refused", message: "Your cart changed. Please try again." })
+    expect(sdk.store.cart.create).not.toHaveBeenCalled()
+    expect(await setBagQuantity({ ...input, quantity: 1, cartId: null })).toEqual({ ok: true })
+    expect(sdk.store.cart.createLineItem).toHaveBeenCalledWith("cart_new", expect.objectContaining({ variant_id: "variant_test", quantity: 1 }), {}, {})
+    expect(sdk.store.cart.updateLineItem).not.toHaveBeenCalled()
+  })
   it("a failed read (500) is a failure, never a new cart", async () => {
     jest.mocked(sdk.client.fetch).mockRejectedValue(failure(500))
     const result = await setBagQuantity({ ...input, quantity: 1, cartId: null })

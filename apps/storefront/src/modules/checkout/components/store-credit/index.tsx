@@ -35,7 +35,9 @@ const reasonText = (state: CartStoreCredit) => {
  * server (GET /store/carts/:id/store-credit); the amount typed here is only a request that the server clamps to what
  * the cart and the account allow. Renders nothing while the rewards programme is off.
  */
-const StoreCreditControl = ({ cart }: { cart: HttpTypes.StoreCart }) => {
+const StoreCreditControl = ({ cart }: {
+  cart: Pick<HttpTypes.StoreCart, "id" | "total" | "item_subtotal" | "customer_id"> & { credit_line_total?: number }
+}) => {
   const refreshRoute = useRouteRefresh()
   const { signedIn } = useShell()
   const claimTried = useRef<string | null>(null)
@@ -46,7 +48,7 @@ const StoreCreditControl = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   const [pending, startTransition] = useTransition()
 
   // Reload when the cart's money moves (items, shipping, promotions, the credit itself).
-  const signature = `${cart.id}:${cart.total}:${(cart as { credit_line_total?: number }).credit_line_total ?? 0}:${cart.item_subtotal}`
+  const signature = `${cart.id}:${cart.total}:${cart.credit_line_total ?? 0}:${cart.item_subtotal}`
 
   const requests = useRequestGeneration([signature])
   const load = useCallback(async () => {

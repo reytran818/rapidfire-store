@@ -71,6 +71,14 @@ describe("GET /api/shell", () => {
     expect(JSON.stringify(body)).not.toContain("Bearer")
   })
 
+  it("counts a cart that is an order already as none", async () => {
+    jar.set("_medusa_cart_id", "cart_1")
+    retrieveCart.mockResolvedValue({ id: "cart_1", customer_id: "cus_1", completed_at: "2026-12-26T01:00:00.000Z", items: [{ variant_id: "v1", product_id: "prod_1" }] })
+    expect(await (await call()).json()).toEqual({ signedIn: false, cart: null, shippingOptions: [], stock: {}, customerHasCart: false })
+    expect(listCartOptions).not.toHaveBeenCalled()
+    expect(variantStockOf).not.toHaveBeenCalled()
+  })
+
   it("rejects a malformed country and answers 503 (not a stack) when the backend fails", async () => {
     jar.set("_medusa_cart_id", "cart_1")
     expect((await call("?cc=../x")).status).toBe(400)

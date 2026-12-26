@@ -11,14 +11,17 @@ import type { SocialLoginProps } from "@modules/account/templates/login-template
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ActionButton from "@modules/design/components/action-button"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
   social: SocialLoginProps
+  /** The page that asked for the sign-in, unless it is this one. */
+  from?: string
 }
 
-const Login = ({ setCurrentView, social }: Props) => {
+const Login = ({ setCurrentView, social, from }: Props) => {
   const [message, formAction] = useCurrentActionState(withClientFallback(login, { state: "error", error: "We could not sign you in. Please try again." }), null, [])
 
   return (
@@ -62,6 +65,7 @@ const Login = ({ setCurrentView, social }: Props) => {
           </>
         )}
         <form className="w-full" action={formAction} ref={keepEntries}>
+          {from && <input type="hidden" name="return_to" value={from} />}
           <div className="flex flex-col w-full gap-y-2">
             <Input
               label="Email"
@@ -107,6 +111,12 @@ const Login = ({ setCurrentView, social }: Props) => {
             Claim your account
           </ActionButton>
         </div>
+        <p className="mt-4 text-note text-fg-muted">
+          Ordered without an account?{" "}
+          <LocalizedClientLink href="/order/lookup" className="inline-flex min-h-11 items-center font-bold text-fg underline underline-offset-4" data-testid="order-lookup-link">
+            Find your order
+          </LocalizedClientLink>
+        </p>
       </div>
     </div>
   )

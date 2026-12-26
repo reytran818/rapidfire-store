@@ -1,4 +1,6 @@
 import { prepareAllocatedRefund, recordRefundAllocation } from "../refund"
+import { orderMoney } from "../order-load"
+import { remainingReward } from "../../../modules/loyalty/lib/earn"
 import { allocationNote } from "../../../modules/loyalty/lib/refund-allocation"
 import { FakeLoyaltyService, makeOrder, makeScope } from "./fakes"
 
@@ -109,6 +111,20 @@ describe("refund allocation before money moves", () => {
     await expect(prepareAllocatedRefund(scope as never, "order_1", { payment_id: "pay_1", amount: 1,
       note: allocationNote({ items_cents: 0, shipping_cents: 100, tax_cents: 0, return_links: [] }) })).rejects.toThrow(/shipping|allocation/i)
   })
+  it("holds no refund up over tax and shipping that were booked before a line was removed", async () => {
+    const { order, scope } = setup()
+    // The refund of a line with its tax and all of the shipping. Then that line was taken off the order, and with it its tax.
+    order.payment_collections[0].refunded_amount = 45.99
+    order.payment_collections[0].payments[0].refunds = [{ id: "r1", amount: 45.99, metadata: { rewards_allocation: { items_cents: 3000, shipping_cents: 1299, tax_cents: 300, return_links: [] } } }]
+    order.tax_total = 1
+    order.shipping_total = 5
+    const refund = (items_cents: number, shipping_cents: number, tax_cents: number) => prepareAllocatedRefund(scope as never, "order_1", {
+      payment_id: "pay_1", amount: (items_cents + shipping_cents + tax_cents) / 100, note: allocationNote({ items_cents, shipping_cents, tax_cents, return_links: [] }) })
+    await expect(refund(1000, 0, 0)).resolves.toMatchObject({ amount: 10 })
+    await expect(refund(1000, 0, 1)).rejects.toThrow("If a line was removed from this order, enter this tax under Items")
+    await expect(refund(1000, 1, 0)).rejects.toThrow("exceeds the order's shipping")
+    expect(remainingReward({ ...orderMoney(order as never), earnedCents: 100, itemValueCents: 5000, storeCreditCents: 0 }).targetNetCents).toBe(40)
+  })
   it("leaves ordinary refund notes compatible when rewards are off and no earning exists", async () => {
     const { scope, service } = setup()
     service.settings.program_enabled = false
@@ -215,6 +231,34 @@ describe("persisted return overlap", () => {
     await expect(prepareAllocatedRefund(scope as never, "order_1", { payment_id: "pay_1", amount: 10,
       note: allocationNote({ items_cents: 1000, shipping_cents: 0, tax_cents: 0, return_links: [{ return_item_id: "return_a", amount_cents: 1000 }] }),
     })).rejects.toThrow(/return|attribution/i)
+  })
+  it("lets every later refund through when the units of a booked one moved to another return", async () => {
+    // Two units came back on return_2 and were refunded there; closing return_1 with its three moved them away.
+    const { order, scope } = linkedOrder()
+    order.items[0].detail.return_received_quantity = 5
+    order.returns = [
+      { id: "return_1", items: [{ id: "return_a", item_id: "item_a", quantity: 3, received_quantity: 3 }] },
+      { id: "return_2", items: [{ id: "return_b", item_id: "item_a", quantity: 1, received_quantity: 2 }] },
+    ]
+    const old = { id: "old", amount: 10, metadata: { rewards_allocation: { items_cents: 1000, shipping_cents: 0, tax_cents: 0 } } }
+    order.payment_collections[0].refunded_amount = 60
+    order.payment_collections[0].payments[0].refunds = [{ id: "r1", amount: 50, metadata: { rewards_allocation: {
+      items_cents: 5000, shipping_cents: 0, tax_cents: 0, return_links: [{ return_item_id: "return_b", amount_cents: 5000 }],
+    } } }, old]
+    const updateRefunds = jest.fn(async (data) => { Object.assign(old, data); return old })
+    const paymentScope = { resolve: (key: string) => key === "payment" ? { retrievePayment: async () => ({ refunds: [old] }), updateRefunds } : scope.resolve(key) }
+    // An older refund without its links can still be completed, and money for the full return is still refused.
+    await expect(recordRefundAllocation(paymentScope as never, "order_1", "pay_1", "old", { items_cents: 1000, shipping_cents: 0, tax_cents: 0,
+      return_links: [{ return_item_id: "return_b", amount_cents: 1000 }] })).rejects.toThrow(/exceeds/)
+    await recordRefundAllocation(paymentScope as never, "order_1", "pay_1", "old", { items_cents: 1000, shipping_cents: 0, tax_cents: 0, return_links: [] })
+    const refund = (amount: number, items_cents: number, shipping_cents: number, tax_cents: number, return_links: Array<{ return_item_id: string; amount_cents: number }> = []) =>
+      prepareAllocatedRefund(scope as never, "order_1", { payment_id: "pay_1", amount, note: allocationNote({ items_cents, shipping_cents, tax_cents, return_links }) })
+    await expect(refund(12.99, 0, 1299, 0)).resolves.toMatchObject({ amount: 12.99 })
+    await expect(refund(10, 1000, 0, 0, [{ return_item_id: "return_a", amount_cents: 1000 }])).resolves.toMatchObject({ amount: 10 })
+    await expect(refund(10, 1000, 0, 0, [{ return_item_id: "return_b", amount_cents: 1000 }])).rejects.toThrow(/exceeds/)
+    // All the rest, with and without saying what it was for.
+    await expect(refund(22.99, 0, 1299, 1000)).resolves.toMatchObject({ amount: 22.99 })
+    await expect(prepareAllocatedRefund(scope as never, "order_1", { payment_id: "pay_1", amount: 22.99 })).resolves.toMatchObject({ amount: 22.99 })
   })
   it("upgrades old totals once without rewriting them or the original human note", async () => {
     const { order, scope } = linkedOrder()

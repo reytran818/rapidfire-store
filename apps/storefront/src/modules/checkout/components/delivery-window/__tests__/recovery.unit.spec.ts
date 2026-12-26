@@ -5,10 +5,8 @@ import DeliveryWindow from "../index"
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: jest.fn() }),
 }))
-jest.mock("@lib/data/delivery", () => ({
-  getDeliveryWindows: jest.fn(),
-  selectDeliveryWindow: jest.fn(),
-}))
+jest.mock("@lib/data/delivery", () => ({ getDeliveryWindows: jest.fn() }))
+jest.mock("@lib/bag/actions", () => ({ selectDeliveryWindow: jest.fn() }))
 jest.mock(
   "@modules/common/components/localized-client-link",
   () =>

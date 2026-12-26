@@ -8,6 +8,7 @@ import { Badge, Input, Text } from "@modules/common/components/ui"
 import React from "react"
 
 import { applyPromotions } from "@lib/bag/actions"
+import { keepEntries } from "@lib/util/keep-entries"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import Trash from "@modules/common/icons/trash"
@@ -15,7 +16,7 @@ import ErrorMessage from "../error-message"
 import { SubmitButton } from "../submit-button"
 
 type DiscountCodeProps = {
-  cart: HttpTypes.StoreCart
+  cart: Pick<HttpTypes.StoreCart, "id" | "promotions" | "currency_code">
   /** Show the code field without the "Add promotion code" toggle (the bag has its own button). */
   alwaysOpen?: boolean
   /** Only list applied promotions. */
@@ -58,6 +59,11 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
   const open = alwaysOpen || isOpen
   const [errorMessage, setErrorMessage] = React.useState("")
   const formRef = React.useRef<HTMLFormElement>(null)
+  // A refused code stays in the field, so a typing error can be corrected.
+  const setForm = React.useCallback((node: HTMLFormElement | null) => {
+    formRef.current = node
+    keepEntries(node)
+  }, [])
 
   const { promotions = [] } = cart
   const appliedCodes = promotions
@@ -86,13 +92,12 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
 
     const result = await applyPromotions([...appliedCodes, code]).catch(() => null)
     if (!current()) return
+    const works = !!result?.ok && result.data.some((one) => one.toLowerCase() === code.toLowerCase())
     // Whether a code worked, never the code itself.
-    track({ type: "promo_code", ok: !!result?.ok })
-    if (result?.ok) {
-      formRef.current?.reset()
-    } else {
-      setErrorMessage(result ? result.message : "We could not apply that code. Please try again.")
-    }
+    track({ type: "promo_code", ok: works })
+    const field = formRef.current?.querySelector("input")
+    if (works && field) field.value = ""
+    if (!works) setErrorMessage(!result ? "We could not apply that code. Please try again." : result.ok ? "That code does not apply to this cart." : result.message)
   }
 
   return (
@@ -100,7 +105,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
       <div className="txt-medium">
         {!hideForm && (
         <form
-          ref={formRef}
+          ref={setForm}
           action={addPromotionCode}
           className={alwaysOpen ? "w-full" : "w-full mb-5"}
         >
@@ -117,37 +122,35 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
           )}
 
           {open && (
-            <>
-              <div className="flex w-full gap-x-2 items-end">
-                <label className="flex min-w-0 flex-1 flex-col gap-2 text-note font-medium text-fg">
-                  <span>Promotion code</span>
-                  <Input
-                    className="w-full"
-                    id="promotion-input"
-                    name="code"
-                    type="text"
-                    aria-label="Promotion code"
-                    autoComplete="off"
-                    autoFocus={false}
-                    data-testid="discount-input"
-                  />
-                </label>
-                <SubmitButton
-                  variant="secondary"
-                  data-testid="discount-apply-button"
-                >
-                  Apply
-                </SubmitButton>
-              </div>
-
-              <ErrorMessage
-                error={errorMessage}
-                data-testid="discount-error-message"
-              />
-            </>
+            <div className="flex w-full gap-x-2 items-end">
+              <label className="flex min-w-0 flex-1 flex-col gap-2 text-note font-medium text-fg">
+                <span>Promotion code</span>
+                <Input
+                  className="w-full"
+                  id="promotion-input"
+                  name="code"
+                  type="text"
+                  aria-label="Promotion code"
+                  autoComplete="off"
+                  autoFocus={false}
+                  data-testid="discount-input"
+                />
+              </label>
+              <SubmitButton
+                variant="secondary"
+                data-testid="discount-apply-button"
+              >
+                Apply
+              </SubmitButton>
+            </div>
           )}
         </form>
         )}
+        {/* Not with the field: a code can fail to go away while the field is closed. */}
+        <ErrorMessage
+          error={errorMessage}
+          data-testid="discount-error-message"
+        />
 
         {promotions.length > 0 && (
           <div className={alwaysOpen ? "mt-3 flex w-full items-center" : "w-full flex items-center"}>

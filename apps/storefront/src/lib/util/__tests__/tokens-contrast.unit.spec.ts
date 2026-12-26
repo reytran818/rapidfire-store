@@ -2,6 +2,12 @@
 import fs from "fs"
 import path from "path"
 import postcss from "postcss"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import ToastRegion from "@modules/common/components/toast-region"
+
+const mockToasts = ["info", "success", "error"].map((tone, id) => ({ id, tone, message: "Removed", action: { label: "Undo", onClick() {} } }))
+jest.mock("@lib/context/toast-context", () => ({ useToastState: () => ({ toasts: mockToasts }) }))
 
 const css = fs.readFileSync(path.resolve(__dirname, "../../../styles/globals.css"), "utf8")
 
@@ -110,6 +116,19 @@ describe("visible server-action failures meet AA in both themes", () => {
     for (const surface of ["canvas", "panel", "panel-raised"]) {
       expect(ratio(token(scope, "danger"), token(scope, surface))).toBeGreaterThanOrEqual(4.5)
     }
+  })
+})
+
+describe("every word of a message can be read in both themes", () => {
+  // "Undo" kept the page's own colour from the time when messages were dark: white on white.
+  const html = renderToStaticMarkup(createElement(ToastRegion))
+  const colours = (utility: string) => Array.from(new Set(Array.from(html.matchAll(new RegExp(`[ "]${utility}-([\\w-]+)`, "g")), (match) => match[1])))
+    .filter((name) => light.includes(`--rf-${name}:`))
+  test.each([["light", light], ["dark", dark]])("%s", (_theme, scope) => {
+    expect(html.match(/Undo/g)).toHaveLength(3)
+    expect(colours("bg")).toEqual(["panel-raised"])
+    expect(colours("text")).toEqual(expect.arrayContaining(["fg", "danger"]))
+    for (const colour of colours("text")) expect(ratio(token(scope, colour), token(scope, "panel-raised"))).toBeGreaterThanOrEqual(4.5)
   })
 })
 

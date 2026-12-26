@@ -47,7 +47,7 @@ export async function prepareAllocatedRefund(scope: Scope, orderId: string, inpu
         const amountCents = toCents(refund.amount)
         let known: RefundAllocation
         try { known = allocationFromRefund(refund, amountCents, true) } catch { continue }
-        refunds.push({ id: refund.id, amountCents, allocation: { ...known, return_links: known.return_links ?? [] } })
+        refunds.push({ id: refund.id, amountCents, allocation: { ...known, return_links: known.return_links ?? [] }, booked: true })
       }
     }
     validateOrderAllocations(order, [...refunds, { id: "proposed-refund", amountCents: cents, allocation }])
@@ -88,7 +88,7 @@ export async function recordRefundAllocation(scope: Scope, orderId: string, paym
       if (other.id === refundId) { found = true; continue }
       let allocated: RefundAllocation | null = null
       try { allocated = allocationFromRefund(other, toCents(other.amount), true) } catch { /* Other gaps are completed separately. */ }
-      if (allocated) known.push({ id: other.id, amountCents: toCents(other.amount), allocation: { ...allocated, return_links: allocated.return_links ?? [] } })
+      if (allocated) known.push({ id: other.id, amountCents: toCents(other.amount), allocation: { ...allocated, return_links: allocated.return_links ?? [] }, booked: true })
     }
   }
   if (!found) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Refund not found on this order")
@@ -105,7 +105,7 @@ export async function recordRefundAllocation(scope: Scope, orderId: string, paym
 function validateOrderAllocations(order: RewardsOrder, refunds: RewardRefund[]) {
   const returns = rewardReturnsOf(order)
   const itemValueCents = Math.max(0, toCents(order.item_subtotal) - toCents(order.item_discount_total ?? order.discount_subtotal))
-  for (const refund of refunds) for (const link of refund.allocation?.return_links ?? []) {
+  for (const refund of refunds) if (!refund.booked) for (const link of refund.allocation?.return_links ?? []) {
     if (!(order.returns ?? []).some((row) => (row.items ?? []).some((item) => item.id === link.return_item_id))) {
       throw new Error("Refund attribution must refer to a recorded return line on this order")
     }

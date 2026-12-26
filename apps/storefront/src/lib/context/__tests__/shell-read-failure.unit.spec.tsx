@@ -18,6 +18,7 @@ const mockCart = () => ({
   updated_at: mockBackend.updated,
   customer_id: null,
   items: [{ id: "item_a", variant_id: "variant_test", product_id: "prod_test", title: "Test", product_title: "Test", unit_price: 20, quantity: mockBackend.quantity }],
+  payment_collection: { id: "paycol_a", payment_sessions: [{ data: { cashtag: "$RapidFire" } }] },
 })
 
 jest.mock("next/server", () => ({
@@ -187,6 +188,13 @@ it("keeps the cart, its unresolved count and its retries when the shell's cart r
   expect(bag.cart?.id).toBe("cart_a")
   expect(bag.liveCount).toBe(7)
   expect(bag.totalsSettled).toBe(true)
+})
+
+it("keeps the payment that is open on the cart away from the browser", async () => {
+  const answer = (await GET({ nextUrl: new URL("/api/shell?cc=us", "http://localhost") } as never)) as unknown as { json: () => Promise<{ cart: object }> }
+  const { cart } = await answer.json()
+  expect(cart).toMatchObject({ id: "cart_a" })
+  expect(JSON.stringify(cart)).not.toMatch(/paycol_a|RapidFire/)
 })
 
 // Review cart-live-fixes-6: a FAILED FIRST shell read (fresh load, no write ever made) used to leave the shell not

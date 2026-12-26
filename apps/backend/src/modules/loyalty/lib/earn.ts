@@ -67,8 +67,24 @@ export type EarningTarget = {
   releaseAt: Date | null
 }
 
-export type RewardReturn = { id: string; valueCents: number; receivedCents: number }
-export type RewardRefund = { id: string; amountCents: number; allocation?: RefundAllocation }
+export type RewardReturn = {
+  id: string
+  valueCents: number
+  receivedCents: number
+  /** The order line it belongs to. All units of a line are alike, so its returns are looked at together. */
+  itemId?: string
+  /** What this return still waits for; below zero when more came back on it than it asked for. */
+  openCents?: number
+  /** What of the order line has not come back on any return: all of them together cannot wait for more. */
+  outCents?: number
+}
+export type RewardRefund = {
+  id: string
+  amountCents: number
+  allocation?: RefundAllocation
+  /** The cash has moved and what it was for is fixed: it is counted as it is and can never be refused again. */
+  booked?: boolean
+}
 export type RewardReversalInput = {
   earnedCents: number
   itemValueCents: number
@@ -84,6 +100,8 @@ export type RewardReversalInput = {
   refunds: RewardRefund[]
 }
 
+const smaller = (a: bigint, b: bigint) => (a < b ? a : b)
+
 const integerCents = (value: number) => {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error("Rewards require nonnegative safe integer cents")
   return BigInt(value)
@@ -92,7 +110,8 @@ const integerCents = (value: number) => {
 /**
  * Re-derive the target from all observations, never from the previous target or event order.
  * Item loss = received returns + item refunds - explicitly attributed overlap, capped at original item value.
- * Refunds linked to an unreceived return still count as cash loss. Each return line's overlap is capped by receipt.
+ * Refunds linked to an unreceived return still count as cash loss. The overlap is found for all returns of an order line
+ * together: staff can receive a parcel on one of two open returns and link its refund to the other, or to both.
  */
 export function remainingReward(input: RewardReversalInput): Pick<EarningTarget, "targetNetCents" | "refundedRatio"> {
   const earned = integerCents(input.earnedCents)
@@ -127,25 +146,47 @@ export function remainingReward(input: RewardReversalInput): Pick<EarningTarget,
   let refundedItems = 0n
   let refundedShipping = 0n
   let refundedTax = 0n
-  for (const refund of refunds.values()) {
+  // Staff can still change the returns behind a booked refund. So those come first and are never refused; only a refund
+  // that is being entered has to fit into what is left.
+  const booked = (refund: RewardRefund) => (refund.booked ? 1 : 0)
+  for (const refund of [...refunds.values()].sort((a, b) => booked(b) - booked(a))) {
     const allocation = refundAllocation(refund.allocation, refund.amountCents)
     refundedItems += BigInt(allocation.items_cents)
     refundedShipping += BigInt(allocation.shipping_cents)
     refundedTax += BigInt(allocation.tax_cents)
+    // Taking a line off the order after payment takes its tax off too, and can lower the shipping. What was booked before
+    // that may be more than what is left, so only a new refund that takes shipping or tax itself is held to it.
+    if (!refund.booked && allocation.shipping_cents && refundedShipping > shipping) throw new Error("Refund allocation exceeds the order's shipping")
+    if (!refund.booked && allocation.tax_cents && refundedTax > tax) throw new Error("Refund allocation exceeds the order's tax. If a line was removed from this order, enter this tax under Items")
     for (const link of allocation.return_links ?? []) {
       const row = returns.get(link.return_item_id)
-      if (!row) throw new Error("Refund attribution refers to an unknown return line")
+      if (!row) {
+        if (refund.booked) continue
+        throw new Error("Refund attribution refers to an unknown return line")
+      }
       const amount = (linked.get(row.id) ?? 0n) + BigInt(link.amount_cents)
-      if (amount > BigInt(row.valueCents)) throw new Error("Refund attribution exceeds the return line's item value")
+      if (!refund.booked && amount > BigInt(row.valueCents)) throw new Error("Refund attribution exceeds the return line's item value")
       linked.set(row.id, amount)
     }
   }
-  if (refundedShipping > shipping || refundedTax > tax) throw new Error("Refund allocation exceeds the order's shipping or tax")
-  let lost = refundedItems
+  const lines = new Map<string, { received: bigint; cash: bigint; ahead: bigint; extra: bigint; out?: bigint }>()
   for (const row of returns.values()) {
+    const line = lines.get(row.itemId ?? row.id) ?? { received: 0n, cash: 0n, ahead: 0n, extra: 0n, out: row.outCents === undefined ? undefined : BigInt(row.outCents) }
+    lines.set(row.itemId ?? row.id, line)
     const received = BigInt(row.receivedCents)
-    const refundedReturn = linked.get(row.id) ?? 0n
-    lost += received - (received < refundedReturn ? received : refundedReturn)
+    const cash = linked.get(row.id) ?? 0n
+    const open = BigInt(row.openCents ?? row.valueCents - row.receivedCents)
+    line.received += received
+    line.cash += cash
+    if (open < 0n) line.extra -= open
+    // Paid ahead of the parcel, for units that are not among the received ones.
+    else if (cash > received) line.ahead += smaller(cash - received, open)
+  }
+  let lost = refundedItems
+  for (const { received, cash, ahead, extra, out } of lines.values()) {
+    // The extra units on one return are those another return of the line waits for: they are not missing after all.
+    const missing = ahead > extra ? ahead - extra : 0n
+    lost += received - smaller(received, cash - (out === undefined ? missing : smaller(missing, out)))
   }
   lost = lost > items ? items : lost
   const targetNetCents = items > 0n ? Number((earned * (items - lost) * 2n + items) / (items * 2n)) : input.earnedCents

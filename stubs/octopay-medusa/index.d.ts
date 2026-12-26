@@ -3,3 +3,4 @@ export declare class OctoPayClient {
   constructor(options: any)
   [key: string]: any
 }
+export declare function closeMainTransfer(...args: any[]): Promise<any>

@@ -2,7 +2,7 @@
 import React, { act } from "react"
 import { createRoot, Root } from "react-dom/client"
 import CheckoutLayout from "../../../app/[countryCode]/(checkout)/layout"
-import ShippingAddress from "../components/shipping-address"
+import { Field } from "../components/one-screen/fields"
 import AgeGate from "@modules/layout/components/age-gate"
 import Thumbnail from "@modules/products/components/thumbnail"
 
@@ -23,9 +23,6 @@ jest.mock("next/image", () => ({
   getImageProps: jest.requireActual("next/image").getImageProps,
   default: ({ fill: _fill, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { fill?: boolean }) => React.createElement("img", props),
 }))
-jest.mock("../components/address-select", () => () => null)
-jest.mock("../components/country-select", () => () => null)
-jest.mock("../components/state-field", () => () => null)
 let host: HTMLDivElement
 let root: Root
 beforeEach(() => {
@@ -35,12 +32,11 @@ beforeEach(() => {
   root = createRoot(host)
 })
 afterEach(() => { act(() => root.unmount()); host.remove() })
-it("keeps the email label separate from its validation hint", () => {
-  act(() => root.render(<ShippingAddress customer={null} cart={null} checked onChange={() => undefined} />))
+it("keeps the email label separate from the message about a wrong answer", () => {
+  act(() => root.render(<Field name="email" type="email" label="Email" required errors={{ email: "That email does not look right. Check it for typos." }} />))
   const email = host.querySelector<HTMLInputElement>('input[name="email"]')!
-  expect(email.getAttribute("aria-label")).toBe("Email")
-  expect(host.querySelector(`label[for="${email.id}"]`)?.textContent).toBe("Email*")
-  expect(document.getElementById(email.getAttribute("aria-describedby")!)?.textContent).toBe("Enter a valid email address.")
+  expect(host.querySelector(`label[for="${email.id}"]`)?.textContent).toBe("Email")
+  expect(document.getElementById(email.getAttribute("aria-describedby")!)?.textContent).toBe("That email does not look right. Check it for typos.")
   expect(email.title).toBe("")
 })
 it("names the age dialog with an h2, leaving the catalog page its own h1", () => {
@@ -61,4 +57,6 @@ it("keeps checkout's home mark accessible without loading the obsolete wordmark"
   const home = nav.querySelector('a[aria-label="Rapid Fire home"]')
   expect(home?.getAttribute("href")).toBe("/us/")
   expect(nav.querySelector('img[src*="rapid-fire-wordmark"]')).toBeNull()
+  // There is no page between the cart and the order any more.
+  expect(nav.querySelector('[data-testid="back-to-cart-link"]')?.getAttribute("href")).toBe("/us/cart")
 })

@@ -1,5 +1,5 @@
 import { authenticate, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
-import { MedusaError, Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { assertIngestionAllowed, recordKey } from "./erasure-state"
 import { LOCK_LEASE_SECONDS } from "./writer-guard"
 import type { ILockingModule } from "@medusajs/framework/types"
@@ -17,17 +17,43 @@ export async function blockErasedCustomer(req: MedusaRequest, _res: MedusaRespon
   }
 }
 
+/** The address as the router reads it: any sign can come percent-encoded, and capital letters make no difference. */
+function pathOf(req: MedusaRequest): string {
+  const path = (req.originalUrl ?? req.url ?? "").split("?")[0]
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
+}
+
+// Two requests pay for a cart that their address does not name. Neither may run beside the other, nor beside the order of the same cart: the
+// hand-over to the main store has the cart in its body, and a new payment here belongs to the cart through its collection.
+async function cartPathOf(req: MedusaRequest, path: string): Promise<string> {
+  if (/^\/store\/forward-checkout\/?$/i.test(path)) return `/store/carts/${(req.body as { cart_id?: unknown } | undefined)?.cart_id}`
+  const collection = path.match(/^\/store\/payment-collections\/([A-Za-z0-9_]+)\/payment-sessions\/?$/i)?.[1]
+  if (!collection) return path
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as { graph(args: Record<string, unknown>): Promise<{ data: Array<{ cart?: { id?: string } | null }> }> }
+  const { data } = await query.graph({ entity: "payment_collection", fields: ["id", "cart.id"], filters: { id: collection } })
+  return `/store/carts/${data[0]?.cart?.id}`
+}
+
+// How the payment at the main store stands. Its answer can take seconds, and what the plugin writes down then names a cart and a
+// purchase, no person: so nothing else of this customer waits for it, just as nothing of a guest does. An erased customer still gets no answer.
+const asksMainStore = (path: string): boolean => /^\/store\/forward-checkout\/status\/?$/i.test(path)
+
 // Store requests and erasure share customer/cart keys (per subject, never one global key). Wait for the handler to end before releasing the lock, so a
 // request admitted just before a tombstone cannot restore personal fields after the erasure has completed.
 export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
   const auth = (req as MedusaRequest & { auth_context?: { actor_type?: string; actor_id?: string } }).auth_context
   let customerId = auth?.actor_type === "customer" ? auth.actor_id : undefined
-  const cartId = (req.originalUrl ?? req.url ?? "").split("?")[0].match(/^\/store\/carts\/(cart_[A-Za-z0-9]+)(?:\/|$)/)?.[1]
+  const path = pathOf(req)
   const keys: string[] = []
   let handedOff = false
   let acquired = false
-  if (cartId) keys.push(`cart-data:${cartId}`)
   try {
+    const cartId = (await cartPathOf(req, path)).match(/^\/store\/carts\/(cart_[A-Za-z0-9]+)(?:\/|$)/i)?.[1]
+    if (cartId) keys.push(`cart-data:${cartId}`)
     if (cartId && !customerId) {
       try {
         const cart = await (req.scope.resolve(Modules.CART) as { retrieveCart(id: string, config: unknown): Promise<{ customer_id?: string }> }).retrieveCart(cartId, { select: ["id", "customer_id"] })
@@ -42,7 +68,7 @@ export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaRe
         throw error
       }
     }
-    if (customerId) keys.push(`customer-data:${customerId}`)
+    if (customerId && !asksMainStore(path)) keys.push(`customer-data:${customerId}`)
     // Even guest writers may supply a verified application address or a report target.
     // Their module mutations take the data writer boundary themselves; unscoped read handlers need no response lock.
     if (!keys.length && ["GET", "HEAD", "OPTIONS"].includes(req.method)) return next()

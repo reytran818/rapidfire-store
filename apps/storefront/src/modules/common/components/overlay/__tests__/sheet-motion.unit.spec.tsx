@@ -10,7 +10,7 @@ jest.mock("@headlessui/react", () => {
       return <div {...props} ref={ref as never} />
     }),
   })
-  return { Dialog }
+  return { Dialog, Portal: () => null }
 })
 jest.mock("../header", () => ({ OverlayHeader: () => null }))
 jest.mock("@lib/motion/tokens", () => ({

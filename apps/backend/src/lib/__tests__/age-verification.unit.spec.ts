@@ -1,114 +1,69 @@
+import { createHmac } from "node:crypto"
 import {
   createAgeVerification,
   getAgeVerificationSecret,
   hasValidAgeVerification,
-  signAgeVerification,
 } from "../age-verification"
 
 const SECRET = "test-age-secret"
-const NOW = new Date("2026-10-11T20:00:00Z") // 13:00 on 2026-10-11 in Los Angeles
+const NOW = new Date("2026-12-25T20:00:00Z")
 const CART = "cart_01"
 
-describe("signed age verification", () => {
+const accepts = (record: unknown, cartId = CART, secret = SECRET) =>
+  hasValidAgeVerification({ age_verification: record }, cartId, secret)
+
+describe("signed 21+ record", () => {
   it("accepts a record the server created for this cart", () => {
-    const record = createAgeVerification(CART, "1990-05-17", NOW, SECRET)
-    expect(
-      hasValidAgeVerification({ age_verification: record }, CART, NOW, SECRET)
-    ).toBe(true)
+    expect(accepts(createAgeVerification(CART, NOW, SECRET))).toBe(true)
+  })
+
+  it("keeps the time of the tick, the cart and the signature, and nothing about the shopper", () => {
+    expect(createAgeVerification(CART, NOW, SECRET)).toEqual({
+      attested_at: "2026-12-25T20:00:00.000Z",
+      cart_id: CART,
+      sig: expect.stringMatching(/^[0-9a-f]{64}$/),
+    })
   })
 
   it("rejects a record written straight into metadata (no signature)", () => {
-    const forged = {
-      dob: "1990-05-17",
-      attested_at: NOW.toISOString(),
-    }
-    expect(
-      hasValidAgeVerification({ age_verification: forged }, CART, NOW, SECRET)
-    ).toBe(false)
+    expect(accepts({ attested_at: NOW.toISOString(), cart_id: CART })).toBe(false)
   })
 
-  it("rejects a forged signature", () => {
-    const forged = {
-      dob: "1990-05-17",
-      attested_at: NOW.toISOString(),
-      cart_id: CART,
-      sig: "0".repeat(64),
+  it("rejects a forged signature, whatever its length", () => {
+    for (const sig of ["0".repeat(64), "0", ""]) {
+      expect(accepts({ attested_at: NOW.toISOString(), cart_id: CART, sig })).toBe(false)
     }
-    expect(
-      hasValidAgeVerification({ age_verification: forged }, CART, NOW, SECRET)
-    ).toBe(false)
   })
 
   it("rejects a record signed with another secret", () => {
-    const record = createAgeVerification(CART, "1990-05-17", NOW, "other")
-    expect(
-      hasValidAgeVerification({ age_verification: record }, CART, NOW, SECRET)
-    ).toBe(false)
+    expect(accepts(createAgeVerification(CART, NOW, "other"))).toBe(false)
   })
 
   it("rejects a record copied from another cart", () => {
-    const record = createAgeVerification("cart_other", "1990-05-17", NOW, SECRET)
-    expect(
-      hasValidAgeVerification({ age_verification: record }, CART, NOW, SECRET)
-    ).toBe(false)
+    const record = createAgeVerification("cart_other", NOW, SECRET)
+    expect(accepts(record)).toBe(false)
     // Rewriting cart_id to match breaks the signature.
-    expect(
-      hasValidAgeVerification(
-        { age_verification: { ...record, cart_id: CART } },
-        CART,
-        NOW,
-        SECRET
-      )
-    ).toBe(false)
+    expect(accepts({ ...record, cart_id: CART })).toBe(false)
   })
 
-  it("rejects a record whose date of birth was edited", () => {
-    const record = createAgeVerification(CART, "1990-05-17", NOW, SECRET)
-    expect(
-      hasValidAgeVerification(
-        { age_verification: { ...record, dob: "2010-05-17" } },
-        CART,
-        NOW,
-        SECRET
-      )
-    ).toBe(false)
+  it("rejects a record whose time was edited", () => {
+    const record = createAgeVerification(CART, NOW, SECRET)
+    expect(accepts({ ...record, attested_at: "2026-12-26T20:00:00.000Z" })).toBe(false)
   })
 
-  it("rejects a validly signed record for someone under 21", () => {
-    // Signed over a dob that is under 21 (e.g. a 20 year old), which the route
-    // would never sign: the hook still refuses it.
-    const dob = "2005-10-12"
-    const attested_at = NOW.toISOString()
-    const sig = signAgeVerification({ cart_id: CART, dob, attested_at }, SECRET)
-    expect(
-      hasValidAgeVerification(
-        { age_verification: { dob, attested_at, cart_id: CART, sig } },
-        CART,
-        NOW,
-        SECRET
-      )
-    ).toBe(false)
+  it("rejects a record of the time when a date of birth was signed: the shopper ticks again", () => {
+    const old = { dob: "1990-05-17", attested_at: NOW.toISOString(), cart_id: CART }
+    const sig = createHmac("sha256", SECRET)
+      .update(`age-verification:v1:${CART}:${old.dob}:${old.attested_at}`)
+      .digest("hex")
+    expect(accepts({ ...old, sig })).toBe(false)
   })
 
-  it("accepts someone who turns 21 today (America/Los_Angeles)", () => {
-    const record = createAgeVerification(CART, "2005-10-11", NOW, SECRET)
-    expect(
-      hasValidAgeVerification({ age_verification: record }, CART, NOW, SECRET)
-    ).toBe(true)
-  })
-
-  it("rejects missing or malformed metadata", () => {
-    for (const metadata of [
-      undefined,
-      null,
-      {},
-      { age_verification: "yes" },
-      { age_verification: { dob: "1990-05-17" } },
-    ]) {
-      expect(
-        hasValidAgeVerification(metadata as any, CART, NOW, SECRET)
-      ).toBe(false)
+  it("rejects missing or malformed metadata, and a cart without an id", () => {
+    for (const metadata of [undefined, null, {}, { age_verification: "yes" }, { age_verification: null }, { age_verification: { attested_at: 1, cart_id: CART, sig: 2 } }]) {
+      expect(hasValidAgeVerification(metadata as any, CART, SECRET)).toBe(false)
     }
+    expect(accepts(createAgeVerification("", NOW, SECRET), "")).toBe(false)
   })
 })
 

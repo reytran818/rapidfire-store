@@ -3,6 +3,7 @@
 import { sdk } from "@lib/config"
 import { withShopperIp } from "@lib/util/shopper-ip"
 import { finishPendingSocialLink } from "@lib/social/server"
+import { safeReturnTo } from "@lib/social/shared"
 import { requestMarketingOptIn } from "./email-preferences"
 import medusaError from "@lib/util/medusa-error"
 import { messageOf, runAction, type ActionResult } from "@lib/util/action-result"
@@ -148,7 +149,12 @@ export async function login(
   const email = formData.get("email") as string
   const password = formData.get("password") as string
 
-  return completeLogin(email, password)
+  const result = await completeLogin(email, password)
+  // The page that asked for the sign-in, checkout for example. Only a page of this shop.
+  const returnTo = String(formData.get("return_to") ?? "")
+  const countryCode = /^\/([a-z]{2})\//.exec(returnTo)?.[1]
+  if (result?.state === "success" && countryCode) redirect(safeReturnTo(returnTo, countryCode))
+  return result
 }
 
 // Logs the customer in and reconciles the customer record. The behavior is
@@ -386,6 +392,17 @@ export async function signout(countryCode: string) {
   revalidateTag(cartCacheTag)
 
   redirect(`/${countryCode}/account`)
+}
+
+/**
+ * The sign-in ran out while the shopper was at checkout (it lasts a day), and only its account can change this cart. The cart stays
+ * in this browser, and they come back to `page` afterwards (`safeReturnTo` judges it there).
+ */
+export async function signInAgain(page: string) {
+  await removeAuthToken()
+  revalidateTag(await getCacheTag("customers"))
+  const countryCode = /^\/([a-z]{2})\//.exec(page)?.[1] ?? "us"
+  redirect(`/${countryCode}/account?returnTo=${encodeURIComponent(page)}`)
 }
 
 export async function transferCart() {

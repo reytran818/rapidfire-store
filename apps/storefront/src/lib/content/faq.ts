@@ -34,7 +34,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
       question: "Who can order?",
       blocks: [
         p(
-          "You must be 21 or older. The site asks for your age when you arrive, and you confirm your date of birth again at checkout before an order can be placed."
+          "You must be 21 or older. The site asks for your age when you arrive, and you confirm it again at checkout before an order can be placed."
         ),
       ],
     },
@@ -45,6 +45,14 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
         p(
           "No, you can check out as a guest. An account lets you see your past orders and order the same items again in a few taps."
         ),
+      ],
+    },
+    {
+      id: "guest-order",
+      question: "I ordered as a guest. Where is my order?",
+      blocks: [
+        p("Enter the order number from your confirmation email and the email address you ordered with."),
+        link("/order/lookup", "Find your order"),
       ],
     },
     {

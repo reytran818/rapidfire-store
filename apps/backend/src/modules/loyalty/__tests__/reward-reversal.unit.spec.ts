@@ -39,6 +39,33 @@ describe("attributed reward reversal", () => {
       expect(() => remainingReward({ ...base, refunds: [{ ...base.refunds[0], allocation: { ...base.refunds[0].allocation, return_links } }] } as never)).toThrow(/attribution|allocation|return/i)
     }
   })
+  it("counts a booked refund as it is and holds only the refund being entered to what is left", () => {
+    const refund = (id: string, amountCents: number, return_item_id: string, booked?: boolean) => ({ id, amountCents, booked,
+      allocation: { items_cents: amountCents, shipping_cents: 0, tax_cents: 0, return_links: [{ return_item_id, amount_cents: amountCents }] } })
+    // The return is worth 25.00: 30.00 were booked on it before, and 5.00 on a return line that is gone.
+    const booked = [refund("over", 3000, "return_a", true), refund("gone", 500, "foreign", true)]
+    expect(remainingReward({ ...base, refunds: booked }).refundedRatio).toBe(0.35)
+    for (const refunds of [[...booked, refund("new", 1, "return_a")], [refund("new", 1, "return_a"), ...booked]]) {
+      expect(() => remainingReward({ ...base, refunds })).toThrow("exceeds the return line's item value")
+    }
+    expect(() => remainingReward({ ...base, refunds: [refund("part", 2000, "return_a", true), refund("new", 501, "return_a")] })).toThrow("exceeds the return line's item value")
+    expect(remainingReward({ ...base, refunds: [refund("part", 2000, "return_a", true), refund("new", 500, "return_a")] }).refundedRatio).toBe(0.25)
+  })
+  it("finds the same loss for the returns of one order line together as for each alone, unless units moved between them", () => {
+    let seed = 2612
+    const integer = (max: number) => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed % (max + 1) }
+    for (let sample = 0; sample < 1000; sample++) {
+      // Every return got at most what it asked for, and no refund is above its return's value.
+      const rows = Array.from({ length: 1 + integer(3) }, (_, index) => {
+        const valueCents = 1 + integer(2000)
+        return { id: `r${index}`, itemId: "line", valueCents, receivedCents: integer(valueCents), cash: integer(valueCents) }
+      })
+      const refunds = rows.filter((row) => row.cash).map((row) => ({ id: `cash_${row.id}`, amountCents: row.cash, booked: true, allocation: {
+        items_cents: row.cash, shipping_cents: 0, tax_cents: 0, return_links: [{ return_item_id: row.id, amount_cents: row.cash }] } }))
+      const alone = rows.reduce((sum, row) => sum + Math.max(row.cash, row.receivedCents), 0)
+      expect(remainingReward({ ...base, itemValueCents: 10000, returns: rows, refunds, reverseOnFullCashRefund: false }).refundedRatio).toBe(alone / 10000)
+    }
+  })
   it("reverses cancellation and full cash refunds without historical attribution", () => {
     expect(remainingReward({ ...base, canceled: true, refunds: [] }).targetNetCents).toBe(0)
     expect(remainingReward({ ...base, refunds: [{ id: "full", amountCents: 8299 }] }).targetNetCents).toBe(0)

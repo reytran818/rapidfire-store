@@ -206,6 +206,66 @@ describe("integration:http preflight", () => {
   })
 })
 
+describe("integration:http suites start without the database of the suite before", () => {
+  const saved = { ...process.env }
+  afterEach(() => {
+    process.env = { ...saved }
+    jest.dontMock("@medusajs/framework/pg")
+    jest.resetModules()
+  })
+
+  async function run(dbTempName: string, refused = "") {
+    const calls: string[] = []
+    jest.resetModules()
+    jest.doMock("@medusajs/framework/pg", () => ({
+      Client: class {
+        async connect() { calls.push("connect") }
+        async query(text: string, values: string[] = []) {
+          calls.push([text, ...values].join(" <- "))
+          if (refused && text.startsWith(refused)) throw new Error("refused")
+        }
+        async end() { calls.push("end") }
+      },
+    }))
+    process.env.DB_TEMP_NAME = dbTempName
+    process.env.DB_NAME = "rf_itest_appdb"
+    const { dropLeftoverDatabase } = require("../../../integration-tests/http-fresh-database")
+    const error = await dropLeftoverDatabase().then(() => undefined, (e: Error) => e)
+    return { calls, error }
+  }
+
+  const ENDS = "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND backend_type = 'client backend' <- "
+  const calls = ["connect", ...["rf_itest_ok_http", "rf_itest_ok_http-template"].flatMap((db) => [
+    `ALTER DATABASE "${db}" WITH ALLOW_CONNECTIONS false`, ENDS + db, `DROP DATABASE IF EXISTS "${db}"`,
+  ]), "end"]
+
+  // Never WITH (FORCE): a user without superuser rights may not use it while Postgres is cleaning the database up by itself.
+  it("drops the test database and its template, whoever is still connected", async () => {
+    expect(await run("rf_itest_ok_http")).toEqual({ error: undefined, calls })
+  })
+
+  it("does the same when there is no such database to close first", async () => {
+    expect(await run("rf_itest_ok_http", "ALTER DATABASE")).toEqual({ error: undefined, calls })
+  })
+
+  it("says so when the database cannot be dropped, and hangs up", async () => {
+    const { error, calls } = await run("rf_itest_ok_http", "DROP DATABASE")
+    expect(error?.message).toBe("refused")
+    expect(calls.at(-1)).toBe("end")
+  })
+
+  it.each(["rapidfire_medusa", "rl_lane", "rf_itest_appdb", "rf_itest_app"])("refuses %s before any connection", async (name) => {
+    const { calls, error } = await run(name)
+    expect(error?.message).toMatch(/rf_itest_|application database/)
+    expect(calls).toEqual([])
+  })
+
+  it("runs before the hooks of every suite", () => {
+    const cfg = fs.readFileSync(path.join(__dirname, "../../../jest.config.js"), "utf8")
+    expect(cfg).toContain('module.exports.setupFilesAfterEnv = ["./integration-tests/http-fresh-database.js"]')
+  })
+})
+
 describe("integration:modules preflight", () => {
   const saved = { ...process.env }
   afterEach(() => {

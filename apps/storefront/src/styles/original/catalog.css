@@ -716,6 +716,7 @@
 
   body:has(.rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits][data-dock-visible]) {
     --rf-bottom-lift: 0rem;
+    --rf-bottom-dock: var(--rf-deal-receipt-measured, 12rem);
   }
 
   body:has(.rf-deals-v2 .rf-deal-v2-receipt[data-dock-fits][data-dock-visible]) .rf-mini-cart {

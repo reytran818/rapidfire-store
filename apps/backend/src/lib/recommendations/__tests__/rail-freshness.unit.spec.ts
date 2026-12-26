@@ -6,7 +6,7 @@ jest.mock("@medusajs/medusa/core-flows", () => ({
   createCartWorkflow: jest.fn(),
 }))
 import { getWholeLineAvailability } from "../../catalog-summary/availability"
-import { addToCartWorkflow } from "@medusajs/medusa/core-flows"
+import { addToCartWorkflow, createCartWorkflow } from "@medusajs/medusa/core-flows"
 import { overlayProduct } from "../cards"
 import { aggregateHistory, buildBuyAgainCards, summarizeRecentOrders } from "../buy-again"
 import { loadLiveVariants } from "../live"
@@ -113,6 +113,23 @@ it.each(["product", "availability", "missing-price", "missing-rows"])("reorder d
   else state.fail = failure
   expect((await reorderIntoCart(scope, input)).added).toEqual([])
   expect(add).toHaveBeenCalledTimes(1)
+})
+
+it("never fills a cart that was paid at the main store: a named one is not found, and the customer's newest makes room for a new one", async () => {
+  const { scope, add } = harness()
+  const paid = new Set(["cart_test"])
+  const bridge = { options: { role: "sub-brand" }, findRecord: async (_namespace: string, key: string) => paid.has(key), records: async () => [] }
+  const joined = { resolve: (key: string) => (key === "octocartBridge" ? bridge : scope.resolve()) as never }
+  const create = jest.fn(async () => ({ result: { id: "cart_new" } }))
+  jest.mocked(createCartWorkflow).mockReturnValue({ run: create } as never)
+  const input = { customer_id: "cus_test", order_id: "one", sales_channel_ids: ["sc_1"] }
+  await expect(reorderIntoCart(joined, { ...input, cart_id: "cart_test" })).rejects.toThrow("Cart not found")
+  expect(add).not.toHaveBeenCalled()
+  expect(await reorderIntoCart(joined, input)).toMatchObject({ cart_id: "cart_new", cart_created: true })
+  expect(add).toHaveBeenLastCalledWith({ input: { cart_id: "cart_new", items: expect.any(Array) } })
+  paid.clear()
+  expect(await reorderIntoCart(joined, input)).toMatchObject({ cart_id: "cart_test", cart_created: false })
+  expect(create).toHaveBeenCalledTimes(1)
 })
 
 it("refreshes recent-order availability and reorder quantities after warming", async () => {

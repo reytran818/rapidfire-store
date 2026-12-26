@@ -17,6 +17,7 @@ import { hasValidAgeVerification } from "../age-verification"
 import { digest, type ResolverContainer } from "../email/send"
 import { countRecentEmailsForOtherResources, HOUR_MS } from "../email/throttle"
 import { cartToken, resolveTokenSecret } from "../email/tokens"
+import { wentToMainStore } from "../octopay/hand-over"
 import {
   anyItemUnavailable,
   CLOSED_RECOVERY_REASONS,
@@ -355,10 +356,10 @@ async function reconcileChunk(container: ResolverContainer, withReminders: any[]
   return recovered
 }
 
-/** True when the cart's metadata holds a genuine signed 21+ record for this cart that is still valid today. */
-function ageVerifiedAt(raw: Record<string, any>, now: number): boolean {
+/** True when the cart's metadata holds a genuine signed 21+ record for this cart. */
+function ageVerified(raw: Record<string, any>): boolean {
   try {
-    return hasValidAgeVerification(raw.metadata, raw.id, new Date(now))
+    return hasValidAgeVerification(raw.metadata, raw.id)
   } catch {
     // No signing secret configured: nothing can be verified, so nothing is mailed.
     return false
@@ -499,7 +500,7 @@ export async function runAbandonedCartReminders(
         { completed_at: raw.completed_at, payment_collection: raw.payment_collection },
         now
       ),
-      ageVerified: ageVerifiedAt(raw, now),
+      ageVerified: ageVerified(raw),
     }
     const state = (stateOf.get(raw.id) as CartState) ?? null
     const decision = decideReminder({
@@ -524,6 +525,11 @@ export async function runAbandonedCartReminders(
       continue
     }
     if (!email) {
+      continue
+    }
+    // Paid at the main store, or on its way there when it was last heard of: that order is no order here, so nothing above knows of it.
+    if (await wentToMainStore(container, raw.id)) {
+      bump("skip:main_store")
       continue
     }
 

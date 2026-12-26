@@ -120,13 +120,13 @@ const utilityExceptions: Record<string, Record<string, [number, string]>> = {
   "modules/checkout/components/crypto-payment/index.tsx": {
     "bg-white": [1, "Payment QR scanner contrast"],
   },
+  "modules/checkout/components/one-screen/fields.tsx": {
+    "border-danger": [1, "A field whose answer is wrong carries the status colour, beside its message"],
+  },
   "modules/products/components/product-rail/rail-scroller.tsx": {
     "rounded-full": [2, "Circular icon-only rail arrows and inactive position dots"],
     "bg-gradient-to-r": [1, "Decorative rail fade uses the enclosing surface token"],
     "bg-gradient-to-l": [1, "Decorative rail fade uses the enclosing surface token"],
-  },
-  "modules/common/components/radio/index.tsx": {
-    "rounded-full": [2, "Native-looking radio indicator and its circular checked dot"],
   },
   "modules/layout/components/age-gate/index.tsx": {
     "rounded-full": [2, "RF logo and its circular backing"],

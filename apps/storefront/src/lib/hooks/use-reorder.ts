@@ -29,8 +29,10 @@ export function useReorder() {
       setPendingId(orderId)
       try {
         const result = await reorderAction(orderId).catch(
-          () => ({ ok: false as const, status: 0, message: "Could not reach the store" })
+          () => ({ ok: false as const, status: 0, message: "Could not reach the store", notice: undefined })
         )
+        // About the cart that was there before, so it is told wherever the shopper is by now.
+        if (result.notice) toast.show({ message: result.notice, duration: 7000 })
         if (!current()) return
         if (!result.ok) {
           toast.show({

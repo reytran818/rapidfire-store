@@ -1,7 +1,10 @@
 import { reorderAction } from "../personalization"
+import { leavePaidCart } from "../paid-cart"
 import { reorder } from "../recommendations"
 import { getCartId, setCartId } from "../cookies"
 
+// Null after the reset below: this browser holds no cart that was paid at Main Store (`checkout-actions.unit.spec.ts` has the ones that do).
+jest.mock("../paid-cart", () => ({ leavePaidCart: jest.fn() }))
 jest.mock("../recommendations", () => ({ reorder: jest.fn() }))
 jest.mock("../cookies", () => ({ getCartId: jest.fn(), setCartId: jest.fn(), getAuthHeaders: async () => ({ authorization: "Bearer t" }), getCacheTag: async () => "carts" }))
 jest.mock("next/cache", () => ({ revalidateTag: jest.fn() }))
@@ -18,6 +21,7 @@ it("retries once without the cart when the cookie cart is gone, and points the c
   expect(await reorderAction("order_1")).toMatchObject({ ok: true })
   expect(reorder).toHaveBeenLastCalledWith(expect.anything(), { orderId: "order_1", cartId: null })
   expect(setCartId).toHaveBeenCalledWith("cart_new")
+  expect(leavePaidCart).toHaveBeenCalledTimes(1)
 })
 
 it("a missing order is reported after one retry, never looped", async () => {

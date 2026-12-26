@@ -1,6 +1,7 @@
 "use client"
 
 import Overlay from "@modules/common/components/overlay"
+import OverlayBar from "@modules/common/components/overlay/bar"
 import ActionButton from "@modules/design/components/action-button"
 import { PinIcon } from "@modules/design/components/icons"
 import { CONSENT_EVENT, readSignals } from "@lib/tracking/consent"
@@ -109,7 +110,7 @@ export default function DeliveryPanel({ open, close, saved, draft, setDraft, inp
             />
           </div>
           <ShareLocation />
-          <div className="mt-auto flex gap-4 p-modal-pad">
+          <OverlayBar className="mt-auto flex gap-4 p-modal-pad">
             {saved && (
               <ActionButton
                 variant="outline"
@@ -125,7 +126,7 @@ export default function DeliveryPanel({ open, close, saved, draft, setDraft, inp
             <ActionButton type="submit" size="lg" fullWidth>
               Save
             </ActionButton>
-          </div>
+          </OverlayBar>
         </form>
       </Overlay>
   )

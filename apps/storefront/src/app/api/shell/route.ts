@@ -36,7 +36,9 @@ export async function GET(request: NextRequest) {
   try {
     // `readCartOrMissing` is null only for a confirmed missing cart (no cookie, or a 404); a failed read throws and the
     // whole answer is a 503, so the bag keeps its cart and keeps retrying instead of taking the failure for a removal.
-    const [customer, cart] = await Promise.all([hasToken ? retrieveCustomer() : null, hasCart ? readCartOrMissing() : null])
+    // A cart that is an order already is no cart either: what is added next starts a new one (`getOrSetCart`).
+    const [customer, read] = await Promise.all([hasToken ? retrieveCustomer() : null, hasCart ? readCartOrMissing() : null])
+    const cart = read?.completed_at ? null : read
     let shippingOptions: ShellPayload["shippingOptions"] = []
     const stock: Record<string, number | null> = {}
     if (cart) {

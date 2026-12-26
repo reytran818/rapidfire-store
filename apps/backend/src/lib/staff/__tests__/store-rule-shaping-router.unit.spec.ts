@@ -291,6 +291,6 @@ describe("store responses keep opaque data byte for byte (round 4, review r3 fin
   it("GET /store/deals-fees/rules keeps its rules payload", async () => {
     const r = await call("GET", "/store/deals-fees/rules")
     expect(r.status).toBe(200)
-    expect(r.body).toEqual({ rules: { crypto_discount_percent: 5, cashapp_fee_percent: null, first_order_free_shipping: { min_subtotal_cents: 4900 } } })
+    expect(r.body).toEqual({ rules: { crypto_discount_percent: 5, cashapp_fee_percent: null, first_order_free_shipping: { min_subtotal_cents: 4900 }, store_credit: true } })
   })
 })

@@ -7,10 +7,11 @@ import { useStaffMe } from "../lib/staff-api"
 import { allocationFromRefund, allocationNote } from "../../modules/loyalty/lib/refund-allocation"
 import { toCents } from "../../modules/affiliate/lib/money"
 import { paymentRefundCeilingCents } from "../../modules/loyalty/lib/refund-ceiling"
+import { receivedUnits, type ReceiptRound } from "../../modules/loyalty/lib/return-receipts"
 
 type Refund = { id: string; amount: number; raw_amount?: unknown; note?: string | null; metadata?: Record<string, unknown> | null }
 type Payment = { id: string; captures?: Array<{ amount: number; raw_amount?: unknown }>; refunds?: Refund[] }
-type ReturnLine = { id: string; item_id: string; quantity: number; received_quantity: number; item?: { title?: string; variant_title?: string; variant_sku?: string } }
+type ReturnLine = { id: string; item_id: string; quantity: number; received_quantity: unknown; item?: { title?: string; variant_title?: string; variant_sku?: string } }
 type RecordedReturn = { id: string; display_id?: number; canceled_at?: string | null; items?: ReturnLine[] }
 type Order = { currency_code: string; status: string; returns?: RecordedReturn[]; payment_collections?: Array<{ payments?: Payment[] }> }
 
@@ -171,7 +172,7 @@ function AllocationForm({ orderId, paymentIds, payment, refund, returns, refresh
           <div key={line.id} className="space-y-1">
             <Label htmlFor={`${id}-${line.id}`}>Return {row.display_id ?? index + 1}: {line.item?.title ?? "Order item"}
               {line.item?.variant_title ? ` / ${line.item.variant_title}` : ""}
-              {line.item?.variant_sku ? ` / SKU ${line.item.variant_sku}` : ""} ({line.received_quantity} of {line.quantity} received)</Label>
+              {line.item?.variant_sku ? ` / SKU ${line.item.variant_sku}` : ""} ({String(line.received_quantity ?? "…")} of {line.quantity} received)</Label>
             <Input id={`${id}-${line.id}`} data-return-item-id={line.id} inputMode="decimal" disabled={busy || !!pending || blocked}
               value={links[line.id] ?? "0"} onChange={(event) => { setMessage(""); setLinks({ ...links, [line.id]: event.target.value }) }} />
           </div>
@@ -249,8 +250,13 @@ const OrderRefundAllocationWidget = ({ data: order }: DetailWidgetProps<AdminOrd
   const queryClient = useQueryClient()
   const staff = useStaffMe()
   const key = ["refund-allocation-order", order.id]
+  // "returns.items.*", never single fields of it: named one by one, Medusa leaves the quantities out.
   const { data, isLoading, error } = useQuery({ queryKey: key, queryFn: () => request<{ order: Order }>(
-    `/admin/orders/${encodeURIComponent(order.id)}?fields=currency_code,status,payment_collections.payments.id,payment_collections.payments.captures.amount,payment_collections.payments.captures.raw_amount,payment_collections.payments.refunds.id,payment_collections.payments.refunds.amount,payment_collections.payments.refunds.raw_amount,payment_collections.payments.refunds.note,payment_collections.payments.refunds.metadata,returns.id,returns.display_id,returns.canceled_at,returns.items.id,returns.items.item_id,returns.items.quantity,returns.items.received_quantity,returns.items.item.title,returns.items.item.variant_title,returns.items.item.variant_sku`
+    `/admin/orders/${encodeURIComponent(order.id)}?fields=currency_code,status,payment_collections.payments.id,payment_collections.payments.captures.amount,payment_collections.payments.captures.raw_amount,payment_collections.payments.refunds.id,payment_collections.payments.refunds.amount,payment_collections.payments.refunds.raw_amount,payment_collections.payments.refunds.note,payment_collections.payments.refunds.metadata,returns.id,returns.display_id,returns.canceled_at,returns.items.*,returns.items.item.title,returns.items.item.variant_title,returns.items.item.variant_sku`
+  ) })
+  // The line of a return knows only its last round, so the number shown comes from all rounds; until they are there it is open.
+  const { data: receipts } = useQuery({ queryKey: [...key, "receipts"], enabled: !!data?.order.returns?.length, queryFn: () => request<{ order_changes?: ReceiptRound[] }>(
+    `/admin/orders/${encodeURIComponent(order.id)}/changes?status=confirmed&change_type=return_receive&fields=id,return_id,actions.action,actions.details`,
   ) })
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: key })
@@ -271,7 +277,9 @@ const OrderRefundAllocationWidget = ({ data: order }: DetailWidgetProps<AdminOrd
   }, [order.id, paymentIds, syncPending])
   if (!staff.can("payments.refund")) return null
   if (data && data.order.currency_code !== "usd") return null
-  const returns = (data?.order.returns ?? []).filter((row) => !row.canceled_at)
+  const rounds = receipts?.order_changes
+  const returns = (data?.order.returns ?? []).filter((row) => !row.canceled_at).map((row) => ({ ...row, items: (row.items ?? []).map((line) => ({ ...line,
+    received_quantity: rounds && receivedUnits({ ...line, return_id: row.id }, rounds) })) }))
   return (
     <Container className="divide-y p-0">
       <div className="space-y-1 px-6 py-4">

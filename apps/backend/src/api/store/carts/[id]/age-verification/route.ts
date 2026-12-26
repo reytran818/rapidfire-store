@@ -12,7 +12,6 @@ export async function POST(
   const { result } = await setCartAgeVerificationWorkflow(req.scope).run({
     input: {
       cart_id: req.params.id,
-      date_of_birth: req.validatedBody.date_of_birth,
       attested: req.validatedBody.attested,
     },
   })

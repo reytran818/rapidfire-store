@@ -1,5 +1,6 @@
 import { AGE_EXEMPT_PATH_SOURCE } from "@lib/age-exempt"
 import { AGE_GATE_CONFIRM } from "@lib/util/age-gate-boot"
+import { CUT_OFF_BOOT } from "@lib/util/cut-off"
 import { EARLY_PRESS_BOOT } from "@lib/util/early-press"
 import { THEME_BOOT } from "@lib/util/theme"
 
@@ -13,4 +14,4 @@ const AGE_GATE_BOOT = `try{var d=document.documentElement;d.dataset.ageGate=/(?:
  * The script in the <head> of every page, run before the first paint. A semicolon between the parts, never a line break alone: a
  * part that starts with a bracket would call the part before it, and nothing after that would run.
  */
-export const HEAD_BOOT = [AGE_GATE_BOOT, THEME_BOOT, AGE_GATE_CONFIRM, EARLY_PRESS_BOOT].join(";\n")
+export const HEAD_BOOT = [AGE_GATE_BOOT, THEME_BOOT, AGE_GATE_CONFIRM, EARLY_PRESS_BOOT, CUT_OFF_BOOT].join(";\n")

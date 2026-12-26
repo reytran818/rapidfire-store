@@ -5,29 +5,25 @@ import {
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
 import { MedusaError, Modules } from "@medusajs/framework/utils"
-import { assertLegalAge, createAgeVerification } from "../lib/age-verification"
+import { createAgeVerification } from "../lib/age-verification"
 
 export type SetCartAgeVerificationInput = {
   cart_id: string
-  date_of_birth: string
   attested: boolean
 }
 
 const verifyAge = createStep(
   "verify-age",
-  async (input: { cart_id: string; date_of_birth: string; attested: boolean }) => {
+  async (input: { cart_id: string; attested: boolean }) => {
     if (input.attested !== true) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
         "Age attestation is required"
       )
     }
-    assertLegalAge(input.date_of_birth)
     // Signed with a server secret and bound to the cart, so a record written
     // straight into cart metadata does not pass the validate hook.
-    return new StepResponse(
-      createAgeVerification(input.cart_id, input.date_of_birth)
-    )
+    return new StepResponse(createAgeVerification(input.cart_id))
   }
 )
 
@@ -66,15 +62,14 @@ const storeAgeVerification = createStep(
   }
 )
 
-// Validates the buyer is 21+ (today in America/Los_Angeles) and records an
-// HMAC-signed attestation on cart.metadata.age_verification. The completeCartWorkflow
-// validate hook (src/workflows/hooks/validate-age.ts) enforces it at checkout.
+// Records the shopper's "I am 21 or older" tick as an HMAC-signed attestation on
+// cart.metadata.age_verification. The completeCartWorkflow validate hook
+// (src/workflows/hooks/validate-age.ts) refuses an order without it.
 export const setCartAgeVerificationWorkflow = createWorkflow(
   "set-cart-age-verification",
   (input: SetCartAgeVerificationInput) => {
     const verified = verifyAge({
       cart_id: input.cart_id,
-      date_of_birth: input.date_of_birth,
       attested: input.attested,
     })
     const stored = storeAgeVerification({

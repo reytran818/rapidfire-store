@@ -32,15 +32,16 @@ lane-heavy npm run test:e2e -- --project=webkit-iphone-15
 lane-heavy npm run test:e2e -- --grep=crypto
 ```
 
-Listing and safety checks launch no browser or application and touch no database:
+Listing and safety checks launch no browser or application and touch no database. The second
+command is also a stage of `npm run verify`:
 
 ```sh
 npm run test:e2e -- --list
 node --test --test-concurrency=1 apps/storefront/e2e/*.test.cjs
 ```
 
-**Expected runtime, not measured on the disabled lane:** 25 to 40 minutes for both projects, with
-about 10 minutes of real waiting per Cash App scenario. The payment-received subscriber deliberately
+**Runtime:** 34 minutes for both projects (measured on 2026-12-26), of which about 10 minutes are
+real waiting in each project's Cash App scenario. The payment-received subscriber deliberately
 suppresses email for captures within ten minutes of placement. The suite waits for that window;
 it does not rewrite order dates, change the subscriber or mock the clock. Catalog caching can add
 another minute at the start of each project.
@@ -50,8 +51,10 @@ another minute at the start of each project.
 - Entry age gate, focus containment, Escape and the age cookie.
 - Browse to product sheet, explicit size choice, add to bag and guest checkout at $98.99, $99 and $149,
   selecting $12.99, $3.99 or zero shipping from item totals after promotions and applicable item tax,
-  signed 21+ DOB, test payment and confirmation. With no item tax the three prices select those tiers respectively.
-- Rejection of an under-21 DOB and forged age metadata at cart completion.
+  the 21+ tick, test payment and confirmation. With no item tax the three prices select those tiers respectively.
+  The checkout is one screen: address, delivery and the 21+ record are saved while the shopper goes on, and the payment
+  opens with the press on Place order. Scenarios that need an open payment without an order open it through the store API.
+- No order without the 21+ tick, and refusal of forged age metadata at cart completion.
 - Account claim for a verified synthetic imported customer, asserting the local notification's link
   and the same successful row in the masked admin email log. Guest checkout does not automatically
   generate an imported-account claim email, so those are separate scenarios.
@@ -89,6 +92,17 @@ new mutable module rows and links (including cancellation-created textual staff 
 that the tracked row IDs match the baseline, including soft-deleted rows. Suite fixtures are removed
 when each project finishes. The suite also checks reservations after guest and bundle orders and
 compares original stock levels after cleanup. A cleanup failure fails the run.
+
+**The first test owner stays.** The shop never loses its last owner, and its database enforces that. The staff account the
+suite makes first on a fresh copy (`checkout-admin-<random>@example.com`) therefore stays there. Its rows count as part of
+the baseline, and the next project or run accepts exactly that account and still refuses any other staff.
+
+**Pages are built before the first test.** The development server builds a page on its first visit and then reloads
+whichever page is open, which would interrupt a test. The runner opens every page the tests use once before it starts
+Playwright. The tests also hide the badge the development server puts over a corner of the page.
+
+**"opened again" in the log** is no fault of the shop that is built. In WebKit the page a test leaves can be loaded once more, over
+the page the test opens; the build repairs that, the development server does not. `watch-page.ts` then opens the page again.
 
 **Retained append-only history:** admin writes create immutable `staff_audit_entry` security history;
 stock changes create immutable `inventory_movement` history. The suite baselines both counts, preserves
@@ -128,10 +142,10 @@ directory and debugging pipes instead of additional TCP ports.
 
 ## Verification status
 
-The scenario definitions can be listed and the safety assertions run without enabling payments.
-They still require a successful browser run on an authorized test lane to prove the UI locators, HTTP
-contracts, asynchronous email/reward events and module cleanup against the running applications.
-The disabled lane has not verified those behaviors, browser binaries or WebKit system dependencies.
+All 32 tests, the 16 scenarios in both browsers, passed on 2026-12-26 on an authorized lane with
+synthetic data. The scenario definitions can be listed and the safety assertions run without enabling
+payments. A script error on a page fails the test it appears in, and so does an error page that a visitor would read while
+leaving a page (`watch-page.ts`).
 This suite is not a claim of real-device Safari, live card, Cash App or chain-payment verification.
 
 ## Review regressions

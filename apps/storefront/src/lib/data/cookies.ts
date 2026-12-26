@@ -139,18 +139,24 @@ export const removeCartId = async () => {
   })
 }
 
-// Age attestation (21+) is stored on the cart by the backend. This cookie only
-// remembers, per cart, that the storefront already got a success answer from
-// the age-verification route, so the checkout does not ask twice. The backend
-// still validates the attestation before the cart can be completed.
-export const getAgeVerifiedCartId = async () => {
+// The cart that was handed over to the main store (Main Store), for the page that its shopper comes back to. By then this
+// browser can hold another cart: a second tab, or a new one after the first was paid. `lines` is how many of each line went
+// there (`<line id>:<quantity>`, at most 25 lines), so that what was added since can be told apart. It is missing when this
+// browser learned of the payment without having sent the cart there itself. `account`: the cart belonged to who was signed in then.
+const ACCOUNT = "account"
+export const getHandedOverCart = async () => {
   const cookies = await nextCookies()
-  return cookies.get("_rf_age_verified_cart")?.value
+  const [id, ...rest] = (cookies.get("_medusa_handed_over_cart_id")?.value ?? "").split("~")
+  if (!id) return undefined
+  const lines = rest.filter((one) => one.includes(":")).map((line): [string, number] => [line.split(":")[0], Number(line.split(":")[1])])
+  return { id, account: rest[0] === ACCOUNT, lines: lines.length ? new Map(lines) : undefined }
 }
 
-export const setAgeVerifiedCartId = async (cartId: string) => {
+/** The backend names the customer of a cart only to that customer (`customer`). */
+export const setHandedOverCart = async ({ id, items, customer }: { id: string; items?: { id: string; quantity: number }[] | null; customer?: object | null }) => {
   const cookies = await nextCookies()
-  cookies.set("_rf_age_verified_cart", cartId, {
+  const value = [id, ...(customer ? [ACCOUNT] : []), ...(items ?? []).map((item) => `${item.id}:${item.quantity}`)].join("~")
+  cookies.set("_medusa_handed_over_cart_id", value, {
     maxAge: 60 * 60 * 24 * 7,
     httpOnly: true,
     sameSite: "lax",
@@ -158,9 +164,9 @@ export const setAgeVerifiedCartId = async (cartId: string) => {
   })
 }
 
-export const removeAgeVerifiedCartId = async () => {
+export const removeHandedOverCart = async () => {
   const cookies = await nextCookies()
-  cookies.set("_rf_age_verified_cart", "", {
+  cookies.set("_medusa_handed_over_cart_id", "", {
     maxAge: -1,
   })
 }

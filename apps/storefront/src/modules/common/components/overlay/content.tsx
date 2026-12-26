@@ -5,6 +5,7 @@ import { clsx as clx } from "clsx"
 import { useIsPhone } from "@lib/hooks/use-is-phone"
 import { Fragment, ReactNode } from "react"
 import { OverlayHeader } from "./header"
+import OverlayMessages from "./messages"
 import SheetOverlay from "./sheet"
 
 import type { OverlaySize, OverlayVariant } from "./types"
@@ -157,6 +158,7 @@ function ModalOverlay({
             </Transition.Child>
           </div>
         )}
+        <OverlayMessages />
       </Dialog>
     </Transition>
   )

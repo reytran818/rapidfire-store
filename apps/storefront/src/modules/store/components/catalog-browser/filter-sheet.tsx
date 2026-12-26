@@ -3,6 +3,7 @@
 import { clsx as clx } from "clsx"
 import { useRef, type ReactNode } from "react"
 import type { SortKey } from "@lib/util/catalog-filters"
+import OverlayBar from "@modules/common/components/overlay/bar"
 import ActionButton from "@modules/design/components/action-button"
 import { CloseIcon } from "@modules/design/components/icons"
 
@@ -99,7 +100,7 @@ export default function FilterSheet({ count, noun, onClose, tab, setTab, hasFilt
             </fieldset>
           )}
         </div>
-        <div className="shrink-0 border-t border-hairline p-4">
+        <OverlayBar className="shrink-0 border-t border-hairline p-4">
           <ActionButton
             size="lg"
             fullWidth
@@ -108,6 +109,6 @@ export default function FilterSheet({ count, noun, onClose, tab, setTab, hasFilt
           >
             {count === null ? "Done" : `Show ${count} ${count === 1 ? noun : `${noun}s`}`}
           </ActionButton>
-        </div>
+        </OverlayBar>
   </>
 }

@@ -1,7 +1,9 @@
 import { listCartOptions, readCartOrMissing } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
+import { paidOnMainStore } from "@lib/data/main-store"
 import CartTemplate from "@modules/cart/templates"
 import { Metadata } from "next"
+import { redirect } from "next/navigation"
 import ClarityMask from "@modules/tracking/clarity-mask"
 import RecoveryNotice from "@modules/email/recovery-notice"
 
@@ -12,16 +14,23 @@ export const metadata: Metadata = {
 }
 
 export default async function Cart({
+  params,
   searchParams,
 }: {
+  params: Promise<{ countryCode: string }>
   searchParams?: Promise<Record<string, string | string[] | undefined>>
 }) {
   const recovery = (await searchParams)?.recovery
   // A cart that could not be read is never shown as "Your cart is empty".
-  const read = await readCartOrMissing().then(
-    (cart) => ({ ok: true as const, cart }),
-    () => ({ ok: false as const, cart: null })
-  )
+  const [read, paid] = await Promise.all([
+    readCartOrMissing().then(
+      (cart) => ({ ok: true as const, cart }),
+      () => ({ ok: false as const, cart: null })
+    ),
+    paidOnMainStore(),
+  ])
+  // Paid at Main Store, and the shopper did not come back to the page that says so. It also sorts out what was added since.
+  if (paid) redirect(`/${(await params).countryCode}/checkout/return`)
   if (!read.ok) {
     return (
       <ClarityMask>
@@ -37,6 +46,8 @@ export default async function Cart({
     )
   }
   const cart = read.cart
+  // An order by now, whose answer this browser never got. The checkout page leads to it.
+  if (cart?.completed_at) redirect(`/${(await params).countryCode}/checkout`)
 
   const customer = await retrieveCustomer()
   // Read for the shipping progress line only; unreadable options just hide the line.

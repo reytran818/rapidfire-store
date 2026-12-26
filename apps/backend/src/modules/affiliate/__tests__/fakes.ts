@@ -1,6 +1,8 @@
 // In-memory stand-ins for the affiliate module service and the container, so the orchestration (attribution,
 // referral creation, reconcile, payouts) is tested without a database. The fake enforces the same unique keys as the
 // real tables and throws the same Postgres error code.
+import { Modules } from "@medusajs/framework/utils"
+import { fakeReturns } from "../../../lib/loyalty/__tests__/fakes"
 import { toCents } from "../lib/money"
 import type { RefundAllocation } from "../../loyalty/lib/refund-allocation"
 
@@ -128,7 +130,7 @@ export function fakeScope(
       return { data: [] }
     },
   }
-  const registry: Record<string, unknown> = { affiliate: service, query, logger: { info() {}, warn() {}, error() {} } }
+  const registry: Record<string, unknown> = { affiliate: service, query, [Modules.ORDER]: fakeReturns(orders), logger: { info() {}, warn() {}, error() {} } }
   if (options.locking) registry.locking = new FakeLocking()
   return {
     resolve: (key: string) => {

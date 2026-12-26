@@ -277,6 +277,8 @@ function FooterSunsetArt() {
   return (
     <div
       className="rf-sunset"
+      // The footer's own small script may set `data-live` before React takes over (pointer.ts).
+      suppressHydrationWarning
       data-rf-accent="footer"
       aria-hidden="true"
       style={{ ["--rf-sunset-yellow" as string]: STICKER_FILL, ["--rf-sunset-ink" as string]: STICKER_INK }}

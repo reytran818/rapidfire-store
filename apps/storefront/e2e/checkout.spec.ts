@@ -26,7 +26,7 @@ for (const tier of [
   { name: "exactly $99", size: "0.25oz", itemCents: 9900 },
   { name: "exactly $149", size: "0.5oz", itemCents: 14900 },
 ]) {
-  test(`guest checkout ${tier.name}: browse, sheet, size, bag, DOB, shipping, test payment and confirmation`, async ({ lane, page }) => {
+  test(`guest checkout ${tier.name}: browse, sheet, size, bag, one screen with the 21+ tick, test payment and confirmation`, async ({ lane, page }) => {
     await lane.enter()
     const bag = await lane.browseAndAdd(tier.size)
     expect(cents(bag.item_subtotal)).toBe(tier.itemCents)
@@ -43,26 +43,52 @@ for (const tier of [
   })
 }
 
-test("under-21 DOB and forged age metadata cannot complete a cart", async ({ lane, page }) => {
+test("an order needs the 21+ tick, and forged age metadata cannot complete a cart", async ({ lane, page }) => {
   await lane.enter()
   await lane.browseAndAdd()
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  await page.getByTestId("edit-age-button").click()
-  await page.getByTestId("age-dob-input").fill("2010-01-01")
-  await page.getByTestId("age-attest-checkbox").check()
-  await page.getByTestId("submit-age-button").click()
-  await expect(page.getByTestId("age-error-message")).toContainText("21")
-  await page.getByTestId("age-dob-input").fill("1990-01-01")
-  await page.getByTestId("submit-age-button").click()
-  const cart = await lane.payment(/Test payment/, { itemSubtotalCents: 9900, shippingCents })
+  await lane.payment(/Test payment/, { itemSubtotalCents: 9900, shippingCents })
+  await page.getByTestId("age-attest-checkbox").uncheck()
+  await page.getByTestId("submit-order-button").click()
+  await expect(page.getByTestId("field-error")).toContainText("21")
+  // The page stopped the press: no payment was opened and nothing was ordered.
+  const cart = await lane.cart()
+  expect(cart.payment_collection?.payment_sessions?.length || 0).toBe(0)
+  expect(cart.completed_at || null).toBeNull()
+  // And past the page: everything an order needs is there, except a record that this store signed.
+  await lane.openPayment("pp_system_default")
   await lane.api(`/store/carts/${cart.id}`, "POST", { metadata: { age_verification: {
-    dob: "1990-01-01", attested_at: new Date().toISOString(), cart_id: cart.id, sig: "forged-fixture-signature",
+    attested_at: new Date().toISOString(), cart_id: cart.id, sig: "forged-fixture-signature",
   } } })
   const response = await lane.harness.api.post(`/store/carts/${cart.id}/complete`, { maxRedirects: 0 })
   expect(response.status()).toBe(400)
   const result = await response.json()
   expect(result.type).not.toBe("order")
   expect(/age|21|verification/i.test(String(result.message))).toBe(true)
+})
+
+test("a press too early goes to the first mistake, and a tick made after it is mended stays", async ({ lane, page }) => {
+  await lane.enter()
+  await lane.browseAndAdd()
+  await page.getByTestId("checkout-button").click()
+  const state = page.getByTestId("shipping-province-input")
+  const tick = page.getByTestId("age-attest-checkbox")
+  for (const [name, value] of Object.entries({ "first-name": "Checkout", "last-name": "Fixture", address: "1 Fixture Street", "postal-code": "90001", city: "Fixture City", email: lane.email })) {
+    await page.getByTestId(`shipping-${name}-input`).fill(value)
+  }
+  // On a phone the state is out of sight from here.
+  const toTheEnd = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
+  await toTheEnd()
+  await page.getByTestId("submit-order-button").click()
+  await expect(state).toBeFocused()
+  await expect(state).toBeInViewport()
+
+  await toTheEnd()
+  await state.selectOption("CA")
+  await expect(page.getByTestId("field-error")).toHaveCount(1)
+  await tick.click()
+  await expect(tick).toBeChecked()
+  await expect(page.getByTestId("field-error")).toHaveCount(0)
 })
 
 test("a verified synthetic imported account receives a claim link in the local email log", async ({ lane, page }) => {
@@ -139,7 +165,11 @@ test("crypto discount and store credit precede the exact stablecoin quote, with 
   await page.getByTestId("store-credit-use-all").click()
   await expect.poll(async () => (await lane.cart()).credit_lines.some((line: any) => line.reference === "store-credit")).toBe(true)
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  const cart = await lane.payment(/^Crypto/, { itemSubtotalCents: 9900, shippingCents, cryptoDiscountBps: 500, storeCreditCents: 2500 })
+  await lane.payment(/^Crypto/, { itemSubtotalCents: 9900, shippingCents, cryptoDiscountBps: 500, storeCreditCents: 2500 })
+  await page.getByTestId("submit-order-button").click()
+  await expect(page).toHaveURL(/step=review/)
+  await expect(page.getByTestId("crypto-payment")).toBeVisible()
+  const cart = lane.checkPayment(await lane.cart())
   expect(cents(cart.credit_lines.find((line: any) => line.reference === "store-credit").amount)).toBe(2500)
   const session = cart.payment_collection.payment_sessions.find((row: any) => row.provider_id === "pp_crypto_default")
   const live = (await lane.api(`/store/crypto/payment-sessions/${session.id}`)).payment_session
@@ -160,7 +190,8 @@ test("completion refuses stale Cash App pricing with no order or reservation", a
   await lane.enter()
   await lane.browseAndAdd()
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, cashAppFeeBps: 500 })
+  await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, cashAppFeeBps: 500 })
+  const cart = await lane.openPayment("pp_cashapp_default")
   await lane.settings("/admin/deals-fees/settings", { cashapp_fee_percent: 6 })
   await lane.refuseCompletion(cart.id, "stale_pricing")
 })
@@ -169,7 +200,8 @@ test("completion refuses a stale payment session amount even with unchanged pric
   await lane.enter()
   await lane.browseAndAdd()
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents })
+  await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents })
+  const cart = await lane.openPayment("pp_cashapp_default")
   const state = await lane.harness.bridge.call("stalePaymentAmount", { cartId: cart.id })
   expect(state.stale_amount).toBe(true)
   await lane.refuseCompletion(cart.id, "stale_pricing")
@@ -188,16 +220,23 @@ test("completion refuses store credit switched off after reservation", async ({ 
   await page.getByTestId("store-credit-use-all").click()
   await expect.poll(async () => (await lane.cart()).credit_lines.some((line: any) => line.reference === "store-credit")).toBe(true)
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, storeCreditCents: 2500 })
+  await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, storeCreditCents: 2500 })
+  const cart = await lane.openPayment("pp_cashapp_default")
   await lane.settings("/admin/loyalty/settings", { program_enabled: false })
   await lane.refuseCompletion(cart.id, "unavailable_credit")
 })
 
-test("completion refuses an authorized Cash App session whose payment was canceled", async ({ lane }) => {
+test("completion refuses an authorized Cash App session whose payment was canceled", async ({ lane, page }) => {
   await lane.enter()
   await lane.browseAndAdd()
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
-  const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents })
+  await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents })
+  const cart = await lane.openPayment("pp_cashapp_default")
+  // A press that was stopped leaves a payment open like this one. The cashtag in it is for the page of an order.
+  for (const address of ["/us/cart", "/us/checkout"]) {
+    await page.goto(address)
+    expect(await page.content()).not.toContain("e2echeckoutfixture")
+  }
   const state = await lane.harness.bridge.call("canceledCashApp", { cartId: cart.id })
   expect(state.session_authorized).toBe(true)
   expect(state.payment_canceled).toBe(true)
@@ -211,9 +250,7 @@ test("Cash App fee is in the instructions; staff Mark paid captures once and log
   await lane.browseAndAdd()
   const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9900 })
   const cart = await lane.payment(/^Cash App/, { itemSubtotalCents: 9900, shippingCents, cashAppFeeBps: 500 })
-  const session = cart.payment_collection.payment_sessions.find((row: any) => row.provider_id === "pp_cashapp_default")
-  expect(cents(session.data.amount)).toBe(lane.expectedCents)
-  await expect(page.getByTestId("cashapp-checkout-note")).toContainText(usd(lane.expectedCents! / 100))
+  await expect(page.getByTestId("payment-option-radio").filter({ hasText: /^Cash App/ })).toContainText("5% Cash App processing fee")
   await expect(page.getByTestId("cashapp-open-link")).toHaveCount(0) // nothing to pay before there is an order
   const order = await lane.place(cart)
   await expect(page.getByTestId("cashapp-instructions")).toContainText(usd(lane.expectedCents! / 100))
@@ -221,6 +258,7 @@ test("Cash App fee is in the instructions; staff Mark paid captures once and log
   expect(order.payment_status).toBe("authorized")
   await expect(page.getByTestId("cashapp-status")).toContainText(/waiting/i)
   const payment = order.payment_collections.flatMap((collection: any) => collection.payments)[0]
+  expect(cents(payment.data.amount)).toBe(lane.expectedCents)
   const initialEmails = await lane.harness.bridge.call("mail", { email: lane.email, template: "payment-received", resourceId: order.id })
   expect(initialEmails).toHaveLength(0)
   // This is a real elapsed delay. Captures inside ten minutes are intentionally covered by the confirmation.
@@ -250,26 +288,26 @@ test("mix-and-match bundle quote equals signed bag lines and the completed order
   }, { timeout: 100_000, intervals: [2000] }).toBe(1)
   await card.getByTestId("deal-toggle").click()
   for (const product of lane.harness.seed.products) {
-    await card.getByTestId("deal-product").filter({ hasText: product.title }).getByTestId("deal-product-add").click()
+    await card.getByTestId("deal-product").filter({ hasText: product.title }).getByTestId("stepper-increase").click()
   }
   await expect(card.getByTestId("deal-progress")).toContainText("2 / 2 picked")
   const quote = await lane.api(`/store/deals/${lane.harness.seed.dealId}/quote`, "POST", {
     variation_index: 0, selections: lane.harness.seed.products.map((product: any) => ({ product_id: product.id, quantity: 1 })),
   })
   expect(quote.complete).toBe(true)
-  expect(quote.total_cents).toBe(15000)
+  expect(quote.total_cents).toBe(9500)
   expect(quote.list_cents).toBe(19798)
-  await expect(card.getByTestId("deal-total")).toHaveAttribute("data-value", "15000")
+  await expect(card.getByTestId("deal-total")).toHaveAttribute("data-value", "9500")
   await card.getByTestId("deal-add").click()
-  await expect.poll(async () => (await lane.cart()).items?.length || 0).toBe(2)
+  await lane.savedItems(2)
   await page.goto("/us/deals?bag=1")
   await expect(page.getByTestId("cart-item-bundle")).toHaveCount(2)
   const bag = await lane.cart()
   expect(cents(bag.item_subtotal)).toBe(quote.total_cents)
   const instances = new Set(bag.items.map((item: any) => item.metadata.bundle.instance_id))
   expect(instances.size).toBe(1)
-  const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 15000 })
-  const order = await lane.place(await lane.payment(/Test payment/, { itemSubtotalCents: 15000, shippingCents }))
+  const shippingCents = await lane.addressAndShipping({ itemSubtotalCents: 9500 })
+  const order = await lane.place(await lane.payment(/Test payment/, { itemSubtotalCents: 9500, shippingCents }))
   expect(cents(order.item_total)).toBe(lane.expected!.itemTotalCents)
   expect(new Set(order.items.map((item: any) => item.metadata.bundle.instance_id))).toEqual(instances)
   const stock = await lane.harness.bridge.call("stock")

@@ -21,8 +21,12 @@ const MEDUSA_STOCK_TEXT = [
   /^Not enough stock available for item \S+ at location \S+\.?$/i,
   /^Item \S+ is not stocked at location \S+/i,
 ]
-const shopperText = (text: string) =>
-  MEDUSA_STOCK_TEXT.some((pattern) => pattern.test(text.trim())) ? OVER_STOCK_MESSAGE : text
+/** Medusa's answer (core-flows validate-cart-shipping-options) when the option is not offered for the cart's address. */
+const DELIVERY_NOT_OFFERED = "This delivery method is not available for your address. Please choose another one."
+const shopperText = (text: string) => {
+  if (MEDUSA_STOCK_TEXT.some((pattern) => pattern.test(text.trim()))) return OVER_STOCK_MESSAGE
+  return /^Shipping Options are invalid for cart\.?$/i.test(text.trim()) ? DELIVERY_NOT_OFFERED : text
+}
 
 export default function medusaError(error: unknown): never {
   const err = error as MedusaError

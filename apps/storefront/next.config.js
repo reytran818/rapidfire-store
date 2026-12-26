@@ -24,7 +24,8 @@ const BUILD_ID = require("./build-id").resolveBuildId()
 // Client entries of the (main) route group: its layout, its pages and their nested layouts.
 const MAIN_ENTRY_PREFIX = "app/[countryCode]/(main)/"
 const MAIN_SHELL_ENTRY = "app/[countryCode]/(main)/layout"
-const ROOT_SHELL_ENTRIES = ["app/layout", "app/[countryCode]/layout"]
+// The last error page loads with every page too, like the root layout's own code.
+const ROOT_SHELL_ENTRIES = ["app/layout", "app/[countryCode]/layout", "app/global-error"]
 
 const fileOf = (entry) => entry.nameForCondition?.()?.replaceAll("\\", "/") ?? ""
 
@@ -89,7 +90,7 @@ const isSource = (entry) => /[\\/]src[\\/].*\.[cm]?[jt]sx?$/.test(entry.nameForC
 const isActionReference = (entry) => /next-flight-server-reference-proxy-loader/.test(entry.identifier?.() ?? "")
 const isShellSource = (entry) => isSource(entry) || isActionReference(entry)
 
-/** Application source the root layout renders: every route already loads it. */
+/** Application source the root layout and the last error page render: every route already loads it. */
 const isRootShellModule = (entry, chunkGraph) =>
   isShellSource(entry) && initialChunksOf(entry, chunkGraph).some((chunk) => ROOT_SHELL_ENTRIES.includes(chunk.name))
 
@@ -204,6 +205,12 @@ const nextConfig = {
         test: require("./scripts/next-action-queue-patch.cjs").ACTION_QUEUE,
         use: [{ loader: require.resolve("./scripts/next-action-queue-loader.cjs") }],
       })
+      // Safari cut a running refresh off when the shopper left, and Next then loaded the page they were leaving.
+      // See scripts/next-lost-request-patch.cjs.
+      config.module.rules.push({
+        test: require("./scripts/next-lost-request-patch.cjs").PAGE_REQUEST,
+        use: [{ loader: require.resolve("./scripts/next-lost-request-loader.cjs") }],
+      })
     }
     if (!isServer && !dev) {
       // These presentation-only modules declare components and have no import-time effects.
@@ -211,6 +218,10 @@ const nextConfig = {
         test: /[\\/]src[\\/]modules[\\/](design[\\/]|common[\\/]components[\\/]ui[\\/]).*\.[jt]sx?$/,
         sideEffects: false,
       })
+      // The checkout's payment step (crypto and cards, off at launch) stays one file. Cut into shared pieces it is four, and
+      // the loader that every page of the shop carries has to name each of them.
+      const splittable = config.optimization.splitChunks.chunks
+      config.optimization.splitChunks.chunks = (chunk) => chunk.name !== "pay" && splittable(chunk)
       // These primitives are already shared by the root shell and catalog clients.
       // One chunk removes duplicate module bodies without pulling in closed panels.
       config.optimization.splitChunks.cacheGroups.catalogPrimitives = {
@@ -279,7 +290,8 @@ const nextConfig = {
       // Compress the application framework together instead of repeating its dictionaries.
       config.optimization.splitChunks.cacheGroups.catalogFramework = {
         test: /[\\/]node_modules[\\/]next[\\/]dist[\\/]/,
-        chunks: (chunk) => chunk.canBeInitial() && (chunk.name === "main-app" || [
+        // A route's error page loads with the route: it uses the same copy.
+        chunks: (chunk) => chunk.canBeInitial() && (chunk.name === "main-app" || /^app\/.*\/error$/.test(chunk.name) || [
           // The root and (main) not-found and loading boundaries render with every (main) page (the
           // chunks their client references map to load with it), so their next/link code must sit in
           // this global chunk rather than a copy in each boundary's own chunk.
@@ -290,6 +302,9 @@ const nextConfig = {
           "app/[countryCode]/(main)/products/[handle]/page", "app/[countryCode]/(main)/search/page",
           "app/[countryCode]/(main)/brands/page", "app/[countryCode]/(main)/brands/[slug]/page",
           "app/[countryCode]/(main)/deals/page",
+          // Every page loads this chunk, so the checkout must not bring the same next/link and next/dynamic along again.
+          "app/[countryCode]/(checkout)/layout", "app/[countryCode]/(checkout)/not-found",
+          "app/[countryCode]/(checkout)/checkout/page", "app/[countryCode]/(checkout)/checkout/return/page",
         ].includes(chunk.name)),
         name: "catalog-framework",
         priority: 100,

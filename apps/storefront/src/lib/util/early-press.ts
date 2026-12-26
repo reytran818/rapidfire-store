@@ -9,7 +9,7 @@
  *
  * Links and forms with an action need no help: the browser follows a link, and React repeats such a form. A form without an
  * action only has a handler. When that is not there yet the browser would load the page again with the fields in its address,
- * a birth date among them, so the browser never sends such a form itself. The 21+ button has its own script (age-gate-boot.ts).
+ * a name or an email among them, so the browser never sends such a form itself. The 21+ button has its own script (age-gate-boot.ts).
  *
  * Runs as text in the root layout's <head>, before every other script: self-contained, in syntax every phone knows.
  */
