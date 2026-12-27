@@ -40,7 +40,7 @@ describe("ShippingPriceNudge", () => {
   test("announces nothing on mount", () => {
     render(50)
     expect(live()).toBe("")
-    expect(host.textContent).toContain("Add $49.00 more for $3.99 shipping")
+    expect(host.textContent).toContain("$49.00 to go for $3.99 shipping")
   })
 
   test("a change inside a tier does not announce", () => {
@@ -51,6 +51,9 @@ describe("ShippingPriceNudge", () => {
 
   test("crossing a tier announces once", () => {
     render(50)
+    render(100)
+    expect(live()).toBe("Shipping on this cart is $3.99.")
+    expect(host.querySelector("p")?.textContent).toBe("$49.00 to go for free shipping")
     render(150)
     expect(live()).toBe("Your cart gets free shipping.")
   })

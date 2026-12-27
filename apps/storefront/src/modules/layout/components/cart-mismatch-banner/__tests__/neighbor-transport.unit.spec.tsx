@@ -120,6 +120,13 @@ it("reports an eligibility read failure without claiming the shopper did not buy
   expect(host.textContent).not.toContain("Only customers")
 })
 
+it("asks shoppers to refresh when availability is uncertain", async () => {
+  jest.mocked(requestBackInStock).mockResolvedValueOnce({ outcome: "in_stock" })
+  act(() => root.render(<BackInStockButton variantId="test" sizeLabel="Test size" />))
+  await click(host.querySelector("button")!)
+  expect(host.querySelector('[role="status"]')?.textContent).toBe("Refresh to check availability.")
+})
+
 it("prevents another guest stock confirmation while its request is pending", async () => {
   jest.mocked(requestBackInStock).mockResolvedValueOnce({ outcome: "need_email" })
   act(() => root.render(<BackInStockButton variantId="test" sizeLabel="Test size" />))
@@ -130,6 +137,6 @@ it("prevents another guest stock confirmation while its request is pending", asy
   act(() => { host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })) })
   expect(!host.contains(submit) || submit.disabled).toBe(true)
   await act(async () => { resolve({ outcome: "confirmation_sent" }) })
-  expect(host.querySelector('[role="status"]')?.textContent).toContain("Check your inbox")
+  expect(host.querySelector('[role="status"]')?.textContent).toBe("If you receive a link, open it and select Confirm.")
   expect(host.textContent).not.toContain("Saving...")
 })

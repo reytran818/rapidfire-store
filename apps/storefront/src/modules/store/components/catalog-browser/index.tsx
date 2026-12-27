@@ -232,7 +232,7 @@ export default function CatalogBrowser({
                 }}
               >
                 <label>
-                  <span className="sr-only">Search this list</span>
+                  <span className="sr-only">Find a product in this list</span>
                   <SearchIcon size={20} />
                   <input
                     type="search"
@@ -241,7 +241,7 @@ export default function CatalogBrowser({
                     autoComplete="off"
                     value={qInput}
                     onChange={(e) => onQueryChange(e.target.value)}
-                    placeholder="Search this list"
+                    placeholder="Find a product"
                     data-testid="catalog-search"
                   />
                 </label>
@@ -295,7 +295,7 @@ export default function CatalogBrowser({
                 data-testid="empty-state"
               >
                 <p className="rf-results-title">
-                  {hasFilters ? "No matches" : "No products here"}
+                  {hasFilters ? "No matches. Try a shorter search or fewer filters." : "Nothing here yet."}
                 </p>
                 {!hasFilters && <p className="text-body text-fg-muted">Open Shop to browse categories.</p>}
                 {hasFilters && (

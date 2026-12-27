@@ -1,7 +1,7 @@
 /**
  * Slider electricity (owner direction 2026-12-05). Decoration only: every element is aria-hidden, never focusable,
  * holds no state and changes no layout. The arc lives inside the controls row (a pack-free, text-free band on every
- * width), the charged bolt marks the current dot and the spark sits on the Shop now corner like the size-chip bolt.
+ * width), the charged bolt marks the current dot and the spark sits on the action corner like the size-chip bolt.
  * Motion is CSS (stroke-dashoffset, transform, opacity) and runs only where the stylesheet allows it (level 2, no
  * reduced motion); this file only draws the arc's shape and restarts the one-shot animations.
  */
@@ -69,7 +69,7 @@ export function voltHalo(random: Random = Math.random) {
   return d
 }
 
-/** Three rays off the Shop now spark, inside its 12 x 16 box. */
+/** Three rays off the action spark, inside its 12 x 16 box. */
 export function voltRays(random: Random = Math.random) {
   let d = ""
   for (let i = 0; i < 3; i++) {

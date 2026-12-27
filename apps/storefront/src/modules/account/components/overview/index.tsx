@@ -78,9 +78,9 @@ const Overview = ({ customer, orders, loyalty = null, navigation }: OverviewProp
             )}
             {orders?.length === 0 && (
               <Panel as="li" className="grid justify-items-start gap-3 p-4 small:p-6" data-rf-accent="empty">
-                <SectionHeading as="h3" title={<span data-testid="no-orders-message">No recent orders</span>} />
+                <SectionHeading as="h3" title={<span data-testid="no-orders-message">No recent orders on this account</span>} />
                 <GuestOrdersNote />
-                <ActionButton href="/store">Shop now</ActionButton>
+                <ActionButton href="/store">Browse the menu</ActionButton>
               </Panel>
             )}
           </ul>

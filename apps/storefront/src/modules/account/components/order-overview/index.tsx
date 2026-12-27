@@ -23,7 +23,7 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
 
   return (
     <Panel className="grid justify-items-start gap-3 p-4 small:p-6" data-testid="no-orders-container" data-rf-accent="empty">
-      <SectionHeading title="No orders yet" leading={<Sticker shape="receipt" size={18} className="shrink-0" />} />
+      <SectionHeading title="No orders on this account yet" leading={<Sticker shape="receipt" size={18} className="shrink-0" />} />
       <GuestOrdersNote onOrdersPage />
       <ActionButton href="/" data-testid="continue-shopping-button">
         Shop now

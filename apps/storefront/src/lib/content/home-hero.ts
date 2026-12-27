@@ -5,9 +5,7 @@
  * PICTURE: the original desktop and phone artwork, restored with the owner's approval on 2026-11-13.
  * Optimised AVIF and WebP copies live in public/brand. HeroPicture shares the exact responsive image request with the gate.
  *
- * WORDS: neutral and taken from approved store copy (docs/product-marketing-context.md, one-line description, and the
- * existing page title "Premium cannabis, delivered."). No rewards, cash back, guarantee, effect, potency or urgency
- * wording; the old site's headline area made claims the store does not make.
+ * WORDS: style B (owner, 2026-12-27). Search titles and descriptions stay separate.
  */
 export const HOME_HERO = {
   src: "/brand/home-hero-desktop.webp",
@@ -16,7 +14,7 @@ export const HOME_HERO = {
   mobileAvifSrc: "/brand/home-hero-mobile-618.avif",
   /** Decorative: the words below carry the meaning. */
   alt: "",
-  cta: { label: "Shop now", href: "/store" },
+  cta: { label: "See the menu", href: "/store" },
 } as const
 
 /**
@@ -54,6 +52,6 @@ export const HOME_BANNER = {
   alt: "Connected and Originals jars, a 710 Labs hashish box and loose Deep East flower on wet slate beneath redwoods.",
 } as const
 
-export const HOME_HEADLINE = "Premium cannabis, delivered."
+export const HOME_HEADLINE = "Go ahead. Be picky."
 export const HOME_SUBLINE =
-  "Flower, vapes, extracts, pre-rolls and edibles from Rapid Fire. For adults 21 and over."
+  "Find your brand. Compare sizes. Cannabis delivery for adults 21 and over."

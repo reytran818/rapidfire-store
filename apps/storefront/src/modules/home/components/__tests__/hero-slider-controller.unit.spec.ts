@@ -14,7 +14,7 @@ beforeEach(() => {
   }) as unknown as typeof ResizeObserver
   document.body.innerHTML = `<main data-rf-arcade="2"><section data-home-hero>
     <div data-hero-track>${[0, 1, 2].map((i) => `<div data-hero-slide aria-label="${i + 1} of 3" ${i ? "inert" : ""}>
-      <div class="rf-home-banner-frame"><div class="rf-home-banner-art"><picture><source data-srcset="/${i}.avif"><img data-src="/${i}.webp" width="828" height="1240"></picture></div><div class="rf-home-banner-copy"><a href="/store">Shop now</a></div></div>
+      <div class="rf-home-banner-frame"><div class="rf-home-banner-art"><picture><source data-srcset="/${i}.avif"><img data-src="/${i}.webp" width="828" height="1240"></picture></div><div class="rf-home-banner-copy"><a href="/store">See the menu</a></div></div>
     </div>`).join("")}</div>
     <button data-hero-step="-1">Previous</button><button data-hero-step="1">Next</button>
     ${[0, 1, 2].map((i) => `<button data-hero-dot="${i}" aria-current="${i === 0}">${i}</button>`).join("")}
@@ -402,9 +402,9 @@ describe("desktop (64rem and wider): full-bleed slides", () => {
     expect(slides[2].hasAttribute("data-desktop-stack")).toBe(false)
   })
 
-  // slider-electric: the Shop now spark overhangs the action's corner (aria-hidden, absolutely placed). Its overhang
+  // slider-electric: the action spark overhangs the action's corner (aria-hidden, absolutely placed). Its overhang
   // widens the link's scroll width but not its box; that must never stack the slide.
-  it("does not stack a slide because a decoration overhangs the Shop now corner", () => {
+  it("does not stack a slide because a decoration overhangs the action corner", () => {
     desktop()
     const slides = root().querySelectorAll<HTMLElement>("[data-hero-slide]")
     const copy = slides[1].querySelector<HTMLElement>(".rf-home-banner-copy")!
@@ -537,7 +537,7 @@ describe("review-slider-electric-4: the cut arc never shows beside focused incom
   const land = () => track().dispatchEvent(Object.assign(new Event("animationend", { bubbles: true }), { animationName: "rf-hero-cut" }))
 
   it.each([["subtle", "ArrowRight"], ["bold", "ArrowRight"], ["subtle", "ArrowLeft"], ["bold", "ArrowLeft"]] as const)(
-    "suppresses the arc when %s navigation with %s starts from the focused Shop now",
+    "suppresses the arc when %s navigation with %s starts from the focused slide action",
     async (volt, key) => {
       withEdge(volt)
       clean = mountHeroSlider(root())

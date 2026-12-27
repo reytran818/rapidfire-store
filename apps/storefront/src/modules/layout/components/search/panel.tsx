@@ -260,8 +260,8 @@ const SearchPanel = ({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search"
-          aria-label="Search products, brands and categories"
+          placeholder="Name or brand"
+          aria-label="Name or brand. Search products, brands and categories"
           autoComplete="off"
           enterKeyHint="search"
           className="min-h-btn-md min-w-0 flex-1 self-stretch rounded-btn border border-hairline-strong bg-panel-sunken px-3 text-base text-fg placeholder:text-fg-muted"
@@ -305,7 +305,7 @@ const SearchPanel = ({
             <section aria-labelledby="search-recent" className="border-b border-hairline px-4 py-4 sm:px-6" data-testid="search-recent">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="search-recent" className="font-display text-section-title font-semibold">
-                  Recent searches
+                  Search again
                 </h2>
                 <button
                   type="button"
@@ -341,10 +341,10 @@ const SearchPanel = ({
           )}
           <div className="grid small:grid-cols-[1fr_2fr]">
             <nav
-              aria-label="Browse"
+              aria-label="Browse the menu"
               className="border-b border-hairline bg-panel px-6 py-4 text-fg small:border-b-0 small:border-r small:py-6"
             >
-              <h2 className="font-display text-section-title font-semibold">Browse</h2>
+              <h2 className="font-display text-section-title font-semibold">Browse the menu</h2>
               <ul className="mt-3 flex flex-col gap-3 small:mt-5 small:gap-5">
                 {quickLinks.map((link) => (
                   <li key={link.href}>
@@ -361,7 +361,7 @@ const SearchPanel = ({
             </nav>
             <section aria-labelledby="search-featured" className="p-4 small:p-6">
               <h2 id="search-featured" className="mb-4 font-display text-section-title font-semibold">
-                Featured products
+                Featured picks
               </h2>
               <ul className="grid grid-cols-2 gap-4 xsmall:grid-cols-3 medium:grid-cols-4">
                 {featured.map((item) => (
@@ -566,7 +566,7 @@ const SearchPanel = ({
 
                 {current.hits.length === 0 ? (
                   <p className="px-6 py-16 text-center text-base" data-testid="search-no-results">
-                    Try a brand or product type.
+                    Try one word like “flower” or just the brand.
                   </p>
                 ) : (
                   <ul className="rf-search-grid grid gap-4">

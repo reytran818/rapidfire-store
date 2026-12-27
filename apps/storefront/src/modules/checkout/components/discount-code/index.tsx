@@ -17,7 +17,7 @@ import { SubmitButton } from "../submit-button"
 
 type DiscountCodeProps = {
   cart: Pick<HttpTypes.StoreCart, "id" | "promotions" | "currency_code">
-  /** Show the code field without the "Add promo code" toggle (the bag has its own button). */
+  /** Show the code field without the "Have a code?" toggle (the bag has its own button). */
   alwaysOpen?: boolean
   /** Only list applied promotions. */
   hideForm?: boolean
@@ -117,20 +117,20 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
               className="txt-medium font-semibold text-fg underline underline-offset-4 hover:text-ui-fg-interactive-hover my-2"
               data-testid="add-discount-button"
             >
-              Add promo code
+              Have a code?
             </button>
           )}
 
           {open && (
             <div className="flex w-full gap-x-2 items-end">
               <label className="flex min-w-0 flex-1 flex-col gap-2 text-note font-medium text-fg">
-                <span>Promo code</span>
+                <span>Enter promo code</span>
                 <Input
                   className="w-full"
                   id="promotion-input"
                   name="code"
                   type="text"
-                  aria-label="Promo code"
+                  aria-label="Enter promo code"
                   autoComplete="off"
                   autoFocus={false}
                   data-testid="discount-input"
@@ -140,7 +140,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
                 variant="secondary"
                 data-testid="discount-apply-button"
               >
-                Apply
+                Use code
               </SubmitButton>
             </div>
           )}

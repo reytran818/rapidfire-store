@@ -127,7 +127,7 @@ it.each<[string, unknown, unknown]>([
   expect(box!.getAttribute("role")).toBe("alert")
   expect(box!.querySelector("h2")!.textContent).toBe("Checkout didn’t load")
   expect(box!.textContent).not.toContain("Your items are still saved")
-  expect(retryButton().textContent).toBe("Try again")
+  expect(retryButton().textContent).toBe("Reload options")
   expect(emailField()).toBeNull()
 })
 
@@ -172,7 +172,7 @@ it("Try again re-reads the page at the same URL and cannot be pressed again whil
 
   await server.land(null, null)
 
-  expect(retryButton().textContent).toBe("Try again")
+  expect(retryButton().textContent).toBe("Reload options")
   expect(retryButton().getAttribute("aria-disabled")).toBe("false")
   expect(mockRouter.push).not.toHaveBeenCalled()
   expect(mockRouter.replace).not.toHaveBeenCalled()

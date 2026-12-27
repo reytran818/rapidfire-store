@@ -43,7 +43,7 @@ export default async function Nav() {
       label: c.name,
       href: `/categories/${c.handle}`,
     })),
-    { label: "Brands", href: "/brands" },
+    { label: "Find a brand", href: "/brands" },
   ]
 
   return (

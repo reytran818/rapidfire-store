@@ -16,8 +16,8 @@ export default function OrderLookupPage() {
       <div className="content-container flex justify-center py-8 desktop:py-12">
         <div className="original-auth-panel rf-auth-entry">
           <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
-            <h1>Find your order</h1>
-            <p className="text-prose">Use your order number and the email you used at checkout. No sign-in needed.</p>
+            <h1>Where’s my order?</h1>
+            <p className="text-prose">Enter your order number and the email you ordered with. No need to sign in.</p>
           </header>
           <div className="rf-auth-form">
             <OrderLookup />

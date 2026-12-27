@@ -18,7 +18,7 @@ it("takes the focus to its heading at once, and says that the payment is still l
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   const host = document.body.appendChild(document.createElement("div"))
   const root = createRoot(host)
-  await act(async () => root.render(<><h2 id="checkout-payment-title" tabIndex={-1}>Payment</h2><PaymentStep cart={{} as never} /></>))
+  await act(async () => root.render(<><h2 id="checkout-payment-title" tabIndex={-1}>How you’ll pay</h2><PaymentStep cart={{} as never} /></>))
   expect(document.activeElement?.id).toBe("checkout-payment-title")
   expect(host.querySelector('[role="status"]')?.textContent).toBe("Loading the payment…")
   await act(async () => loaded())

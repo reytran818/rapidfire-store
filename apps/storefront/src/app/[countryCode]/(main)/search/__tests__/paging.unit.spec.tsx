@@ -58,7 +58,10 @@ it("offers an editable current query and nearby browse recovery when empty", asy
   expect(html).toContain('value="zzzzzzzz"')
   expect(html).toContain('name="q"')
   expect(html).toContain('href="/us/store"')
-  expect(html).toContain("Shop all")
+  expect(html).toContain("Name or brand. Search products")
+  expect(html).toContain("Try one word like “flower” or just the brand.")
+  expect(html).not.toContain("No match.")
+  expect(html).toContain("Browse all")
   expect(html).not.toContain("Next page")
 })
 

@@ -53,7 +53,7 @@ export default function DealCard({
           trailing={!open && buildAccent}
           data-testid="deal-toggle"
         >
-          {open ? "Close" : "Build bundle"}
+          {open ? "Close bundle" : "Start a bundle"}
         </ActionButton>
       </div>
       <div id={panelId} hidden={!open}>

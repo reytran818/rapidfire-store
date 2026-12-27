@@ -19,10 +19,10 @@ export const orderCategories = <T extends { handle: string }>(
 
 /** One-line subtitle shown under each category carousel title. */
 export const CATEGORY_SUBTITLES: Record<string, string> = {
-  flower: "Jars and eighths.",
-  vapes: "Cartridges, pods and disposables.",
-  "pre-rolls": "",
-  extracts: "Live rosin, diamonds, wax and more.",
-  edibles: "Gummies, chocolates and drinks.",
-  accessories: "Papers, batteries and gear.",
+  flower: "Start with a strain, then compare weights.",
+  vapes: "Pod or cartridge? Check what fits your device. Or look for a disposable.",
+  "pre-rolls": "Looking for a pack? Check the count.",
+  extracts: "Look for the type you know, like wax or live rosin.",
+  edibles: "Choose a type first. Gummies, chocolates or drinks?",
+  accessories: "Need papers or a battery? Check the size before you add it.",
 }

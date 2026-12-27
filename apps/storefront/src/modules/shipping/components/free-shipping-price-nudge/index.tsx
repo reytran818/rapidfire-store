@@ -45,7 +45,7 @@ export default function ShippingPriceNudge({
         />
       </div>
       <p role="status" aria-live="polite" className="sr-only">
-        {announce.replace("Your bag", "Your cart")}
+        {announce}
       </p>
     </div>
   )

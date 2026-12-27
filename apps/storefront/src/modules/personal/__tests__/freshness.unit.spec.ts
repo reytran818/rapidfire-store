@@ -68,9 +68,9 @@ it("renders fresh For you server props while the personal flag is unchanged", ()
 })
 
 it.each([
-  [true, true, "Based on your orders and views."],
-  [true, false, "Based on your orders."],
-  [false, true, "Based on what you viewed."],
+  [true, true, "Based on what you bought and browsed."],
+  [true, false, "Based on what you bought."],
+  [false, true, "Based on what you browsed."],
   [false, false, undefined],
 ] as const)("describes the sources returned for purchases=%s and views=%s", (purchases, viewed, subtitle) => {
   const initial = { ...personal([card(27)]), based_on: { purchases, viewed } }

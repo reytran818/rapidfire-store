@@ -25,8 +25,8 @@ describe("phone app shell (docs/ux-design/app-shell.md)", () => {
     const panel = read("modules/layout/components/delivery-pill/panel.tsx")
     expect(panel).toMatch(/Save a ZIP code or address on this device\. This won’t check if we deliver there/)
     const pill = read("modules/layout/components/delivery-pill/index.tsx")
-    expect(pill).toContain('aria-label={saved ? `${saved}, change address` : "Add address"}')
-    expect(pill).toContain('{saved || "Add address"}')
+    expect(pill).toContain('aria-label={saved ? `${saved}, edit address` : "Set address"}')
+    expect(pill).toContain('{saved || "Set address"}')
     expect(panel).not.toMatch(/show what we can deliver/)
   })
 

@@ -186,7 +186,7 @@ export function mountHeroSlider(hero: HTMLElement) {
   ;[...dots, ...steps].forEach((button) => listen(button, "focusin", () => reveal(button)))
   dots.forEach((button, index) => listen(button, "click", () => { void go(index) }))
   // Focused incoming copy skips its delay (shell.css focus-within), so the cut arc must not be drawn beside it: any focus
-  // in the incoming copy during a cut (a keyboard change from Shop now moves it there in select) suppresses the arc.
+  // in the incoming copy during a cut (a keyboard change from a slide action moves it there in select) suppresses the arc.
   listen(hero, "focusin", (event) => {
     if (hero.dataset.cut && (event.target as Element).closest?.(".rf-cut-in .rf-home-banner-copy")) hero.setAttribute("data-cut-focus", "")
   })

@@ -115,13 +115,13 @@ export function progressMessage(p: ShippingProgress, currency: string): string {
   if (p.kind === "free") return "You get free shipping"
   const more = money(p.remainingCents, currency)
   return p.kind === "free-next"
-    ? `Add ${more} more for free shipping`
-    : `Add ${more} more for ${money(p.nextAmountCents ?? 0, currency)} shipping`
+    ? `${more} to go for free shipping`
+    : `${more} to go for ${money(p.nextAmountCents ?? 0, currency)} shipping`
 }
 
 /** The announcement: it holds no running amount, so it only changes when the shopper crosses a tier. */
 export function tierAnnouncement(p: ShippingProgress, currency: string): string {
-  if (p.kind === "free") return "Your bag gets free shipping."
-  return `Shipping on this bag is ${money(p.currentAmountCents, currency)}.`
+  if (p.kind === "free") return "Your cart gets free shipping."
+  return `Shipping on this cart is ${money(p.currentAmountCents, currency)}.`
 }
 

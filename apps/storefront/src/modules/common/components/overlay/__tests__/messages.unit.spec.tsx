@@ -170,7 +170,7 @@ describe("the bar at the bottom of an overlay", () => {
     await draw(cart(<OverlayBar id="bar" />))
     expect(said()).toBe("100px")
     expect(said(document.documentElement)).toBe("")
-    await draw(cart(<p>Your cart is empty</p>))
+    await draw(cart(<p>Nothing in your cart yet. Start with a brand you know.</p>))
     expect(said()).toBe("")
     expect(watcher()).toBeUndefined()
   })

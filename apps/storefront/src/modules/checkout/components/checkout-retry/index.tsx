@@ -30,7 +30,7 @@ export default function CheckoutRetry() {
         }}
         data-testid="checkout-options-retry"
       >
-        {pending ? "Trying again..." : "Try again"}
+        {pending ? "Trying again..." : "Reload options"}
       </button>
       {/* No margin while empty, so the region takes no space. */}
       <p role="status" className="mt-4 text-prose text-danger empty:mt-0">

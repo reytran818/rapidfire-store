@@ -26,7 +26,7 @@ const builderSlots: DealBuilderSlots = {
     </>
   ),
   categoryNote: (
-    <p className="text-note text-fg-muted">Pick all items from one category.</p>
+    <p className="text-note text-fg-muted">Stick to one category for this bundle.</p>
   ),
   unavailable: (
     <p className="border-t border-hairline py-4 text-note text-fg-muted" data-testid="deal-no-products">
@@ -95,7 +95,7 @@ export default function DealsTemplate({
           >
             <Sticker shape="bolt" size={20} />
             <h2 className="font-display text-section-title font-bold">
-              No deals right now
+              No bundles right now. Shop items on their own.
             </h2>
             <ActionButton href="/store" size="lg">Shop now</ActionButton>
           </div>
@@ -105,7 +105,7 @@ export default function DealsTemplate({
               const categories = deal.category_handles.map(dealCategoryName).join(" / ")
               const instruction = dealInstruction(deal)
               const description = deal.description?.trim()
-              const showDescription = description && (!instruction || selectionText(description) !== selectionText(instruction))
+              const showDescription = description && (!instruction || ![instruction.original, instruction.text].some((line) => selectionText(line) === selectionText(description)))
               return (
                 <li key={deal.id} id={deal.id} className="min-w-0">
                   <Panel as="article" data-testid="deal-card" data-deal-id={deal.id}>
@@ -129,7 +129,7 @@ export default function DealsTemplate({
                         <div className="rf-deal-v2-details">
                           {categories && <p className="rf-deal-v2-category font-display text-chip font-bold uppercase tracking-wide">{categories}</p>}
                           <h2 className="font-display text-section-title font-bold [overflow-wrap:anywhere]">{deal.title}</h2>
-                          {instruction && <p className="text-prose">{instruction}</p>}
+                          {instruction && <p className="text-prose">{instruction.text}</p>}
                           {showDescription && <p className="rf-deal-v2-description text-prose">{description}</p>}
                           {deal.max_per_strain > 0 && (
                             <p className="rf-deal-v2-description text-note">Up to {deal.max_per_strain} per strain</p>

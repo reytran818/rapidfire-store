@@ -91,7 +91,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
                           onClick={() => setExpanded(isOpen ? null : c.handle)}
                           aria-expanded={isOpen}
                           aria-controls={`menu-tiers-${c.handle}`}
-                          aria-label={`${c.name} tiers`}
+                          aria-label={`${isOpen ? "Hide" : "Show"} ${c.name} options`}
                           className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-btn hover:bg-panel-raised"
                         >
                           <ChevronDownIcon
@@ -115,7 +115,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
                             onClick={close}
                             className={clx(itemClass, "text-fg-muted")}
                           >
-                            All {c.name}
+                            See all {c.name}
                           </LocalizedClientLink>
                         </li>
                         {c.tiers.map((t) => (
@@ -138,7 +138,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
             <ul className="mt-2 flex flex-wrap gap-x-4">
               <li>
                 <LocalizedClientLink href="/store" onClick={close} className={itemClass}>
-                  Shop all
+                  See all products
                 </LocalizedClientLink>
               </li>
               <li>
@@ -155,7 +155,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
               )}
               <li>
                 <LocalizedClientLink href="/brands" onClick={close} className={itemClass}>
-                  Brands
+                  Find a brand
                 </LocalizedClientLink>
               </li>
             </ul>
@@ -171,7 +171,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
                   data-testid="nav-account-link"
                   className={itemClass}
                 >
-                  {signedIn ? "My account" : "Sign in"}
+                  {signedIn ? "View account" : "Sign in"}
                 </LocalizedClientLink>
               </li>
               <li>
@@ -180,7 +180,7 @@ const SideMenuPanel = ({ categories, signedIn, hasDeals, info }: SideMenuProps) 
                   onClick={close}
                   className={itemClass}
                 >
-                  Orders
+                  View orders
                 </LocalizedClientLink>
               </li>
             </ul>

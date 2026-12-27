@@ -78,7 +78,7 @@ type DeliveryPanelProps = {
 
 export default function DeliveryPanel({ open, close, saved, draft, setDraft, inputId, save, maxLength }: DeliveryPanelProps) {
   return (
-      <Overlay open={open} onClose={close} size="sm" title={saved ? "Change address" : "Add address"} typing>
+      <Overlay open={open} onClose={close} size="sm" title={saved ? "Edit address" : "Set address"} typing>
         <form
           className="flex flex-1 flex-col"
           onSubmit={(e) => {
@@ -120,11 +120,11 @@ export default function DeliveryPanel({ open, close, saved, draft, setDraft, inp
                   save("")
                 }}
               >
-                Clear
+                Remove
               </ActionButton>
             )}
             <ActionButton type="submit" size="lg" fullWidth>
-              Save
+              Save here
             </ActionButton>
           </OverlayBar>
         </form>

@@ -296,7 +296,7 @@ export default function DeliveryWindow({
                 value={chosen}
                 onChange={(e) => setChosen(e.target.value)}
               >
-                <option value="">Choose a delivery window</option>
+                <option value="">Pick a time</option>
                 {windows.map((w) => (
                   <option key={w.start} value={w.start}>
                     {w.label}
@@ -311,7 +311,7 @@ export default function DeliveryWindow({
                 onClick={() => void save()}
                 aria-busy={busy}
               >
-                Reserve delivery window
+                Reserve this time
               </Button>
             </>
           )}

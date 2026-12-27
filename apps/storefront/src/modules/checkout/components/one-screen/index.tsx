@@ -55,8 +55,8 @@ const HEADINGS: Record<string, string> = { shipping_option_id: "checkout-deliver
 const ENTERED = "entered"
 
 const ANOTHER = "The account changed, so checkout started over. Check your cart and details."
-const NO_DELIVERY = "No delivery options shown for this address. Check the address."
-const NO_PAYMENT = "No payment options right now. Refresh to check again."
+const NO_DELIVERY = "We couldn’t find a delivery option. Check your address."
+const NO_PAYMENT = "You can’t pay right now. Refresh the page to try again."
 const SLOW = "Still waiting for an answer. If you reload, check your details before trying again. Retrying this cart checks for an existing order first."
 
 const isText = (element: EventTarget | null): element is HTMLInputElement =>
@@ -174,7 +174,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   }
   /** The phone number that came with an address. */
   const filled = useRef(details.shipping.phone)
-  /** Fills in a saved address. "Enter new address" starts with an empty one. */
+  /** Fills in a saved address. "Enter another address" starts with an empty one. */
   const fillIn = (id: string) => {
     const values = details.saved.find((one) => one.id === id)?.values ?? details.blank
     setAddress((old) => ({ id, values, turn: old.turn + 1 }))
@@ -275,7 +275,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
       // Null when this order needs no window.
       ...(data.get("delivery_window") === "" ? { delivery_window: "Reserve a delivery window first." } : {}),
       ...ageErrors(fields),
-      ...(fields.provider_id || free ? {} : { provider_id: payments.length ? "Choose a payment method." : NO_PAYMENT }),
+      ...(fields.provider_id || free ? {} : { provider_id: payments.length ? "Choose how to pay." : NO_PAYMENT }),
     }
     if (firstError(wrong)) return show(wrong)
     clearTimeout(timer.current)
@@ -468,7 +468,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
           {/* Enter in a field presses the first button of a form. Until `onKeyDown` is there that is this one, so it orders nothing.
               It is drawn, because Safari passes over a button that is not. */}
           <button type="submit" name={ENTERED} value="1" tabIndex={-1} aria-hidden className="sr-only" />
-          <Part id="contact" number={++number} title="Contact">
+          <Part id="contact" number={++number} title="How to reach you">
             <div className="flex flex-wrap gap-3">
               <Field
                 name="email"
@@ -500,13 +500,13 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
               {details.saved.length > 0 && (
                 <SelectField
                   name="saved_address"
-                  label="Saved addresses"
+                  label="Use a saved address"
                   value={address.id}
                   onChange={(event) => fillIn(event.target.value)}
                   errors={errors}
                   data-testid="shipping-address-select"
                 >
-                  <option value="">Enter new address</option>
+                  <option value="">Enter another address</option>
                   {details.saved.map(({ id, label }) => (
                     <option key={id} value={id}>
                       {label}
@@ -552,7 +552,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             </div>
           </Part>
 
-          <Part id="delivery" number={++number} title="Delivery">
+          <Part id="delivery" number={++number} title="Delivery options">
             {deliveries.length > 0 ? (
               <Choices
                 name="shipping_option_id"
@@ -577,7 +577,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             {/* There from the start, and no margin while it is empty: only a change of it is read out. */}
             <p role="status" className="mt-3 text-body text-fg empty:mt-0" data-testid="delivery-changed">
               {wanted && delivery && delivery.id !== wanted
-                ? "Your delivery option isn’t available here. We selected another option. Check it before ordering."
+                ? "The previous delivery option isn’t available. We picked another. Check it before you order."
                 : null}
             </p>
           </Part>
@@ -604,10 +604,10 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             <FieldError name="attested" errors={errors} />
           </Part>
 
-          <Part id="payment" number={++number} title="Payment">
+          <Part id="payment" number={++number} title="How you’ll pay">
             {free ? (
               <p className="text-body text-fg-muted" data-testid="payment-not-needed">
-                Nothing to pay. This order is covered in full.
+                Your order is covered. No payment needed.
               </p>
             ) : payments.length > 0 ? (
               <Choices
@@ -626,7 +626,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             )}
             {props.partial && !free && (
               <div className="mt-3 grid gap-2" data-testid="payment-methods-partial">
-                <p className="text-body text-fg-muted">Some payment methods could not be loaded.</p>
+                <p className="text-body text-fg-muted">We couldn’t load every payment option.</p>
                 <CheckoutRetry />
               </div>
             )}
@@ -680,7 +680,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             className={actionButtonClasses({ size: "lg", fullWidth: true, className: "!whitespace-normal tabular-nums aria-disabled:!opacity-80" })}
             data-testid="submit-order-button"
           >
-            {busy ?? (unavailable ? "No payment method available" : `${verb} · ${money}`)}
+            {busy ?? (unavailable ? "Payment unavailable" : `${verb} · ${money}`)}
           </button>
           <p role="status" className="sr-only">
             {order.slow ? SLOW : (busy ?? `Total ${money}`)}

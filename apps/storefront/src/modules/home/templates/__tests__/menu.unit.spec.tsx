@@ -41,14 +41,18 @@ jest.mock(
   "@modules/products/components/menu-section",
   () =>
     function MockSection({
+      title,
+      subtitle,
       count,
       items,
     }: {
+      title: string
+      subtitle: string
       count: number
       items: { id: string }[]
     }) {
       return (
-        <div data-testid="rail">
+        <div data-testid="rail" title={title} data-subtitle={subtitle}>
           {count}:{items.map((i) => i.id).join(",")}
         </div>
       )
@@ -77,6 +81,8 @@ it("renders exact aggregate counts and only selected rail tiles without a full c
   const html = renderToStaticMarkup(await Menu({ countryCode: "us" }))
   expect(listHomeCatalog).toHaveBeenCalledWith("us")
   expect(listCatalog).not.toHaveBeenCalled()
+  expect(html).toContain('title="Sale" data-subtitle="Pick a size to check its price."')
+  expect(html).toContain('title="Flower" data-subtitle="Start with a strain, then compare weights."')
   expect(html).toContain("90:tile")
   expect(html).toContain("500:tile")
   expect(html).toContain("300")
@@ -102,6 +108,7 @@ it("links to available formats in catalog order even when a format has no home r
   const html = renderToStaticMarkup(await Menu({ countryCode: "us" }))
   const navigation = html.match(/<nav aria-label="Product categories">.*?<\/nav>/)?.[0] ?? ""
 
+  expect(html).toContain("What are you looking for?")
   expect(navigation).toContain('href="/categories/flower"')
   expect(navigation).toContain('href="/categories/vapes"')
   expect(navigation).not.toContain('href="/categories/edibles"')
@@ -114,5 +121,5 @@ it("omits the format index when no categories are available", async () => {
   listCategoriesWithCounts.mockResolvedValue([])
   const html = renderToStaticMarkup(await Menu({ countryCode: "us" }))
   expect(html).not.toContain('aria-label="Product categories"')
-  expect(html).not.toContain("Shop by category")
+  expect(html).not.toContain("What are you looking for?")
 })

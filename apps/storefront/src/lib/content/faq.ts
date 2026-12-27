@@ -31,7 +31,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
   const ordering: FaqItem[] = [
     {
       id: "age",
-      question: "Who can order?",
+      question: "How old do I need to be to order?",
       blocks: [
         p(
           "You must be 21 or older. The site asks for your age when you arrive, and you confirm it again at checkout before an order can be placed."
@@ -40,24 +40,24 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
     },
     {
       id: "account",
-      question: "Can guests order?",
+      question: "Can I check out without an account?",
       blocks: [
         p(
-          "Yes. Choose Checkout in your cart. With an account, you can view past orders and use Buy again to add available items."
+          "Yes. Choose Checkout in your cart. With an account, you can view past orders and choose Add to cart for available items."
         ),
       ],
     },
     {
       id: "guest-order",
-      question: "Where’s my guest order?",
+      question: "How do I find an order I placed as a guest?",
       blocks: [
         p("Use your order number and the email you used at checkout."),
-        link("/order/lookup", "Find your order"),
+        link("/order/lookup", "Check order status"),
       ],
     },
     {
       id: "old-account",
-      question: "Used our old site?",
+      question: "How do I use my account from the old site?",
       blocks: [
         p(
           "Open Account and choose “Forgot password?” On the Reset password screen, enter the email you used on our old site."
@@ -82,7 +82,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
   if (f.payments.length) {
     paying.push({
       id: "payment-methods",
-      question: "How can I pay?",
+      question: "What payment options will I see?",
       blocks: [
         p("See your payment options at checkout."),
         list(
@@ -102,7 +102,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
   if (f.payments.includes("cashapp")) {
     paying.push({
       id: "cashapp",
-      question: "How does Cash App work?",
+      question: "How do I pay for my order in Cash App?",
       blocks: [
         list([
           "Choose Cash App at checkout and place your order.",

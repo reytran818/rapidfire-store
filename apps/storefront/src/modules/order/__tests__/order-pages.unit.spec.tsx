@@ -93,13 +93,13 @@ it("links the help below an order only to pages that exist", () => {
   expect(fs.readFileSync(path.join(__dirname, "../../../lib/content/legal-slugs.ts"), "utf8")).toContain('"shipping-returns"')
 })
 
-it("names the source order on Buy again without using the internal id", () => {
+it("names the source order on Add to cart without using the internal id", () => {
   const html = renderToStaticMarkup(<OrderCard order={order("pp_cashapp_default", "authorized")} primary />)
-  expect(html).toContain('aria-label="Buy again from order #7"')
-  expect(html).toContain(">Buy again</button>")
+  expect(html).toContain('aria-label="Add to cart from order #7"')
+  expect(html).toContain(">Add to cart</button>")
   const unnumbered = { ...order("pp_cashapp_default", "authorized"), display_id: undefined }
   const fallback = renderToStaticMarkup(<OrderCard order={unnumbered} primary />)
-  expect(fallback).toContain('aria-label="Buy again from your Dec 24, 2026 order"')
+  expect(fallback).toContain('aria-label="Add to cart from your Dec 24, 2026 order"')
 })
 
 it("shows the photos of an order in square frames, asked for at the size they are shown", () => {

@@ -17,7 +17,7 @@ type ForYouSectionProps = {
 }
 
 /**
- * "For you" on the home page. For a signed-in customer it renders what the
+ * "Picks for you" on the home page. For a signed-in customer it renders what the
  * server fetched. For a returning shopper who has browsed (recently viewed
  * ids exist) it asks the backend with those ids. A brand-new visitor with no
  * history gets nothing here (the menu below is already the popular list), so
@@ -39,13 +39,13 @@ export default function ForYouSection({ initial }: ForYouSectionProps) {
   const picks = initial ?? guest
   const basedOn = picks?.based_on
   const reason = basedOn?.purchases
-    ? basedOn.viewed ? "Based on your orders and views." : "Based on your orders."
-    : basedOn?.viewed ? "Based on what you viewed." : undefined
+    ? basedOn.viewed ? "Based on what you bought and browsed." : "Based on what you bought."
+    : basedOn?.viewed ? "Based on what you browsed." : undefined
 
   return (
     <RecSection
       id="for-you"
-      title="For you"
+      title="Picks for you"
       subtitle={reason}
       cards={picks?.items ?? []}
     />

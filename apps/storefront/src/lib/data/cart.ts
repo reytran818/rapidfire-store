@@ -650,7 +650,7 @@ export async function submitCheckout(input: OrderInput): Promise<CheckoutFailure
     const method = Number(cart.total) > 0 ? fields.provider_id : ""
     if (!method && Number(cart.total) > 0) {
       // A page with nothing to pay offered no method, so there was nothing to choose.
-      return cents(shownTotal) > 0 ? stopped({ message: "", errors: { provider_id: "Choose a payment method." } }) : changed(Number(cart.total))
+      return cents(shownTotal) > 0 ? stopped({ message: "", errors: { provider_id: "Choose how to pay." } }) : changed(Number(cart.total))
     }
 
     const attempt = async (anew: boolean) => {

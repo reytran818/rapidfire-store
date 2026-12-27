@@ -34,9 +34,9 @@ export default async function SearchPage(props: Props) {
       </h1>
       <form role="search" aria-label="Search products" action={`/${countryCode}/search`} className="rf-catalog-search mt-4">
         <label>
-          <span className="sr-only">Search products</span>
+          <span className="sr-only">Name or brand. Search products</span>
           <SearchIcon size={20} />
-          <input type="search" name="q" defaultValue={query} maxLength={120} minLength={2} required autoComplete="off" enterKeyHint="search" />
+          <input type="search" name="q" placeholder="Name or brand" defaultValue={query} maxLength={120} minLength={2} required autoComplete="off" enterKeyHint="search" />
         </label>
         <button type="submit">Search</button>
       </form>
@@ -53,10 +53,10 @@ export default async function SearchPage(props: Props) {
           {result.hits.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 py-8" data-rf-accent="empty">
               <p className="text-prose">
-                {result.total > 0 ? "No results on this page." : "Try a brand or product type."}
+                {result.total > 0 ? "This page is empty." : "Try one word like “flower” or just the brand."}
               </p>
-              {page > 1 && <a href={href(1)} className={linkClass}>First page</a>}
-              <a href={`/${countryCode}/store`} className={linkClass}>Shop all</a>
+              {page > 1 && <a href={href(1)} className={linkClass}>Back to page 1</a>}
+              <a href={`/${countryCode}/store`} className={linkClass}>Browse all</a>
             </div>
           ) : (
             <>

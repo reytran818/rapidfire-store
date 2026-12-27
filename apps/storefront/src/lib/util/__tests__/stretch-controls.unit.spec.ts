@@ -11,7 +11,7 @@ const CASES: Array<{ file: string; marker: string }> = [
   { file: "modules/design/components/stepper.tsx", marker: "const btn = clx(" },
   { file: "modules/layout/components/side-menu/panel.tsx", marker: 'aria-label="Close menu"' },
   { file: "modules/layout/components/search/panel.tsx", marker: 'aria-label="Close search"' },
-  { file: "modules/layout/components/search/panel.tsx", marker: 'aria-label="Search products, brands and categories"' },
+  { file: "modules/layout/components/search/panel.tsx", marker: 'aria-label="Name or brand. Search products, brands and categories"' },
 ]
 
 describe("controls in min-height bars stretch instead of using h-full", () => {

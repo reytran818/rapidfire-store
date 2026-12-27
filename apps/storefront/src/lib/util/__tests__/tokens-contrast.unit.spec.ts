@@ -94,7 +94,7 @@ describe("original hero and gate contrast", () => {
     expect(1.05 / (linear + 0.05)).toBeGreaterThanOrEqual(4.5)
   })
 
-  test("the hero Shop now is the pink primary button with legible white text on every slide (owner decision: pink Shop now everywhere)", () => {
+  test("the hero action is the pink primary button with legible white text on every slide", () => {
     const fg = (scope: string) => (scope.includes("--rf-action-fg:") ? token(scope, "action-fg") : token(light, "action-fg"))
     expect(ratio(fg(light), token(light, "action"))).toBeGreaterThanOrEqual(4.5)
     expect(ratio(fg(dark), token(dark, "action"))).toBeGreaterThanOrEqual(4.5)

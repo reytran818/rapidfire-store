@@ -27,7 +27,7 @@ export default function Summary({ totals, count, children }: { totals: CheckoutT
           data-testid="checkout-summary-toggle"
         >
           <span>
-            Summary <span className="font-ui text-note font-normal text-fg-muted">{count === 1 ? "1 item" : `${count} items`}</span>
+            Your order <span className="font-ui text-note font-normal text-fg-muted">{count === 1 ? "1 item" : `${count} items`}</span>
           </span>
           <span className="flex items-center gap-2 tabular-nums">
             {convertToLocale({ amount: totals.total, currency_code: totals.currency_code })}
@@ -35,7 +35,7 @@ export default function Summary({ totals, count, children }: { totals: CheckoutT
           </span>
         </button>
         <span className="hidden items-center justify-between gap-2 desktop:flex">
-          Summary
+          Your order
           <Sticker shape="receipt" size={18} />
         </span>
       </h2>

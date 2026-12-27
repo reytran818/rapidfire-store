@@ -83,13 +83,13 @@ describe("shippingProgress reads only what the store returns", () => {
 describe("wording", () => {
   const say = (n: number) => progressMessage(at(n)!, "usd")
   test("one sentence per tier, with the amounts from the rules", () => {
-    expect(say(50)).toBe("Add $49.00 more for $3.99 shipping")
-    expect(say(100)).toBe("Add $49.00 more for free shipping")
+    expect(say(50)).toBe("$49.00 to go for $3.99 shipping")
+    expect(say(100)).toBe("$49.00 to go for free shipping")
     expect(say(149)).toBe("You get free shipping")
   })
   test("the announcement carries no running amount, so it is stable inside a tier", () => {
     expect(tierAnnouncement(at(10)!, "usd")).toBe(tierAnnouncement(at(98.99)!, "usd"))
-    expect(tierAnnouncement(at(150)!, "usd")).toBe("Your bag gets free shipping.")
+    expect(tierAnnouncement(at(150)!, "usd")).toBe("Your cart gets free shipping.")
   })
   test("no urgency or scarcity words", () => {
     for (const n of [10, 100, 150]) {

@@ -60,11 +60,11 @@ export default function DealReceipt({
         <div className="rf-deal-v2-meter-labels">
           <h3 id={`${id}-receipt-heading`}>
             {(priced || added) && <span className="rf-deal-v2-receipt-icon">{receiptIcon}</span>}
-            Your bundle
+            Your picks
           </h3>
           <p data-testid="deal-progress">
-            <span aria-hidden="true">{picked} / {total} picked</span>
-            <span className="sr-only" aria-live="polite">{picked} of {total} picked</span>
+            <span aria-hidden="true">{picked} of {total} chosen</span>
+            <span className="sr-only" aria-live="polite">{picked} of {total} chosen</span>
           </p>
         </div>
         <div className="rf-deal-v2-progress" aria-hidden="true">
@@ -101,7 +101,7 @@ export default function DealReceipt({
           </>
         ) : !quoteError && (
           <p className="text-note text-fg-muted">
-            {complete ? "Checking bundle price…" : `Pick ${remaining} more to see the price.`}
+            {complete ? "Checking bundle price…" : `Choose ${remaining} more to see the price.`}
           </p>
         )}
       </div>

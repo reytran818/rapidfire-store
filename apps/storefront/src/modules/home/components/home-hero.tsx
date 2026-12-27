@@ -24,7 +24,7 @@ const cutStyle = {
  * Home hero with the approved multi-brand banner (docs/ux-design/banners/README.md "Phone home hero").
  *
  * Phones (below 48rem): the hero fills the first screen between the top bar and the tab bar on a black ground; the
- * whole portrait picture shows (contain, from the top) and the headline, line and Shop now sit ON the picture at its
+ * whole portrait picture shows (contain, from the top) and the headline, line and action sit ON the picture at its
  * bottom, over the fade baked into the file. The frame shrink-wraps the displayed picture, so the copy is pinned to the
  * picture's bottom, never to the hero's. Tablets (48rem to 63.99rem) keep main's arrangement: the copy first, then a
  * reserved 18rem picture frame the desktop file covers. Desktop (64rem and wider) runs the picture edge to edge and sets
@@ -113,7 +113,7 @@ export default function HomeHero({ slides = [HOME_SLIDES[0]], volt = heroVolt(br
               </span>}
             </>}
           >
-            {HOME_HERO.cta.label}
+            {slide.brand ? "Shop this brand" : slide.href === "/deals" ? "View deals" : HOME_HERO.cta.label}
           </ActionButton>
         </div>
       </div>

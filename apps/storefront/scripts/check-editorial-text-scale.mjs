@@ -54,11 +54,11 @@ try {
   }
 
   await open("/us")
-  const shop = page.getByTestId("hero-shop-now")
+  const shop = page.getByRole("link", { name: "See the menu", exact: true }).first()
   await check("home action", shop)
   await shop.focus()
   assert(await shop.evaluate((element) => document.activeElement === element), "The home action must remain focusable")
-  await check("home brand directory link", page.getByTestId("brand-strip").getByRole("link", { name: "View all", exact: true }))
+  await check("home brand directory link", page.getByTestId("brand-strip").getByRole("link", { name: "All brands", exact: true }))
   for (const railLink of await page.getByTestId("menu-section-link").all()) {
     await check("home catalog rail link", railLink)
   }

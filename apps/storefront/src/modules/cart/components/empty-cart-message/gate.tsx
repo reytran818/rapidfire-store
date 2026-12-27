@@ -9,7 +9,7 @@ const GIVE_UP_MS = 8_000
 
 /**
  * The cart page is the server's read of the cart. An add still being saved (the badge already counts it), or a bag
- * whose settled cart holds lines this read did not see, would otherwise show "Your cart is empty". Then the page says it
+ * whose settled cart holds lines this read did not see, would otherwise show an empty cart. Then the page says it
  * is updating, reads the route once the bag is idle, and shows the empty message only if that read is still empty.
  */
 export default function EmptyCartGate({ children }: { children: React.ReactNode }) {

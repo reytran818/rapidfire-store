@@ -11,12 +11,12 @@ export function orderSource(displayId: string | number | null | undefined, place
   return date ? `your ${date} order` : "your previous order"
 }
 
-/** "Buy again" for one past order (account lists). */
+/** "Add to cart" for one past order (account lists). */
 export default function ReorderButton({
   orderId,
   displayId,
   placedAt,
-  label = "Buy again",
+  label = "Add to cart",
   className,
   variant = "primary",
 }: {

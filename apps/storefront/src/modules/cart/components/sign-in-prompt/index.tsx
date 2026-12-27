@@ -6,7 +6,7 @@ const SignInPrompt = () => {
     <div className="rf-cart-sign-in flex flex-wrap items-center justify-between gap-4">
       <div>
         <Heading level="h2" className="txt-medium-plus">
-          No account needed
+          Check out as a guest
         </Heading>
         <Text className="txt-medium text-ui-fg-subtle mt-1">
           Sign in to use a saved address.

@@ -1,5 +1,7 @@
+import { HOME_HEADLINE } from "@lib/content/home-hero"
+
 /** Full-width black strip with one short white line and a thin action-colour rule. */
-export const BANNER_TEXT = "Premium cannabis, delivered."
+export const BANNER_TEXT = HOME_HEADLINE
 
 export default function BannerStrip() {
   return (

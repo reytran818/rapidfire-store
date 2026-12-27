@@ -11,9 +11,9 @@ const EmptyCartMessage = () => {
         level="h1"
         className="rf-cart-title border-t border-hairline-strong pt-3"
       >
-        Your cart is empty
+        Nothing in your cart yet. Start with a brand you know.
       </Heading>
-      <ActionButton href="/store" fullWidth size="lg">Shop now</ActionButton>
+      <ActionButton href="/store" fullWidth size="lg">Browse the menu</ActionButton>
     </div>
   )
 }

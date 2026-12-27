@@ -12,7 +12,7 @@ import { useRecommendationRefresh } from "@lib/revalidation/recommendation-refre
 import RecSection from "./rec-section"
 
 /**
- * "Recently viewed": product ids kept in localStorage (the server never stores
+ * "Take another look": product ids kept in localStorage (the server never stores
  * them), turned into cards by the backend. Hidden until there is something to
  * show, and on a product page the current product is left out.
  */
@@ -31,7 +31,8 @@ export default function RecentlyViewedSection({ excludeId }: { excludeId?: strin
   return (
     <RecSection
       id="recently-viewed"
-      title="Recently viewed"
+      title="Take another look"
+      subtitle="Recently viewed on this device."
       cards={cards}
     />
   )

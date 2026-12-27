@@ -42,13 +42,13 @@ export default async function BrandStrip({ items = [], summary }: {
     >
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <h2 id="home-brands" className="font-display text-display font-semibold">
-          Brands
+          Find your brand
         </h2>
         <LocalizedClientLink
           href="/brands"
           className="flex min-h-11 shrink-0 items-center gap-3 font-display text-body font-medium uppercase tracking-[0.2em] text-fg hover:underline"
         >
-          <span>View all</span>
+          <span>See all</span>
           <span aria-hidden className="hidden h-px w-12 bg-hairline-strong small:block" />
         </LocalizedClientLink>
       </div>

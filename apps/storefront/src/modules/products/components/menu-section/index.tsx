@@ -19,7 +19,7 @@ type MenuSectionProps = {
 }
 
 /**
- * One carousel section of the original layout: a big bold title, "VIEW ALL --- N" at the right, an optional
+ * One carousel section of the original layout: a big bold title, "SEE ALL --- N" at the right, an optional
  * sentence under the title, then the rail with its pill dots and "Swipe left or right" hint. The "tier" variant is
  * the category page's header: a spaced uppercase title, the count in magenta and the tier description beside them.
  */
@@ -73,11 +73,11 @@ export default function MenuSection({
           </div>
           <LocalizedClientLink
             href={href}
-            aria-label={`View all ${count} ${title} products`}
+            aria-label={`See all ${count} in ${title}`}
             className="flex min-h-11 shrink-0 items-center rounded-btn font-display text-body font-medium uppercase tracking-[0.2em] text-fg hover:underline"
             data-testid="menu-section-link"
           >
-            View all
+            See all
           </LocalizedClientLink>
         </div>
       ) : (
@@ -88,11 +88,11 @@ export default function MenuSection({
             </Heading>
             <LocalizedClientLink
               href={href}
-              aria-label={`View all ${count} ${title} products`}
+              aria-label={`See all ${count} in ${title}`}
               className="flex min-h-11 shrink-0 items-center gap-3 rounded-btn py-1 font-display text-body font-medium uppercase tracking-[0.2em] text-fg hover:underline"
               data-testid="menu-section-link"
             >
-              <span>View all</span>{" "}
+              <span>See all</span>{" "}
               <span aria-hidden className="hidden h-px w-12 bg-hairline-strong small:block" />{" "}
               <span>{count}</span>
             </LocalizedClientLink>

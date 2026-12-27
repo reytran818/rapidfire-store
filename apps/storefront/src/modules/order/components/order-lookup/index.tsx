@@ -82,10 +82,10 @@ export default function OrderLookup() {
           }}
           data-testid="lookup-number-input"
         />
-        <Field name="email" label="Email" type="email" errors={errors} autoComplete="email" enterKeyHint="search" data-testid="lookup-email-input" />
+        <Field name="email" label="Email used at checkout" type="email" errors={errors} autoComplete="email" enterKeyHint="search" data-testid="lookup-email-input" />
         <ErrorMessage error={answer && "error" in answer ? answer.error : null} data-testid="order-lookup-error" />
         <SubmitButton className="mt-3 w-full" data-testid="order-lookup-button">
-          Find your order
+          Check status
         </SubmitButton>
       </form>
       {answer && "order" in answer && <Found order={answer.order} />}

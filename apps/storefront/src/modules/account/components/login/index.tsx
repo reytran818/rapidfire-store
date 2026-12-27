@@ -33,8 +33,8 @@ const Login = ({ setCurrentView, social, from }: Props) => {
       data-testid="login-page"
     >
       <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
-        <h1>Sign in</h1>
-        <p className="text-prose">View your orders and saved addresses.</p>
+        <h1>Welcome back</h1>
+        <p className="text-prose">Sign in to check an order or buy it again.</p>
       </header>
       <div className="rf-auth-form">
         {social.socialError && (
@@ -57,7 +57,7 @@ const Login = ({ setCurrentView, social, from }: Props) => {
             data-testid="login-verification-message"
           >
             Check <strong>{message.email}</strong> for a verification link.
-            Verify your email, then sign in.
+            Open the link to verify your email. Then sign in.
           </div>
         )}
         {!social.pendingLink && (
@@ -114,9 +114,9 @@ const Login = ({ setCurrentView, social, from }: Props) => {
           </ActionButton>
         </div>
         <p className="mt-4 text-note text-fg-muted">
-          Ordered without an account?{" "}
+          Checked out as a guest?{" "}
           <LocalizedClientLink href="/order/lookup" className="inline-flex min-h-11 items-center font-bold text-fg underline underline-offset-4" data-testid="order-lookup-link">
-            Find your order
+            Check order status
           </LocalizedClientLink>
         </p>
       </div>

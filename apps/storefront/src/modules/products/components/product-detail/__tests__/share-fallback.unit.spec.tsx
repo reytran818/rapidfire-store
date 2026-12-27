@@ -36,7 +36,7 @@ it.each(["page", "modal"] as const)("shows a selectable, labelled canonical link
   const root = createRoot(host)
   try {
     act(() => root.render(<ProductDetail product={product} mode={mode} initialVariantId="size-2" />))
-    await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="Share product"]')!.click() })
+    await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="Share link"]')!.click() })
     const link = host.querySelector<HTMLTextAreaElement>('[aria-label="Product link to copy"]')
     expect(link).not.toBeNull()
     expect(link!.value).toBe("http://localhost/us/products/test-product?v_id=size-2")
@@ -53,15 +53,15 @@ it.each(["page", "modal"] as const)("shows a selectable, labelled canonical link
   }
 })
 
-it("draws the share glyph beside a visible Share label, keeping the accessible name", () => {
+it("draws the share glyph beside a visible Share link label, keeping the accessible name", () => {
   const host = document.createElement("div")
   document.body.appendChild(host)
   const root = createRoot(host)
   try {
     act(() => root.render(<ProductDetail product={product} mode="modal" initialVariantId="size-1" />))
-    const button = host.querySelector<HTMLButtonElement>('[aria-label="Share product"]')!
+    const button = host.querySelector<HTMLButtonElement>('[aria-label="Share link"]')!
     expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
-    expect(button.querySelector(".rf-product-share-label")?.textContent).toBe("Share")
+    expect(button.querySelector(".rf-product-share-label")?.textContent).toBe("Share link")
     expect(button.textContent).not.toContain("↗")
   } finally {
     act(() => root.unmount())

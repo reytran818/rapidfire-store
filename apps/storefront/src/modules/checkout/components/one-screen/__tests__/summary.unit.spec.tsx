@@ -23,7 +23,7 @@ const classes = () => panel().className.split(" ")
 
 it("is folded on phones with the number of items and the total in sight, and opens on a tap", () => {
   show()
-  expect(toggle().textContent).toBe("Summary 2 items$72.99")
+  expect(toggle().textContent).toBe("Your order 2 items$72.99")
   expect(toggle().getAttribute("aria-expanded")).toBe("false")
   expect(toggle().getAttribute("aria-controls")).toBe(panel().id)
   expect(classes()).toContain("hidden")

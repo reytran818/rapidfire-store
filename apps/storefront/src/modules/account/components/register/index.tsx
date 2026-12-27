@@ -33,8 +33,8 @@ const Register = ({ setCurrentView, social }: Props) => {
       data-testid="register-page"
     >
       <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
-        <h1>Create account</h1>
-        <p className="text-prose">View orders and save addresses.</p>
+        <h1>Make checkout easier</h1>
+        <p className="text-prose">Save your address so you can pick it next time.</p>
       </header>
       <div className="rf-auth-form">
         {message?.state === "verification_required" && (
@@ -43,7 +43,7 @@ const Register = ({ setCurrentView, social }: Props) => {
             data-testid="register-verification-message"
           >
             Check <strong>{message.email}</strong> for a verification link.
-            Verify your email, then sign in.
+            Open the link to verify your email. Then sign in.
           </div>
         )}
         <SocialButtons providers={social.providers} countryCode={social.countryCode} returnTo={social.returnTo} className="w-full" />

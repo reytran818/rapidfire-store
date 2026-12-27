@@ -260,7 +260,7 @@ describe("one press of Place order", () => {
   })
 
   it("asks for a payment method, but not when store credit pays for everything", async () => {
-    expect(await press({ provider_id: "" })).toMatchObject({ outcome: "stopped", errors: { provider_id: "Choose a payment method." } })
+    expect(await press({ provider_id: "" })).toMatchObject({ outcome: "stopped", errors: { provider_id: "Choose how to pay." } })
     expect(sent).not.toContain("complete")
     cart.credit = 200
     sent = []

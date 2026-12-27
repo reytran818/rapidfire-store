@@ -73,8 +73,8 @@ export default async function OrderCompletedTemplate({
         <header className="rf-order-masthead rf-editorial-masthead" data-rf-accent="receipt">
           <div className="content-container rf-order-masthead-inner">
             <div>
-              <h1 className="text-display">Order placed. Thank you!</h1>
-              <p className="mt-3 text-prose">Keep this number to check your order status.</p>
+              <h1 className="text-display">Thanks, we’ve got your order.</h1>
+              <p className="mt-3 text-prose">Save this number to look up your order.</p>
             </div>
             <OrderReference displayId={order.display_id} />
           </div>
@@ -92,7 +92,7 @@ export default async function OrderCompletedTemplate({
               </Panel>
             </div>
             <section className="original-order-sheet rf-order-receipt grid min-w-0 gap-4" aria-labelledby="receipt-summary">
-              <h2 id="receipt-summary">Summary</h2>
+              <h2 id="receipt-summary">What you ordered</h2>
               <Items order={order} />
               <CartTotals totals={order} />
             </section>

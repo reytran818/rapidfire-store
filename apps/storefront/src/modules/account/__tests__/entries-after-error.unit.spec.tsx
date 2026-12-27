@@ -174,6 +174,7 @@ it("email preferences: a refused second save keeps the opt-out the first save st
   const form = () => host.querySelector("form")!
   const box = (name: string) => form().elements.namedItem(name) as HTMLInputElement
   await show(<EmailPreferencesForm initial={initial as never} />, "")
+  expect(box("stock_alerts").closest("label")?.textContent).toContain("Email me when it's back")
   await act(async () => { box("marketing").click(); box("stock_alerts").click() })
   answer = { ok: true, message: "Saved.", preferences: { ...initial, marketing: "none", stock_alerts: false } }
   await submit(form())

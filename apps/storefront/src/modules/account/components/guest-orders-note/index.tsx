@@ -7,16 +7,16 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 export default function GuestOrdersNote({ onOrdersPage = false }: { onOrdersPage?: boolean }) {
   return (
     <p className="text-note text-fg-muted" data-testid="guest-orders-note">
-      Guest orders don’t appear automatically, even with the same email.{" "}
+      Ordered as a guest? Using the same email won’t link that order.{" "}
       {onOrdersPage ? (
-        "Use Order transfers below to link a guest order."
+        "Enter the order ID under Order transfers below."
       ) : (
         <>
           Open{" "}
           <LocalizedClientLink href="/account/orders" className="underline underline-offset-2">
             Orders
           </LocalizedClientLink>{" "}
-          to find Order transfers.
+          and look for Order transfers.
         </>
       )}
     </p>

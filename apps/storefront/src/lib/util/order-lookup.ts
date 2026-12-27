@@ -11,7 +11,7 @@ export type FoundOrder = {
 
 export type LookupState = { order: FoundOrder } | { errors: FieldErrors } | { error: string } | null
 
-export const LOOKUP_UNAVAILABLE = "We couldn’t check your order. Select Find your order to retry."
+export const LOOKUP_UNAVAILABLE = "We couldn’t load your order. Select Check status to try again."
 
 const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim()
 

@@ -19,7 +19,7 @@ const Summary = ({ cart }: SummaryProps) => {
     <div data-rf-accent="receipt" className="flex min-w-0 flex-col gap-4">
       <Heading level="h2" className="rf-summary-title flex items-center gap-2">
         <Sticker shape="receipt" size={18} />
-        Summary
+        Your order
       </Heading>
       <DiscountCode cart={cart} />
       <StoreCreditControl cart={cart} />

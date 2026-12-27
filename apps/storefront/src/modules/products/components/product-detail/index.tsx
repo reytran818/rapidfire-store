@@ -100,7 +100,7 @@ export default function ProductDetail({
   }, [product.id])
 
   useEffect(() => {
-    // Record this view (moves it to the front of "Recently viewed"), but not
+    // Record this view (moves it to the front of "Take another look"), but not
     // while the page is only being prerendered by Speculation Rules.
     if ((document as Document & { prerendering?: boolean }).prerendering) {
       const onActivate = () => recordRecentlyViewed(product.id)
@@ -164,8 +164,8 @@ export default function ProductDetail({
     ? formatPrice(variant.price, product.currency)
     : null
   const details = [
-    product.tierLabel ? { label: "Tier", value: product.tierLabel } : null,
-    product.subcategory ? { label: "Type", value: product.subcategory } : null,
+    product.tierLabel ? { label: "Listed as", value: product.tierLabel } : null,
+    product.subcategory ? { label: "Product type", value: product.subcategory } : null,
     product.lineage ? { label: "Lineage", value: product.lineage } : null,
   ].filter((d): d is { label: string; value: string } => d !== null)
 
@@ -236,7 +236,7 @@ export default function ProductDetail({
       <button
         type="button"
         className="rf-product-share rf-product-utility"
-        aria-label="Share product"
+        aria-label="Share link"
         onClick={async () => {
           const result = await shareProduct({
             origin: window.location.origin,
@@ -257,7 +257,7 @@ export default function ProductDetail({
         }}
       >
         <ShareIcon size={20} />
-        <span className="rf-product-share-label">Share</span>
+        <span className="rf-product-share-label">Share link</span>
       </button>
       <p
         className={
@@ -433,7 +433,7 @@ export default function ProductDetail({
               className="rf-product-options"
               data-testid="product-options"
             >
-              <legend className="sr-only">Size</legend>
+              <legend className="sr-only">Pick your size</legend>
               <div className="flex flex-wrap gap-0.5 bg-band p-1">
                 {product.variants.map((v) => {
                   return (

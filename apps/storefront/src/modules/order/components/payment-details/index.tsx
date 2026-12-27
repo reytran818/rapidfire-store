@@ -206,7 +206,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
         )}
         {!payment && (
           <Text className="txt-medium text-ui-fg-subtle">
-            Payment details are not available yet.
+            We can’t show payment details yet.
           </Text>
         )}
       </div>

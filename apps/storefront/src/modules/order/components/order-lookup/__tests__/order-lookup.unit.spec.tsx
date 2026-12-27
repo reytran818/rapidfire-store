@@ -59,6 +59,11 @@ afterEach(async () => {
 })
 
 describe("the two fields", () => {
+  it("names the visible lookup action in the retry hint", () => {
+    expect(at("order-lookup-button")?.textContent).toBe("Check status")
+    expect(LOOKUP_UNAVAILABLE).toContain("Select Check status to try again.")
+  })
+
   it.each([
     ["1042", "ana@example.com", []],
     ["#1042", "ana@example.com", []],
@@ -115,7 +120,7 @@ describe("the server action", () => {
   })
 
   it.each([
-    [404, "No matching order. Check both the order number and email"],
+    [404, "No match. Check the number and the email you ordered with"],
     [429, "Order lookup paused after too many tries"],
     [400, LOOKUP_UNAVAILABLE],
     [500, LOOKUP_UNAVAILABLE],
@@ -150,7 +155,7 @@ describe("the answer", () => {
     expect(at("order-lookup-result")).toBeNull()
     await act(async () => miss())
     expect(at("order-lookup-result")).toBeNull()
-    expect(at("order-lookup-error")!.textContent).toContain("No matching order")
+    expect(at("order-lookup-error")!.textContent).toContain("No match.")
     expect((at("lookup-number-input") as HTMLInputElement).value).toBe("1043")
     expect((at("lookup-email-input") as HTMLInputElement).value).toBe("ana@example.com")
   })
@@ -167,7 +172,7 @@ describe("the answer", () => {
 
 describe("what each state says", () => {
   it.each([
-    ["unpaid", /Waiting for payment\. Already paid\? Don’t pay again/, 1],
+    ["unpaid", /Waiting for payment\. Already paid\? Don’t pay again\. Otherwise, check your order email for payment instructions\./, 1],
     ["preparing", /preparing your order/, 2],
     ["refunded", /refunded your payment/, 0],
     ["partly_shipped", /^Part of your order/, 2],

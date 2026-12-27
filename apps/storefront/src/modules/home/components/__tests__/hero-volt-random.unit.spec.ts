@@ -84,7 +84,7 @@ describe("randomness", () => {
   })
 })
 
-describe("dot arc, halo and Shop now rays stay in their own boxes", () => {
+describe("dot arc, halo and slide action rays stay in their own boxes", () => {
   it("dot forks: 0 to 3, inside the 44 px row and between the ends", () => {
     const seen = new Set<number>()
     for (const seed of seeds) {

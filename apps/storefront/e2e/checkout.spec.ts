@@ -290,7 +290,7 @@ test("mix-and-match bundle quote equals signed bag lines and the completed order
   for (const product of lane.harness.seed.products) {
     await card.getByTestId("deal-product").filter({ hasText: product.title }).getByTestId("stepper-increase").click()
   }
-  await expect(card.getByTestId("deal-progress")).toContainText("2 / 2 picked")
+  await expect(card.getByTestId("deal-progress")).toContainText("2 of 2 chosen")
   const quote = await lane.api(`/store/deals/${lane.harness.seed.dealId}/quote`, "POST", {
     variation_index: 0, selections: lane.harness.seed.products.map((product: any) => ({ product_id: product.id, quantity: 1 })),
   })

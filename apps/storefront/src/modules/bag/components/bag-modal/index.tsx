@@ -55,7 +55,7 @@ const stockBadge = (
  * full-screen sheet on phones. Title and close, minimum-order notice, line
  * items with steppers and stock badges, a rail ("Add to meet the order
  * minimum", "Previously bought" for signed-in customers), the subtotal (no
- * fees), the compliance notice, then a pinned footer with "Add promo code" and
+ * fees), the compliance notice, then a pinned footer with "Have a code?" and
  * "Checkout". Checkout is disabled below the order minimum and while a line
  * asks for more than is in stock. The bag closes when its last item goes.
  */
@@ -105,7 +105,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
     return pool.filter((i) => !inBag.has(i.id)).slice(0, UPSELL_SIZE)
   }, [bag.lines, bag.upsellCheap, bag.upsellFeatured, belowMinimum])
 
-  // "Buy again" (signed-in customers): their usual products that are not in the bag yet.
+  // "Buy it again" (signed-in customers): their usual products that are not in the bag yet.
   const bought = useMemo(() => {
     const inBag = new Set(bag.lines.map((l) => l.product_id))
     return bag.buyAgain.filter((c) => !inBag.has(c.id)).slice(0, UPSELL_SIZE)
@@ -131,9 +131,9 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
       {bought.length > 0 && (
         <section aria-labelledby="bag-bought" className="pt-5" data-testid="bag-buy-again">
           <h3 id="bag-bought" className="mb-3 font-display text-[1.25rem] font-bold leading-none">
-            Buy again
+            Buy it again
           </h3>
-          <RecRail cards={bought} label="Buy again" edge="modal" compact />
+          <RecRail cards={bought} label="Buy it again" edge="modal" compact />
         </section>
       )}
       {!belowMinimum && alsoBought.length > 0 && (
@@ -178,10 +178,10 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
           >
             <Sticker shape="receipt" size={20} />
             <p className="border-t border-hairline-strong pt-3 font-display text-section-title font-bold">
-              Your cart is empty
+              Nothing in your cart yet. Start with a brand you know.
             </p>
             <ActionButton onClick={bag.closeBag} size="lg" fullWidth>
-              Shop now
+              Back to browsing
             </ActionButton>
           </div>
           <div className="px-modal-pad pb-6">{rails}</div>
@@ -195,8 +195,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                 className="mb-4 mt-2 rounded-btn border border-hairline-strong bg-panel px-3.5 py-3.5 text-body font-medium text-fg"
                 data-testid="bag-minimum-notice"
               >
-                The order minimum is {money(bag.orderMinimum, currency)}.
-                Add {money(missing, currency)} more to check out.
+                Add {money(missing, currency)} to reach the {money(bag.orderMinimum, currency)} order minimum.
               </p>
             )}
 
@@ -396,7 +395,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
               aria-expanded={promoOpen}
               data-testid="apply-promo-button"
             >
-              Add promo code
+              Have a code?
             </ActionButton>
             {cart && !blocked ? (
               <ActionButton

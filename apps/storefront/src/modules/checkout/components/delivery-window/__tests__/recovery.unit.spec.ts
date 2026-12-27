@@ -39,7 +39,7 @@ it.each([true, false])(
       }),
     )
     expect(html).toContain("payment status before continuing")
-    expect(html).not.toContain("Reserve delivery window")
+    expect(html).not.toContain("Reserve this time")
     expect(html).not.toContain("Held for 15 minutes")
     if (snapshot) expect(html).toContain("Recorded test window")
     else expect(html).toContain("staff review")
@@ -74,7 +74,7 @@ it.each(["reselection", "renewal"])(
         },
       }),
     )
-    expect(html).toContain("Reserve delivery window")
+    expect(html).toContain("Reserve this time")
     expect(html).toContain("payment status before continuing")
     expect(html.includes("Other window")).toBe(mode === "reselection")
   },
@@ -108,5 +108,5 @@ it("requires an available choice when the recorded window has closed", () => {
       },
     }),
   )
-  expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reserve delivery window/)
+  expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reserve this time/)
 })

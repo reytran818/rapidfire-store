@@ -9,11 +9,11 @@ import { useEffect, useState } from "react"
 import { COMPACT_REQUEST_CLASS, REQUEST_LABEL } from "./idle"
 
 const MESSAGES: Record<Exclude<BackInStockOutcome, "need_email">, string> = {
-  active: "Saved. We will email you once when this size is back in stock.",
-  already_active: "You are already on the list for this size. We will email you once when it is back.",
-  confirmation_sent: "Check your inbox and press the link to confirm. Nothing is saved until you do.",
+  active: "Your alert is on for this size.",
+  already_active: "You already have an alert for this size.",
+  confirmation_sent: "If you receive a link, open it and select Confirm.",
   confirmation_pending: "We already sent a confirmation to this address. Press the link in that email to confirm.",
-  in_stock: "This size is back in stock. Refresh to see buying options.",
+  in_stock: "Refresh to check availability.",
   unavailable: "Alerts unavailable for this size. Check the product page for updates.",
   not_sent: "We couldn’t send the link. Refresh to request it again.",
   alerts_off: "Stock alerts are turned off for your account. Turn them on in your email preferences, then ask again.",
@@ -54,7 +54,7 @@ export default function BackInStockButton({
       if (out.outcome === "need_email") {
         setState("asking")
         setFailed(false)
-        setMessage("Enter your email address and we will send one confirmation link.")
+        setMessage("Enter your email to request one alert for this size.")
         return
       }
       setMessage(MESSAGES[out.outcome])
@@ -94,7 +94,7 @@ export default function BackInStockButton({
         }}
       >
         <label htmlFor={`back-in-stock-email-${variantId}`} className="text-small-regular">
-          Email for {sizeLabel}
+          Email for size {sizeLabel}
         </label>
         <input
           id={`back-in-stock-email-${variantId}`}
@@ -107,7 +107,7 @@ export default function BackInStockButton({
           className="min-h-11 rounded-btn border border-hairline-strong bg-panel-sunken px-3 py-2 text-body text-fg"
         />
         <button type="submit" disabled={pending} className="min-h-11 rounded-btn border border-hairline-strong bg-action px-4 py-2 text-action-fg" data-testid="back-in-stock-submit">
-          {pending ? "Saving..." : "Send confirmation"}
+          {pending ? "Saving..." : "Request link"}
         </button>
         {message && <p className="text-small-regular">{message}</p>}
       </form>

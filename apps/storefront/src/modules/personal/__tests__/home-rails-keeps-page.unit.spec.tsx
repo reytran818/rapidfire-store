@@ -27,6 +27,19 @@ jest.mock("next/dynamic", () => (load: () => Promise<{ default: React.ComponentT
 })
 jest.mock("@modules/products/components/rec-rail", () => ({ __esModule: true, default: () => <p>cards</p> }))
 
+it("names the order beside the cart action, without a count", async () => {
+  const host = document.createElement("div")
+  const root = createRoot(host)
+  const recent_orders = [{ order_id: "order_a", display_id: 12, available_count: 2 }]
+  mockShell = { signedIn: true, ready: true, railsReady: true, rails: { buyAgain: { ...buyAgain, recent_orders } } }
+  await act(async () => root.render(<HomeRails />))
+  const button = host.querySelector('[data-testid="reorder-last"]')
+  expect(button?.previousElementSibling?.textContent).toBe("From order #12")
+  expect(button?.textContent).toBe("Add to cart")
+  expect(button?.getAttribute("aria-label")).toBe("Add to cart from order #12")
+  act(() => root.unmount())
+})
+
 const forYou = { items: [{ id: "a" }], based_on: { purchases: 1, viewed: 0 } }
 const buyAgain = { items: [{ id: "a" }], recent_orders: [] }
 

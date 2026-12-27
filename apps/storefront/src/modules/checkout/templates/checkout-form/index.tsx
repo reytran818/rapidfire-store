@@ -38,10 +38,10 @@ import { redirect } from "next/navigation"
 function describe(id: string, rules: PricingRules): PaymentChoice {
   const { title: name = id, icon: mark = null } = paymentInfoMap[id] ?? {}
   const choice: PaymentChoice = { id, name, mark, note: null, line: null }
-  if (isOctoPayProvider(id)) return { ...choice, note: "Pay on Main Store, then return here to check your order." }
+  if (isOctoPayProvider(id)) return { ...choice, note: "Pay on Main Store. Come back here to check your order." }
   const { cashapp_fee_percent: fee, crypto_discount_percent: discount } = rules
   if (isCashAppProvider(id)) {
-    const note = "Place your order first. The next page shows how much to send in Cash App. Our team checks payments by hand. We ship once your payment is confirmed."
+    const note = "Place your order, then check the next page for the amount and note. Pay once in Cash App. We ship once our team confirms your payment."
     return fee
       ? { ...choice, name: `${name} (+${fee}% fee)`, note: `A ${fee}% Cash App processing fee is added to your total. ${note}`, line: "payment_method_fee" }
       : { ...choice, note }
@@ -145,7 +145,7 @@ export default async function CheckoutForm({ cart, countryCode, step, pm }: {
         </Summary>
         <section aria-labelledby="checkout-payment-title" className="rf-checkout-task rf-checkout-step grid min-w-0 gap-4">
           <h2 id="checkout-payment-title" tabIndex={-1} className="rf-step-title">
-            Payment
+            How you’ll pay
           </h2>
           <PaymentStep
             cart={{ ...cart, payment_collection: { ...cart.payment_collection!, payment_sessions: sessions } }}

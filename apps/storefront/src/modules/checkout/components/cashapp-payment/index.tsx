@@ -127,7 +127,7 @@ export const CashAppInstructions = ({
         </div>
       </div>
       <Text className="text-small-regular text-fg-muted">
-        Send the exact amount in one payment. Include the note so we can match your payment.
+        Already paid? Don’t pay again. Otherwise, send the exact amount once. Include the note shown here.
       </Text>
     </div>
   )
@@ -365,7 +365,7 @@ export const CashAppOrderPayment = ({ orderId, initial, hasContact }: OrderProps
 
       {view.status === "awaiting_payment" && view.reported && (
         <Text className="text-fg" data-testid="cashapp-confirm-note">
-          You reported a payment. Don’t send it again. Watch this page for updates.
+          We’ve got your report. Don’t send another payment. Check this page for updates.
           {formatPayBy(view.pay_by) && ` Payment deadline: ${formatPayBy(view.pay_by)}.`}
         </Text>
       )}

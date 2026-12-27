@@ -86,7 +86,7 @@ describe("the payment methods", () => {
   it("are what the backend offers: only Cash App today, with no word about crypto or a discount", async () => {
     await draw()
     expect(names()).toEqual(["Cash App"])
-    expect(given().payments[0]).toMatchObject({ line: null, note: "Place your order first. The next page shows how much to send in Cash App. Our team checks payments by hand. We ship once your payment is confirmed." })
+    expect(given().payments[0]).toMatchObject({ line: null, note: "Place your order, then check the next page for the amount and note. Pay once in Cash App. We ship once our team confirms your payment." })
     expect(JSON.stringify(given().payments)).not.toMatch(/crypto|% off|% fee/i)
   })
 
@@ -96,7 +96,7 @@ describe("the payment methods", () => {
     expect(given().payments.map(({ id }) => id)).toEqual([MAIN_STORE, "pp_cashapp_default"])
     expect(names()).toEqual(["Main Store", "Cash App"])
     expect(given().payWith).toBe(MAIN_STORE)
-    expect(given().payments[0].note).toBe("Pay on Main Store, then return here to check your order.")
+    expect(given().payments[0].note).toBe("Pay on Main Store. Come back here to check your order.")
   })
 
   it("have no Main Store while the join is not finished", async () => {
@@ -156,7 +156,7 @@ describe("what the browser gets", () => {
     const { default: CheckoutScreen } = jest.requireActual<typeof import("@modules/checkout/components/one-screen")>("@modules/checkout/components/one-screen")
     screen.mockImplementation((props) => <CheckoutScreen {...props} />)
     const html = await draw(full({}, [session("pp_cashapp_default", cashAppData)]))
-    expect(html).toContain("Place your order first")
+    expect(html).toContain("Place your order, then check the next page")
     expect(html).toContain("Place order · $72.99")
     expect(html).not.toMatch(/ExampleTag|RF-7K2Q|cash\.app/)
     // Works before the page's script: native radio buttons and fields, ticked and filled in by the server.
@@ -220,6 +220,7 @@ describe("a payment with a step of its own", () => {
 
   it("opens after the press, with nothing of another method and a way back", async () => {
     const html = await draw(full({}, [session("pp_cashapp_default", cashAppData, "canceled"), crypto()]), { step: "review" })
+    expect(html).toContain(">How you’ll pay</h2>")
     expect(html).toContain("[payment step]")
     expect(html).toContain('href="/us/checkout?step=payment"')
     expect(html).toContain('id="checkout-terms"')
@@ -279,6 +280,7 @@ describe("a payment with a step of its own", () => {
   it.each([{}, { step: "address" }, { step: "review", pm: "pp_octopay_native" }])("stays open once coins are on their way, whatever the address says (%p)", async (address) => {
     offer("pp_cashapp_default")
     const html = await draw(full({ metadata: null }, [crypto({ tx: { hash: "0x1", status: "pending" } })]), address)
+    expect(html).toContain(">How you’ll pay</h2>")
     expect(html).toContain("[payment step]")
     expect(html).not.toContain("Edit checkout")
     expect(html).not.toContain("Edit cart")

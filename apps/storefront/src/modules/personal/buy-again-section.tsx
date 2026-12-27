@@ -7,7 +7,7 @@ import { orderSource } from "./reorder-button"
 import RecSection from "./rec-section"
 
 /**
- * "Buy again" for a signed-in customer: their past products with the size last
+ * "Buy it again" for a signed-in customer: their past products with the size last
  * bought (one tap adds it) and a button for the latest order with available items.
  */
 export default function BuyAgainSection({
@@ -21,12 +21,11 @@ export default function BuyAgainSection({
   const last = recentOrders.find((o) => o.available_count > 0)
 
   const source = last && orderSource(last.display_id, last.placed_at)
-  const label = last && `Buy again (${last.available_count})`
 
   return (
     <RecSection
       id="buy-again"
-      title="Buy again"
+      title="Buy it again"
       cards={cards}
       priority
       action={
@@ -38,10 +37,10 @@ export default function BuyAgainSection({
               size="sm"
               isLoading={pendingId === last.order_id}
               onClick={() => void reorder(last.order_id)}
-              aria-label={`${label} from ${source}`}
+              aria-label={`Add to cart from ${source}`}
               data-testid="reorder-last"
             >
-              {label}
+              Add to cart
             </ActionButton>
           </div>
         )

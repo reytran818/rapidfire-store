@@ -52,7 +52,7 @@ export default async function Menu({ countryCode }: { countryCode: string }) {
     {
       key: "sale",
       title: VIEWS.sale.title,
-      subtitle: VIEWS.sale.subtitle,
+      subtitle: "Pick a size to check its price.",
       href: "/store?view=sale",
       list: railItems("sale"),
       count: rail("sale")?.count ?? 0,
@@ -67,8 +67,8 @@ export default async function Menu({ countryCode }: { countryCode: string }) {
     })),
     {
       key: "new",
-      title: VIEWS.new.title,
-      subtitle: VIEWS.new.subtitle,
+      title: "New on the menu",
+      subtitle: "Start here for the latest arrivals.",
       href: "/store?view=new",
       list: railItems("new"),
       count: rail("new")?.count ?? 0,
@@ -83,7 +83,7 @@ export default async function Menu({ countryCode }: { countryCode: string }) {
           <div className="bg-brand text-black">
             <div className="content-container flex items-center justify-between gap-4 py-6">
               <h2 id="home-formats-title" className="font-display text-section-title font-bold tracking-tight">
-                Shop by category
+                What are you looking for?
               </h2>
               <Sticker shape="bolt" size={20} />
             </div>
