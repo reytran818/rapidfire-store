@@ -10,8 +10,7 @@ export default function ServerErrorPage() {
   return (
     <main className="content-container grid justify-items-start gap-4 py-12" data-testid="server-error-page">
       <p className="font-ui text-micro font-medium uppercase">Rapid Fire</p>
-      <h1 className="font-display text-display font-bold">Not available right now.</h1>
-      <p className="text-body">This page could not be loaded. Please try again in a moment.</p>
+      <h1 className="font-display text-display font-bold">This page didn’t load</h1>
       <div className="flex flex-wrap gap-3">
         <a href="" className={actionButtonClasses({ variant: "primary" })}>
           Try again

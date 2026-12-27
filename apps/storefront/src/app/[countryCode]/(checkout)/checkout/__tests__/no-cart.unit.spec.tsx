@@ -56,7 +56,7 @@ describe("checkout without a readable cart", () => {
   it("says the cart could not be loaded when the read fails, without a redirect", async () => {
     jest.mocked(readOwnCart).mockRejectedValue(new Error("timeout"))
     await draw()
-    expect(alert()?.textContent).toContain("We could not load your cart")
+    expect(alert()?.textContent).toContain("Your cart didn’t load")
     expect(redirect).not.toHaveBeenCalled()
   })
 
@@ -104,6 +104,6 @@ describe("a cart that is an order already", () => {
     fail()
     await act(async () => button().click())
     expect(alert()?.textContent).toBe("We could not open your order. Check your email for it, or try again.")
-    expect(button().textContent).toBe("See your order")
+    expect(button().textContent).toBe("View order")
   })
 })

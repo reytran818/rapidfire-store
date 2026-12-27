@@ -49,7 +49,7 @@ const CurrentChip = ({ children, testId }: { children: React.ReactNode; testId?:
 /**
  * Tier sections for a category (original rule 7): one carousel per tier in the
  * category's own tier order, each with its count (links to the filtered grid,
- * `?tier=slug`) and a one-line description. Subcategory and brand chips sit on
+ * `?tier=slug`) and a one-line description. Product type and brand chips sit on
  * top and work here too (the original's chips did nothing on tiered pages).
  */
 export type TierSectionsProps = {
@@ -91,7 +91,7 @@ export default function TierSections({
         {subcategories.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 font-display text-body font-semibold uppercase">
-              Subcategory
+              Product type
             </span>
             <CurrentChip testId="chip-sub-all">All</CurrentChip>
             {subcategories.map((s) => (

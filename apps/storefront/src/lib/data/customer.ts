@@ -115,7 +115,7 @@ export async function signup(
     const fetchError = error as FetchError
     // An existing identity (for example, an admin user with the same email) is
     // expected and handled: the customer can still log in to link a customer
-    // record. Any other error is surfaced.
+    // record. Other unauthenticated failures carry no displayable detail.
     // message-ok: compared with a known backend text, never shown
     if (
       fetchError.statusText !== "Unauthorized" ||
@@ -171,7 +171,7 @@ async function completeLogin(
       sdk.auth.login("customer", "emailpass", { email, password })
     )
   } catch (error) {
-    return { state: "error", error: messageOf(error) }
+    return { state: "error", error: messageOf(error, (error as FetchError)?.status === 401 ? "Invalid email or password" : undefined) }
   }
 
   // A `location` is returned by third-party auth providers, which this flow
@@ -179,7 +179,7 @@ async function completeLogin(
   if (typeof result === "object" && "location" in result) {
     return {
       state: "error",
-      error: "This login method isn't supported by the storefront.",
+      error: "This sign-in method isn’t available. Open Help for account options.",
     }
   }
 
@@ -201,7 +201,7 @@ async function completeLogin(
   if (typeof result !== "string") {
     return {
       state: "error",
-      error: "Authentication requires additional steps that aren't supported.",
+      error: "We couldn’t finish signing you in. Open Help for account options.",
     }
   }
 
@@ -348,7 +348,7 @@ export async function resetCustomerPassword(
   }
 
   if (password !== confirmation) {
-    return { state: "error", error: "The two passwords do not match." }
+    return { state: "error", error: "Passwords don’t match. Enter the same password twice." }
   }
 
   try {

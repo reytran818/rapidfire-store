@@ -1,5 +1,6 @@
 "use client"
 
+import { useAgeOk } from "@lib/hooks/use-age-ok"
 import { useEffect } from "react"
 
 /**
@@ -52,7 +53,9 @@ const RULES = {
 }
 
 export default function SpeculationRules() {
+  const confirmed = useAgeOk()
   useEffect(() => {
+    if (!confirmed) return
     if (!HTMLScriptElement.supports?.("speculationrules")) return
     const connection = (
       navigator as Navigator & {
@@ -61,16 +64,20 @@ export default function SpeculationRules() {
     ).connection
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return
 
+    const script = document.createElement("script")
     const inject = () => {
-      const script = document.createElement("script")
       script.type = "speculationrules"
       script.textContent = JSON.stringify(RULES)
       document.head.appendChild(script)
     }
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number })
+    const idle = (window as { requestIdleCallback?: (cb: () => void) => number })
       .requestIdleCallback
-    if (idle) idle(inject)
-    else window.setTimeout(inject, 1500)
-  }, [])
+    const id = idle ? idle(inject) : window.setTimeout(inject, 1500)
+    return () => {
+      if (idle) window.cancelIdleCallback(id)
+      else window.clearTimeout(id)
+      script.remove()
+    }
+  }, [confirmed])
   return null
 }

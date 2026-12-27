@@ -9,7 +9,7 @@ type Props = {
 }
 export const metadata: Metadata = {
   title: "Order Confirmed",
-  description: "You purchase was successful",
+  description: "View your order and payment details.",
   robots: { index: false, follow: false },
 }
 

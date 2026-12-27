@@ -4,6 +4,7 @@ import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import type { HttpTypes } from "@medusajs/types"
 
+import OrderConfirmedError from "../../../app/[countryCode]/(main)/order/[id]/confirmed/error"
 import OrderCard from "@modules/account/components/order-card"
 import { hasCashAppPayment } from "@modules/checkout/components/cashapp-payment/utils"
 import Help from "@modules/order/components/help"
@@ -41,10 +42,16 @@ const order = (provider: string, status: string, captured: string | null = null)
 const words = (element: React.ReactElement) => renderToStaticMarkup(element).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")
 const both = (o: HttpTypes.StoreOrder) => [words(<PaymentDetails order={o} />), words(<OrderDetails order={o} showStatus />)]
 
-it("never calls a Cash App order authorized before the money has come", () => {
+it("warns against ordering twice when confirmation details fail to load", () => {
+  const text = words(<OrderConfirmedError error={new Error("read failed")} />)
+  expect(text).toContain("Your order may already be placed. Don’t order again. Try again to view your details.")
+  expect(text).not.toContain("Your order was placed")
+})
+
+it("leaves Cash App status to the live view while the original order shows authorization", () => {
   for (const text of both(order("pp_cashapp_default", "authorized"))) {
-    expect(text).toContain("Waiting for your payment")
-    expect(text).not.toMatch(/authorized|captured/i)
+    expect(text).toContain("Check the Cash App status above")
+    expect(text).not.toMatch(/authorized|captured|waiting for payment|payment confirmed/i)
   }
 })
 
@@ -59,7 +66,7 @@ it("does not ask for Cash App money after that try was cancelled and another met
   const paid = order("pp_octopay_native", "authorized")
   const payments = paid.payment_collections![0].payments!
   payments.unshift({ ...payments[0], provider_id: "pp_cashapp_default", canceled_at: "2026-12-25T04:01:00.000Z" } as never)
-  for (const text of both(paid)) expect(text).not.toContain("Waiting for your payment")
+  for (const text of both(paid)) expect(text).not.toContain("Waiting for payment")
   expect(hasCashAppPayment(paid)).toBe(false) // no Cash App instructions either
   expect(hasCashAppPayment(order("pp_cashapp_default", "authorized"))).toBe(true)
 })
@@ -84,6 +91,15 @@ it("links the help below an order only to pages that exist", () => {
   const app = path.join(__dirname, "../../../app/[countryCode]/(main)")
   expect(fs.existsSync(path.join(app, "help/page.tsx"))).toBe(true)
   expect(fs.readFileSync(path.join(__dirname, "../../../lib/content/legal-slugs.ts"), "utf8")).toContain('"shipping-returns"')
+})
+
+it("names the source order on Buy again without using the internal id", () => {
+  const html = renderToStaticMarkup(<OrderCard order={order("pp_cashapp_default", "authorized")} primary />)
+  expect(html).toContain('aria-label="Buy again from order #7"')
+  expect(html).toContain(">Buy again</button>")
+  const unnumbered = { ...order("pp_cashapp_default", "authorized"), display_id: undefined }
+  const fallback = renderToStaticMarkup(<OrderCard order={unnumbered} primary />)
+  expect(fallback).toContain('aria-label="Buy again from your Dec 24, 2026 order"')
 })
 
 it("shows the photos of an order in square frames, asked for at the size they are shown", () => {

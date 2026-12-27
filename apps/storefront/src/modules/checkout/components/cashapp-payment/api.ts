@@ -16,8 +16,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<ApiResult<T>> 
         ...init?.headers,
       },
     })
-    const body = (await response.json().catch(() => null)) as (T & { message?: string }) | null
-    return { ok: response.ok, status: response.status, body, message: body?.message }
+    const body = (await response.json().catch(() => null)) as (T & { code?: string; message?: string }) | null
+    return { ok: response.ok, status: response.status, body, message: response.status >= 400 && response.status < 500 && body?.code === "shopper_refusal" && typeof body.message === "string" ? body.message : undefined }
   } catch {
     return {
       ok: false,

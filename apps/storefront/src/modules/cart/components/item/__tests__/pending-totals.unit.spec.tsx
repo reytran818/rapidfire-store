@@ -11,6 +11,8 @@ import { updateLineItem } from "@lib/bag/actions"
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const refresh = jest.fn()
+let stock: number | undefined
+jest.mock("@lib/context/bag-context", () => ({ useBag: () => ({ stockOf: () => stock, lines: [] }) }))
 jest.mock("@lib/bag/actions", () => ({ updateLineItem: jest.fn() }))
 jest.mock("@lib/revalidation/route-refresh", () => ({ useRouteRefresh: () => refresh }))
 jest.mock("@modules/deals/components/remove-bundle-button", () => ({ __esModule: true, default: () => null }))
@@ -20,7 +22,6 @@ jest.mock("@modules/common/components/localized-client-link", () => ({
   __esModule: true,
   default: ({ children }: React.PropsWithChildren) => <a>{children}</a>,
 }))
-jest.mock("@modules/common/components/line-item-options", () => ({ __esModule: true, default: () => null }))
 jest.mock("@modules/common/components/line-item-price", () => ({
   __esModule: true,
   default: ({ item }: { item: { quantity: number } }) => <span data-testid="line-total">{item.quantity * 70}</span>,
@@ -28,7 +29,7 @@ jest.mock("@modules/common/components/line-item-price", () => ({
 jest.mock("@modules/common/components/line-item-unit-price", () => ({ __esModule: true, default: () => null }))
 
 const update = jest.mocked(updateLineItem)
-const line = (quantity: number) => ({ id: "item_1", quantity, product_title: "Product", variant: { manage_inventory: true } }) as never
+const line = (quantity: number) => ({ id: "item_1", quantity, product_title: "Product", variant_id: "size", variant: { title: "14 g", manage_inventory: true } }) as never
 
 function deferred<T>() {
   let resolve!: (v: T) => void
@@ -108,5 +109,26 @@ it("goes back to the server quantity at once on a refusal", async () => {
   expect(ui.select().value).toBe("1")
   expect(ui.busy()).toBe(false)
   expect(ui.host.textContent).toContain("Not allowed")
+  ui.unmount()
+})
+
+it("names the size, caps options by available units and retains a pending value on stock loss", async () => {
+  const save = deferred<{ ok: false; message: string }>()
+  update.mockReturnValue(save.promise as never)
+  const ui = mount()
+  stock = 5
+  await ui.render(2)
+  expect(ui.select().getAttribute("aria-label")).toContain("14 g")
+  expect(Array.from(ui.select().options, (option) => option.value).filter(Boolean)).toEqual(["1", "2", "3", "4", "5"])
+  await ui.choose("5")
+  stock = 0
+  await ui.render(2)
+  expect(ui.select().value).toBe("5")
+  expect(ui.select().options).toHaveLength(2)
+  await act(async () => save.resolve({ ok: false, message: "Retry" }))
+  expect(ui.select().value).toBe("2")
+  stock = undefined
+  await ui.render(2)
+  expect(ui.select().options).toHaveLength(11)
   ui.unmount()
 })

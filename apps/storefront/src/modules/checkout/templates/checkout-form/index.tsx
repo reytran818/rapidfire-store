@@ -1,4 +1,5 @@
 import { isSelectablePaymentProvider, paymentInfoMap } from "@lib/constants"
+import { parseContact } from "@lib/content/contact"
 import { getAffiliateConfig } from "@lib/data/affiliate"
 import { retrieveCustomer } from "@lib/data/customer"
 import { getPricingRules, type PricingRules } from "@lib/data/deals"
@@ -37,10 +38,10 @@ import { redirect } from "next/navigation"
 function describe(id: string, rules: PricingRules): PaymentChoice {
   const { title: name = id, icon: mark = null } = paymentInfoMap[id] ?? {}
   const choice: PaymentChoice = { id, name, mark, note: null, line: null }
-  if (isOctoPayProvider(id)) return { ...choice, note: "You pay on Main Store's secure page and come back here when you are done." }
+  if (isOctoPayProvider(id)) return { ...choice, note: "Pay on Main Store, then return here to check your order." }
   const { cashapp_fee_percent: fee, crypto_discount_percent: discount } = rules
   if (isCashAppProvider(id)) {
-    const note = "Place your order first. The next page shows how to send the exact amount in Cash App, and by when. We confirm every payment by hand and ship once it arrives."
+    const note = "Place your order first. The next page shows how much to send in Cash App. Our team checks payments by hand. We ship once your payment is confirmed."
     return fee
       ? { ...choice, name: `${name} (+${fee}% fee)`, note: `A ${fee}% Cash App processing fee is added to your total. ${note}`, line: "payment_method_fee" }
       : { ...choice, note }
@@ -71,12 +72,14 @@ const coinsSent = ({ status, data }: Session) =>
  * `sent`: coins are on their way. Only this step can finish such an order, whatever the address of the page says and whether or not
  * the store still offers crypto.
  */
-function waitingPayment(cart: HttpTypes.StoreCart, offered: string[], step?: string, pm?: string): { id: string; sent: boolean } | undefined {
+function waitingPayment(cart: HttpTypes.StoreCart, offered: string[] | null, step?: string, pm?: string): { id: string; sent: boolean } | undefined {
   const sessions = cart.payment_collection?.payment_sessions?.filter(isOpen) ?? []
   const sent = sessions.find((one) => isCrypto(one.provider_id) && coinsSent(one))
   if (sent) return { id: sent.provider_id, sent: true }
   const id = pm === "pp_octopay_native" ? pm : sessions.find(({ status }) => status === "pending")?.provider_id
-  return step === "review" && id && !isOrderedFirst(id) && offered.includes(id) ? { id, sent: false } : undefined
+  // A null list means the cart is not ready. Filtering new choices must not hide an existing crypto session.
+  if (step !== "review" || !id || !offered || isOrderedFirst(id)) return
+  return isCrypto(id) || offered.includes(id) ? { id, sent: false } : undefined
 }
 
 export default async function CheckoutForm({ cart, countryCode, step, pm }: {
@@ -104,8 +107,7 @@ export default async function CheckoutForm({ cart, countryCode, step, pm }: {
     return (
       <LastGood failed>
         <div role="alert" className="flex w-full min-w-0 flex-col items-start gap-4" data-testid="checkout-options-error">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">We could not load checkout</h2>
-          <p className="text-prose text-danger">Your items are still saved. Select Try again to reload this page.</p>
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-danger">Checkout didn’t load</h2>
           <CheckoutRetry />
         </div>
       </LastGood>
@@ -125,13 +127,13 @@ export default async function CheckoutForm({ cart, countryCode, step, pm }: {
     <>
       {goods}
       <LocalizedClientLink href="/cart" className="inline-flex min-h-11 items-center text-body underline underline-offset-4" data-testid="checkout-edit-cart">
-        Edit your cart
+        Edit cart
       </LocalizedClientLink>
     </>
   )
 
   const ready = held.email && held.shipping_option_id && held.attested && totals.total > 0
-  const waiting = waitingPayment(cart, ready ? payments.map(({ id }) => id) : [], step, pm)
+  const waiting = waitingPayment(cart, ready ? payments.map(({ id }) => id) : null, step, pm)
   if (waiting) {
     // Only the payment that is shown: another one can hold what is meant for the page of its order.
     const sessions = cart.payment_collection?.payment_sessions?.filter((one) => one.provider_id === waiting.id && isOpen(one))
@@ -145,11 +147,14 @@ export default async function CheckoutForm({ cart, countryCode, step, pm }: {
           <h2 id="checkout-payment-title" tabIndex={-1} className="rf-step-title">
             Payment
           </h2>
-          <PaymentStep cart={{ ...cart, payment_collection: { ...cart.payment_collection!, payment_sessions: sessions } }} />
+          <PaymentStep
+            cart={{ ...cart, payment_collection: { ...cart.payment_collection!, payment_sessions: sessions } }}
+            hasContact={parseContact().channels.length > 0}
+          />
           <Terms verb="Place order" />
           {waiting.sent ? null : (
             <LocalizedClientLink href="/checkout?step=payment" className="inline-flex min-h-11 items-center text-body underline underline-offset-4" data-testid="checkout-back-link">
-              Change your details or payment method
+              Edit checkout
             </LocalizedClientLink>
           )}
         </section>

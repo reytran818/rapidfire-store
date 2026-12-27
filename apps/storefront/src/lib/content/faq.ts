@@ -22,9 +22,9 @@ export type FaqItem = { id: string; question: string; blocks: Block[] }
 export type FaqGroup = { id: string; heading: string; items: FaqItem[] }
 
 const PAYMENT_LINE: Record<PaymentKind, string> = {
-  card: "Card: you finish on a hosted payment page; we never see or store your card number.",
+  card: "Card",
   crypto: "Crypto: a quote for an exact amount to send.",
-  cashapp: "Cash App: you send the exact amount to our Cash App name with a short reference in the note.",
+  cashapp: "Cash App",
 }
 
 export function buildFaq(f: FaqFeatures): FaqGroup[] {
@@ -40,27 +40,27 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
     },
     {
       id: "account",
-      question: "Do I need an account?",
+      question: "Can guests order?",
       blocks: [
         p(
-          "No, you can check out as a guest. An account lets you see your past orders and order the same items again in a few taps."
+          "Yes. Choose Checkout in your cart. With an account, you can view past orders and use Buy again to add available items."
         ),
       ],
     },
     {
       id: "guest-order",
-      question: "I ordered as a guest. Where is my order?",
+      question: "Where’s my guest order?",
       blocks: [
-        p("Enter the order number from your confirmation email and the email address you ordered with."),
+        p("Use your order number and the email you used at checkout."),
         link("/order/lookup", "Find your order"),
       ],
     },
     {
       id: "old-account",
-      question: "I ordered from your previous website. How do I get into my account?",
+      question: "Used our old site?",
       blocks: [
         p(
-          "Use Forgot password on the sign-in page with the email address you used before, and set a new password. Your past orders will be there."
+          "Open Account and choose “Forgot password?” On the Reset password screen, enter the email you used on our old site."
         ),
       ],
     },
@@ -69,7 +69,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
     ordering.push({
       id: "minimum",
       question: "Is there a minimum order?",
-      blocks: [p(`Yes. The minimum order is ${usd(f.orderMinimum)} before shipping. The bag shows how much more you need.`)],
+      blocks: [p(`Yes. The minimum order is ${usd(f.orderMinimum)} before shipping. The cart shows how much more you need.`)],
     })
   }
   ordering.push({
@@ -84,7 +84,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
       id: "payment-methods",
       question: "How can I pay?",
       blocks: [
-        p("These payment methods are available at checkout:"),
+        p("See your payment options at checkout."),
         list(
           f.payments.map((k) =>
             k === "crypto" && f.cryptoOptions?.length ? `Crypto: ${f.cryptoOptions.join(", ")}, with a quote for an exact amount to send.` : PAYMENT_LINE[k]
@@ -102,14 +102,14 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
   if (f.payments.includes("cashapp")) {
     paying.push({
       id: "cashapp",
-      question: "How does paying with Cash App work?",
+      question: "How does Cash App work?",
       blocks: [
         list([
           "Choose Cash App at checkout and place your order.",
-          "The next page shows our Cash App name, the exact amount, and a short reference code.",
-          "Send exactly that amount and type the reference code in the Cash App note.",
-          "Our team matches your payment by hand and marks the order paid. Until then the order shows as awaiting payment.",
-          "An order that is not paid in time is cancelled automatically; the deadline is shown with your payment instructions.",
+          "Find the recipient, exact amount and note on your order page.",
+          "Send one payment for that exact amount. Include the note shown on your order.",
+          "Our team checks payments by hand. Check your order page for confirmation.",
+          "Check your order for any payment deadline. Unpaid orders can be canceled.",
         ]),
       ],
     })
@@ -139,7 +139,7 @@ export function buildFaq(f: FaqFeatures): FaqGroup[] {
           `${usd(SHIPPING_TIERS.reducedFee)} on orders from ${usd(SHIPPING_TIERS.reducedFrom)}`,
           `Free on orders from ${usd(SHIPPING_TIERS.freeFrom)}`,
         ]),
-        p("Every cost is shown before you place your order."),
+        p("Check your total at checkout before you order."),
       ],
     },
     {

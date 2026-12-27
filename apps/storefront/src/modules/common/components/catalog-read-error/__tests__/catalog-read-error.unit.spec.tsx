@@ -8,8 +8,8 @@ import CatalogReadError from "../index"
 it("says plainly that the page could not be loaded, and Try again loads it anew", () => {
   const host = document.createElement("div")
   act(() => { createRoot(host).render(<CatalogReadError what="This product" error={new Error("the catalog did not answer")} />) })
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe("This product could not be loaded. Please try again in a moment.")
-  expect(host.querySelector("h1")?.textContent).toBe("Not available right now.")
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("This product didn’t load")
+  expect(host.querySelector('[role="alert"] h1')?.textContent).toBe("This product didn’t load")
   const again = host.querySelector("a")!
   expect(again.textContent).toBe("Try again")
   expect(again.getAttribute("href")).toBe("")

@@ -1,4 +1,4 @@
-import { assertCryptoPaymentsEnabled } from "../../lib/crypto-payments"
+import { assertCryptoPaymentsEnabled, CRYPTO_UNAVAILABLE_MESSAGE } from "../../lib/crypto-payments"
 import { container as appContainer } from "@medusajs/framework"
 import {
   AbstractPaymentProvider,
@@ -157,13 +157,15 @@ class CryptoPaymentProviderService extends AbstractPaymentProvider<Options> {
     if (options.length === 0) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "Crypto payments are not configured on this store"
+        CRYPTO_UNAVAILABLE_MESSAGE,
+        "shopper_refusal"
       )
     }
     if (args.currency_code.toLowerCase() !== "usd") {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Crypto payments only support USD orders"
+        "Crypto payments only support USD orders",
+        "shopper_refusal"
       )
     }
 
@@ -178,12 +180,13 @@ class CryptoPaymentProviderService extends AbstractPaymentProvider<Options> {
       if (!choice) {
         throw new MedusaError(
           MedusaError.Types.INVALID_DATA,
-          "The requested chain and token are not available for crypto payment"
+          "That crypto payment option is not available. Please choose another.",
+          "shopper_refusal"
         )
       }
     }
     if (!choice) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "No crypto payment option available")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CRYPTO_UNAVAILABLE_MESSAGE, "shopper_refusal")
     }
 
     if (!args.sessionId) {

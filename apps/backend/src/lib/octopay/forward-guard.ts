@@ -46,7 +46,7 @@ export async function assertCartMayLeave(container: Container, cartId: string): 
   // The plugin itself answers for a cart that is missing, somebody else's, or an order already.
   if (!cart || cart.completed_at) return
   const refuse = (message: string): never => {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message, "shopper_refusal")
   }
   if (includesTax(cart)) refuse(OTHER_METHOD)
   if (cartIsLocked(cart)) refuse(CART_LOCKED_MESSAGE)
@@ -82,8 +82,8 @@ export const REFUSED: Record<string, string> = {
 export async function guardForwardCheckout(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
   const json = res.json.bind(res)
   res.json = (body: { code?: string; message?: string }) => {
-    const message = body?.message ?? REFUSED[body?.code ?? ""]
-    return json(message ? { ...body, message } : body)
+    const message = body?.code && Object.prototype.hasOwnProperty.call(REFUSED, body.code) ? REFUSED[body.code] : undefined
+    return json(message ? { ...body, ...(req.headers?.["x-rf-refusal"] ? { code: "shopper_refusal" } : {}), message } : body)
   }
   try {
     const cartId = (req.body as { cart_id?: unknown } | undefined)?.cart_id

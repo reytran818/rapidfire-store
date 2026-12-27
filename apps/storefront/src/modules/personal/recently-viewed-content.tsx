@@ -32,7 +32,6 @@ export default function RecentlyViewedSection({ excludeId }: { excludeId?: strin
     <RecSection
       id="recently-viewed"
       title="Recently viewed"
-      subtitle="Pick up where you left off."
       cards={cards}
     />
   )

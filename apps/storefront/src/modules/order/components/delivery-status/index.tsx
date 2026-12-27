@@ -52,8 +52,7 @@ export default function DeliveryStatus({
   if (error)
     return (
       <p role="status" className="text-danger">
-        Delivery updates are temporarily unavailable. Please refresh to try
-        again.
+        Delivery updates didn’t load. Refresh this page.
       </p>
     )
   if (!data?.delivery || !data.timeline) return null

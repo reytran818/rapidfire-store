@@ -11,7 +11,7 @@ export type FoundOrder = {
 
 export type LookupState = { order: FoundOrder } | { errors: FieldErrors } | { error: string } | null
 
-export const LOOKUP_UNAVAILABLE = "We could not check that right now. Please try again."
+export const LOOKUP_UNAVAILABLE = "We couldn’t check your order. Select Find your order to retry."
 
 const read = (form: FormData, name: string) => String(form.get(name) ?? "").trim()
 
@@ -19,18 +19,18 @@ export const readLookup = (form: FormData) => ({ order_number: read(form, "order
 
 /** What is wrong with the two fields, checked in the browser before anything is sent and once more on our server. */
 export function lookupErrors({ order_number, email }: ReturnType<typeof readLookup>): FieldErrors {
-  const number = !order_number ? "Enter your order number." : /^#?\s*[a-z0-9][a-z0-9-]{0,31}$/i.test(order_number) ? null : "That order number does not look right. It is in your confirmation email."
+  const number = !order_number ? "Enter your order number." : /^#?\s*[a-z0-9][a-z0-9-]{0,31}$/i.test(order_number) ? null : "Check the order number against your confirmation."
   const address = emailError(email, "Enter the email address you ordered with.")
   return { ...(number ? { order_number: number } : {}), ...(address ? { email: address } : {}) }
 }
 
 const TEXT: Record<OrderStage, string> = {
   canceled: "This order was canceled.",
-  past: "This order is from our previous website. If you have a question about it, contact us.",
-  unpaid: "We are waiting for your payment. Your confirmation email says how to pay.",
+  past: "This order came from our old site. For questions, select Get help.",
+  unpaid: "Waiting for payment. Already paid? Don’t pay again. Otherwise, check your order email for payment instructions.",
   preparing: "We are preparing your order.",
   refunded: "We refunded your payment for this order.",
-  partly_shipped: "Part of your order is on its way. We are preparing the rest.",
+  partly_shipped: "Part of your order has shipped.",
   shipped: "Your order is on its way.",
   delivered: "Your order was delivered.",
 }
@@ -42,7 +42,7 @@ export function stageView({ stage, tracking }: Pick<FoundOrder, "stage" | "track
   const reached = REACHED[stage]
   const untracked = stage === "shipped" && !tracking.length
   return {
-    text: untracked ? `${TEXT[stage]} There is no tracking link for it.` : TEXT[stage],
+    text: untracked ? `${TEXT[stage]} No tracking link available.` : TEXT[stage],
     steps: reached === undefined ? [] : STEPS.map((label, index) => [label, index <= reached]),
   }
 }

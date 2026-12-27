@@ -1,4 +1,5 @@
 import { readCartOrMissing, retrieveSettledCart, setBagQuantity } from "../cart"
+import { ShopperMessage } from "@lib/util/action-result"
 import { sdk } from "@lib/config"
 import { getCartId } from "../cookies"
 
@@ -32,6 +33,15 @@ it.each([null, "item_deleted"])("uses the live line rather than stale client id 
   expect(sdk.store.cart.updateLineItem).toHaveBeenCalledWith("cart_test", "item_live", { quantity: 2 }, {}, {})
   expect(sdk.store.cart.createLineItem).not.toHaveBeenCalled()
 })
+it("lets inventory decide an ordinary increase above a stale page hint without a stock read", async () => {
+  jest.mocked(sdk.client.fetch).mockResolvedValueOnce({ cart: { id: "cart_test", items: [
+    { id: "item_live", product_id: "product_test", variant_id: "variant_test", quantity: 1 },
+  ] } })
+  expect(await setBagQuantity({ variantId: "variant_test", quantity: 2, countryCode: "us", stock: 1 })).toEqual({ ok: true })
+  expect(sdk.client.fetch).toHaveBeenCalledTimes(1)
+  expect(sdk.store.cart.updateLineItem).toHaveBeenCalledTimes(1)
+})
+
 it("never updates or deletes a bundle line through variant quantity controls", async () => {
   jest.mocked(sdk.client.fetch).mockResolvedValue({ cart: { id: "cart_test", items: [
     { id: "item_bundle", variant_id: "variant_test", quantity: 2, metadata: { bundle: { instance_id: "bundle_test" } } },
@@ -84,9 +94,16 @@ describe("setBagQuantity outcome", () => {
   const live = { cart: { id: "cart_test", items: [{ id: "item_live", variant_id: "variant_test", quantity: 1 }] } }
   const httpError = (status: number, message = "Only 1 left") => Object.assign(new Error(message), { status })
 
-  it("reports a definite 4xx refusal of the only write as refused, with the server's message", async () => {
+  it("keeps the refusal outcome but hides an unreviewed cart error", async () => {
     jest.mocked(sdk.client.fetch).mockResolvedValue(live)
-    jest.mocked(sdk.store.cart.updateLineItem).mockRejectedValue(httpError(400))
+    jest.mocked(sdk.store.cart.updateLineItem).mockRejectedValue(httpError(400, "private"))
+    expect(await setBagQuantity({ variantId: "variant_test", quantity: 2, countryCode: "us" }))
+      .toEqual({ ok: false, outcome: "refused", message: "We couldn’t confirm the change. Check your cart before trying again." })
+  })
+
+  it("reports a definite refusal of the only write with the reviewed message", async () => {
+    jest.mocked(sdk.client.fetch).mockResolvedValue(live)
+    jest.mocked(sdk.store.cart.updateLineItem).mockRejectedValue(Object.assign(new ShopperMessage("Only 1 left"), { status: 400 }))
     expect(await setBagQuantity({ variantId: "variant_test", quantity: 2, countryCode: "us" }))
       .toEqual({ ok: false, outcome: "refused", message: "Only 1 left" })
   })

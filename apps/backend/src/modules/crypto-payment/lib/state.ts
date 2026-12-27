@@ -48,8 +48,7 @@ export const MAX_HASHES_PER_SESSION = 3
 export const MAX_HASHES_PER_CART = 5
 
 export const TOO_MANY_HASHES_MESSAGE =
-  "Too many different transaction hashes were submitted for this order. " +
-  "If you have paid, contact support with your transaction hash."
+  "You’ve reached the transaction hash limit for this order. Keep your transaction hash. Don’t send another payment."
 
 export function hashesOf(row: Pick<SessionStateRow, "submitted_hashes"> | null | undefined): string[] {
   const value = row?.submitted_hashes

@@ -20,8 +20,8 @@ export default function CheckoutLayout({
             data-testid="back-to-cart-link"
           >
             <ChevronDown className="rotate-90" size={16} />
-            <span className="hidden desktop:block">Back to your cart</span>
-            <span className="block desktop:hidden">Back</span>
+            <span className="hidden desktop:block">View cart</span>
+            <span className="block desktop:hidden">Cart</span>
           </LocalizedClientLink>
           <Logo link={LocalizedClientLink} data-testid="store-link" />
           <div />

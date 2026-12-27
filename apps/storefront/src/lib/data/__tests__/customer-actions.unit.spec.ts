@@ -1,9 +1,10 @@
-import { addCustomerAddress, login, signInAgain, updateCustomerAddress } from "../customer"
+import { ShopperMessage } from "@lib/util/action-result"
+import { signup, addCustomerAddress, login, signInAgain, updateCustomerAddress } from "../customer"
 
 const fetchError = (status: number, message: string) => Object.assign(new Error(message), { status, name: "FetchError" })
 
 const sdk = {
-  auth: { login: jest.fn(), logout: jest.fn() },
+  auth: { register: jest.fn(), login: jest.fn(), logout: jest.fn() },
   store: {
     customer: { retrieve: jest.fn().mockResolvedValue({}), createAddress: jest.fn(), updateAddress: jest.fn() },
     cart: { transferCart: jest.fn() },
@@ -20,6 +21,7 @@ jest.mock("../cookies", () => ({
   getCacheTag: async () => "t",
   getCartId: jest.fn(async () => "cart_1"),
   setAuthToken: jest.fn(),
+  setPendingCustomer: jest.fn(),
   removeAuthToken: jest.fn(),
   removeCartId: jest.fn(),
   getPendingCustomer: jest.fn(async () => null),
@@ -138,10 +140,22 @@ describe("a sign-in that another page asked for", () => {
 })
 
 it("address create and update show the server's message, never an error dump", async () => {
-  sdk.store.customer.createAddress.mockRejectedValue(fetchError(400, "Postal code is invalid"))
+  sdk.store.customer.createAddress.mockRejectedValue(new ShopperMessage("Postal code is invalid"))
   await expect(addCustomerAddress({}, form())).resolves.toEqual({ success: false, error: "Postal code is invalid" })
   sdk.store.customer.updateAddress.mockRejectedValue(new TypeError("fetch failed"))
   const r = await updateCustomerAddress({ addressId: "a1" }, form())
   expect(r.error).toBe("We could not save that address. Please try again.")
   expect(r.error).not.toMatch(/Error:/)
+})
+
+it.each([400, 401, 422, 500])("registration keeps an unreviewed %i private", async (status) => {
+  sdk.auth.register.mockRejectedValueOnce(fetchError(status, "private database statement"))
+  await expect(signup(null, form())).resolves.toEqual({ state: "error", error: "Something went wrong. Please try again." })
+})
+
+it.each([true, false])("continues through login on registration, existing identity %s", async (existing) => {
+  if (existing) sdk.auth.register.mockRejectedValueOnce(Object.assign(fetchError(401, "Identity with email already exists"), { statusText: "Unauthorized" }))
+  else sdk.auth.register.mockResolvedValueOnce("token")
+  sdk.auth.login.mockResolvedValue("token")
+  await expect(signup(null, form({ email: "shop@example.com" }))).resolves.toEqual({ state: "success" })
 })

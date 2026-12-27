@@ -61,8 +61,8 @@ const customer = {
 }
 const standard = { id: "so_standard", name: "Standard Shipping", amount: 12.99, place: null, available: true }
 const express = { id: "so_express", name: "Express", amount: 25, place: null, available: true }
-const cashApp: PaymentChoice = { id: "pp_cashapp_default", name: "Cash App", mark: null, note: "Place your order first.", line: null }
-const mainStore: PaymentChoice = { id: MAIN_STORE, name: "Main Store", mark: null, note: "You pay on Main Store's secure page.", line: null }
+const cashApp: PaymentChoice = { id: "pp_cashapp_default", name: "Cash App", mark: null, note: "Place your order first. The next page shows how much to send in Cash App. Our team checks payments by hand. We ship once your payment is confirmed.", line: null }
+const mainStore: PaymentChoice = { id: MAIN_STORE, name: "Main Store", mark: null, note: "Pay on Main Store, then return here to check your order.", line: null }
 
 const propsOf = (cart: object, more: Partial<CheckoutScreenProps> = {}, customer: unknown = null): CheckoutScreenProps => {
   const full = { ...newCart, ...cart } as unknown as HttpTypes.StoreCart
@@ -203,7 +203,7 @@ describe("the check before anything is sent", () => {
     await open()
     await press()
     expect(submitCheckout).not.toHaveBeenCalled()
-    expect(errorOf("email")).toBe("Enter your email so we can send your order confirmation.")
+    expect(errorOf("email")).toBe("Enter your email.")
     expect(errorOf("shipping_address.first_name")).toBe("Enter your first name.")
     expect(errorOf("shipping_address.province")).toBe("Choose your state.")
     expect(errorOf("attested")).toBe("Confirm that you are 21 or older to continue.")
@@ -239,10 +239,10 @@ describe("the check before anything is sent", () => {
     act(() => { field("email").focus(); field("shipping_address.first_name").focus(); field("shipping_address.last_name").focus() })
     expect(errorOf("email")).toBeUndefined()
     await wait(200)
-    expect(errorOf("email")).toBe("That email does not look right. Check it for typos.")
+    expect(errorOf("email")).toBe("Check your email address for typos.")
     expect(errorOf("shipping_address.first_name")).toBeUndefined()
     // The focus is in another field by now, so the message is read out by itself, until that field changes.
-    expect(spoken()[1]).toBe("That email does not look right. Check it for typos.")
+    expect(spoken()[1]).toBe("Check your email address for typos.")
     enter("email", "ana@example.com")
     expect(spoken()[1]).toBe("")
   })
@@ -260,7 +260,7 @@ describe("the check before anything is sent", () => {
   })
 
   it("says so when nothing delivers to the address, sends nothing and goes to that part", async () => {
-    const text = "No delivery method is available for this address. Check the address, or enter another one."
+    const text = "No delivery options shown for this address. Check the address."
     await open({}, { deliveries: [] })
     expect(byId("no-delivery-methods").textContent).toBe(text)
     expect(spoken()[1]).toBe("")
@@ -276,9 +276,11 @@ describe("the check before anything is sent", () => {
   })
 
   it("says so when there is no way to pay, sends nothing and goes to that part", async () => {
-    const text = "No payment method is available right now. Your cart is saved, so please try again in a few minutes."
+    const text = "No payment options right now. Refresh to check again."
     await open({}, { payments: [], payWith: "" })
     expect(byId("no-payment-methods").textContent).toBe(text)
+    expect(button().textContent).toContain("No payment method available")
+    expect(button().getAttribute("aria-disabled")).toBe("true")
     await fillAll()
     await press()
     expect(document.activeElement?.id).toBe("checkout-payment-title")
@@ -359,8 +361,8 @@ describe("Place order", () => {
     await wait(14_999)
     expect(byId("checkout-slow")).toBeNull()
     await wait(1)
-    expect(byId("checkout-slow").textContent).toMatch(/^This is taking longer than usual\..*Load this page again$/)
-    expect(spoken()[0]).toMatch(/^This is taking longer than usual\./)
+    expect(byId("checkout-slow").textContent).toMatch(/^Still waiting for an answer\..*Reload page$/)
+    expect(spoken()[0]).toMatch(/^Still waiting for an answer\./)
     // The answer can still come.
     await act(async () => answers[0]({ ok: false, outcome: "refused", message: "Please check your cart." }))
     expect(byId("checkout-slow")).toBeNull()
@@ -435,7 +437,7 @@ describe("Place order", () => {
     await fillAll()
     answerWith({ ok: false, outcome: "refused", message: "You have unpaid Cash App orders. Please pay or cancel them first." })
     await press()
-    expect(byId("cashapp-cap-message").textContent).toContain("You have unpaid Cash App orders")
+    expect(byId("cashapp-cap-message").textContent).toContain("Open Cash App orders")
     expect(byId("cashapp-cap-orders-link").getAttribute("href")).toBe("/us/account/orders")
     expect(byId("cashapp-cap-message").textContent).not.toContain("another payment method")
     // Another cart would not help.
@@ -451,8 +453,9 @@ describe("Place order", () => {
     answerWith({ ok: false, outcome: "refused", message: "You have unpaid Cash App orders. Please pay or cancel them first." })
     await press()
     expect(byId("cashapp-cap-message").textContent).toContain(text)
-    // The emails say how to pay. A guest has no other place to look.
-    expect(byId("cashapp-cap-message").textContent).toContain("the email of each order says how")
+    expect(byId("cashapp-cap-message").textContent).toContain(
+      "Already paid? Don’t pay again. Wait for confirmation. For orders you haven’t paid, follow the instructions in your order email."
+    )
     expect(!!byId("cashapp-cap-orders-link")).toBe(!!account)
   })
 
@@ -475,7 +478,7 @@ describe("a sign-in that ran out", () => {
     jest.mocked(saveCheckout).mockImplementation(async (_input, onResult) => { onResult({ ok: true }); return { ok: true } })
     await open()
     await wait(600)
-    expect(alerts()).toEqual([expect.stringMatching(/^You were signed out\.This cart belongs to your account\./)])
+    expect(alerts()).toEqual([expect.stringMatching(/^You were signed out\.Sign in again to use this cart\./)])
     // The shopper is busy further up. Nothing moves under their hands.
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
     await click("age-attest-checkbox")
@@ -488,7 +491,7 @@ describe("a sign-in that ran out", () => {
     await fillAll()
     answerWith({ ...signedOut, outcome: "stopped" })
     await press()
-    expect(alerts()).toEqual([expect.stringContaining("Sign in again to go on. Your cart is still here.")])
+    expect(alerts()).toEqual([expect.stringContaining("Sign in again to use this cart.")])
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     expect(button().getAttribute("aria-disabled")).toBeNull()
     await click("checkout-sign-in")
@@ -536,7 +539,7 @@ describe("Main Store", () => {
   it("is chosen when the page opens, says where the shopper pays, and leaves for that page", async () => {
     await open({}, both)
     expect(host.querySelector<HTMLInputElement>('[name="provider_id"]:checked')?.value).toBe(MAIN_STORE)
-    expect(byId("payment-options-container").textContent).toContain("You pay on Main Store's secure page.")
+    expect(byId("payment-options-container").textContent).toContain("Pay on Main Store, then return here to check your order.")
     expect(button().textContent).toBe("Continue to payment · $72.99")
     await fillAll()
     // jsdom can follow no other change of the address than this one.
@@ -580,7 +583,7 @@ describe("Main Store", () => {
     await open({}, both)
     await pick("provider_id", "pp_cashapp_default")
     expect(byId("payment-options-container").textContent).toContain("Place your order first.")
-    expect(byId("payment-options-container").textContent).not.toContain("Main Store's secure page")
+    expect(byId("payment-options-container").textContent).not.toContain("Pay on Main Store")
     expect(button().textContent).toBe("Place order · $72.99")
   })
 
@@ -706,8 +709,8 @@ describe("saving in the background", () => {
   })
 
   it("does not wait for a field beside the form: a free shipping code needs the delivery method on the cart", async () => {
-    await open({}, { codes: <input aria-label="Promotion code" /> })
-    act(() => { field("email").focus(); document.querySelector<HTMLInputElement>('[aria-label="Promotion code"]')!.focus() })
+    await open({}, { codes: <input aria-label="Promo code" /> })
+    act(() => { field("email").focus(); document.querySelector<HTMLInputElement>('[aria-label="Promo code"]')!.focus() })
     await wait(600)
     expect(saved()).toEqual([{ shipping_option_id: "so_standard", attested: "" }])
   })
@@ -743,7 +746,7 @@ describe("saving in the background", () => {
   })
 
   it("tells when the delivery method is gone for this address, and does not call the next one wrong", async () => {
-    const text = "Your delivery method is not available for this address. Another one is ticked now. Please check it."
+    const text = "Your delivery option isn’t available here. We selected another option. Check it before ordering."
     const night = { ...express, id: "so_night", name: "Night" }
     const about = () => Array.from(host.querySelectorAll('[name="shipping_option_id"]')).map((one) => one.getAttribute("aria-describedby"))
     jest.mocked(saveCheckout).mockImplementationOnce(async (_input, onResult) => {
@@ -782,18 +785,18 @@ describe("saving in the background", () => {
     expect(ticked("shipping_option_id")).toBe("so_standard")
     await open({}, { deliveries: [express] })
     expect(ticked("shipping_option_id")).toBe("so_express")
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
   })
 
   // The method was chosen on an earlier visit, or it came with the cart.
   it("tells it also of a method that was gone before the page opened, and goes on telling it after the save", async () => {
     await open({ shipping_methods: [{ shipping_option_id: "so_gone", amount: 5 }], shipping_total: 5, total: 65 })
     expect(ticked("shipping_option_id")).toBe("so_standard")
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
     enter("email", "ana@example.com")
     await wait(600)
     expect(saved()).toEqual([expect.objectContaining({ shipping_option_id: "so_standard" })])
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
     await pick("shipping_option_id", "so_express")
     expect(byId("delivery-changed").textContent).toBe("")
   })
@@ -1012,10 +1015,10 @@ describe("what was entered before the shopper went to another page", () => {
     await pick("shipping_option_id", "so_express")
     goAway()
     await open({}, without)
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
     expect(button().textContent).toBe("Place order · $72.99")
     await wait(600)
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
     await press()
     expect(sent().fields.shipping_option_id).toBe("so_standard")
   })
@@ -1027,7 +1030,7 @@ describe("what was entered before the shopper went to another page", () => {
     goAway()
     await open(held, { deliveries: [standard] })
     expect(ticked("shipping_option_id")).toBe("so_standard")
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
   })
 
   // The order is covered on both visits and the cart holds that method, so nothing makes the page draw once more and put it right.
@@ -1038,7 +1041,7 @@ describe("what was entered before the shopper went to another page", () => {
     goAway()
     await open({ total: 0, shipping_methods: [{ shipping_option_id: "so_express", amount: 0 }] }, { deliveries: [free[0], { ...free[1], available: false }] })
     expect(ticked("shipping_option_id")).toBe("so_standard")
-    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery method is not available/)
+    expect(byId("delivery-changed").textContent).toMatch(/^Your delivery option isn’t available/)
   })
 
   // Also when nobody had touched the choice: the shopper saw Main Store ticked, and an order by Cash App is something else.
@@ -1091,7 +1094,7 @@ describe("what was entered before the shopper went to another page", () => {
   it("is not the delivery method that the page ticked in place of one that is gone", async () => {
     const held = { email: "ana@example.com", shipping_address: home }
     await open({ ...held, shipping_methods: [{ shipping_option_id: "so_old", amount: 9 }] })
-    expect(byId("delivery-changed")!.textContent).toContain("Another one is ticked now.")
+    expect(byId("delivery-changed")!.textContent).toContain("We selected another option.")
     await wait(600)
     expect(saved().at(-1)).toMatchObject({ shipping_option_id: "so_standard" })
     goAway()
@@ -1503,7 +1506,7 @@ describe("somebody else who uses this browser while the page is open, in another
     expect(byId("checkout-anew")).toBeNull()
     await open(cart, {}, account)
     empty(email)
-    expect(alerts()).toEqual([expect.stringMatching(/^The account in this browser changed, so this form starts anew\./)])
+    expect(alerts()).toEqual([expect.stringMatching(/^The account changed, so checkout started over\./)])
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
     await wait(600)
     expect(JSON.stringify(saved())).not.toMatch(/Secret|"attested":"on"/)
@@ -1596,13 +1599,13 @@ describe("the bar with the button", () => {
     expect([errorOf("email"), away()]).toEqual([undefined, true])
     pointer("pointerup")
     await wait(100)
-    expect([errorOf("email"), away()]).toEqual(["That email does not look right. Check it for typos.", false])
+    expect([errorOf("email"), away()]).toEqual(["Check your email address for typos.", false])
     // A browser that keeps the end of a tap to itself does not keep the button away for good.
     leaveField("ana@other")
     await wait(2900)
     expect([errorOf("email"), away()]).toEqual([undefined, true])
     await wait(200)
-    expect([errorOf("email"), away()]).toEqual(["That email does not look right. Check it for typos.", false])
+    expect([errorOf("email"), away()]).toEqual(["Check your email address for typos.", false])
   })
 
   const css = fs.readFileSync(path.resolve(__dirname, "../../../../../styles/original/bag-checkout.css"), "utf8")
@@ -1761,7 +1764,10 @@ describe("saved addresses", () => {
     await open({}, {}, customer)
     const select = byId("shipping-address-select") as HTMLSelectElement
     expect(select.value).toBe("addr_work")
-    expect(Array.from(select.options).map((option) => option.text)).toEqual(["Another address", "Ana Diaz, 12 Oak St, Los Angeles", "Ana Diaz, 1 Main St, Las Vegas"])
+    expect(Array.from(select.options).map((option) => option.text)).toEqual([
+      "Enter new address",
+      ...[home, work].map((item) => `${item.first_name} ${item.last_name}, ${item.address_1}, ${item.city}`),
+    ])
     expect(field("shipping_address.city").value).toBe("Las Vegas")
     expect(field("shipping_address.phone").value).toBe("3105550100")
   })
@@ -1800,7 +1806,7 @@ describe("saved addresses", () => {
     expect(errorOf("shipping_address.city")).toBe("Enter your city.")
     enter("saved_address", "addr_home")
     expect(errorOf("shipping_address.city")).toBeUndefined()
-    expect(errorOf("email")).toBe("Enter your email so we can send your order confirmation.")
+    expect(errorOf("email")).toBe("Enter your email.")
     expect(errorOf("attested")).toBe("Confirm that you are 21 or older to continue.")
   })
 

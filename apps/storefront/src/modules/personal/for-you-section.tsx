@@ -5,7 +5,6 @@ import {
   onRecentlyViewedChange,
   readRecentlyViewed,
   type ForYou,
-  type RecommendationCard,
 } from "@lib/data/recommendations"
 import { useAgeOk } from "@lib/hooks/use-age-ok"
 import { useState } from "react"
@@ -25,7 +24,7 @@ type ForYouSectionProps = {
  * the rail never shows generic "popular" cards dressed up as personal.
  */
 export default function ForYouSection({ initial }: ForYouSectionProps) {
-  const [cards, setCards] = useState<RecommendationCard[]>([])
+  const [guest, setGuest] = useState<ForYou | null>(null)
   const ageOk = useAgeOk()
   const hasInitial = initial !== undefined && initial !== null
 
@@ -34,19 +33,21 @@ export default function ForYouSection({ initial }: ForYouSectionProps) {
     const viewed = readRecentlyViewed()
     if (viewed.length === 0) return
     const result = await getForYou({ viewed, limit: 12 })
-    if (current()) setCards(result.personalized ? result.items : [])
-  }, () => setCards([]), [hasInitial, ageOk], onRecentlyViewedChange)
+    if (current()) setGuest(result.personalized ? result : null)
+  }, () => setGuest(null), [hasInitial, ageOk], onRecentlyViewedChange)
+
+  const picks = initial ?? guest
+  const basedOn = picks?.based_on
+  const reason = basedOn?.purchases
+    ? basedOn.viewed ? "Based on your orders and views." : "Based on your orders."
+    : basedOn?.viewed ? "Based on what you viewed." : undefined
 
   return (
     <RecSection
       id="for-you"
       title="For you"
-      subtitle={
-        hasInitial && initial?.based_on.purchases
-          ? "Picked from what you have ordered and looked at."
-          : "Picked from what you have looked at."
-      }
-      cards={hasInitial ? initial?.items ?? [] : cards}
+      subtitle={reason}
+      cards={picks?.items ?? []}
     />
   )
 }

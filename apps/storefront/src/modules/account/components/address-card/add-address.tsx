@@ -92,7 +92,7 @@ const AddAddress = ({
                 data-testid="address-1-input"
               />
               <Input
-                label="Apartment, suite, etc."
+                label="Apt, suite (optional)"
                 name="address_2"
                 autoComplete="address-line2"
                 data-testid="address-2-input"

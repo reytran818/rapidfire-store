@@ -46,7 +46,7 @@ it("adds a code to those on the cart and empties the field", async () => {
 
 it("says so when a code is real but changes nothing on this cart, and keeps it in the field", async () => {
   await enter("SHIPFREE", { ok: true, data: ["FIRE20"] })
-  expect(byId("discount-error-message")!.textContent).toContain("That code does not apply to this cart.")
+  expect(byId("discount-error-message")!.textContent).toContain("That code doesn’t apply to this cart. Check the offer details.")
   expect(field().value).toBe("SHIPFREE")
   expect(track).toHaveBeenCalledWith({ type: "promo_code", ok: false })
 })

@@ -438,7 +438,7 @@ it("uses the shared magenta stepper with clearly disabled bounds in the owner's 
     expect(button("Decrease quantity of Picked product").disabled).toBe(false)
     expect(button("Increase quantity of Picked product").disabled).toBe(false)
     // Never the cart's remove button at one.
-    expect(host.querySelector('[aria-label="Remove Limited product from bag"]')).toBeNull()
+    expect(host.querySelector('[aria-label="Remove Limited product from cart"]')).toBeNull()
   } finally {
     act(() => root.unmount())
   }

@@ -56,7 +56,7 @@ const paymentStatus = (
 
   if (collectionStatus === "authorized") {
     // Cash App is sent by hand: "authorized" means only that the order was accepted, not that money moved.
-    if (isCashAppProvider(payment.provider_id)) return "Waiting for your payment"
+    if (isCashAppProvider(payment.provider_id)) return "Check the Cash App status above"
     return "Authorized, waiting to be captured"
   }
 

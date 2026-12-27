@@ -6,7 +6,7 @@ import type { DetailProduct } from "@lib/util/product-detail"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-jest.mock("@lib/context/bag-context", () => ({ useBag: () => ({ quantityOf: () => 0 }) }))
+jest.mock("@lib/context/bag-context", () => ({ useBag: () => ({ ordinaryLimit: (_id: string, stock: number | null) => stock ?? Infinity, quantityOf: () => 0 }) }))
 jest.mock("next/navigation", () => ({ useParams: () => ({ countryCode: "us" }) }))
 jest.mock("next/dynamic", () => ({ __esModule: true, default: () => () => null }))
 jest.mock("@lib/data/recently-viewed", () => ({ recordRecentlyViewed: jest.fn() }))

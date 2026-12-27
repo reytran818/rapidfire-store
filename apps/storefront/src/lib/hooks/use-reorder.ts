@@ -13,7 +13,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
 /**
  * One-tap reorder. Calls the `reorderAction` server action (which revalidates
  * the cart tag and sets the cart cookie), then tells the shopper what happened
- * in a toast: what was added with a "View bag" action, what was skipped or
+ * in a toast: what was added with a "View cart" action, what was skipped or
  * lowered because of stock. Returns `{ reorder, pendingId }`.
  */
 export function useReorder() {
@@ -29,7 +29,7 @@ export function useReorder() {
       setPendingId(orderId)
       try {
         const result = await reorderAction(orderId).catch(
-          () => ({ ok: false as const, status: 0, message: "Could not reach the store", notice: undefined })
+          () => ({ ok: false as const, status: 0, message: "We lost contact with the store. Check your cart before adding again.", notice: undefined })
         )
         // About the cart that was there before, so it is told wherever the shopper is by now.
         if (result.notice) toast.show({ message: result.notice, duration: 7000 })
@@ -37,7 +37,7 @@ export function useReorder() {
         if (!result.ok) {
           toast.show({
             tone: "error",
-            message: result.message || "Could not reorder. Please try again.",
+            message: result.message || "We couldn’t confirm the change. Check your cart before adding again.",
           })
           return
         }
@@ -45,24 +45,28 @@ export function useReorder() {
         if (units === 0) {
           toast.show({
             tone: "error",
-            message: "Nothing from that order is available right now.",
+            message: "We couldn’t add those items. Check your cart before trying again.",
           })
           return
         }
         haptic()
         toast.show({
-          message: `Added ${units} ${plural(units, "item", "items")} to your bag`,
-          action: { label: "View bag", onClick: bag.openBag },
+          message: `Added ${units} ${plural(units, "item", "items")} to your cart`,
+          action: { label: "View cart", onClick: bag.openBag },
         })
-        const skipped = result.skipped.length
+        const failed = result.skipped.filter((line) => line.reason === "could_not_add").length
+        const skipped = result.skipped.length - failed
         const lowered = result.adjusted.length
-        if (skipped > 0 || lowered > 0) {
+        if (skipped > 0 || lowered > 0 || failed > 0) {
           const parts = [
             skipped > 0
               ? `${skipped} ${plural(skipped, "item is", "items are")} no longer available`
               : null,
             lowered > 0
               ? `${lowered} ${plural(lowered, "quantity was", "quantities were")} lowered to what is in stock`
+              : null,
+            failed > 0
+              ? `${failed} ${plural(failed, "item", "items")} couldn’t be added. Check your cart before trying again`
               : null,
           ].filter(Boolean)
           toast.show({ message: `${parts.join(", ")}.`, duration: 7000 })

@@ -123,7 +123,7 @@ it("a failed refresh keeps the pick and shows the error", async () => {
   await mount(avail())
   await pick(B.start)
   getWindows.mockResolvedValue(failed())
-  await click("Refresh available windows")
+  await click("Refresh windows")
   expect(select$().value).toBe(B.start)
   expect(container.querySelector('[role="alert"]')?.textContent).toContain("could not be loaded")
 })
@@ -149,11 +149,11 @@ it("applies an out-of-order reply only for the newest request", async () => {
   const first = deferred<data.DeliveryAvailability>()
   const second = deferred<data.DeliveryAvailability>()
   getWindows.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
-  await click("Refresh available windows") // busy until first resolves
+  await click("Refresh windows") // busy until first resolves
   expect(button("Refresh").disabled).toBe(true)
   // newer poll cannot start while busy; resolve first, then a second refresh
   await act(async () => first.resolve(avail({ windows: [A] })))
-  await click("Refresh available windows")
+  await click("Refresh windows")
   await act(async () => second.resolve(avail({ windows: [B] })))
   expect(Array.from(select$().options).map((o) => o.value)).toEqual(["", B.start])
 })
@@ -163,7 +163,7 @@ it("ignores a reply that lands after unmount", async () => {
   await mount(avail())
   const d = deferred<data.DeliveryAvailability>()
   getWindows.mockReturnValueOnce(d.promise)
-  await click("Refresh available windows")
+  await click("Refresh windows")
   await act(async () => root.unmount())
   await act(async () => d.resolve(avail({ windows: [A] })))
   expect(errors).not.toHaveBeenCalled()
@@ -217,13 +217,65 @@ it("a successful poll clears the error left by an earlier failed poll", async ()
   expect(Array.from(select$().options).map((o) => o.value)).toEqual(["", A.start])
 })
 
-it("a failed save keeps its message when the follow-up read succeeds", async () => {
+const fullWindow = "That delivery window is full. Choose another window."
+const refreshFullWindow = "That delivery window is full. Select Refresh windows to check again."
+
+it("keeps the suggestion to choose another window when one is available", async () => {
   await mount(avail())
   await pick(A.start)
-  select.mockResolvedValue({ ok: false, message: "That window is full." })
+  select.mockResolvedValue({ ok: false, message: fullWindow })
   getWindows.mockResolvedValue(avail({ windows: [B] }))
   await click("Reserve delivery window")
-  expect(container.querySelector('[role="alert"]')?.textContent).toContain("That window is full.")
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(fullWindow)
+  expect(select$().options[1].value).toBe(B.start)
+})
+
+it("keeps a refused renewal while the recorded window remains bound, even when only other windows are open", async () => {
+  const renewal = { selected: A, payment_recovery: true, payment_renewal: true }
+  await mount(avail(renewal))
+  select.mockResolvedValue({ ok: false, message: fullWindow })
+  getWindows.mockResolvedValue(avail({ ...renewal, windows: [B] }))
+  await click("Reserve delivery window")
+  expect(select).toHaveBeenCalledWith(A.start)
+  expect(container.querySelector("select")).toBeNull()
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(refreshFullWindow)
+  expect(container.textContent).not.toContain("Choose another window")
+  expect(button("Refresh windows").disabled).toBe(false)
+  await tick(60_000)
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(refreshFullWindow)
+  getWindows.mockResolvedValueOnce(failed())
+  await click("Refresh windows")
+  expect(container.textContent).toContain(refreshFullWindow)
+  expect(container.textContent).toContain("Delivery windows could not be loaded.")
+  await rerender(avail({ ...renewal, selected: B }))
+  expect(container.textContent).not.toContain("That delivery window is full.")
+})
+
+it.each([fullWindow, "Payment is being processed for this window."])(
+  "clears only a capacity refusal when the recorded window reopens: %s",
+  async (message) => {
+    const renewal = { selected: A, payment_recovery: true, payment_renewal: true }
+    await mount(avail(renewal))
+    select.mockResolvedValue({ ok: false, message })
+    getWindows.mockResolvedValueOnce(avail({ ...renewal, windows: [B] }))
+    await click("Reserve delivery window")
+    expect(container.querySelector('[role="alert"]')).not.toBeNull()
+    getWindows.mockResolvedValueOnce(avail(renewal))
+    await click("Refresh windows")
+    expect(select$().value).toBe(A.start)
+    expect(button("Reserve delivery window").disabled).toBe(false)
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(message === fullWindow ? undefined : message)
+  },
+)
+
+it("replaces the selection error when the follow-up read finds a payment", async () => {
+  await mount(avail())
+  await pick(A.start)
+  select.mockResolvedValue({ ok: false, message: "Choose another window." })
+  getWindows.mockResolvedValue(avail({ selected: B, payment_recovery: true, payment_renewal: true }))
+  await click("Reserve delivery window")
+  expect(container.textContent).toContain("Check payment status")
+  expect(container.textContent).not.toContain("Choose another window")
 })
 
 it("a real race between a poll and a refresh applies only the newest reply", async () => {
@@ -232,7 +284,7 @@ it("a real race between a poll and a refresh applies only the newest reply", asy
   const manual = deferred<data.DeliveryAvailability>()
   getWindows.mockReturnValueOnce(poll.promise).mockReturnValueOnce(manual.promise)
   await tick(60_000) // poll in flight, not busy
-  await click("Refresh available windows") // second concurrent request
+  await click("Refresh windows") // second concurrent request
   expect(getWindows).toHaveBeenCalledTimes(2)
   await act(async () => manual.resolve(avail({ windows: [B] })))
   await act(async () => poll.resolve(avail({ windows: [A] }))) // older reply lands last
@@ -245,7 +297,7 @@ it("an older poll rejection cannot overwrite a successful newer refresh", async 
   const manual = deferred<data.DeliveryAvailability>()
   getWindows.mockReturnValueOnce(poll.promise).mockReturnValueOnce(manual.promise)
   await tick(60_000)
-  await click("Refresh available windows")
+  await click("Refresh windows")
   expect(getWindows).toHaveBeenCalledTimes(2)
   await act(async () => manual.resolve(avail({ windows: [B] })))
   expect(container.querySelector('[role="alert"]')).toBeNull()
@@ -365,4 +417,16 @@ describe("the field for the press", () => {
     await mount(availability)
     expect(field()).toBeNull()
   })
+})
+
+it("replaces an initial load failure with one refresh alert, then clears it on recovery", async () => {
+  await mount(failed())
+  getWindows.mockResolvedValue(failed())
+  for (let i = 0; i < 2; i++) {
+    await click("Refresh windows")
+    expect(container.querySelectorAll('[role="alert"]')).toHaveLength(1)
+  }
+  getWindows.mockResolvedValue(avail())
+  await click("Refresh windows")
+  expect(container.querySelectorAll('[role="alert"]')).toHaveLength(0)
 })

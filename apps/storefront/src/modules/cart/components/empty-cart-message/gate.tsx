@@ -38,9 +38,8 @@ export default function EmptyCartGate({ children }: { children: React.ReactNode 
   return (
     <div className="mx-auto flex min-h-96 max-w-lg flex-col items-start justify-center gap-4 py-8" data-testid="cart-updating-empty">
       <div role="status">
-        <h1 className="rf-cart-title">Updating your cart...</h1>
+        <h1 className="rf-cart-title">Updating cart…</h1>
       </div>
-      <p className="text-prose text-fg-muted">Your items will show here in a moment.</p>
     </div>
   )
 }

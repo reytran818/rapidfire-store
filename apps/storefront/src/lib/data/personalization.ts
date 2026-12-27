@@ -33,7 +33,7 @@ export async function reorderAction(orderId: string): Promise<ReorderOutcome> {
   // added to that one since goes first, and the order goes to the same cart.
   if (!result.ok && result.status === 404 && currentCartId) {
     const left = await leavePaidCart(process.env.NEXT_PUBLIC_DEFAULT_REGION || "us")
-    if (left && !left.moved) return { ok: false, status: 503, message: "Could not reorder" }
+    if (left && !left.moved) return { ok: false, status: 503, message: "We couldn’t move your items. Check your cart." }
     result = await reorder(authHeaders, { orderId, cartId: (left && (await getCartId())) || null })
     if (left) result = { ...result, notice: left.notice }
     // Without a cart in the answer nothing could be added, and the browser keeps the one it has.

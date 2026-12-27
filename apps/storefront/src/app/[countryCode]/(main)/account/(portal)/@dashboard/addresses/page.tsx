@@ -34,8 +34,7 @@ export default async function Addresses(props: {
           <header className="min-w-0">
             <h1 className="text-display">Shipping Addresses</h1>
             <p className="text-prose text-fg-muted">
-              View and update your shipping addresses, you can add as many as you
-              like. Saving your addresses will make them available during checkout.
+              Save an address to use at checkout.
             </p>
           </header>
         )}

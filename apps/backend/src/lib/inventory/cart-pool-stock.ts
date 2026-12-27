@@ -80,7 +80,7 @@ export async function assertCartPoolStock(
       warnLine(container, `[pool-stock] could not read stock after money moved on cart ${cart.id}; order completed unchecked: ${failure.message}`)
       return
     }
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE, "shopper_refusal")
   }
   if (!stock) {
     return
@@ -90,7 +90,7 @@ export async function assertCartPoolStock(
     return
   }
   if (!moneyHeld) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, poolShortMessage(problems))
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, poolShortMessage(problems), "shopper_refusal")
   }
   // A line over the stock alone and an item with no level are the same case: Medusa refuses to reserve, so no order exists.
   const alone = problems.filter((p) => p.kind === "alone" || p.kind === "no_level")
@@ -150,15 +150,15 @@ export async function assertNoOversoldReservation(container: Pick<MedusaContaine
       warnLine(container, `[pool-stock] could not read stock after reservation on a cart holding money (${cartId}); order kept: ${(error as Error).message}`)
       return
     }
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE, "shopper_refusal")
   }
   if (problems.length && !held) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, poolShortMessage(problems))
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, poolShortMessage(problems), "shopper_refusal")
   }
 }
 
 function failOpenUnlessUnpaid(sessions: PoolStock["sessions"] | null): void {
   if (sessions && !holdsMoneyAtCompletion(sessions as never)) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE, "shopper_refusal")
   }
 }

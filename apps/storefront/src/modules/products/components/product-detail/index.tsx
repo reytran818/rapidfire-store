@@ -194,7 +194,7 @@ export default function ProductDetail({
       </div>
       {orderingDisabled && (
         <p id={`${demoNoteId}-${height}`} className="text-note text-fg-muted">
-          Ordering opens soon.
+          Ordering is off right now.
         </p>
       )}
       {!orderingDisabled && variant && !variant.purchasable && (
@@ -219,7 +219,7 @@ export default function ProductDetail({
   const topbar = (
     <div className="rf-product-topbar">
       <nav aria-label="Breadcrumb" className="rf-product-breadcrumb">
-        <LocalizedClientLink href="/">Menu</LocalizedClientLink>
+        <LocalizedClientLink href="/">Shop</LocalizedClientLink>
         {product.category && (
           <>
             <span aria-hidden className="rf-product-separator">/</span>
@@ -251,7 +251,7 @@ export default function ProductDetail({
             result === "copied"
               ? "Product link copied."
               : result === "unavailable"
-                ? "Could not share automatically. Select and copy the product link below."
+                ? "Sharing didn’t work. Copy the link below."
                 : "",
           )
         }}

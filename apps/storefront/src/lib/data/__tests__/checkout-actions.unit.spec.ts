@@ -1,3 +1,4 @@
+import { ShopperMessage } from "@lib/util/action-result"
 // The two server actions of the checkout against a small stand-in for the store API. It keeps one cart, so a test can say what
 // that cart holds afterwards and which requests were sent, in which order.
 type Request = "read" | "details" | "delivery" | "age" | "pricing" | "collection" | "session" | "complete" | "handover" | "state"
@@ -101,6 +102,7 @@ import { reorderAction } from "../personalization"
 import { getRegion } from "../regions"
 import { applyPromotions, checkMainStoreOrder, saveCheckout, submitCheckout } from "../cart"
 
+const reviewed = (message: string, status = 400) => Object.assign(new ShopperMessage(message), { status })
 const refusal = (message: string, status = 400) => Object.assign(new Error(message), { status })
 const lost = () => new TypeError("fetch failed")
 const store = sdk.store.cart as unknown as Record<"create" | "createLineItem" | "update" | "addShippingMethod" | "complete", jest.Mock>
@@ -319,7 +321,7 @@ describe("the delivery method", () => {
     trouble.delivery = [refusal("Shipping Options are invalid for cart.")]
     expect(await press()).toMatchObject({
       outcome: "stopped",
-      errors: { shipping_option_id: "This delivery method is not available for your address. Please choose another one." },
+      errors: { shipping_option_id: "That delivery option isn’t available here. Choose another option." },
     })
     // They are read with the page, so the page is what must be drawn again.
     expect(revalidateTag).toHaveBeenCalledWith("carts")
@@ -449,7 +451,7 @@ describe("the 21+ record", () => {
 describe("a sign-in that ran out", () => {
   it("is told apart from every other refusal, in a press and in a save", async () => {
     // The backend's words (workflows/store-carts/customer-binding.ts).
-    trouble.details = [refusal("Sign in to update this cart"), refusal("Sign in to update this cart")]
+    trouble.details = [reviewed("Sign in to update this cart"), reviewed("Sign in to update this cart")]
     expect(await press()).toEqual({ ok: false, outcome: "stopped", message: "", signIn: true })
     expect(await save()).toEqual({ ok: false, message: "", signIn: true })
     expect(sent).not.toContain("complete")
@@ -458,12 +460,12 @@ describe("a sign-in that ran out", () => {
 
 describe("what the backend refuses", () => {
   it("keeps the text of the refused order", async () => {
-    trouble.complete = [refusal("You have unpaid Cash App orders. Please pay or cancel them first.")]
+    trouble.complete = [reviewed("You have unpaid Cash App orders. Please pay or cancel them first.")]
     expect(await press()).toEqual({ ok: false, outcome: "refused", message: "You have unpaid Cash App orders. Please pay or cancel them first." })
   })
 
   it("keeps the text of the refused payment and starts no order", async () => {
-    trouble.session = [refusal("The sizes in your cart add up to more than we have of Blue Dream. Please lower a quantity or remove one, and try again.")]
+    trouble.session = [reviewed("The sizes in your cart add up to more than we have of Blue Dream. Please lower a quantity or remove one, and try again.")]
     expect(await press()).toMatchObject({ outcome: "stopped", message: expect.stringContaining("Blue Dream") })
     expect(sent).not.toContain("complete")
   })
@@ -542,17 +544,17 @@ describe("Main Store, paid on the main store", () => {
   ] as const)("shows the backend's words while the cart may still be paid there (%s, refused at %s)", async (answered, request, outcome) => {
     const message = "A payment for this cart is still being finished. Wait a few minutes, then try again."
     state = answered
-    trouble[request] = [refusal(message)]
+    trouble[request] = [reviewed(message)]
     expect(await press()).toEqual({ ok: false, outcome, message })
     expect(cart.completed_at).toBeNull()
   })
 
   it("shows the backend's words for a refusal, and asks to try again after an outage", async () => {
-    trouble.handover = [refusal("Main Store cannot take this cart.", 409)]
+    trouble.handover = [reviewed("Main Store cannot take this cart.", 409)]
     expect(await send()).toEqual({ ok: false, outcome: "stopped", message: "Main Store cannot take this cart." })
     for (const error of [lost(), refusal("Service Unavailable", 503)]) {
       trouble.handover = [error]
-      expect(await send()).toEqual({ ok: false, outcome: "stopped", message: "We could not open the payment page. Please try again." })
+      expect(await send()).toEqual({ ok: false, outcome: "stopped", message: "Payment page didn’t open. Check your connection and try again." })
     }
     expect(jar.handed).toBeUndefined()
   })
@@ -780,7 +782,7 @@ describe("what was put into the cart after it was handed over", () => {
     const deal = { countryCode: "us", dealId: "deal_1", variationIndex: 0, selections: [{ product_id: "prod_x", quantity: 4 }] }
     const ORDERED = "This cart was ordered already. Check your email for the order."
     const unlessPaid = (answer: object) => async (cart_id: string | null) => {
-      if (cart_id === "cart_1") throw refusal(ORDERED)
+      if (cart_id === "cart_1") throw reviewed(ORDERED)
       return answer
     }
 
@@ -825,7 +827,7 @@ describe("what was put into the cart after it was handed over", () => {
       const gone = refusal("Some variant does not have the required inventory")
       await paidWith(line("c", 1))
       store.createLineItem.mockRejectedValueOnce(gone)
-      bundles.mockRejectedValueOnce(refusal(ORDERED)).mockRejectedValueOnce(refusal("Pick 4 units."))
+      bundles.mockRejectedValueOnce(reviewed(ORDERED)).mockRejectedValueOnce(reviewed("Pick 4 units."))
       await expect(addBundleToBag(deal)).resolves.toEqual({ ok: false, message: "Pick 4 units.", notice: short })
 
       Object.assign(jar, HANDED)
@@ -848,7 +850,7 @@ describe("what was put into the cart after it was handed over", () => {
         trouble.state = [...answers]
         await expect(addBundleToBag(deal)).resolves.toEqual({ ok: false, message: ORDERED })
         trouble.state = [...answers]
-        await expect(reorderAction("order_1")).resolves.toEqual({ ok: false, status: 503, message: "Could not reorder" })
+        await expect(reorderAction("order_1")).resolves.toEqual({ ok: false, status: 503, message: "We couldn’t move your items. Check your cart." })
       }
       expect(bundles).toHaveBeenCalledTimes(2)
       expect(again).toHaveBeenCalledTimes(2)
@@ -862,7 +864,7 @@ describe("what was put into the cart after it was handed over", () => {
       again.mockResolvedValue({ ok: false, status: 404, message: "Cart not found" })
       store.create.mockRejectedValue(lost())
       await expect(addBundleToBag(deal)).resolves.toEqual({ ok: false, message: ORDERED })
-      await expect(reorderAction("order_1")).resolves.toEqual({ ok: false, status: 503, message: "Could not reorder" })
+      await expect(reorderAction("order_1")).resolves.toEqual({ ok: false, status: 503, message: "We couldn’t move your items. Check your cart." })
       expect(bundles).toHaveBeenCalledTimes(1)
       expect(again).toHaveBeenCalledTimes(1)
       expect(jar).toEqual(HANDED)
@@ -901,7 +903,7 @@ describe("what was put into the cart after it was handed over", () => {
     it("which was refused for another reason: nothing is tried twice", async () => {
       await paidWith(line("c", 1))
       state = "pending"
-      bundles.mockRejectedValue(refusal("Pick 4 units."))
+      bundles.mockRejectedValue(reviewed("Pick 4 units."))
       await expect(addBundleToBag(deal)).resolves.toEqual({ ok: false, message: "Pick 4 units." })
       expect(bundles).toHaveBeenCalledTimes(1)
       expect(jar).toEqual(HANDED)
@@ -943,7 +945,7 @@ describe("a payment method with a step of its own", () => {
 })
 
 describe("a payment that is open already", () => {
-  const worn = () => refusal("The price for this payment method changed. Please choose your payment method again.")
+  const worn = () => reviewed("The price for this payment method changed. Please choose your payment method again.")
 
   it("is kept: a press whose answer was lost may be placing the order with it", async () => {
     before.complete = () => { throw lost() }
@@ -1017,11 +1019,11 @@ describe("saving while the shopper goes on", () => {
 
   it("names the field the backend refuses, and says nothing about the rest", async () => {
     trouble.delivery = [refusal("Shipping Options are invalid for cart.")]
-    expect(await save()).toEqual({ ok: false, message: "", errors: { shipping_option_id: expect.stringContaining("not available for your address") } })
+    expect(await save()).toEqual({ ok: false, message: "", errors: { shipping_option_id: expect.stringContaining("isn’t available here") } })
   })
 
   it("says why a cart of a removed account cannot go on", async () => {
-    trouble.details = [refusal("This customer data has been removed. Please start a new cart without the removed account.")]
+    trouble.details = [reviewed("This customer data has been removed. Please start a new cart without the removed account.")]
     expect(await save()).toEqual({ ok: false, message: "This customer data has been removed. Please start a new cart without the removed account." })
   })
 

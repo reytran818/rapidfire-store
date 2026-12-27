@@ -50,7 +50,7 @@ export async function assertIngestionAllowed(scope: Scope, row: Row): Promise<vo
     for (const nested of Object.values(value)) collect(nested)
   }
   collect(row)
-  if (await hasErasureKey(scope, keys)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "This customer data has been removed. Please start a new cart without the removed account.")
+  if (await hasErasureKey(scope, keys)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "This customer data has been removed. Please start a new cart without the removed account.", "shopper_refusal")
 }
 
 // Importers call this before creating profiles, addresses, identities, orders or report-file copies.

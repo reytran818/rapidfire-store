@@ -72,7 +72,7 @@ async function refuseIfLocked(
   try {
     const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as unknown as Query
     if (cartIsLocked(await load(query))) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE)
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE, "shopper_refusal")
     }
   } catch (error) {
     return next(error)

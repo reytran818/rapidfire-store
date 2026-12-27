@@ -42,7 +42,7 @@ it("says the cart is updating while an add is saved, then reads the route once i
   bag.mockReturnValue(state(true, 0))
   const ui = mount()
   await ui.render()
-  expect(ui.host.textContent).toContain("Updating your cart")
+  expect(ui.host.textContent).toContain("Updating cart…")
   expect(ui.host.textContent).not.toContain("Your cart is empty")
   expect(ui.host.querySelector('[role="status"]')).not.toBeNull()
   bag.mockReturnValue(state(false, 1))

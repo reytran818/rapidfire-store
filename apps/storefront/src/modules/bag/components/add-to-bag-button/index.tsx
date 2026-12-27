@@ -39,10 +39,11 @@ export default function AddToBagButton({
   const fly = () => ({
     source: document.querySelector("[data-pdp-image]"),
     thumbnail,
+    stock: variant?.stock,
     title: productTitle,
   })
   const inBag = variant ? bag.quantityOf(variant.id) : 0
-  const atLimit = !!variant && variant.stock !== null && inBag >= variant.stock
+  const atLimit = !!variant && inBag >= bag.ordinaryLimit(variant.id, variant.stock)
   const canAdd = !!variant && variant.purchasable && !atLimit
   const busy = variant ? bag.isBusy(variant.id) : false
   const price = variant ? formatPrice(variant.price, currency) : ""
@@ -89,14 +90,14 @@ export default function AddToBagButton({
       <span className="flex flex-col gap-1">
         <span>
           {!variant
-            ? "Select a size"
+            ? "Choose size"
             : !variant.purchasable
             ? "Sold out"
             : atLimit
             ? "Maximum in cart"
             : "Add to cart"}
         </span>
-        {canAdd && <span className="font-mono"> {price}</span>}
+        {canAdd && <span className="font-mono">{height === "bar" && variant?.label ? variant.label + " · " : " "}{price}</span>}
         {canAdd && <span className="sr-only"> for {productTitle}</span>}
       </span>
       {canAdd && <PlusIcon size={24} className="ml-auto shrink-0" />}

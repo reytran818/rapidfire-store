@@ -43,7 +43,7 @@ export default async function RelatedProducts({
   return (
     <MenuSection
       title="You might also like"
-      subtitle={category ? `More from ${category.name}.` : "More from the menu."}
+      subtitle={category ? `More from ${category.name}.` : ""}
       href={category ? `/categories/${category.handle}` : "/store"}
       count={count}
       items={related}

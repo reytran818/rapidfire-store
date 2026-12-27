@@ -33,8 +33,7 @@ export default function TransferRequestForm() {
             Order transfers
           </Heading>
           <p className="text-small-regular text-fg-muted">
-            Can&apos;t find the order you are looking for?
-            <br /> Connect an order to your account.
+            Enter the order ID to request a transfer.
           </p>
         </div>
         <form
@@ -64,10 +63,7 @@ export default function TransferRequestForm() {
             <CheckCircleMiniSolid className="w-4 h-4 text-fg" />
             <div className="flex flex-col gap-y-1">
               <Text className="text-medim-pl text-fg">
-                Transfer for order {state.order?.id} requested
-              </Text>
-              <Text className="text-base-regular text-fg-muted">
-                Transfer request email sent to {state.order?.email}
+                Transfer requested
               </Text>
             </div>
           </div>

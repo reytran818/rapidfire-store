@@ -16,13 +16,14 @@ jest.mock("next/navigation", () => ({
 jest.mock("@lib/hooks/use-url-search", () => ({ useStaticSearchParams: () => new URLSearchParams() }))
 jest.mock("@lib/hooks/use-url-overlay", () => ({ BAG_PARAM: "bag", useUrlOverlay: () => ({ open() {}, close() {} }) }))
 jest.mock("@lib/hooks/use-age-ok", () => ({ useAgeOk: () => true }))
-jest.mock("@lib/context/toast-context", () => ({ useToast: () => ({ show() {} }) }))
+const show = jest.fn()
+jest.mock("@lib/context/toast-context", () => ({ useToast: () => ({ show }) }))
 jest.mock("@lib/tracking/use-add-tracking", () => ({ useAddTracking: () => () => {} }))
 jest.mock("@lib/motion/tokens", () => ({ haptic: () => {} }))
 jest.mock("@lib/revalidation/route-refresh", () => ({ useRouteRefresh: () => () => {} }))
 jest.mock("@lib/bag/queue", () => ({
   CartWriteCancelled: class extends Error {},
-  setBagQuantity: async () => ({ ok: true }),
+  setBagQuantity: jest.fn(async () => ({ ok: true })),
   cartSettlement: {
     subscribe: () => () => {},
     getSnapshot: () => settlementSnapshot,
@@ -34,6 +35,7 @@ jest.mock("@lib/bag/queue", () => ({
 }))
 
 // eslint-disable-next-line import/first
+import { setBagQuantity } from "@lib/bag/queue"
 import { BagProvider, useBag } from "@lib/context/bag-context"
 
 const line = (id: string, variant_id: string, quantity: number, bundle = false) => ({
@@ -45,8 +47,10 @@ const cartOf = (items: unknown[]) => ({ id: "cart_1", currency_code: "usd", item
 let root: Root
 let host: HTMLDivElement
 let seen: boolean | null = null
+let bag: ReturnType<typeof useBag>
 function Probe() {
-  seen = useBag().overStock
+  bag = useBag()
+  seen = bag.overStock
   return null
 }
 const render = async (cart: HttpTypes.StoreCart, stock: Record<string, number | null>) => {
@@ -78,9 +82,42 @@ it("a bundle line and an ordinary line of one size together over its units block
   expect(await render(cart, { v_gummy: 6 })).toBe(false)
 })
 
+it("refuses extra ordinary units beside a bundle but permits reductions and unknown stock", async () => {
+  const cart = cartOf([line("a", "v", 2, true), line("bb", "v", 1)])
+  await render(cart, { v: 3 })
+  expect(bag.ordinaryLimit("v", 50)).toBe(1)
+  await act(async () => {
+    await bag.add("v", 1)
+    await bag.setQuantity("v", 3)
+  })
+  expect(setBagQuantity).not.toHaveBeenCalled()
+  expect(bag.quantityOf("v")).toBe(1)
+  await render(cart, { v: null })
+  expect(bag.ordinaryLimit("v", 3)).toBe(Infinity)
+  await act(async () => { await bag.add("v", 1) })
+  expect(setBagQuantity).toHaveBeenCalledTimes(1)
+  await render(cart, { v: 2 })
+  await act(async () => { await bag.add("v", -1) })
+  expect(setBagQuantity).toHaveBeenCalledTimes(2)
+})
+
+it("uses catalog stock for a bundle-only cart while shell stock is unknown", async () => {
+  await render(cartOf([line("a", "v", 3, true)]), {})
+  expect(bag.ordinaryLimit("v", 3)).toBe(0)
+  expect(bag.ordinaryLimit("v", 5)).toBe(2)
+  expect(bag.ordinaryLimit("v")).toBe(Infinity)
+})
+
 it("each size alone is still compared with its own units", async () => {
   const cart = cartOf([line("a", "v_eighth", 2), line("bb", "v_quarter", 1)])
   expect(await render(cart, { v_eighth: 2, v_quarter: 1 })).toBe(false)
   expect(await render(cart, { v_eighth: 1, v_quarter: 1 })).toBe(true)
   expect(await render(cart, { v_eighth: null, v_quarter: 1 })).toBe(false)
+})
+
+it("omits Undo when bundled units leave no room to restore the removed size", async () => {
+  await render(cartOf([line("a", "v", 2, true), line("bb", "v", 1)]), { v: 2 })
+  await act(async () => { await bag.add("v", -1) })
+  expect(show.mock.calls.at(-1)?.[0].message).toMatch(/^Removed /)
+  expect(show.mock.calls.at(-1)?.[0].action).toBeUndefined()
 })

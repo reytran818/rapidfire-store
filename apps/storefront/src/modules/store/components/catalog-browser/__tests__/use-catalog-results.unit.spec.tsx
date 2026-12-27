@@ -126,9 +126,13 @@ it("suppresses old counts on failure of a new filter, and retries from offset ze
   const fail = pending(),
     retry = pending()
   fetchMock.mockReturnValueOnce(fail.promise).mockReturnValueOnce(retry.promise)
+  expect(value.hasMore).toBe(true)
   await render("missing")
+  expect(value.loading).toBe(true)
+  expect(value.hasMore).toBe(false)
   await settle(fail)
   expect(value.unknown).toBe(true)
+  expect(value.hasMore).toBe(false)
   await act(async () => value.retry())
   await settle(retry, page([], 0, 0))
   expect(value.unknown).toBe(false)

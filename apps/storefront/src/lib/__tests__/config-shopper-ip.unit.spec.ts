@@ -57,3 +57,17 @@ describe("sdk fetch forwards the shopper address", () => {
     expect(sentHeaders()["x-forwarded-for"]).toBe("192.0.2.1")
   })
 })
+
+it("trusts only this write's refusal marker, and never an arbitrary SDK message", async () => {
+  const { messageOf } = await import("@lib/util/action-result")
+  let previous = ""
+  const request = () => sdk.client.fetch("/store/carts/c1", { method: "POST" }).catch((err) => messageOf(err, "Retry"))
+  inner.mockImplementationOnce(async (_url, init) => {
+    previous = (init as { headers: Record<string, string> }).headers["x-rf-refusal"]
+    throw Object.assign(new Error(previous + "Choose another size."), { status: 400 })
+  })
+  expect(await request()).toBe("Choose another size.")
+  expect(previous).toHaveLength(36)
+  inner.mockRejectedValueOnce(Object.assign(new Error(previous + "private"), { status: 400 }))
+  expect(await request()).toBe("Retry")
+})

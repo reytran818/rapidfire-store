@@ -9,7 +9,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const add = jest.fn()
 const setQuantity = jest.fn()
 jest.mock("@lib/context/bag-context", () => ({
-  useBag: () => ({ quantityOf: () => 0, isBusy: () => false, add, setQuantity }),
+  useBag: () => ({ ordinaryLimit: (_id: string, stock: number | null) => stock ?? Infinity, quantityOf: () => 0, isBusy: () => false, add, setQuantity }),
 }))
 jest.mock("next/navigation", () => ({ useParams: () => ({ countryCode: "us" }) }))
 jest.mock("next/dynamic", () => () => () => null)
@@ -43,7 +43,7 @@ it.each(["page", "modal"] as const)("keeps demo actions disabled after selecting
       expect(button.disabled).toBe(true)
       expect(button.textContent).toContain("Add to cart")
       expect(button.textContent).not.toContain("Demo")
-      expect(host.querySelector(`[id="${button.getAttribute("aria-describedby")}"]`)?.textContent).toBe("Ordering opens soon.")
+      expect(host.querySelector(`[id="${button.getAttribute("aria-describedby")}"]`)?.textContent).toBe("Ordering is off right now.")
       act(() => button.click())
     })
     expect(host.querySelector('a[href="/account"]')).toBeNull()
@@ -67,7 +67,7 @@ it("retains the real add action and selected-size URL when ordering is enabled",
     expect(new URLSearchParams(window.location.search).get("v_id")).toBe("pack")
     await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="add-product-button"]')!.click())
     expect(add).toHaveBeenCalledWith("pack", 1, expect.objectContaining({ title: "Test product" }))
-    expect(host.textContent).not.toContain("Ordering opens soon")
+    expect(host.textContent).not.toContain("Ordering is off right now")
   } finally {
     act(() => root.unmount())
     jest.clearAllMocks()

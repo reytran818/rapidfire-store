@@ -48,18 +48,18 @@ const VerifyAccount = () => {
       {state === "success" && (
         <>
           <p className="text-base-regular text-ui-fg-base">
-            Your email is verified. You can now sign in to your account.
+            Email verified.
           </p>
-          <ActionButton href="/account">Go to sign in</ActionButton>
+          <ActionButton href="/account">Sign in</ActionButton>
         </>
       )}
 
       {state === "error" && (
         <>
           <p role="alert" className="text-base-regular text-danger">
-            We could not verify this email. Sign in to request a new verification link.
+            We couldn’t verify your email. Sign in to request another link.
           </p>
-          <ActionButton href="/account" variant="outline">Go to sign in</ActionButton>
+          <ActionButton href="/account" variant="outline">Sign in</ActionButton>
         </>
       )}
     </div>

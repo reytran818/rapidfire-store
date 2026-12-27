@@ -685,7 +685,8 @@ it("directs an unpaid pre-feature payment binding to a new cart", async () => {
   f.settings({ ...configured, enabled: false })
   await f.mutate({ action: "bind", cart_id: "cart_a", collection_id: "paycol_a" })
   f.settings(configured)
-  await expect(f.mutate({ action: "validate", cart_id: "cart_a", collection_id: "paycol_a", money_moved: false })).rejects.toThrow(
-    "Payment started before delivery windows were enabled. Contact the store or start a new cart."
-  )
+  await expect(f.mutate({ action: "validate", cart_id: "cart_a", collection_id: "paycol_a", money_moved: false })).rejects.toMatchObject({
+    message: "Payment started before delivery windows were enabled. Contact the store or start a new cart.",
+    code: "shopper_refusal",
+  })
 })

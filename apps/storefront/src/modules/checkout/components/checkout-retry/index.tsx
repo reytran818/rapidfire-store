@@ -34,7 +34,7 @@ export default function CheckoutRetry() {
       </button>
       {/* No margin while empty, so the region takes no space. */}
       <p role="status" className="mt-4 text-prose text-danger empty:mt-0">
-        {attempted && !pending ? "That did not work. Try again in a moment." : null}
+        {attempted && !pending ? "Checkout options still won’t load. Check your connection and try again." : null}
       </p>
     </div>
   )

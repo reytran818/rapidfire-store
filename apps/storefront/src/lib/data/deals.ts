@@ -191,7 +191,7 @@ export async function removeBundleFromBag(instanceId: string): Promise<{ ok: boo
   try {
     const cartId = await getCartId()
     if (!cartId) {
-      return { ok: false, message: "Your bag is empty." }
+      return { ok: false, message: "Your cart is empty." }
     }
     const headers = { ...(await getAuthHeaders()) }
     await sdk.client.fetch(`/store/carts/${cartId}/bundles/${encodeURIComponent(instanceId)}`, { method: "DELETE", headers })

@@ -51,11 +51,11 @@ const Overview = ({ customer, orders, loyalty = null, navigation }: OverviewProp
                 />
                 <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 text-note">
                   <div>
-                    <dt className="text-fg-muted">Date placed</dt>
+                    <dt className="text-fg-muted">Order date</dt>
                     <dd data-testid="order-created-date">{formatOrderDate(order.created_at)}</dd>
                   </div>
                   <div className="text-right">
-                    <dt className="text-fg-muted">Total amount</dt>
+                    <dt className="text-fg-muted">Total</dt>
                     <dd data-testid="order-amount" className="font-semibold">
                       {convertToLocale({ amount: order.total, currency_code: order.currency_code })}
                     </dd>
@@ -65,14 +65,14 @@ const Overview = ({ customer, orders, loyalty = null, navigation }: OverviewProp
                   <ActionButton href={`/account/orders/details/${order.id}`} variant={index === 0 ? "primary" : "outline"} data-testid="open-order-button">
                     View order
                   </ActionButton>
-                  <ReorderButton orderId={order.id} variant="outline" />
+                  <ReorderButton orderId={order.id} displayId={order.display_id} placedAt={order.created_at} variant="outline" />
                 </div>
               </Panel>
             ))}
             {orders === null && (
               <Panel as="li" className="p-4 small:p-6">
                 <p role="alert" className="text-danger">
-                  We couldn&apos;t load your orders just now. Refresh the page to try again.
+                  Orders didn’t load. Refresh this page.
                 </p>
               </Panel>
             )}

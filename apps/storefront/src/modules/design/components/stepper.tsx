@@ -81,7 +81,7 @@ export default function Stepper({
         type="button"
         onClick={onDecrease}
         disabled={minReached}
-        aria-label={remove ? `Remove ${label} from bag` : `Decrease quantity of ${label}`}
+        aria-label={remove ? `Remove ${label} from cart` : `Decrease quantity of ${label}`}
         className={btn}
         data-testid="stepper-decrease"
       >

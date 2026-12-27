@@ -26,11 +26,11 @@ const builderSlots: DealBuilderSlots = {
     </>
   ),
   categoryNote: (
-    <p className="text-note text-fg-muted">This deal is limited to one product category. Pick everything from the same one.</p>
+    <p className="text-note text-fg-muted">Pick all items from one category.</p>
   ),
   unavailable: (
     <p className="border-t border-hairline py-4 text-note text-fg-muted" data-testid="deal-no-products">
-      Nothing is in stock for this bundle size right now.
+      No items for this size. Close this bundle to see all deals.
     </p>
   ),
   sortOptions: (
@@ -76,8 +76,7 @@ export default function DealsTemplate({
       <header className="bg-band text-white" data-hero data-rf-accent="hero">
         <div className="content-container rf-deal-v2-masthead py-8 desktop:py-12">
           <div className="grid gap-3">
-            <h1 className="font-display text-display font-bold">Deals.</h1>
-            <p className="text-prose">Choose a bundle. Make it yours.</p>
+            <h1 className="font-display text-display font-bold">Deals</h1>
           </div>
           {deals.length > 0 && (
             <p className="rf-deal-v2-count">
@@ -96,9 +95,9 @@ export default function DealsTemplate({
           >
             <Sticker shape="bolt" size={20} />
             <h2 className="font-display text-section-title font-bold">
-              No deals available right now.
+              No deals right now
             </h2>
-            <ActionButton href="/store" size="lg">Browse products</ActionButton>
+            <ActionButton href="/store" size="lg">Shop now</ActionButton>
           </div>
         ) : (
           <ul className="rf-deal-v2-cards">

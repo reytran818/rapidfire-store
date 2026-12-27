@@ -30,14 +30,13 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   return (
     <div className="original-order-details">
       <Text>
-        Order updates go to{" "}
+        Order email{" "}
         <span
           className="text-ui-fg-medium-plus font-semibold"
           data-testid="order-email"
         >
           {order.email}
         </span>
-        .
       </Text>
       <Text className="mt-2">
         Order date:{" "}
@@ -55,7 +54,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
             Payment status:{" "}
             <strong data-testid="order-payment-status">
               {order.payment_status === "authorized" && isCashApp(livePayment(order.payment_collections?.[0]?.payments)?.provider_id)
-                ? "Waiting for your payment"
+                ? "Check the Cash App status above"
                 : formatStatus(order.payment_status)}
             </strong>
           </Text>

@@ -6,6 +6,7 @@ jest.mock("server-only", () => ({}), { virtual: true })
 jest.mock("@lib/config", () => ({ sdk: {} }))
 jest.mock("@lib/data/regions", () => ({ getRegion: jest.fn() }))
 jest.mock("@lib/context/bag-context", () => ({ useBag: () => ({
+  ordinaryLimit: (_id: string, stock: number | null) => stock ?? Infinity,
   quantityOf: () => 0,
   quantityOfProduct: () => 0,
   isBusy: () => false,

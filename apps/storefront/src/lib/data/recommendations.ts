@@ -258,17 +258,17 @@ export async function reorder(
     })
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null
-      // message-ok: only a nonempty string from a 4xx refusal; 5xx always falls back (reorder-errors unit tests).
-      let message = response.status >= 400 && response.status < 500 && typeof body?.message === "string" ? body.message.trim() : ""
-      // A 400 is shown only when the reorder code tags it a shopper refusal (`reorder_refused`: locked cart,
-      // order cancelled before payment). Other 400 texts are technical (Medusa uses `not_allowed` for
-      // publishable-key errors too) and never reach a shopper.
-      if (response.status === 400 && (body?.code !== "reorder_refused" || !message)) message = "That order can't be reordered."
-      return { ok: false, status: response.status, message: message || "Could not reorder" }
+      // message-ok: only reorder_refused may supply copy. Other bodies only select fixed fallbacks.
+      const text = response.status >= 400 && response.status < 500 && typeof body?.message === "string" ? body.message.trim() : ""
+      let message = body?.code === "reorder_refused" ? text : ""
+      // A stale cart gets one retry before a missing order is reported.
+      if (!message && response.status === 404 && text) message = "Order not found"
+      if (!message && response.status === 400) message = "That order can’t be reordered."
+      return { ok: false, status: response.status, message: message || "We couldn’t confirm the change. Check your cart before adding again." }
     }
     return { ok: true, ...((await response.json()) as ReorderResult) }
   } catch {
-    return { ok: false, status: 0, message: "Could not reach the store" }
+    return { ok: false, status: 0, message: "We lost contact with the store. Check your cart before adding again." }
   }
 }
 

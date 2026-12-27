@@ -53,7 +53,7 @@ const PROCESSABLE = new Set(["pending", "requires_more", "authorized", "captured
 const PAID = new Set(["authorized", "captured"])
 
 function refuse(message: string): never {
-  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message)
+  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message, "shopper_refusal")
 }
 
 function logStaff(container: Pick<MedusaContainer, "resolve">, message: string) {

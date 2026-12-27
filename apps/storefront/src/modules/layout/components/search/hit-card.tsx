@@ -28,6 +28,8 @@ export default function SearchHitCard({ hit, priority, eager }: {
   const imageRef = useRef<HTMLDivElement>(null)
   const soldOut = !hit.in_stock
   const price = hit.price_from !== null ? formatPrice(hit.price_from, "usd") : null
+  const ranged = hit.price_from !== null && hit.price_to != null && hit.price_to > hit.price_from
+  const label = ranged ? `From ${price}` : price
 
   const open = (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     if (isModifiedClick(event)) return
@@ -95,17 +97,28 @@ export default function SearchHitCard({ hit, priority, eager }: {
           disabled
           className="flex min-h-price-btn w-full items-center justify-center rounded-btn border border-hairline-strong bg-panel-raised font-display text-tile-price font-medium text-fg-faint"
         >
-          Sold out
+          {price === null ? "Unavailable" : "Sold out"}
         </button>
       ) : (
         <button
           type="button"
           onClick={open}
           aria-haspopup="dialog"
-          aria-label={`Choose a size for ${hit.title}, from ${price}`}
-          className="flex min-h-price-btn w-full items-center gap-2 rounded-btn border border-hairline-strong bg-action px-2.5 text-left font-display text-tile-price font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed"
+          aria-label={`${label}, choose size for ${hit.title}`}
+          className={clx(
+            "flex min-h-price-btn w-full items-center [container-type:inline-size] rounded-btn border border-hairline-strong bg-action text-left font-display text-tile-price font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed",
+            ranged ? "gap-1 px-2" : "gap-2 px-2.5"
+          )}
         >
-          <span>{price}</span>
+          {/* Reserve the plus, gap and optional From. Short prices keep the same six-character allowance as $89.99. */}
+          <span
+            className="whitespace-nowrap"
+            style={{
+              fontSize: `clamp(0.6875rem, (100cqi - ${ranged ? "3.5rem" : "2rem"}) / ${Math.max(3.75, price.length * 0.625)}, 1em)`,
+            }}
+          >
+            {ranged && <><span className="text-tile-meta">From</span>{" "}</>}{price}
+          </span>
           <PlusIcon size={20} className="ml-auto shrink-0" />
         </button>
       )}

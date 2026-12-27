@@ -50,8 +50,8 @@ it("contains a rejected cart transfer, clears pending, and allows a successful r
   const button = host.querySelector("button")!
   await click(button)
   expect(button.disabled).toBe(false)
-  expect(button.textContent).toBe("Run transfer again")
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We could not transfer your cart. Please try again.")
+  expect(button.textContent).toBe("Try again")
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We still couldn’t link your cart. Check your connection and try again.")
   jest.mocked(transferCart).mockResolvedValueOnce(undefined)
   await click(button)
   expect(button.disabled).toBe(false)

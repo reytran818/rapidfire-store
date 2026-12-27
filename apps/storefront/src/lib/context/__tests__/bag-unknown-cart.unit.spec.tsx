@@ -9,6 +9,7 @@ import { createRoot, Root } from "react-dom/client"
 
 // The cart cookie the server actions read (jest.mock factories may only reach `mock`-prefixed variables).
 const mockCookie: { id: string | undefined } = { id: "cart_a" }
+jest.mock("server-only", () => ({}), { virtual: true })
 jest.mock("@lib/config", () => ({
   sdk: { client: { fetch: jest.fn() }, store: { cart: { create: jest.fn(), createLineItem: jest.fn(), updateLineItem: jest.fn(), deleteLineItem: jest.fn() } } },
 }))
@@ -65,7 +66,7 @@ let held: number | null
 const stored = () =>
   held === null ? null : ({
     id: "cart_a", region_id: "reg_us", currency_code: "usd", total: held * 20, updated_at: "2026-12-25T12:00:00Z",
-    items: held === 0 ? [] : [{ id: "item_a", variant_id: "variant_test", title: "Test item", unit_price: 20, quantity: held }],
+    items: held === 0 ? [] : [{ id: "item_a", product_id: "product_test", variant_id: "variant_test", title: "Test item", unit_price: 20, quantity: held }],
   }) as unknown as HttpTypes.StoreCart
 
 let bag: ReturnType<typeof useBag>
@@ -121,6 +122,67 @@ it("puts an add on top of what the cart holds when the page does not know the ca
   expect(held).toBe(3)
   expect([shown(), bag.totalsSettled]).toEqual([3, true])
   expect(mockAdded.mock.calls).toEqual([["variant_test", 1]])
+})
+
+const stockMessage = "There’s less in stock than you selected. Reduce the quantity or remove an item."
+
+it("lets the backend accept an early add above an old hint after counting existing units", async () => {
+  held = 2
+  render(null, false)
+  await act(async () => { await bag.add("variant_test", 1, { stock: 2 }) })
+  expect([written(), shown(), bag.totalsSettled]).toEqual([1, 3, true])
+  expect(toasts).toEqual([])
+})
+
+function addLiveBundle() {
+  const live = stored()!
+  live.items!.push({ ...live.items![0], id: "bundle", quantity: 1, metadata: { bundle: { instance_id: "bundle" } } })
+  jest.mocked(sdk.client.fetch).mockImplementation(async (url) => url === "/store/products"
+    ? { products: [{ variants: [{ id: "variant_test", manage_inventory: true, inventory_quantity: 2 }] }] }
+    : { cart: live })
+}
+
+it.each([true, false])("the action sees a bundle added after the press (early %s)", async (early) => {
+  held = 1
+  render(early ? null : stored(), !early)
+  if (early) reads("ok")
+  addLiveBundle()
+  await act(async () => { await bag.add("variant_test", 1, { stock: 2 }) })
+  expect([written(), shown(), bag.totalsSettled]).toEqual([0, 1, true])
+  expect(toasts).toEqual([stockMessage])
+})
+
+it("uses stock from a second early press when combining taps", async () => {
+  held = 1
+  addLiveBundle()
+  render(null, false)
+  add()
+  act(() => { void bag.add("variant_test", 1, { stock: 2 }) })
+  await settle()
+  expect([written(), shown()]).toEqual([0, 1])
+  expect(toasts).toEqual([stockMessage])
+})
+
+it("keeps the catalog limit when a minus leaves one early add", async () => {
+  held = 2
+  addLiveBundle()
+  render(null, false)
+  act(() => { void bag.add("variant_test", 2, { stock: 2 }) })
+  add(-1)
+  await settle()
+  expect([written(), shown()]).toEqual([0, 2])
+  expect(toasts).toEqual([stockMessage])
+})
+
+it("allows a reduction still above stock and an increase with unknown stock", async () => {
+  held = 3
+  render(stored(), true)
+  await act(async () => { await bag.add("variant_test", -1, { stock: 1 }) })
+  expect(held).toBe(2)
+  add()
+  await settle()
+  expect([held, shown(), written()]).toEqual([3, 3, 2])
+  expect(toasts).toEqual([])
 })
 
 it("counts every press made before the cart is known, also one that takes the add back", async () => {
@@ -232,7 +294,7 @@ it("sends nothing when it cannot read the cart, so the customer can just press a
   add()
   await settle()
   expect([held, shown(), written()]).toEqual([2, 0, 0])
-  expect(toasts).toEqual(["We could not update your cart. Please try again."])
+  expect(toasts).toEqual(["We couldn’t confirm the change. Check your cart before trying again."])
   add()
   await later()
   expect([held, shown(), bag.totalsSettled]).toEqual([3, 3, true])

@@ -8,6 +8,14 @@ type LineItemOptionsProps = {
   "data-value"?: HttpTypes.StoreProductVariant
 }
 
+export function lineItemSize(variant: LineItemOptionsProps["variant"], fallback?: string | null) {
+  return sizeLabel({
+    title: variant?.title ?? fallback,
+    denomination: metaValue(variant?.metadata, "denomination"),
+    unit: String(metaValue(variant?.product?.metadata, "unit") ?? ""),
+  })
+}
+
 const LineItemOptions = ({
   variant,
   "data-testid": dataTestid,
@@ -19,11 +27,7 @@ const LineItemOptions = ({
       data-value={dataValue}
       className={`${SIZE_LABEL_CLASS} inline-block w-full overflow-hidden text-ellipsis text-ui-fg-subtle`}
     >
-      Size: {sizeLabel({
-        title: variant?.title,
-        denomination: metaValue(variant?.metadata, "denomination"),
-        unit: String(metaValue(variant?.product?.metadata, "unit") ?? ""),
-      })}
+      Size: {lineItemSize(variant)}
     </p>
   )
 }

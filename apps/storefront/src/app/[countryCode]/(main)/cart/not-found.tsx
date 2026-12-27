@@ -13,13 +13,10 @@ export default function NotFound() {
       <div className="mx-auto grid min-h-96 max-w-prose content-center gap-6" data-rf-accent="empty">
         <div className="grid gap-3">
           <div aria-hidden="true" className="w-11 border-t border-hairline-strong" />
-          <h1 className="text-balance font-display text-section-title font-bold text-fg">Page not found</h1>
-          <p className="text-prose text-fg-muted">
-            The cart you tried to access does not exist. Clear your cookies and try again.
-          </p>
+          <h1 className="text-balance font-display text-section-title font-bold text-fg">Cart not found</h1>
         </div>
         <ActionButton href="/" size="lg" fullWidth>
-          Go to home
+          Go home
         </ActionButton>
       </div>
     </div>

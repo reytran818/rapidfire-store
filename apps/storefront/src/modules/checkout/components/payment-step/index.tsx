@@ -11,12 +11,12 @@ import { Suspense, useEffect } from "react"
 const Payment = dynamic(() => import(/* webpackChunkName: "pay" */ "./payment"))
 
 /** Paying before there is an order: a crypto transfer or a card. Cash App and Main Store's own page never come here. */
-export default function PaymentStep(props: { cart: HttpTypes.StoreCart }) {
+export default function PaymentStep({ cart, hasContact = false }: { cart: HttpTypes.StoreCart; hasContact?: boolean }) {
   // The page keeps its address and its title, so the heading of the step says that something else is asked for now.
   useEffect(() => document.getElementById("checkout-payment-title")?.focus(), [])
   return (
     <Suspense fallback={<p role="status" className="text-body text-fg-muted">Loading the payment…</p>}>
-      <Payment {...props} />
+      <Payment cart={cart} hasContact={hasContact} />
     </Suspense>
   )
 }

@@ -7,7 +7,7 @@ const ProfileEmail = ({ customer }: { customer: HttpTypes.StoreCustomer }) => (
       <h2 className="text-body font-semibold">Email</h2>
       <div className="min-w-0">
         <span className="font-semibold" data-testid="current-info">{customer.email}</span>
-        <p className="mt-1 text-fg-muted">This is the email on your account. It cannot be changed here.</p>
+        <p className="mt-1 text-fg-muted">You can’t change your email here.</p>
       </div>
     </div>
   </div>

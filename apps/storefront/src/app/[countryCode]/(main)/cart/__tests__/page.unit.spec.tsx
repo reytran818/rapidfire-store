@@ -31,7 +31,7 @@ it("shows the cart of this browser, or that there is none", async () => {
 
 it("never calls a cart empty that could not be read", async () => {
   jest.mocked(readCartOrMissing).mockRejectedValue(new Error("timeout"))
-  expect(await page()).toContain("We could not load your cart")
+  expect(await page()).toContain("Your cart didn’t load")
 })
 
 it("does not offer an order again: checkout leads to it", async () => {

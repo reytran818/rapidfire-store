@@ -29,8 +29,7 @@ const ResetPassword = ({ token, email }: Props) => {
     >
       <h1 className="font-display">Set your password</h1>
       <p className="mb-6 text-prose text-fg-muted">
-        Choose a password for <strong>{email}</strong>. You will be signed in
-        when it is saved.
+        Choose a password for <strong>{email}</strong>. Use at least 8 characters.
       </p>
       <form className="w-full" action={formAction} ref={keepEntries}>
         <input type="hidden" name="token" value={token} />
@@ -70,7 +69,7 @@ const ResetPassword = ({ token, email }: Props) => {
       <span className="mt-6 border-t border-hairline pt-3 text-note text-fg-muted">
         Link not working?{" "}
         <LocalizedClientLink href="/account?view=claim" className="min-w-11 text-action-text underline underline-offset-4">
-          Request a new one
+          Request new link
         </LocalizedClientLink>
         .
       </span>

@@ -26,8 +26,8 @@ it("shows a browse action for an empty order history", () => {
 
 it("explains that guest orders are not added to a new account and where to find them (QA 2026-12-08)", () => {
   const html = render([])
-  expect(html).toContain("Orders placed as a guest are not added to a new account, even with the same email.")
-  expect(html).toContain("Your order confirmation email has each order&#x27;s details.")
+  expect(html).toContain("Guest orders don’t appear automatically, even with the same email.")
+  expect(html).toContain("to find Order transfers.")
   expect(html).toContain('href="/account/orders"')
   expect(render(null)).not.toContain("guest-orders-note")
 })
@@ -56,12 +56,12 @@ it("renders a single greeting and one view and reorder action for a recorded ord
   expect(html).toContain("View order")
   expect(html).not.toMatch(/pending/i)
   expect(html).toContain("$25.00")
-  expect(html).toMatch(/<button[^>]*class="[^"]*bg-panel text-fg[^"]*"[^>]*>Reorder<\/button>/)
+  expect(html).toMatch(/<button[^>]*class="[^"]*bg-panel text-fg[^"]*"[^>]*>Buy again<\/button>/)
 
   const card = renderToStaticMarkup(<OrderCard order={order} primary />)
   expect(card).toContain("View order")
   expect(card).not.toMatch(/pending/i)
-  expect(card).toMatch(/<button[^>]*class="[^"]*bg-panel text-fg[^"]*"[^>]*>Reorder<\/button>/)
+  expect(card).toMatch(/<button[^>]*class="[^"]*bg-panel text-fg[^"]*"[^>]*>Buy again<\/button>/)
 })
 
 it("puts the account navigation between the greeting and order content", () => {

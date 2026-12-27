@@ -56,7 +56,7 @@ export default function AgeGate() {
     if (!content) return
     if (open && document.documentElement.dataset.ageGate === "pending") {
       content.setAttribute("inert", "")
-      confirmRef.current?.focus()
+      confirmRef.current?.focus({ preventScroll: true })
     } else {
       content.removeAttribute("inert")
     }
@@ -88,7 +88,7 @@ export default function AgeGate() {
       aria-labelledby="age-gate-title"
       aria-describedby="age-gate-desc"
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-overlay p-4"
+      className="rf-gate-dialog"
       data-testid="age-gate"
     >
       {/* Backdrop: the original home hero picture (owner, 2026-11-13), with the same image settings as the hero so the browser
@@ -97,9 +97,9 @@ export default function AgeGate() {
         <HeroPicture />
         <div className="rf-gate-tint absolute inset-0" />
       </div>
-      <div className="relative my-auto w-full max-w-[32rem] rounded-modal border border-hairline-strong bg-band p-6 text-white xsmall:p-10">
+      <div className="rf-gate-panel">
         <div className="flex flex-col items-center text-center">
-          <span className="flex size-20 items-center justify-center rounded-full bg-white">
+          <span className="rf-gate-logo rounded-full bg-white">
             <Image
               src="/brand/android-icon-192x192.png"
               alt="Rapid Fire"
@@ -122,12 +122,12 @@ export default function AgeGate() {
             confirm that you are at least 21 years old.
           </p>
 
-          <div className="mt-6 flex w-full flex-col gap-3">
+          <div className="rf-gate-choices">
             <ActionButton
               id="age-gate-confirm"
               ref={confirmRef}
               size="lg"
-              className="uppercase tracking-wider"
+              className="!whitespace-normal uppercase tracking-wider"
               fullWidth
               onClick={() => {
                 confirmAge()
@@ -142,7 +142,7 @@ export default function AgeGate() {
               href={LEAVE_URL}
               rel="noopener noreferrer"
               data-testid="age-gate-leave"
-              className="inline-flex min-h-btn-lg w-full items-center justify-center rounded-btn border border-hairline-strong bg-band font-display text-base font-bold uppercase tracking-wider text-white hover:bg-panel hover:text-fg"
+              className="rf-gate-leave"
             >
               Leave
             </a>

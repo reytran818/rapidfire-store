@@ -324,7 +324,7 @@ export async function assertCashAppCheckoutAllowed(cart: CartForCashApp, deps: C
       deps.logger?.warn(
         `[cashapp] refused to complete cart ${cart.id}: its authorized Cash App session holds a canceled payment`
       )
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CANCELED_PAYMENT_MESSAGE)
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CANCELED_PAYMENT_MESSAGE, "shopper_refusal")
     }
   }
 
@@ -347,7 +347,7 @@ export async function assertCashAppCheckoutAllowed(cart: CartForCashApp, deps: C
       const over = capViolations(counts, max)
       if (over.length) {
         deps.logger?.warn(`[cashapp] refused to complete cart ${cart.id}: open unpaid Cash App cap (${max}) reached by ${over.join(", ")}`)
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, OPEN_UNPAID_CAP_MESSAGE)
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, OPEN_UNPAID_CAP_MESSAGE, "shopper_refusal")
       }
     }
     if (!rows.length) {
@@ -368,7 +368,7 @@ export async function assertCashAppCheckoutAllowed(cart: CartForCashApp, deps: C
         (row.customer_id ?? null) !== (keys.customerId ?? null) ||
         (row.client_ip_digest ?? null) !== (keys.ipDigest ?? null)
       )) {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This Cash App checkout is already reserved. Retry the original checkout.")
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This Cash App checkout is already reserved. Retry the original checkout.", "shopper_refusal")
       }
       if (row.status !== "pending" && row.status !== "placed") continue
       await ledger.updateCashAppPayments({

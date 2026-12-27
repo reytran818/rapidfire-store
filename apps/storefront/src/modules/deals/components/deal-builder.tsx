@@ -16,7 +16,7 @@ import { dealCategoryName, filterDealProducts, type DealFilters } from "./presen
 const storageKey = (dealId: string, variation: number) => `rf_deal_picks_v1:${dealId}:${variation}`
 const emptyFilters: DealFilters = { search: "", brand: "", category: "", sort: "name" }
 const noBrandNames: Record<string, string> = {}
-const quoteFallback = "We could not price that bundle. Please try again."
+const quoteFallback = "Bundle price didn’t load."
 const arrivingDetails = (
   <>
     <span className="rf-deal-v2-photo bg-panel-raised" />
@@ -144,7 +144,7 @@ export default function DealBuilder({
     void getDealBuilder(deal.id, variationIndex).catch(() => null).then((result) => {
       if (!current()) return
       if (!result) {
-        setLoadError("This deal could not be loaded. Please try again in a moment.")
+        setLoadError("This deal didn’t load.")
         return
       }
       const saved = readPicks(storageKey(deal.id, variationIndex))
@@ -229,7 +229,7 @@ export default function DealBuilder({
       open(BAG_PARAM, "1")
       refreshRoute()
     } catch {
-      if (current()) setAddError("We could not add that bundle. Please try again.")
+      if (current()) setAddError("We couldn’t confirm the change. Check your cart before adding again.")
     } finally {
       if (current()) setAdding(false)
     }

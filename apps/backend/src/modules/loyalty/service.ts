@@ -500,7 +500,7 @@ class LoyaltyModuleService extends MedusaService({
     const manager = sharedContext.transactionManager as SqlEntityManager
     const amount = Math.round(input.amount_cents)
     if (!Number.isInteger(amount) || amount <= 0) {
-      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Store credit amount must be positive")
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Store credit amount must be positive", "shopper_refusal")
     }
     await manager.execute(ADVISORY_LOCK_SQL, [input.account_id])
     const [locked] = (await manager.execute(LOCK_ACCOUNT_SQL, [input.account_id])) as Array<{
@@ -522,11 +522,11 @@ class LoyaltyModuleService extends MedusaService({
     }
     if (!input.preserve_terms) {
       if (Number(locked.clawback_cents) > 0) {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Store credit is unavailable until a refund adjustment is repaid")
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Store credit is unavailable until a refund adjustment is repaid", "shopper_refusal")
       }
       const [others] = (await manager.execute(ACTIVE_HOLDS_SQL, [input.account_id, input.cart_id])) as Array<{ held: number }>
       if (Number(locked.store_credit_cents) - Number(others?.held ?? 0) < amount) {
-        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Not enough store credit available")
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Not enough store credit available", "shopper_refusal")
       }
     }
     if (existing) {

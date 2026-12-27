@@ -265,7 +265,7 @@ describe("the 404 body route", () => {
     expect(res.headers.get("Cache-Control")).toBe(UNKNOWN_SLUG_CACHE_CONTROL)
     expect(res.headers.get("set-cookie")).toBeNull()
     expect(res.headers.get("X-Robots-Tag")).toBe("noindex")
-    expect(await res.text()).toContain("Back to the menu")
+    expect(await res.text()).toContain("Shop now")
   })
 
   it("is under /api, which the middleware passes through (no country redirect of the rewrite target)", () => {

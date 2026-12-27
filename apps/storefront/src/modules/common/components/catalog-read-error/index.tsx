@@ -18,10 +18,9 @@ export default function CatalogReadError({ what, error, children }: { what: stri
       className={`content-container grid justify-items-start gap-4 py-8 desktop:py-12 ${cutOff(error) ? "rf-cut-off" : ""}`}
       data-testid="catalog-read-error"
     >
-      <h1 className="font-display text-display font-bold">Not available right now.</h1>
-      <p role="alert" className="text-body text-danger">
-        {what} could not be loaded. Please try again in a moment.
-      </p>
+      <div role="alert" className="text-danger">
+        <h1 className="font-display text-display font-bold">{what} didn’t load</h1>
+      </div>
       <a href="" className={actionButtonClasses({ variant: "outline" })}>
         Try again
       </a>

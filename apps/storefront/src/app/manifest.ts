@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Rapid Fire",
     short_name: "Rapid Fire",
     description:
-      "Premium cannabis, delivered. Flower, vapes, extracts, pre-rolls and edibles. 21+ only.",
+      "Shop flower, vapes, extracts, pre-rolls and edibles. 21+ only.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
@@ -35,7 +35,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Deals", short_name: "Deals", url: "/us/store?view=sale", icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }] },
       { name: "Search", short_name: "Search", url: "/us?search=1", icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }] },
-      { name: "My bag", short_name: "Bag", url: "/us?bag=1", icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }] },
+      { name: "View cart", short_name: "Cart", url: "/us?bag=1", icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }] },
     ],
   }
 }

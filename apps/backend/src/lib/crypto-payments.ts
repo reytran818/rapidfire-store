@@ -13,7 +13,7 @@ export function isCryptoPaymentsEnabled(env: Record<string, string | undefined> 
 /** Admission for new sessions, quotes and payment-method selections. Existing transfers use their usual recovery path. */
 export function assertCryptoPaymentsEnabled(providerId: string | null | undefined = CRYPTO_PAYMENT_PROVIDER_ID): void {
   if (providerId === CRYPTO_PAYMENT_PROVIDER_ID && !isCryptoPaymentsEnabled()) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CRYPTO_UNAVAILABLE_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CRYPTO_UNAVAILABLE_MESSAGE, "shopper_refusal")
   }
 }
 
@@ -37,5 +37,5 @@ export function assertCryptoCheckoutAllowed(cart: {
   // Preserve the existing money-held boundary, including an authorization on another session of this cart.
   if (sessions.some((s) =>
     sessionLocksCart(s) || s.status === "authorized" || s.status === "captured")) return
-  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CRYPTO_UNAVAILABLE_MESSAGE)
+  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CRYPTO_UNAVAILABLE_MESSAGE, "shopper_refusal")
 }

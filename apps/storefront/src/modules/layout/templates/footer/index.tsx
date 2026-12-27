@@ -34,7 +34,7 @@ export default async function Footer() {
             <div className="rf-footer-group rf-footer-browse">
               <h2 id="footer-shop" className={labelClass}>Shop</h2>
               <ul aria-labelledby="footer-shop" className="rf-footer-list rf-footer-list-paired">
-                <li><LocalizedClientLink className={linkClass} href="/store">All products</LocalizedClientLink></li>
+                <li><LocalizedClientLink className={linkClass} href="/store">Shop all</LocalizedClientLink></li>
                 <li><LocalizedClientLink className={linkClass} href="/brands">Brands</LocalizedClientLink></li>
               </ul>
             </div>
@@ -65,7 +65,7 @@ export default async function Footer() {
           <nav aria-label="Account" className="rf-footer-group">
             <h2 id="footer-account" className={labelClass}>Account</h2>
             <ul aria-labelledby="footer-account" className="rf-footer-list rf-footer-list-paired">
-              <li><LocalizedClientLink className={linkClass} href="/account">Sign in</LocalizedClientLink></li>
+              <li><LocalizedClientLink className={linkClass} href="/account">Account</LocalizedClientLink></li>
               <li><LocalizedClientLink className={linkClass} href="/account/orders">Orders</LocalizedClientLink></li>
               <li><LocalizedClientLink className={linkClass} href="/cart">Cart</LocalizedClientLink></li>
               {affiliate?.accept_applications ? (

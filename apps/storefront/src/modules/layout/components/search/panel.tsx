@@ -40,8 +40,19 @@ const SUGGEST_DELAY_MS = 40
 const SEARCH_DELAY_MS = 220
 const RESULT_LIMIT = 48
 
-const tileGrid =
-  "grid grid-cols-2 gap-4 tiny:grid-cols-2 xsmall:grid-cols-3 small:grid-cols-4 medium:grid-cols-6"
+const filterNames = new Map([
+  ["in_stock", "In stock"],
+  ["product_types", "Product type"],
+  ["strain_types", "Strain type"],
+  ["price", "Price"],
+  ["text", "Search terms"],
+  ["feelings", "Feeling"],
+  ["sizes", "Size"],
+  ["tiers", "Tier"],
+  ["brands", "Brand"],
+  ["subcategories", "Subcategory"],
+  ["categories", "Category"],
+])
 
 type Status = "idle" | "loading" | "done" | "error" | "limited"
 
@@ -176,12 +187,11 @@ const SearchPanel = ({
   }, [q, searching, searches])
 
   const fresh = searching && result?.q === q ? result.data : null
-  // While the next answer is on its way keep showing the previous one (dimmed)
+  // While the next answer is on its way keep showing the previous one at full contrast
   // rather than flashing skeletons on every keystroke.
   const current = fresh ?? (searching && status === "loading" && result ? result.data : null)
-  const shownQ = current && result ? result.q : q
   const stale = !!current && !fresh
-  const chips = useMemo(() => (current ? filterChips(current.filters) : []), [current])
+  const chips = useMemo(() => (fresh ? filterChips(fresh.filters) : []), [fresh])
   const rows = useMemo(
     () => rowsOf(suggest?.q === q ? suggest.data : null),
     [suggest, q]
@@ -219,6 +229,10 @@ const SearchPanel = ({
   }
 
   const featured = upsellFeatured.slice(0, 4)
+  const paused = retryAfter
+    ? `Search paused. Try again in ${retryAfter} second${retryAfter === 1 ? "" : "s"}.`
+    : "Search paused. Wait a moment, then search again."
+  const failed = "Search didn’t load. Check your connection and search again."
   const statusText = fresh
     ? fresh.total === 0
       ? `No results for ${q}`
@@ -226,9 +240,9 @@ const SearchPanel = ({
     : status === "loading"
     ? "Searching"
     : status === "limited"
-    ? "Too many searches, try again in a moment"
+    ? paused
     : status === "error"
-    ? "Search is unavailable right now"
+    ? failed
     : ""
 
   return (
@@ -246,7 +260,7 @@ const SearchPanel = ({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search products, brands, or try “indica under $40”"
+          placeholder="Search"
           aria-label="Search products, brands and categories"
           autoComplete="off"
           enterKeyHint="search"
@@ -327,10 +341,10 @@ const SearchPanel = ({
           )}
           <div className="grid small:grid-cols-[1fr_2fr]">
             <nav
-              aria-label="Popular categories"
+              aria-label="Browse"
               className="border-b border-hairline bg-panel px-6 py-4 text-fg small:border-b-0 small:border-r small:py-6"
             >
-              <h2 className="font-display text-section-title font-semibold">Popular categories</h2>
+              <h2 className="font-display text-section-title font-semibold">Browse</h2>
               <ul className="mt-3 flex flex-col gap-3 small:mt-5 small:gap-5">
                 {quickLinks.map((link) => (
                   <li key={link.href}>
@@ -446,17 +460,16 @@ const SearchPanel = ({
 
             {status === "limited" && (
               <p role="alert" className="py-8 text-center text-base text-danger" data-testid="search-limited">
-                Too many searches in a short time.
-                {retryAfter ? ` Try again in ${retryAfter} seconds.` : " Try again in a moment."}
+                {paused}
               </p>
             )}
             {status === "error" && (
               <p role="alert" className="py-8 text-center text-base text-danger" data-testid="search-error">
-                Search is unavailable right now. Check your connection and try again.
+                {failed}
               </p>
             )}
             {status === "loading" && !current && !showRows && (
-              <div aria-hidden className="grid gap-4 xsmall:grid-cols-3 medium:grid-cols-6 grid-cols-2">
+              <div aria-hidden className="rf-search-grid grid gap-4">
                 {Array.from({ length: 6 }, (_, i) => (
                   <div key={i} className="skeleton aspect-square w-full" />
                 ))}
@@ -469,26 +482,25 @@ const SearchPanel = ({
                 data-mode-used={current.mode_used}
                 data-parser={current.parser}
                 aria-busy={stale || undefined}
-                className={clx(stale && "opacity-60")}
               >
                 <p className="mb-2 text-body" data-testid="search-count">
-                  {current.total} result{current.total === 1 ? "" : "s"} for &quot;{shownQ}&quot;
+                  {stale ? "Searching" : `${current.total} result${current.total === 1 ? "" : "s"}`} for &quot;{q}&quot;
                 </p>
 
-                {current.explanation && (
+                {fresh && current.explanation && (
                   <p className="mb-3 text-body font-medium" data-testid="search-explanation">
                     {current.explanation}
                   </p>
                 )}
 
-                {current.relaxed.length > 0 && (
+                {fresh && current.relaxed.length > 0 && (
                   <p
                     role="note"
                     className="mb-3 rounded-btn border border-hairline-strong bg-panel px-3 py-2 text-body"
                     data-testid="search-relaxed"
                   >
-                    Nothing matched every filter, so we loosened{" "}
-                    {current.relaxed.join(", ")} to show you the closest products.
+                    No exact matches. We changed these filters to show more products.{" "}
+                    {current.relaxed.map((key) => filterNames.get(key)).filter(Boolean).join(", ")}
                   </p>
                 )}
 
@@ -518,7 +530,7 @@ const SearchPanel = ({
                   </ul>
                 )}
 
-                {current.unmapped.length > 0 && (
+                {fresh && current.unmapped.length > 0 && (
                   <p className="mb-4 text-note text-fg-muted" data-testid="search-unmapped">
                     We do not have effect data yet, so {current.unmapped.join(", ")} is not used
                     as a filter.
@@ -554,10 +566,10 @@ const SearchPanel = ({
 
                 {current.hits.length === 0 ? (
                   <p className="px-6 py-16 text-center text-base" data-testid="search-no-results">
-                    No results for &quot;{shownQ}&quot;. Try a strain, brand or product type.
+                    Try a brand or product type.
                   </p>
                 ) : (
-                  <ul className={clx(tileGrid)}>
+                  <ul className="rf-search-grid grid gap-4">
                     {current.hits.map((hit) => (
                       <li key={hit.id}>
                         <SearchHitCard hit={hit} />

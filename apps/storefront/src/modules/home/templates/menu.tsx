@@ -60,7 +60,7 @@ export default async function Menu({ countryCode }: { countryCode: string }) {
     ...orderedCategories.map((c) => ({
       key: c.handle,
       title: c.name,
-      subtitle: CATEGORY_SUBTITLES[c.handle] ?? c.description ?? `Shop ${c.name}.`,
+      subtitle: CATEGORY_SUBTITLES[c.handle] ?? c.description ?? "",
       href: `/categories/${c.handle}`,
       list: railItems(`category:${c.handle}`),
       count: c.count,
@@ -83,7 +83,7 @@ export default async function Menu({ countryCode }: { countryCode: string }) {
           <div className="bg-brand text-black">
             <div className="content-container flex items-center justify-between gap-4 py-6">
               <h2 id="home-formats-title" className="font-display text-section-title font-bold tracking-tight">
-                Find your format.
+                Shop by category
               </h2>
               <Sticker shape="bolt" size={20} />
             </div>

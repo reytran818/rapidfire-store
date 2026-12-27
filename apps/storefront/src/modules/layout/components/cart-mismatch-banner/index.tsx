@@ -10,13 +10,13 @@ import { useState } from "react"
 function CartMismatchBanner() {
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [actionText, setActionText] = useState("Run transfer again")
+  const [actionText, setActionText] = useState("Try again")
 
   const requests = useRequestGeneration([])
   const handleSubmit = async () => {
     const current = requests.begin()
     setIsPending(true)
-    setActionText("Transferring..")
+    setActionText("Linking cart…")
     setError(null)
 
     try {
@@ -25,10 +25,10 @@ function CartMismatchBanner() {
       if (result && !result.ok) setError(result.message)
     } catch {
       if (!current()) return
-      setError("We could not transfer your cart. Please try again.")
+      setError("We still couldn’t link your cart. Check your connection and try again.")
     } finally {
       if (current()) {
-        setActionText("Run transfer again")
+        setActionText("Try again")
         setIsPending(false)
       }
     }
@@ -39,7 +39,7 @@ function CartMismatchBanner() {
       <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">
         <span className="flex items-center gap-1">
           <ExclamationCircleSolid className="inline" />
-          Something went wrong when we tried to transfer your cart
+          We couldn’t link this cart to your account.
         </span>
 
         <span>·</span>

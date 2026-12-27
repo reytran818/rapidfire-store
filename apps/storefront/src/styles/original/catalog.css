@@ -99,14 +99,67 @@
   letter-spacing: 0.15em;
 }
 .rf-catalog-layout {
-  flex-direction: column;
-  gap: 1.5rem;
+  @apply flex flex-col items-start justify-between gap-6 pb-10;
+}
+.rf-catalog-filter-row {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+.rf-results-header {
+  @apply flex items-center justify-between gap-3 small:mb-2.5 small:min-h-[3.25rem] small:flex-nowrap;
+}
+.rf-results-grid {
+  @apply grid grid-cols-2 gap-4 xsmall:grid-cols-3 small:grid-cols-4 medium:grid-cols-5;
+}
+.rf-results-empty {
+  @apply flex flex-col items-center px-5 py-[50px] text-center;
+}
+.rf-results-title {
+  @apply font-display text-[1.5rem] font-bold;
+}
+.rf-results-alert {
+  @apply mb-6 flex flex-col items-center gap-3 text-center;
+}
+.rf-results-more {
+  @apply mt-8 flex flex-col items-center gap-3;
 }
 .rf-catalog-filters {
   width: 100%;
   min-width: 0;
   padding: 1.25rem;
   border: 1px solid oklch(var(--rf-hairline) / var(--rf-hairline-a));
+}
+.rf-filter-pill {
+  @apply relative inline-flex;
+}
+.rf-filter-pill > span {
+  @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-chip border border-hairline-strong bg-panel px-3 py-2 text-micro uppercase tracking-[0.1em] text-fg;
+}
+.rf-filter-pill > input:disabled + span {
+  @apply cursor-not-allowed opacity-40;
+}
+.rf-filter-pill > input:checked + span {
+  @apply bg-fg text-canvas;
+}
+.rf-filter-pill > input:focus-visible + span {
+  @apply outline outline-2 outline-offset-2 outline-brand;
+}
+.rf-filter-expand {
+  @apply min-h-11 px-1 py-2 text-body underline underline-offset-4 hover:no-underline;
+}
+.rf-filter-price {
+  @apply flex items-center gap-3;
+}
+.rf-filter-price > div {
+  @apply flex flex-col gap-1;
+}
+.rf-filter-price label {
+  @apply font-mono text-micro text-fg-muted;
+}
+.rf-filter-price input {
+  @apply min-h-btn-md w-24 rounded-btn border border-hairline-strong bg-panel-sunken px-3 text-base text-fg focus:border-hairline-strong;
+}
+.rf-filter-price > span {
+  @apply mt-5 text-fg-muted;
 }
 .rf-filter-panel-grid {
   display: grid;
@@ -122,6 +175,7 @@
   z-index: 12;
 }
 .rf-filter-dropdown > summary {
+  @apply min-h-11 cursor-pointer rounded-btn border border-hairline-strong bg-panel-sunken px-3 py-3 text-body;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -164,13 +218,17 @@
   gap: 1rem 2rem;
 }
 .rf-filter-chip-groups fieldset {
+  @apply mb-[21px] min-w-0;
   flex: 1 1 16rem;
 }
+.rf-filter-chip-groups legend {
+  @apply mb-3 font-display text-body font-bold uppercase;
+}
 .rf-filter-chip-groups fieldset > div {
-  gap: 0.5rem;
+  @apply flex flex-wrap gap-2;
 }
 .rf-catalog-results {
-  width: 100%;
+  @apply w-full min-w-0 flex-1;
 }
 .rf-catalog-results [data-testid="result-count"] {
   font-size: 0.875rem;
@@ -309,7 +367,7 @@
   @apply flex min-h-[3.125rem] items-center gap-1 rounded-btn text-body font-bold text-action-text hover:underline;
 }
 .rf-catalog-open {
-  @apply min-h-[2.8125rem] rounded-btn border border-hairline-strong bg-panel px-[22px] text-body font-bold uppercase text-fg hover:bg-panel-raised small:hidden;
+  @apply ml-auto shrink-0 min-h-[2.8125rem] rounded-btn border border-hairline-strong bg-panel px-[22px] text-body font-bold uppercase text-fg hover:bg-panel-raised small:hidden;
 }
 .rf-catalog-filters .rf-catalog-clear,
 .rf-catalog-filters .text-action-text {
@@ -419,18 +477,20 @@
   background: transparent;
 }
 .rf-catalog-search {
-  @apply mb-4 flex items-stretch;
+  @apply mb-4 flex flex-wrap items-stretch;
   max-width: 40rem;
   border: 1px solid oklch(var(--rf-hairline-strong));
   border-radius: var(--rf-radius-btn);
   background: oklch(var(--rf-panel));
 }
-.rf-catalog-search label { @apply relative block min-w-0 flex-1; }
+.rf-catalog-search label { @apply relative block min-w-0 flex-1; flex-basis: 10rem; }
 .rf-catalog-search label > svg {
-  @apply pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted;
+  @apply pointer-events-none absolute top-1/2 -translate-y-1/2 text-fg-muted;
+  left: min(0.75rem, 12px);
 }
 .rf-catalog-search input {
-  @apply w-full rounded-btn pl-10 pr-3 text-base text-fg placeholder:text-fg-muted;
+  @apply w-full rounded-btn text-base text-fg placeholder:text-fg-muted;
+  padding-inline: min(2.5rem, 40px) min(0.75rem, 12px);
   min-height: 3rem;
   border: 0;
   background: transparent;
@@ -1069,3 +1129,43 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
   }
 }
 /* End category picture band */
+
+@media (max-height: 30rem) {
+  [data-testid="filter-sheet"] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  [data-testid="filter-sheet"] [role="tabpanel"] {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+/* Keep the focus ring inside the search bar, including at the top of the screen. */
+.rf-search-panel [data-testid="search-input"] {
+  align-self: center;
+  min-height: 44px;
+  margin-block: 6px;
+}
+
+@media (max-width: 19rem) {
+  .rf-search-panel > div:first-child {
+    flex-wrap: wrap;
+    padding: 0.5rem;
+  }
+  .rf-search-panel [data-testid="search-input"] {
+    flex-basis: 100%;
+    min-height: 44px;
+  }
+  .rf-search-panel [data-testid="overlay-close"] {
+    min-height: 44px;
+    margin-left: auto;
+  }
+  [data-testid="filter-sheet"] h2 {
+    overflow-wrap: anywhere;
+  }
+  [data-testid="filter-sheet"] [data-testid="sheet-done"] {
+    white-space: normal;
+    padding-inline: 0.5rem;
+  }
+}

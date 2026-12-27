@@ -1,7 +1,7 @@
 "use server"
 
 import { sdk } from "@lib/config"
-import medusaError from "@lib/util/medusa-error"
+import medusaError, { OVER_STOCK_MESSAGE } from "@lib/util/medusa-error"
 import { messageOf, runAction, ShopperMessage, type ActionResult } from "@lib/util/action-result"
 import { addedSince } from "@lib/util/added-since"
 import { isCartAgeVerified } from "@lib/util/age"
@@ -229,7 +229,7 @@ async function deleteLineItemCore(lineId: string, knownCartId?: string) {
  */
 export type BagChangeResult = { ok: true } | { ok: false; outcome: "refused" | "unknown"; message: string }
 
-const BAG_CHANGE_FALLBACK = "We could not update your cart. Please try again."
+const BAG_CHANGE_FALLBACK = "We couldn’t confirm the change. Check your cart before trying again."
 /** The change was made in a cart this browser no longer uses (another tab signed out or in): nothing was sent. */
 const CART_REPLACED = "Your cart changed. Please try again."
 
@@ -252,6 +252,8 @@ export async function setBagQuantity(input: {
   countryCode: string
   /** A client hint only; the server resolves live lines before writing. */
   lineId?: string | null
+  /** Size stock shown by the shop. Backend inventory checks remain authoritative. */
+  stock?: number | null
   /**
    * The cart this change was made in (null: the bag had no cart yet). When the browser's cart cookie now names another
    * cart (or none), nothing is sent: the change belongs to a cart that was replaced.
@@ -278,10 +280,28 @@ export async function setBagQuantity(input: {
     if (input.cartId && (!cart || cart.id !== input.cartId)) {
       return { ok: false, outcome: "refused", message: CART_REPLACED }
     }
-    const lines = (cart?.items ?? []).filter((line) =>
-      line.variant_id === input.variantId &&
+    const size = (cart?.items ?? []).filter((line) => line.variant_id === input.variantId)
+    const lines = size.filter((line) =>
       !(line.metadata as { bundle?: { instance_id?: string } } | null)?.bundle?.instance_id
     )
+    if (input.stock != null && Number.isFinite(input.stock)) {
+      const ordinary = lines.reduce((sum, line) => sum + line.quantity, 0)
+      const bundled = size.reduce((sum, line) => sum + line.quantity, 0) - ordinary
+      const total = input.quantity + bundled
+      if (bundled > 0 && input.quantity > ordinary && total > input.stock) {
+        // The page hint can be stale. Only a fresh count can rule out the combined quantity.
+        const productId = size.find((line) => line.product_id)?.product_id
+        if (productId) {
+          const units = await import("./bag-stock")
+            .then(({ variantStockOf }) => variantStockOf(input.countryCode, [productId]))
+            .catch(() => null)
+          const available = units?.[input.variantId]
+          if (available != null && total > available) {
+            return { ok: false, outcome: "refused", message: OVER_STOCK_MESSAGE }
+          }
+        }
+      }
+    }
     if (input.quantity <= 0) {
       for (const line of lines) await write(() => deleteLineItemCore(line.id, cart?.id))
     } else if (lines.length > 0) {
@@ -432,7 +452,16 @@ async function applyPromotionsCore(codes: string[]) {
 
       return (cart.promotions ?? []).flatMap(({ code }) => code ?? [])
     })
-    .catch(medusaError)
+    .catch((error: unknown) => {
+      if (error instanceof Error && (error as { status?: number }).status === 400) {
+        for (const code of codes) {
+          const invalid = `The promotion code ${code} is invalid`
+          // message-ok: exact SDK contract selects local copy using the submitted code only
+          if (error.message === invalid) throw new ShopperMessage(invalid)
+        }
+      }
+      medusaError(error)
+    })
 }
 
 /*
@@ -446,7 +475,7 @@ export async function addToCart(input: Parameters<typeof addToCartCore>[0]): Pro
 
 export async function updateLineItem(input: { lineId: string; quantity: number }): Promise<ActionResult> {
   // The browser's own cart (cookie) only: a client never names the cart this action writes to.
-  return runAction(() => updateLineItemCore({ lineId: input.lineId, quantity: input.quantity }), "We could not update your cart. Please try again.")
+  return runAction(() => updateLineItemCore({ lineId: input.lineId, quantity: input.quantity }), "We couldn’t confirm the change. Check your cart before trying again.")
 }
 
 export async function deleteLineItem(lineId: string): Promise<ActionResult> {
@@ -778,7 +807,7 @@ export async function placeOrder(cartId?: string): Promise<PlaceOrderFailure> {
   const id = cartId || (await getCartId())
 
   if (!id) {
-    return { ok: false, outcome: "refused", message: "No existing cart found when placing an order" }
+    return { ok: false, outcome: "refused", message: "Cart not found. Open your cart to check your items." }
   }
 
   const headers = {
@@ -800,9 +829,9 @@ export async function placeOrder(cartId?: string): Promise<PlaceOrderFailure> {
     try {
       medusaError(error)
     } catch (e) {
-      return { ok: false, outcome: "refused", message: messageOf(e, "Could not place the order") }
+      return { ok: false, outcome: "refused", message: messageOf(e, "We couldn’t place your order. Review your cart before trying again.") }
     }
-    return { ok: false, outcome: "refused", message: "Could not place the order" }
+    return { ok: false, outcome: "refused", message: "We couldn’t place your order. Review your cart before trying again." }
   }
 
   const cartCacheTag = await getCacheTag("carts")
@@ -820,7 +849,7 @@ export async function placeOrder(cartId?: string): Promise<PlaceOrderFailure> {
   }
 
   // Completion-result errors have no HTTP refusal status, so their workflow text is untrusted.
-  return { ok: false, outcome: "refused", message: messageOf(cartRes.error, "Could not place the order") }
+  return { ok: false, outcome: "refused", message: messageOf(cartRes.error, "We couldn’t place your order. Review your cart before trying again.") }
 }
 
 // action-throws-ok: read for server components and callers that catch

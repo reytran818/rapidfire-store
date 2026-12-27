@@ -43,7 +43,7 @@ const EMAIL = /^(?!\.)(?!.*\.\.)[a-z0-9_'+\-.]*[a-z0-9_+-]@([a-z0-9][a-z0-9-]*\.
 
 /** What is wrong with an email address, or null. `missing` says why this form asks for one. */
 export const emailError = (email: string, missing: string): string | null =>
-  !email ? missing : EMAIL.test(email) ? null : "That email does not look right. Check it for typos."
+  !email ? missing : EMAIL.test(email) ? null : "Check your email address for typos."
 
 const REQUIRED: Array<[part: string, text: string]> = [
   ["first_name", "Enter your first name."],
@@ -74,7 +74,7 @@ function addressErrors(fields: CheckoutFields, prefix: string): FieldErrors {
 
 /** Contact, delivery address and, unless it is the same one, billing address. */
 export function detailErrors(fields: CheckoutFields): FieldErrors {
-  const email = emailError(fields.email, "Enter your email so we can send your order confirmation.")
+  const email = emailError(fields.email, "Enter your email.")
   return {
     ...(email ? { email } : {}),
     ...addressErrors(fields, "shipping_address"),

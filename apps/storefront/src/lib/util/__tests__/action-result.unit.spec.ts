@@ -37,9 +37,10 @@ describe("what the shopper is allowed to read", () => {
     return null
   }
 
-  it("shows the server's message for a refusal below 500", () => {
-    expect(messageOf(thrownBy(fetchError(400, "only 2 left")))).toBe("Only 2 left")
-    expect(messageOf(fetchError(422, "Code is invalid"))).toBe("Code is invalid")
+  it("retains a tagged refusal, even through the SDK adapter", () => {
+    const refusal = Object.assign(new ShopperMessage("Code is invalid"), { status: 422 })
+    expect(messageOf(thrownBy(refusal))).toBe("Code is invalid")
+    expect(messageOf(fetchError(422, "Code is invalid"), "Retry")).toBe("Retry")
   })
 
   it("uses the fallback for a 5xx, a lost connection and internal errors", () => {
@@ -49,4 +50,17 @@ describe("what the shopper is allowed to read", () => {
     expect(messageOf(new Error("Region not found for country code: us"), "Try later")).toBe("Try later")
     expect(messageOf(new Error("Error retrieving or creating cart"), "Try later")).toBe("Try later")
   })
+})
+
+it.each([400, 403, 422, 500])("neither an SDK status nor an HTTP body authorizes shopper copy (%i)", (status) => {
+  const error = Object.assign(new Error("private statement"), { status })
+  expect(messageOf(error, "Retry")).toBe("Retry")
+  for (const raw of [error, { response: { status, data: { message: error.message } } }]) {
+    try {
+      jest.requireActual("../medusa-error").default(raw)
+    } catch (err) {
+      expect(messageOf(err, "Retry")).toBe("Retry")
+      expect(err).toHaveProperty("status", status)
+    }
+  }
 })

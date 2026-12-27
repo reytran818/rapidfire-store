@@ -80,7 +80,7 @@ const OrderCard = ({ order, primary }: OrderCardProps) => {
         <ActionButton href={`/account/orders/details/${order.id}`} data-testid="order-details-link" variant={primary ? "primary" : "outline"}>
           View order
         </ActionButton>
-        <ReorderButton orderId={order.id} variant="outline" />
+        <ReorderButton orderId={order.id} displayId={order.display_id} placedAt={order.created_at} variant="outline" />
       </div>
     </Panel>
   )

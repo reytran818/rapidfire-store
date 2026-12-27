@@ -18,7 +18,8 @@ const verifyAge = createStep(
     if (input.attested !== true) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Age attestation is required"
+        "Age attestation is required",
+        "shopper_refusal"
       )
     }
     // Signed with a server secret and bound to the cart, so a record written
@@ -40,7 +41,8 @@ const storeAgeVerification = createStep(
     if (cart.completed_at) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "Cart is already completed"
+        "Cart is already completed",
+        "shopper_refusal"
       )
     }
     const previous = cart.metadata ?? {}

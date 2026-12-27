@@ -34,7 +34,7 @@ const Login = ({ setCurrentView, social, from }: Props) => {
     >
       <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
         <h1>Sign in</h1>
-        <p className="text-prose">Sign in to see your orders and saved addresses.</p>
+        <p className="text-prose">View your orders and saved addresses.</p>
       </header>
       <div className="rf-auth-form">
         {social.socialError && (
@@ -45,11 +45,10 @@ const Login = ({ setCurrentView, social, from }: Props) => {
         {social.pendingLink && (
           <SocialNotice tone="info" data-testid="social-link-notice">
             There is already an account for <strong>{social.pendingLink.email}</strong>. Sign in with its password to
-            add {SOCIAL_LABELS[social.pendingLink.provider]} to it. No password yet, or forgotten? Use{" "}
+            add {SOCIAL_LABELS[social.pendingLink.provider]} to it. You can also request a password link by email.{" "}
             <button type="button" onClick={() => setCurrentView(LOGIN_VIEW.CLAIM)} className="underline">
-              Claim your account
-            </button>{" "}
-            to set one by email.
+              Forgot password?
+            </button>
           </SocialNotice>
         )}
         {message?.state === "verification_required" && (
@@ -57,8 +56,8 @@ const Login = ({ setCurrentView, social, from }: Props) => {
             className="w-full mb-6 min-w-0 rounded-panel border border-hairline bg-panel-raised p-4 text-note text-fg"
             data-testid="login-verification-message"
           >
-            We sent a verification link to <strong>{message.email}</strong>.
-            Please verify your email, then sign in.
+            Check <strong>{message.email}</strong> for a verification link.
+            Verify your email, then sign in.
           </div>
         )}
         {!social.pendingLink && (
@@ -111,7 +110,7 @@ const Login = ({ setCurrentView, social, from }: Props) => {
             onClick={() => setCurrentView(LOGIN_VIEW.CLAIM)}
             data-testid="claim-account-button"
           >
-            Claim your account
+            Forgot password?
           </ActionButton>
         </div>
         <p className="mt-4 text-note text-fg-muted">

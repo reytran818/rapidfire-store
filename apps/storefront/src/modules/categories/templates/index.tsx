@@ -21,7 +21,7 @@ const orNull = async (error: unknown): Promise<null> => {
 
 async function DealsLink() {
   const deals = await listDeals()
-  return deals.length > 0 ? <ActionButton href="/deals" variant="outline" className="!whitespace-normal text-center">Find Deals</ActionButton> : null
+  return deals.length > 0 ? <ActionButton href="/deals" variant="outline" className="!whitespace-normal text-center">View deals</ActionButton> : null
 }
 
 async function CategoryListing({ initial, tiers, category, countryCode, scope }: {

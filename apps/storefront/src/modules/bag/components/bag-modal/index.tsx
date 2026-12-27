@@ -44,9 +44,9 @@ const stockBadge = (
   quantity: number
 ): { text: string; tone: "danger" | "warn" } | null => {
   if (typeof left !== "number") return null
-  if (left <= 0) return { text: "Out of stock", tone: "danger" }
+  if (left <= 0) return { text: "Sold out", tone: "danger" }
   if (quantity > left)
-    return { text: `Only ${left} available`, tone: "danger" }
+    return { text: `${left} available`, tone: "danger" }
   return null
 }
 
@@ -55,7 +55,7 @@ const stockBadge = (
  * full-screen sheet on phones. Title and close, minimum-order notice, line
  * items with steppers and stock badges, a rail ("Add to meet the order
  * minimum", "Previously bought" for signed-in customers), the subtotal (no
- * fees), the compliance notice, then a pinned footer with "Apply promo" and
+ * fees), the compliance notice, then a pinned footer with "Add promo code" and
  * "Checkout". Checkout is disabled below the order minimum and while a line
  * asks for more than is in stock. The bag closes when its last item goes.
  */
@@ -147,11 +147,11 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
       {(belowMinimum || alsoBought.length === 0) && upsell.length > 0 && (
         <section aria-labelledby="bag-upsell" className="pt-5">
           <h3 id="bag-upsell" className="mb-3 font-display text-[1.25rem] font-bold leading-none">
-            {belowMinimum ? "Add to meet the order minimum" : "You might also like"}
+            {belowMinimum ? "Meet the minimum" : "You might also like"}
           </h3>
           <ProductRail
             items={upsell}
-            label={belowMinimum ? "Add to meet the order minimum" : "You might also like"}
+            label={belowMinimum ? "Meet the minimum" : "You might also like"}
             edge="modal"
             compact
           />
@@ -180,9 +180,6 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
             <p className="border-t border-hairline-strong pt-3 font-display text-section-title font-bold">
               Your cart is empty
             </p>
-            <p className="text-body text-fg-muted">
-              Add something from the menu and it will show up here.
-            </p>
             <ActionButton onClick={bag.closeBag} size="lg" fullWidth>
               Shop now
             </ActionButton>
@@ -198,7 +195,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                 className="mb-4 mt-2 rounded-btn border border-hairline-strong bg-panel px-3.5 py-3.5 text-body font-medium text-fg"
                 data-testid="bag-minimum-notice"
               >
-                Your cart is under the {money(bag.orderMinimum, currency)} minimum.
+                The order minimum is {money(bag.orderMinimum, currency)}.
                 Add {money(missing, currency)} more to check out.
               </p>
             )}
@@ -209,8 +206,8 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                 className="mb-2 mt-2 rounded-panel border border-hairline-strong px-4 py-3 text-body font-medium text-danger"
                 data-testid="bag-stock-error"
               >
-                Some items are no longer available in the amount in your cart.
-                Lower the quantity or remove them to check out.
+                There’s less in stock than you selected.
+                Reduce the quantity or remove an item.
               </p>
             )}
 
@@ -244,10 +241,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                       item.variant_id ? bag.stockOf(item.variant_id) : undefined,
                       item.quantity
                     )
-                const maxReached =
-                  item.variant_id !== null &&
-                  typeof bag.stockOf(item.variant_id!) === "number" &&
-                  item.quantity >= (bag.stockOf(item.variant_id!) as number)
+                const maxReached = !!item.variant_id && bag.quantityOf(item.variant_id) >= bag.ordinaryLimit(item.variant_id)
                 return (
                   <li
                     key={item.id}
@@ -323,7 +317,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
                         <Stepper
                           variant="compact"
                           quantity={item.quantity}
-                          label={name}
+                          label={[name, variantTitle].filter(Boolean).join(", ")}
                           busy={bag.isBusy(item.variant_id)}
                           maxReached={maxReached}
                           onDecrease={() => bag.add(item.variant_id!, -1)}
@@ -402,7 +396,7 @@ export default function BagModal({ nudge }: { nudge?: ReactNode }) {
               aria-expanded={promoOpen}
               data-testid="apply-promo-button"
             >
-              Apply promo
+              Add promo code
             </ActionButton>
             {cart && !blocked ? (
               <ActionButton

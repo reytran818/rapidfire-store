@@ -78,7 +78,7 @@ type DeliveryPanelProps = {
 
 export default function DeliveryPanel({ open, close, saved, draft, setDraft, inputId, save, maxLength }: DeliveryPanelProps) {
   return (
-      <Overlay open={open} onClose={close} size="sm" title="Address label" typing>
+      <Overlay open={open} onClose={close} size="sm" title={saved ? "Change address" : "Add address"} typing>
         <form
           className="flex flex-1 flex-col"
           onSubmit={(e) => {
@@ -89,8 +89,7 @@ export default function DeliveryPanel({ open, close, saved, draft, setDraft, inp
         >
           <div className="px-modal-pad pb-5">
             <label htmlFor={inputId} className="text-body text-fg-muted">
-              Save a ZIP code or street address as a label on this device. It is
-              only a label: it does not check whether we deliver there.
+              Save a ZIP code or address on this device. This won’t check if we deliver there.
             </label>
           </div>
           <div className="relative border-y border-hairline-strong">

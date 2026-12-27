@@ -84,7 +84,7 @@ export async function handOver(cartId: string): Promise<string> {
   const answer = await ask<{ object?: string; url?: string }>("/store/forward-checkout", cartId).catch((error: { status?: number }) => {
     // A refusal carries the backend's words for the shopper (its forward-guard.ts).
     if (error?.status && error.status < 500) throw error
-    throw new ShopperMessage("We could not open the payment page. Please try again.")
+    throw new ShopperMessage("Payment page didn’t open. Check your connection and try again.")
   })
   const url = answer?.object === "checkout_forward" && URL.canParse(answer.url ?? "") ? new URL(answer.url!) : null
   if (url?.protocol !== "https:" || url.username || url.password) {

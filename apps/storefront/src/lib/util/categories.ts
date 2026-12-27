@@ -21,7 +21,7 @@ export const orderCategories = <T extends { handle: string }>(
 export const CATEGORY_SUBTITLES: Record<string, string> = {
   flower: "Jars and eighths.",
   vapes: "Cartridges, pods and disposables.",
-  "pre-rolls": "Rolled and ready.",
+  "pre-rolls": "",
   extracts: "Live rosin, diamonds, wax and more.",
   edibles: "Gummies, chocolates and drinks.",
   accessories: "Papers, batteries and gear.",

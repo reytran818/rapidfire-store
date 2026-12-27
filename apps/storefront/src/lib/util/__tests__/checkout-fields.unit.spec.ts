@@ -22,7 +22,7 @@ describe("contact and address", () => {
   })
 
   it.each([
-    ["email", "Enter your email so we can send your order confirmation."],
+    ["email", "Enter your email."],
     ["shipping_address.first_name", "Enter your first name."],
     ["shipping_address.last_name", "Enter your last name."],
     ["shipping_address.address_1", "Enter your street address."],
@@ -40,7 +40,7 @@ describe("contact and address", () => {
 
   it.each(["ana", "ana@", "ana@example", "ana@example.c", "ana example@x.com", "ana@exa_mple.com", "ana@@example.com", "ana..diaz@example.com", ".ana@example.com", "ana.@example.com", "ana@example..com", "ana@-example.com", "ana@example.com,", "äna@example.com"])(
     "sees that %p is no email address",
-    (email) => expect(wrong({ email })).toEqual({ email: "That email does not look right. Check it for typos." })
+    (email) => expect(wrong({ email })).toEqual({ email: "Check your email address for typos." })
   )
   it.each(["ANA@Example.COM", "ana+shop@example.co.uk", "o'neil_1-x@sub.example.org"])("takes %p", (email) => expect(wrong({ email })).toEqual({}))
 

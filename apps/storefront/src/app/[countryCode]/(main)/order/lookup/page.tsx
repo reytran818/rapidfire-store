@@ -17,14 +17,14 @@ export default function OrderLookupPage() {
         <div className="original-auth-panel rf-auth-entry">
           <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
             <h1>Find your order</h1>
-            <p className="text-prose">Enter the order number from your confirmation email and the email address you ordered with.</p>
+            <p className="text-prose">Use your order number and the email you used at checkout. No sign-in needed.</p>
           </header>
           <div className="rf-auth-form">
             <OrderLookup />
             <p className="mt-4 border-t border-hairline pt-4 text-note text-fg-muted">
               Have an account?{" "}
               <LocalizedClientLink href="/account/orders" className="inline-flex min-h-11 items-center font-bold text-fg underline underline-offset-4">
-                See all your orders
+                View orders
               </LocalizedClientLink>
             </p>
           </div>

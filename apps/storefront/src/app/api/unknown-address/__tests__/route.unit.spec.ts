@@ -12,7 +12,7 @@ describe("GET /api/unknown-address", () => {
     expect(res.headers.get("x-robots-tag")).toBe("noindex")
     expect(res.headers.get("set-cookie")).toBeNull()
     const body = await res.text()
-    expect(body).toContain("We could not find that page")
+    expect(body).toContain("Page not found")
   })
 
   it.each([

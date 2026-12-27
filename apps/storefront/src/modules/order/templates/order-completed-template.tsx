@@ -1,3 +1,4 @@
+import { parseContact } from "@lib/content/contact"
 import { getOrderDelivery } from "@lib/data/delivery"
 import { cookies as nextCookies } from "next/headers"
 
@@ -72,8 +73,8 @@ export default async function OrderCompletedTemplate({
         <header className="rf-order-masthead rf-editorial-masthead" data-rf-accent="receipt">
           <div className="content-container rf-order-masthead-inner">
             <div>
-              <h1 className="text-display">Thank you!</h1>
-              <p className="mt-3 text-prose">Your order was placed successfully.</p>
+              <h1 className="text-display">Order placed. Thank you!</h1>
+              <p className="mt-3 text-prose">Keep this number to check your order status.</p>
             </div>
             <OrderReference displayId={order.display_id} />
           </div>
@@ -82,8 +83,8 @@ export default async function OrderCompletedTemplate({
           <div className="rf-order-layout">
             <div className="grid min-w-0 content-start gap-6">
               {hasCashAppPayment(order) && (
-                // Instructions, live status (polls while unpaid) and the "I've paid" form.
-                <CashAppOrderPayment orderId={order.id} initial={cashapp} />
+                // Instructions, live status (polls while unpaid) and the "Report payment" form.
+                <CashAppOrderPayment orderId={order.id} initial={cashapp} hasContact={parseContact().channels.length > 0} />
               )}
               <Panel className="grid min-w-0 gap-4 p-4 small:p-6">
                 <DeliveryStatus orderId={order.id} initialData={delivery} />

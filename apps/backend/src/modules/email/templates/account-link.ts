@@ -16,7 +16,7 @@ export function renderAccountLink(data: AccountLinkData, brand: Brand): Rendered
     (data.audience === "staff"
       ? "If it has expired, request a new reset link from the admin sign-in page."
       : data.kind === "claim"
-        ? 'If it has expired, request a new one from the sign-in page with "Claim your account".'
+        ? 'If it has expired, choose "Forgot password?" on the sign-in page to request a new link.'
         : 'If it has expired, request a new one from the sign-in page with "Forgot password".')
 
   const blocks: Block[] = []

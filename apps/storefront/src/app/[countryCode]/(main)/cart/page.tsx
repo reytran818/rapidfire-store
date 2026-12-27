@@ -37,8 +37,8 @@ export default async function Cart({
         <div className="rf-cart-page py-8 desktop:py-12">
           <div className="content-container" data-testid="cart-container">
             <div role="alert" className="flex flex-col items-start gap-4" data-testid="cart-load-error">
-              <h1 className="font-display text-3xl font-bold">We could not load your cart</h1>
-              <p className="text-prose">Your items are still saved. Refresh the page to try again.</p>
+              <h1 className="font-display text-3xl font-bold">Your cart didn’t load</h1>
+              <p className="text-prose">Refresh this page.</p>
             </div>
           </div>
         </div>

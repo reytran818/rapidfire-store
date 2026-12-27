@@ -68,7 +68,7 @@ export default function ReviewForm({ productId, productName }: { productId: stri
     } else if (elig.existingStatus) {
       content = <p className="text-body text-fg-muted">You have already reviewed this product.</p>
     } else if (elig.reason === "error") {
-      content = <p role="alert" className="text-body text-danger">We could not check review eligibility. Please try again later.</p>
+      content = <p role="alert" className="text-body text-danger">We couldn’t check if you can review this product. Refresh this page.</p>
     } else if (elig.reason === "signed_out") {
       content = (
         <p className="text-body text-fg-muted">

@@ -56,8 +56,8 @@ export type DeliveryMutation = {
   payment_started_at?: string | null
   now?: Date
 }
-function refuse(message: string): never {
-  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message)
+function refuse(message: string, code?: string): never {
+  throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message, code)
 }
 
 class DeliveryModuleService extends MedusaService({
@@ -240,7 +240,7 @@ class DeliveryModuleService extends MedusaService({
       ])
     if (input.action === "reset") {
       if (input.money_moved || hold?.order_id)
-        refuse("Payment or an order is already recorded")
+        refuse("Payment or an order is already recorded", "shopper_refusal")
       if (!input.attempts_retired)
         refuse("Payment attempts must be retired before resetting delivery")
       const bindings = await this.listDeliveryPayments(
@@ -266,6 +266,7 @@ class DeliveryModuleService extends MedusaService({
         if (binding?.enabled)
           refuse(
             "Payment has started for this window. Contact the store to change it.",
+            "shopper_refusal",
           )
       }
       if (hold && (!hold.order_id || input.action === "cancel")) {
@@ -299,6 +300,7 @@ class DeliveryModuleService extends MedusaService({
         refuse(
           settings.outside_message ||
             "This ZIP code is outside the delivery area.",
+          "shopper_refusal",
         )
       const window = generateWindows(settings, zip!, now).find(
         (w) => w.start === input.start,
@@ -306,6 +308,7 @@ class DeliveryModuleService extends MedusaService({
       if (!window)
         refuse(
           "That delivery window is no longer available. Choose another window.",
+          "shopper_refusal",
         )
       if (
         (await this.occupancy(
@@ -316,7 +319,7 @@ class DeliveryModuleService extends MedusaService({
           context,
         )) >= settings.capacity
       )
-        refuse("That delivery window is full. Choose another window.")
+        refuse("That delivery window is full. Choose another window.", "shopper_refusal")
       const [binding] = await this.listDeliveryPayments(
         { cart_id: input.cart_id },
         { take: 1 },
@@ -331,9 +334,10 @@ class DeliveryModuleService extends MedusaService({
       )
         refuse(
           "Payment has started for this window. Contact the store to change it.",
+          "shopper_refusal",
         )
       if (hold?.order_id && input.action !== "move")
-        refuse("This cart already has an order")
+        refuse("This cart already has an order", "shopper_refusal")
       const changedOrderId =
         input.action === "move" &&
         hold?.order_id &&
@@ -456,6 +460,7 @@ class DeliveryModuleService extends MedusaService({
     if (binding && !binding.enabled && !input.money_moved && settings.enabled)
       refuse(
         "Payment started before delivery windows were enabled. Contact the store or start a new cart.",
+        "shopper_refusal",
       )
     if (input.money_moved && binding?.enabled) {
       // Restore the immutable payment promise, even if its hold expired or staff closed it.
@@ -528,9 +533,9 @@ class DeliveryModuleService extends MedusaService({
       !!input.money_moved,
       bound,
     )
-    if (decision.refuse) refuse(decision.refuse)
+    if (decision.refuse) refuse(decision.refuse, "shopper_refusal")
     if (!settings.enabled && !binding?.enabled) return hold
-    if (!hold) refuse("Choose a delivery window before payment.")
+    if (!hold) refuse("Choose a delivery window before payment.", "shopper_refusal")
     if (decision.alert)
       await this.updateDeliveryHolds(
         {

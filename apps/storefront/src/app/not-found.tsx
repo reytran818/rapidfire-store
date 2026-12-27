@@ -14,12 +14,9 @@ export default function NotFound() {
         <div className="grid gap-3">
           <div aria-hidden="true" className="w-11 border-t-2 border-hairline-strong" />
           <h1 className="text-balance font-display text-section-title font-bold text-fg">Page not found</h1>
-          <p className="text-prose text-fg-muted">
-            The page you tried to access does not exist.
-          </p>
         </div>
         <Link href="/" className={actionButtonClasses({ size: "lg", fullWidth: true })}>
-          Go to home
+          Go home
         </Link>
       </div>
     </main>

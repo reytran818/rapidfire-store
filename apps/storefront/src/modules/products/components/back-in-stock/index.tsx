@@ -13,12 +13,12 @@ const MESSAGES: Record<Exclude<BackInStockOutcome, "need_email">, string> = {
   already_active: "You are already on the list for this size. We will email you once when it is back.",
   confirmation_sent: "Check your inbox and press the link to confirm. Nothing is saved until you do.",
   confirmation_pending: "We already sent a confirmation to this address. Press the link in that email to confirm.",
-  in_stock: "This size is in stock now. You can add it to your cart.",
-  unavailable: "This size cannot be watched right now.",
-  not_sent: "We could not send the confirmation email right now. Please try again later.",
+  in_stock: "This size is back in stock. Refresh to see buying options.",
+  unavailable: "Alerts unavailable for this size. Check the product page for updates.",
+  not_sent: "We couldn’t send the link. Refresh to request it again.",
   alerts_off: "Stock alerts are turned off for your account. Turn them on in your email preferences, then ask again.",
-  throttled: "Please wait a little before asking again.",
-  error: "We could not save that. Please try again.",
+  throttled: "Too many requests. Wait before requesting another alert.",
+  error: "We couldn’t confirm your alert. Refresh to check this size again.",
 }
 
 /**

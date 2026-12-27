@@ -1,4 +1,6 @@
+import type { Logger } from "@medusajs/framework/types"
 import { MedusaError, PaymentSessionStatus } from "@medusajs/framework/utils"
+import { CRYPTO_UNAVAILABLE_MESSAGE } from "../../../lib/crypto-payments"
 import { formatUnits } from "../lib/amounts"
 import { ERC20_TRANSFER_TOPIC, getToken } from "../lib/chains"
 import { loadCryptoConfig } from "../lib/config"
@@ -118,11 +120,14 @@ describe("CryptoPaymentProviderService", () => {
     expect(CryptoPaymentProviderService.identifier).toBe("crypto")
   })
 
-  it("refuses to initiate when no wallet is configured (no hard-coded fallback)", async () => {
+  it("keeps the missing wallet diagnostic in the log and offers another payment method at checkout", async () => {
     process.env.JWT_SECRET = SECRET
+    const warn = jest.fn()
+    const provider = new CryptoPaymentProviderService({ logger: { warn } as unknown as Logger }, {})
     await expect(
-      make().initiatePayment({ amount: 10, currency_code: "usd", data: { session_id: "payses_1" } })
-    ).rejects.toThrow(/not configured/)
+      provider.initiatePayment({ amount: 10, currency_code: "usd", data: { session_id: "payses_1" } })
+    ).rejects.toMatchObject({ code: "shopper_refusal", message: CRYPTO_UNAVAILABLE_MESSAGE })
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("no chain is fully configured"))
   })
 
   it("refuses non-USD currencies", async () => {
@@ -140,7 +145,10 @@ describe("CryptoPaymentProviderService", () => {
         currency_code: "usd",
         data: { session_id: "payses_1", chain: "bitcoin", token: "btc" },
       })
-    ).rejects.toThrow(/not available/)
+    ).rejects.toMatchObject({
+      code: "shopper_refusal",
+      message: "That crypto payment option is not available. Please choose another.",
+    })
   })
 
   it("initiates a USDC quote with a unique exact amount (total + dust), address and expiry", async () => {

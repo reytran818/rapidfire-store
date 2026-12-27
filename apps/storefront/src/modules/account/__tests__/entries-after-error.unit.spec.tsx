@@ -11,6 +11,7 @@ const refuse = async (_state: unknown, form: FormData) => {
   sent.push(entries(form))
   return answer
 }
+jest.mock("@lib/data/orders", () => ({ createTransferRequest: async () => ({ success: true, order: { id: "order_test" } }) }))
 jest.mock("@lib/data/customer", () => {
   const action = (s: unknown, f: FormData) => refuse(s, f)
   return {
@@ -44,6 +45,8 @@ import EditAddress from "../components/address-card/edit-address-modal"
 import ClaimAccount from "../components/claim-account"
 import EmailPreferencesForm from "../components/email-preferences"
 import Login from "../components/login"
+import TransferRequestForm from "../components/transfer-request-form"
+import { renderAccountLink } from "../../../../../backend/src/modules/email/templates/account-link"
 import ProfileBillingAddress from "../components/profile-billing-address"
 import ProfileEmail from "../components/profile-email"
 import ProfileName from "../components/profile-name"
@@ -79,6 +82,30 @@ const show = async (form: React.ReactElement, open: string) => {
   if (open) await act(async () => { (host.querySelector(`[data-testid="${open}"]`) as HTMLElement).click() })
   return host.querySelector("form")!
 }
+it("points an expired claim email to the sign-in action that opens account recovery", async () => {
+  const setView = jest.fn()
+  await show(<Login setCurrentView={setView} social={social} />, "")
+  const claim = host.querySelector<HTMLButtonElement>('[data-testid="claim-account-button"]')!
+  expect(claim.textContent).toBe("Forgot password?")
+  await act(async () => claim.click())
+  expect(setView).toHaveBeenCalledWith("claim")
+  const mail = renderAccountLink(
+    { kind: "claim", audience: "customer", firstName: null, resetUrl: "https://example.com/reset", expiresInMinutes: 15 },
+    { storefrontUrl: "https://example.com", complianceFooter: "", supportEmail: null }
+  )
+  for (const body of [mail.text, mail.html]) {
+    expect(body).toContain(claim.textContent!)
+    expect(body).not.toMatch(/sign-in page with .*Claim your account/)
+  }
+})
+
+it("confirms a transfer request without promising email delivery", async () => {
+  const form = await show(<TransferRequestForm />, "")
+  await act(async () => form.requestSubmit())
+  const confirmation = host.querySelector('[aria-label="Dismiss transfer confirmation"]')!.parentElement!
+  expect(confirmation.textContent).toBe("Transfer requested")
+})
+
 const change = (el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, value: string) => {
   const proto = el instanceof HTMLSelectElement ? HTMLSelectElement : el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement
   Object.getOwnPropertyDescriptor(proto.prototype, "value")!.set!.call(el, value)
@@ -170,13 +197,13 @@ it("a first billing address always has a country, also after Cancel", async () =
 })
 
 it.each([["sign in", <Login key="f" setCurrentView={view} social={social} />], ["create account", <Register key="f" setCurrentView={view} social={social} />]])(
-  "%s: the password goes once a verification link was sent, the email stays", async (_name, element) => {
+  "%s: the password goes when verification is required, the email stays", async (_name, element) => {
     const form = await show(element as React.ReactElement, "")
     await fill(form)
     answer = { state: "verification_required", email: "new@example.com" }
     await submit(form)
     const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value
-    expect(host.textContent).toContain("We sent a verification link to new@example.com")
+    expect(host.textContent).toContain(`Check ${answer.email} for a verification link.`)
     expect(value("password")).toBe("")
     expect(value("email")).toBe("new@example.com")
   })

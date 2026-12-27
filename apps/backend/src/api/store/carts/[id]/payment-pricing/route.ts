@@ -21,7 +21,7 @@ export async function POST(req: AuthenticatedMedusaRequest<PaymentPricingBody>, 
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found")
   }
   if (cart.completed_at) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed")
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed", "shopper_refusal")
   }
   const { adjustment } = await applyPaymentMethodPricing(req.scope, cartId, req.validatedBody.provider_id)
 

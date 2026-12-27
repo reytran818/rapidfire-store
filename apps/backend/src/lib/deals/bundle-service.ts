@@ -23,7 +23,7 @@ export type BundleSelection = { product_id: string; quantity: number }
 export { MAX_BUNDLES_PER_CART }
 
 function fail(message: string): never {
-  throw new MedusaError(MedusaError.Types.INVALID_DATA, message)
+  throw new MedusaError(MedusaError.Types.INVALID_DATA, message, "shopper_refusal")
 }
 
 export async function loadDeal(container: Pick<MedusaContainer, "resolve">, id: string, opts: { activeOnly?: boolean } = {}): Promise<DealConfig> {
@@ -199,7 +199,7 @@ async function cartBundleItems(container: Pick<MedusaContainer, "resolve">, cart
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found")
   }
   if (cart.completed_at) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed")
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed", "shopper_refusal")
   }
   const byInstance = new Map<string, string[]>()
   for (const item of cart.items ?? []) {

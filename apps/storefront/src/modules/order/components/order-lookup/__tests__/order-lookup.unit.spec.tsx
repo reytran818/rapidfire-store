@@ -76,7 +76,7 @@ describe("the two fields", () => {
     expect(mockFetch).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(at("lookup-email-input"))
     expect(at("lookup-email-input")!.getAttribute("aria-invalid")).toBe("true")
-    expect(box.textContent).toContain("That email does not look right")
+    expect(box.textContent).toContain("Check your email address for typos")
   })
 
   it("lose their message one by one, as each is filled in, and have none before a press", async () => {
@@ -115,8 +115,8 @@ describe("the server action", () => {
   })
 
   it.each([
-    [404, "We could not find an order with that number and email"],
-    [429, "Too many tries"],
+    [404, "No matching order. Check both the order number and email"],
+    [429, "Order lookup paused after too many tries"],
     [400, LOOKUP_UNAVAILABLE],
     [500, LOOKUP_UNAVAILABLE],
     [undefined, LOOKUP_UNAVAILABLE],
@@ -150,7 +150,7 @@ describe("the answer", () => {
     expect(at("order-lookup-result")).toBeNull()
     await act(async () => miss())
     expect(at("order-lookup-result")).toBeNull()
-    expect(at("order-lookup-error")!.textContent).toContain("We could not find an order")
+    expect(at("order-lookup-error")!.textContent).toContain("No matching order")
     expect((at("lookup-number-input") as HTMLInputElement).value).toBe("1043")
     expect((at("lookup-email-input") as HTMLInputElement).value).toBe("ana@example.com")
   })
@@ -167,14 +167,14 @@ describe("the answer", () => {
 
 describe("what each state says", () => {
   it.each([
-    ["unpaid", /waiting for your payment/, 1],
+    ["unpaid", /Waiting for payment\. Already paid\? Don’t pay again/, 1],
     ["preparing", /preparing your order/, 2],
     ["refunded", /refunded your payment/, 0],
     ["partly_shipped", /^Part of your order/, 2],
-    ["shipped", /on its way\. There is no tracking link/, 3],
+    ["shipped", /on its way\. No tracking link available/, 3],
     ["delivered", /was delivered/, 4],
     ["canceled", /was canceled/, 0],
-    ["past", /previous website/, 0],
+    ["past", /old site/, 0],
   ] as const)("%s", (stage, text, done) => {
     const view = stageView({ stage, tracking: [] })
     expect(view.text).toMatch(text)

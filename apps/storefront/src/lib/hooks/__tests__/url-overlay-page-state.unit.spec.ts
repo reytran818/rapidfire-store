@@ -53,6 +53,17 @@ it.each(combos)("keeps filters and sort chosen inside the sheet when it closes (
   expect(window.location.search).not.toBe("")
 })
 
+it("keeps the shop Back marker through opening, filtering and replacing an overlay", async () => {
+  history.replaceState({ rfShopBack: true }, "", "/us/brands/alien-labs")
+  overlay.open(FILTER_PARAM, "filter")
+  expect(history.state?.rfShopBack).toBe(true)
+  commitFilters(location.pathname, { ...emptyFilters(), inStock: true })
+  expect(history.state?.rfShopBack).toBe(true)
+  overlay.open(FILTER_PARAM, "sort")
+  await closeAndSettle(FILTER_PARAM)
+  expect(history.state?.rfShopBack).toBe(true)
+})
+
 it("Back after closing returns to the unfiltered page and Forward restores the filtered one", async () => {
   overlay.open(FILTER_PARAM, "filter")
   commitFilters("/us/store", { ...emptyFilters(), strain: ["indica"] })

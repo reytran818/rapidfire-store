@@ -1,3 +1,4 @@
+import { ShopperMessage } from "@lib/util/action-result"
 // The payment-start server actions RETURN a refusal instead of throwing it: Next redacts the text of a thrown server
 // action error in production, so the shopper would never see why the bag was refused (tech-debt 26).
 jest.mock("@lib/config", () => ({
@@ -19,7 +20,7 @@ jest.mock("next/navigation", () => ({ redirect: jest.fn(), unstable_rethrow: () 
 jest.mock("../regions", () => ({ getRegion: jest.fn() }))
 jest.mock("../locale-actions", () => ({ getLocale: jest.fn() }))
 jest.mock("../affiliate", () => ({ syncCartReferral: jest.fn(async () => null) }))
-jest.mock("@lib/util/shopper-ip", () => ({ withShopperIp: jest.fn((job: () => unknown) => job()) }))
+jest.mock("@lib/util/shopper-ip", () => ({ getShopperIp: () => undefined, getRequestShopperIp: async () => undefined, withShopperIp: jest.fn((job: () => unknown) => job()) }))
 
 import { sdk } from "@lib/config"
 import { isActionFailure } from "@lib/util/action-failure"
@@ -28,7 +29,7 @@ import { setPaymentMethodPricing, placeOrder, submitCheckout } from "../cart"
 
 const fetchMock = sdk.client.fetch as unknown as jest.Mock
 const startMock = sdk.store.payment.initiatePaymentSession as unknown as jest.Mock
-const refusal = (message: string) => Object.assign(new Error(message), { message, status: 400 })
+const refusal = (message: string) => Object.assign(new ShopperMessage(message), { status: 400 })
 const cookies = jest.requireMock("../cookies") as Record<string, jest.Mock>
 
 beforeEach(() => {
@@ -81,9 +82,20 @@ describe("the start of the payment", () => {
   })
 
   it("returns the refusal of the pricing step too and does not start a session", async () => {
-    pricing.mockRejectedValue(refusal("Your crypto payment is being confirmed; changes are locked."))
-    expect(await start("pp_crypto_default")).toMatchObject({ ok: false, message: expect.stringContaining("changes are locked") })
-    expect(startMock).not.toHaveBeenCalled()
+    // Exercise the SDK's lossy HTTP conversion and the server-only refusal marker.
+    const { sdk: real } = jest.requireActual<typeof import("@lib/config")>("@lib/config")
+    const message = "Your crypto payment is being confirmed; changes are locked."
+    const transport = jest.spyOn(globalThis, "fetch").mockImplementation(async (_, init) => {
+      const marker = new Headers(init?.headers).get("x-rf-refusal")
+      return Response.json({ code: "shopper_refusal", message: marker + message }, { status: 400 })
+    })
+    try {
+      pricing.mockImplementation(() => real.client.fetch("/store/carts/cart_1/payment-pricing", { method: "POST" }))
+      expect(await start("pp_crypto_default")).toMatchObject({ ok: false, message })
+      expect(startMock).not.toHaveBeenCalled()
+    } finally {
+      transport.mockRestore()
+    }
   })
 
   describe("on a cart with no payment collection yet (QA 2026-12-08)", () => {
@@ -103,7 +115,7 @@ describe("the start of the payment", () => {
     })
 
     it("does not retry a refusal of the collection, and reports it", async () => {
-      collection.mockRejectedValue(refusal("Cart cart_1 is completed"))
+      collection.mockRejectedValue(refusal("This cart is already completed"))
       expect(await start("pp_crypto_default")).toMatchObject({ ok: false, message: expect.stringContaining("completed") })
       expect(collection).toHaveBeenCalledTimes(1)
       expect(startMock).not.toHaveBeenCalled()
@@ -162,7 +174,7 @@ describe("placeOrder completion-result errors", () => {
     "does not trust a result error without a refusal status: %s", async (message) => {
       const complete = sdk.store.cart.complete as unknown as jest.Mock
       complete.mockResolvedValue({ type: "cart", cart: { id: "cart_1" }, error: { message } })
-      await expect(placeOrder("cart_1")).resolves.toEqual({ ok: false, outcome: "refused", message: "Could not place the order" })
+      await expect(placeOrder("cart_1")).resolves.toEqual({ ok: false, outcome: "refused", message: "We couldn’t place your order. Review your cart before trying again." })
     }
   )
 })

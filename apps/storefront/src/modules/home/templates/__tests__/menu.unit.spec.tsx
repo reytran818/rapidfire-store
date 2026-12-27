@@ -114,5 +114,5 @@ it("omits the format index when no categories are available", async () => {
   listCategoriesWithCounts.mockResolvedValue([])
   const html = renderToStaticMarkup(await Menu({ countryCode: "us" }))
   expect(html).not.toContain('aria-label="Product categories"')
-  expect(html).not.toContain("Find your format.")
+  expect(html).not.toContain("Shop by category")
 })

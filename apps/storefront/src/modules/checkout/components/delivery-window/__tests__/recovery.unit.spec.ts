@@ -38,7 +38,7 @@ it.each([true, false])(
         },
       }),
     )
-    expect(html).toContain("payment controls")
+    expect(html).toContain("payment status before continuing")
     expect(html).not.toContain("Reserve delivery window")
     expect(html).not.toContain("Held for 15 minutes")
     if (snapshot) expect(html).toContain("Recorded test window")
@@ -75,7 +75,7 @@ it.each(["reselection", "renewal"])(
       }),
     )
     expect(html).toContain("Reserve delivery window")
-    expect(html).toContain("payment controls")
+    expect(html).toContain("payment status before continuing")
     expect(html.includes("Other window")).toBe(mode === "reselection")
   },
 )

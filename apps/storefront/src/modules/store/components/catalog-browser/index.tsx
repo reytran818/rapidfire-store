@@ -4,7 +4,6 @@ import { FILTER_PARAM, useUrlOverlay } from "@lib/hooks/use-url-overlay"
 import {
   countFilters,
   emptyFilters,
-  FACET_KEYS,
   FacetKey,
   Filters,
   parseFilters,
@@ -98,7 +97,7 @@ export default function CatalogBrowser({
   const sheetOpen = searchParams.get(FILTER_PARAM) === "1"
 
   const filters = useMemo(
-    () => parseFilters(new URLSearchParams(searchParams.toString())),
+    () => parseFilters(searchParams),
     [searchParams],
   )
 
@@ -110,7 +109,7 @@ export default function CatalogBrowser({
   const debounce = useRef<number | undefined>(undefined)
 
   // URL is the source of truth; replaceState keeps it shareable without a server round trip.
-  const commit = (next: Filters) => commitFilters(pathname, next)
+  const commit = (patch: Partial<Filters>) => commitFilters(pathname, { ...filters, ...patch })
 
   // Pick up q changes that originate outside this component (nav search "see all").
   useEffect(() => {
@@ -127,14 +126,13 @@ export default function CatalogBrowser({
     window.clearTimeout(debounce.current)
     debounce.current = window.setTimeout(() => {
       lastPushedQ.current = value.trim()
-      commit({ ...filters, q: value })
+      commit({ q: value })
     }, 200)
   }
 
   const toggle = (key: FacetKey, value: string) => {
     const current = filters[key]
     commit({
-      ...filters,
       [key]: current.includes(value)
         ? current.filter((v) => v !== value)
         : [...current, value],
@@ -148,28 +146,22 @@ export default function CatalogBrowser({
   const offered = shownFacets.filter((k) => k !== "potency" || potencyAvailable)
   const facetOptions = page.facets
 
-  const activeCount = countFilters({
-    ...filters,
-    // facets not offered on this page cannot be cleared from here
-    ...Object.fromEntries(
-      FACET_KEYS.filter((k) => !offered.includes(k)).map((k) => [k, []]),
-    ),
-  } as Filters)
+  // Facets not offered on this page cannot be cleared from here.
+  const activeCount = countFilters(filters, offered)
   const hasFilters = activeCount > 0 || filters.q.trim() !== ""
 
   const clearAll = () => {
     window.clearTimeout(debounce.current)
     lastPushedQ.current = ""
     setQInput("")
-    commit({ ...emptyFilters(filters.sort) })
+    commit(emptyFilters(filters.sort))
   }
 
   const shown = results.items
-  const total = page.total
-  const clearLabel =
-    `Clear ${activeCount || ""} filter${activeCount === 1 ? "" : "s"}`
-      .replace("  ", " ")
-      .trim()
+  const total = results.loading || results.unknown ? null : page.total
+  const clearLabel = filters.q.trim()
+    ? activeCount ? "Clear all" : "Clear search"
+    : `Clear ${activeCount} filter${activeCount === 1 ? "" : "s"}`
 
   const showTiers = !!category && !!tierView && !hasFilters && !filters.view
 
@@ -182,10 +174,10 @@ export default function CatalogBrowser({
       aiFeelings={page.aiFeelings}
       showSale={showSale && filters.view !== "new"}
       onToggle={toggle}
-      onView={(on) => commit({ ...filters, view: on ? "sale" : "" })}
-      onStock={(on) => commit({ ...filters, inStock: on })}
+      onView={(on) => commit({ view: on ? "sale" : "" })}
+      onStock={(on) => commit({ inStock: on })}
       onPrice={(min, max) =>
-        commit({ ...filters, minPrice: min, maxPrice: max })
+        commit({ minPrice: min, maxPrice: max })
       }
     />
   )
@@ -211,7 +203,7 @@ export default function CatalogBrowser({
       aria-live="polite"
       data-testid="result-count"
     >
-      Showing {total} {noun_(noun, total)}
+      {total === null ? "Updating products..." : `Showing ${total} ${noun_(noun, total)}`}
     </h2>
   )
 
@@ -224,10 +216,10 @@ export default function CatalogBrowser({
           tierDescriptions={tierDescriptions}
           category={category}
           view={tierView}
-          onPick={(patch) => commit({ ...filters, ...patch })}
+          onPick={commit}
         />
       ) : (
-        <div className="rf-catalog-layout content-container flex items-start justify-between gap-6 pb-10">
+        <div className="rf-catalog-layout content-container">
           <aside aria-label="Filters" className="rf-catalog-filters">
             {searchable && (
               <form
@@ -249,7 +241,7 @@ export default function CatalogBrowser({
                     autoComplete="off"
                     value={qInput}
                     onChange={(e) => onQueryChange(e.target.value)}
-                    placeholder="Search by name, brand or strain"
+                    placeholder="Search this list"
                     data-testid="catalog-search"
                   />
                 </label>
@@ -262,40 +254,33 @@ export default function CatalogBrowser({
               </form>
             )}
             {!compact && groups()}
-            <div className="rf-catalog-filter-row flex flex-wrap items-center justify-between gap-3">
+            <div className="rf-catalog-filter-row">
               {compact && groups(true)}
               {clearButton}
               <SortSelect
                 value={filters.sort}
-                onChange={(sort) => commit({ ...filters, sort })}
+                onChange={(sort) => commit({ sort })}
                 options={sortOptions}
               />
             </div>
           </aside>
 
-          <div className="rf-catalog-results min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-3 small:mb-2.5 small:min-h-[3.25rem] small:flex-nowrap">
+          <div className="rf-catalog-results">
+            <div className="rf-results-header">
               {resultsHeading}
-              {results.loading && (
-                <p role="status" className="text-note text-fg-muted">
-                  Updating products...
-                </p>
-              )}
-              <div className="ml-auto flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    filterSheet.warm()
-                    setTab("filter")
-                    overlay.open(FILTER_PARAM, "1")
-                  }}
-                  aria-haspopup="dialog"
-                  data-testid="open-filters"
-                  className="rf-catalog-open"
-                >
-                  {compact ? "Filter & sort" : "Filter"}{activeCount > 0 ? ` (${activeCount})` : ""}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  filterSheet.warm()
+                  setTab("filter")
+                  overlay.open(FILTER_PARAM, "1")
+                }}
+                aria-haspopup="dialog"
+                data-testid="open-filters"
+                className="rf-catalog-open"
+              >
+                {compact ? "Filter & sort" : "Filter"}{activeCount > 0 ? ` (${activeCount})` : ""}
+              </button>
             </div>
 
             {filters.q.trim() && !searchable && (
@@ -304,14 +289,15 @@ export default function CatalogBrowser({
               </p>
             )}
 
-            {total === 0 && !results.loading && !results.unknown ? (
+            {total === 0 ? (
               <div
-                className="flex flex-col items-center px-5 py-[50px] text-center"
+                className="rf-results-empty"
                 data-testid="empty-state"
               >
-                <p className="font-display text-[1.5rem] font-bold">
-                  There are no products that match your filters
+                <p className="rf-results-title">
+                  {hasFilters ? "No matches" : "No products here"}
                 </p>
+                {!hasFilters && <p className="text-body text-fg-muted">Open Shop to browse categories.</p>}
                 {hasFilters && (
                   <ActionButton
                     size="lg"
@@ -323,60 +309,58 @@ export default function CatalogBrowser({
                 )}
               </div>
             ) : (
-              <>
-                <div aria-busy={results.loading} data-testid="results">
-                  {results.error && (
-                    <div
-                      role="alert"
-                      className="mb-6 flex flex-col items-center gap-3 text-center"
-                    >
-                      <p className="text-body text-danger">
-                        We could not load these products.
-                      </p>
-                      <ActionButton
-                        size="lg"
-                        onClick={results.retry}
-                        className="px-[68px]"
-                      >
-                        Try again
-                      </ActionButton>
-                    </div>
-                  )}
-
-                  <ul
-                    className="grid grid-cols-2 gap-4 xsmall:grid-cols-3 small:grid-cols-4 medium:grid-cols-5"
-                    data-testid="products-list"
+              <div aria-busy={results.loading} data-testid="results">
+                {results.error && (
+                  <div
+                    role="alert"
+                    className="rf-results-alert"
                   >
-                    {shown.map((item, index) => (
-                      <li key={item.id} className="min-w-0">
-                        <ProductTile
-                          item={item}
-                          priority={index === 0}
-                          eager={index < 10}
-                          imageSizes="(min-width: 1280px) 234px, (min-width: 992px) calc((100vw - 112px) / 5), (min-width: 768px) calc((100vw - 96px) / 4), (min-width: 576px) calc((100vw - 80px) / 3), calc((100vw - 48px) / 2)"
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                    <p className="text-body text-danger">
+                      We could not load these products.
+                    </p>
+                    <ActionButton
+                      size="lg"
+                      onClick={results.retry}
+                      className="px-[68px]"
+                    >
+                      Try again
+                    </ActionButton>
+                  </div>
+                )}
 
-                  {results.hasMore && !results.error && (
-                    <div className="mt-8 flex flex-col items-center gap-3">
-                      <p className="font-mono text-body text-fg-muted">
-                        {shown.length} of {total}
-                      </p>
-                      <ActionButton
-                        size="lg"
-                        onClick={results.loadMore}
-                        disabled={results.loading || results.loadingMore}
-                        className="px-[68px]"
-                        data-testid="show-more"
-                      >
-                        {results.loadingMore ? "Loading" : "Load more"}
-                      </ActionButton>
-                    </div>
-                  )}
-                </div>
-              </>
+                <ul
+                  className="rf-results-grid"
+                  data-testid="products-list"
+                >
+                  {shown.map((item, index) => (
+                    <li key={item.id} className="min-w-0">
+                      <ProductTile
+                        item={item}
+                        priority={index === 0}
+                        eager={index < 10}
+                        imageSizes="(min-width: 1280px) 234px, (min-width: 992px) calc((100vw - 112px) / 5), (min-width: 768px) calc((100vw - 96px) / 4), (min-width: 576px) calc((100vw - 80px) / 3), calc((100vw - 48px) / 2)"
+                      />
+                    </li>
+                  ))}
+                </ul>
+
+                {results.hasMore && !results.error && total !== null && (
+                  <div className="rf-results-more">
+                    <p className="font-mono text-body text-fg-muted">
+                      {shown.length} of {total}
+                    </p>
+                    <ActionButton
+                      size="lg"
+                      onClick={results.loadMore}
+                      disabled={results.loadingMore}
+                      className="px-[68px]"
+                      data-testid="show-more"
+                    >
+                      {results.loadingMore ? "Loading" : "Load more"}
+                    </ActionButton>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -392,7 +376,7 @@ export default function CatalogBrowser({
         data-testid="filter-sheet"
       >
         <FilterSheet
-          count={results.unknown ? null : total}
+          count={total}
           noun={noun}
           onClose={() => overlay.close(FILTER_PARAM)}
           tab={tab}
@@ -402,7 +386,7 @@ export default function CatalogBrowser({
           groups={groups()}
           sortOptions={sortOptions}
           sort={filters.sort}
-          onSort={(sort) => commit({ ...filters, sort })}
+          onSort={(sort) => commit({ sort })}
         />
       </Overlay>
     </div>

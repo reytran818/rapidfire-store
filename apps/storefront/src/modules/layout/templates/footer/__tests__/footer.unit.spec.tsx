@@ -112,7 +112,7 @@ it("separates browse, catalog categories and strain filters in reading order", a
   expect(lists).toHaveLength(3)
   expect(lists.map((list) => document.getElementById(list.getAttribute("aria-labelledby")!)?.textContent))
     .toEqual(["Shop", "Categories", "Shop by strain"])
-  expect(linksWithin(lists[0])).toEqual([["All products", "/store"], ["Brands", "/brands"]])
+  expect(linksWithin(lists[0])).toEqual([["Shop all", "/store"], ["Brands", "/brands"]])
   expect(linksWithin(lists[1])).toEqual([
     ["Vapes", "/categories/vapes"],
     ["Flower", "/categories/flower"],

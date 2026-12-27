@@ -8,6 +8,16 @@
   @apply font-display text-title font-semibold tracking-tight;
 }
 
+.rf-summary-title [data-testid="checkout-summary-toggle"] {
+  font-size: var(--rf-fs-body);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.rf-summary-title [data-testid="checkout-summary-toggle"] > span:first-child {
+  @apply inline-flex flex-wrap items-baseline gap-x-2;
+}
+
 .rf-cart-summary {
   @apply min-w-0 rounded-panel border border-hairline p-4 small:p-6;
 }
@@ -148,6 +158,23 @@
 
 
 @media (max-width: 1023px) {
+  /* The decorative loading bars must not widen the viewport before the cart arrives. */
+  .rf-cart-page.rf-ux-loading .content-container[aria-hidden="true"] {
+    overflow: clip;
+  }
+
+  /* At large text sizes, let the amount or shipping explanation move below its label. */
+  .rf-cart-page .rf-cart-totals div:has(> [data-value]) {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .rf-cart-page .rf-cart-totals [data-value] {
+    max-width: 100%;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
   .rf-cart-checkout-dock {
     @apply fixed inset-x-0 z-bag-footer border-t border-hairline bg-panel px-4 py-3;
     bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift));
@@ -278,4 +305,18 @@
 
 .rf-checkout-step[data-open="true"] {
   border-left-color: oklch(var(--rf-hairline-strong));
+}
+
+[data-rf-overlay="bag"] {
+  container-type: inline-size;
+}
+
+@container (width < 19.75rem) {
+  .rf-cart-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-cart-footer [data-testid="checkout-button"] {
+    white-space: normal;
+    padding-inline: 0.5rem;
+  }
 }

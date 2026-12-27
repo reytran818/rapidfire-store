@@ -31,15 +31,11 @@ export default async function ResetPasswordPage({ searchParams }: Props) {
             data-testid="reset-password-invalid"
           >
             <h1 className="font-display">This link is incomplete</h1>
-            <p className="text-prose text-fg-muted">
-              The password link is missing information. Open the link from your
-              email again, or request a new one.
-            </p>
             <LocalizedClientLink
               href="/account?view=claim"
               className="mt-4 w-fit text-action-text underline underline-offset-4"
             >
-              Request a new link
+              Request new link
             </LocalizedClientLink>
           </div>
         )}

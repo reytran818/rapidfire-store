@@ -64,18 +64,16 @@ export default function ProductTile({
     item.variants.find((v) => v.id === (chosen ?? defaultSizeId(item.variants))) ?? item.variants[0] ?? null
   const quantity = selected ? bag.quantityOf(selected.id) : 0
   const productQuantity = bag.quantityOfProduct(item.variants.map((v) => v.id))
-  const unitsLeft = selected?.stock ?? null
-  const limitReached = selected !== null && unitsLeft !== null && quantity >= unitsLeft
+  const limitReached = !!selected && quantity >= bag.ordinaryLimit(selected.id, selected.stock)
   const canBuy = selected !== null && selected.purchasable && !item.soldOut
 
-  const open = () => {
-    openProduct(item.handle, imageRef.current)
-  }
+  const warm = () => openProduct.warm(item.handle)
 
   const add = () => {
-    if (!selected || !canBuy) return
-    setJustAdded(true)
+    if (!selected || !canBuy || limitReached) return
+    if (!quantity) setJustAdded(true)
     void bag.add(selected.id, 1, {
+      stock: selected.stock,
       source: imageRef.current,
       thumbnail: item.thumbnail,
       title: item.title,
@@ -85,7 +83,7 @@ export default function ProductTile({
   const onProductClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (isModifiedClick(event)) return
     event.preventDefault()
-    open()
+    openProduct(item.handle, imageRef.current)
   }
 
   const potency = item.potency
@@ -102,9 +100,9 @@ export default function ProductTile({
     <article
       className={clx("rf-catalog-card relative flex h-full w-full flex-col overflow-hidden rounded-tile bg-card text-fg", className)}
       data-testid="product-wrapper"
-      onPointerEnter={() => openProduct.warm(item.handle)}
-      onTouchStart={() => openProduct.warm(item.handle)}
-      onFocus={() => openProduct.warm(item.handle)}
+      onPointerEnter={warm}
+      onTouchStart={warm}
+      onFocus={warm}
     >
       <LocalizedClientLink
         href={`/products/${item.handle}`}
@@ -275,24 +273,19 @@ export default function ProductTile({
           enter={justAdded}
           className="rf-card-bar min-h-11 !rounded-none"
           onDecrease={() => bag.add(selected.id, -1, { title: item.title })}
-          onIncrease={() =>
-            bag.add(selected.id, 1, {
-              source: imageRef.current,
-              thumbnail: item.thumbnail,
-              title: item.title,
-            })
-          }
+          onIncrease={add}
         />
       ) : canBuy && selected ? (
         <button
           type="button"
           onClick={add}
-          aria-label={`Add to cart: ${item.title}, ${selected.label}, ${formatPrice(selected.price, item.currency)}`}
+          disabled={limitReached}
+          aria-label={`${limitReached ? "Maximum in cart" : "Add to cart"}: ${item.title}, ${selected.label}, ${formatPrice(selected.price, item.currency)}`}
           className="rf-card-bar flex min-h-11 w-full items-center justify-center bg-action px-2.5 font-display text-body font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed disabled:opacity-60"
           data-again=""
           data-testid="tile-price-button"
         >
-          Add to cart
+          {limitReached ? "Maximum in cart" : "Add to cart"}
         </button>
       ) : (
         <>

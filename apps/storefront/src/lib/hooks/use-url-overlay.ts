@@ -1,5 +1,6 @@
 "use client"
 
+import { shopHistoryState } from "@lib/util/shop-history"
 import { useCallback, useMemo } from "react"
 
 /**
@@ -68,11 +69,11 @@ export function useUrlOverlay() {
     url.searchParams.set(param, value)
     const href = `${url.pathname}${url.search}${url.hash}`
     if (swapping) {
-      window.history.replaceState(null, "", href)
+      window.history.replaceState(shopHistoryState(window), "", href)
     } else {
       pushed = true
       pushedFrom = pageAddress(window.location.href)
-      window.history.pushState(null, "", href)
+      window.history.pushState(shopHistoryState(window), "", href)
     }
   }, [])
 
@@ -88,7 +89,7 @@ export function useUrlOverlay() {
     const url = new URL(window.location.href)
     url.searchParams.delete(param)
     window.history.replaceState(
-      null,
+      shopHistoryState(window),
       "",
       `${url.pathname}${url.search}${url.hash}`
     )

@@ -25,7 +25,7 @@ export default async function HelpPage(props: Props) {
   const groups = buildFaq(await getFaqFeatures(countryCode))
   return (
     <>
-      <ContentPage title={TITLE} intro="Ordering, paying and shipping." sections={[]}>
+      <ContentPage title={TITLE} sections={[]}>
         <FaqList groups={groups} />
       </ContentPage>
       <JsonLd data={faqLd(faqEntries(groups))} />

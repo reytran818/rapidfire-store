@@ -9,11 +9,7 @@ export type ActionResult<T = void> = { ok: true; data: T } | ActionFailure
 
 const FALLBACK = "Something went wrong. Please try again."
 
-/**
- * An error whose message was written for the shopper (the backend's own answer to a refused request, status below
- * 500). `messageOf` shows ONLY these messages; every other thrown value (a lost connection, a 5xx, "Region not
- * found", "Error retrieving or creating cart") becomes the fallback text.
- */
+/** Only local copy and the store API's explicitly marked refusals may construct this. */
 export class ShopperMessage extends Error {
   constructor(message: string) {
     super(message)
@@ -23,10 +19,7 @@ export class ShopperMessage extends Error {
 
 /** The text to show for a thrown value (never "Error: ..." and never empty). */
 export function messageOf(error: unknown, fallback = FALLBACK): string {
-  const status = (error as { status?: unknown } | null)?.status
-  // The SDK's FetchError for a refusal (status below 500) carries the server's message for the shopper.
-  const refusal = error instanceof Error && typeof status === "number" && status >= 400 && status < 500
-  const raw = error instanceof ShopperMessage || refusal ? (error as Error).message : ""
+  const raw = error instanceof ShopperMessage ? error.message : ""
   const text = raw.replace(/^Error:\s*/, "").trim()
   return text || fallback
 }

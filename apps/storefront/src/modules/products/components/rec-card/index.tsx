@@ -53,6 +53,8 @@ export default function RecCard({ card, priority, className }: RecCardProps) {
     : null
   const soldOut = !card.in_stock && !variant
   const quantity = variant ? bag.quantityOf(variant.id) : 0
+  const atLimit = !!variant && quantity >= bag.ordinaryLimit(variant.id)
+  const action = atLimit ? "Maximum in cart" : "Add to cart"
   const open = () => openProduct(card.handle, imageRef.current)
   const onProductClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (isModifiedClick(event)) return
@@ -173,6 +175,7 @@ export default function RecCard({ card, priority, className }: RecCardProps) {
           quantity={quantity}
           label={size ? `${card.title}, ${size}` : card.title}
           busy={bag.isBusy(variant.id)}
+          maxReached={atLimit}
           enter={justAdded}
           className="rf-card-bar min-h-11 !rounded-none"
           onDecrease={() => bag.add(variant.id, -1, { title: card.title })}
@@ -188,17 +191,18 @@ export default function RecCard({ card, priority, className }: RecCardProps) {
         <button
           type="button"
           onClick={addOne}
+          disabled={atLimit}
           aria-label={
             variant
-              ? `Add to cart: ${card.title}${size ? `, ${size}` : ""}, ${formatPrice(price, card.currency_code)}`
+              ? `${action}: ${card.title}${size ? `, ${size}` : ""}, ${formatPrice(price, card.currency_code)}`
               : `Choose size for ${card.title}, from ${formatPrice(price, card.currency_code)}`
           }
           aria-haspopup={variant ? undefined : "dialog"}
-          className="rf-card-bar flex min-h-11 w-full items-center justify-center bg-action px-2.5 font-display text-body font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed"
+          className="rf-card-bar flex min-h-11 w-full items-center justify-center bg-action px-2.5 font-display text-body font-medium text-action-fg hover:bg-action-hover active:bg-action-pressed disabled:opacity-60"
           data-again=""
           data-testid="rec-price-button"
         >
-          {variant ? "Add to cart" : "Choose size"}
+          {variant ? action : "Choose size"}
         </button>
       )}
     </article>

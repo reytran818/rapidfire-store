@@ -51,21 +51,18 @@ export default async function BrandsPage(props: {
         <div className="rf-brand-hero content-container py-6 desktop:py-8">
           <div className="grid min-w-0 gap-3">
             <h1 className="font-display text-display font-semibold tracking-tight">
-              Brand Wall
+              Brands
             </h1>
-            <p className="max-w-prose text-prose">
-              Pick a brand, then browse its products.
-            </p>
             <p className="font-display text-micro uppercase tracking-widest">
               <span className="font-bold tabular-nums">{brands.length}</span>{" "}
-              active {brands.length === 1 ? "brand" : "brands"}
+              {brands.length === 1 ? "brand" : "brands"}
             </p>
             {/* The primary ActionButton look, written out: importing ActionButton here regroups shared client chunks on every route. */}
             <LocalizedClientLink
               href="/store"
               className="mt-4 inline-flex min-h-btn-md select-none items-center justify-center gap-2 justify-self-start rounded-btn border border-hairline-strong bg-action px-5 text-center font-display text-body font-semibold text-action-fg duration-fast ease-standard hover:bg-action-hover active:bg-action-pressed"
             >
-              Browse all products
+              Shop all
             </LocalizedClientLink>
           </div>
           <div className="rf-brand-preview" aria-hidden>
@@ -81,11 +78,13 @@ export default async function BrandsPage(props: {
         </div>
       </section>
       <div className="content-container py-8 desktop:py-12">
-        <h2 className="font-display text-section-title font-semibold">
-          All Brands
-        </h2>
+        {letters.length > 0 && (
+          <h2 className="font-display text-section-title font-semibold">
+            Browse by letter
+          </h2>
+        )}
         {brands.length === 0 && (
-          <p className="mt-4 text-prose text-fg-muted">No brands are listed on the menu.</p>
+          <p className="mt-4 text-prose text-fg-muted">No brands listed.</p>
         )}
         {letters.length > 0 && (
           <nav aria-label="Jump to letter" className="mb-6 mt-4">

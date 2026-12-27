@@ -1,4 +1,4 @@
-import { Heading, Text } from "@modules/common/components/ui"
+import { Heading } from "@modules/common/components/ui"
 
 import ActionButton from "@modules/design/components/action-button"
 import Sticker from "@modules/common/icons/sticker"
@@ -13,9 +13,6 @@ const EmptyCartMessage = () => {
       >
         Your cart is empty
       </Heading>
-      <Text className="text-prose text-fg-muted">
-        Items you add from the menu will show up here.
-      </Text>
       <ActionButton href="/store" fullWidth size="lg">Shop now</ActionButton>
     </div>
   )

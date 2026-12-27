@@ -22,16 +22,18 @@ const ORDER_FAILED = "We could not place your order. Please try again."
 // line with one that is true for every cause (a refused bag or a lost connection) and says nothing has been charged.
 const OCTOSWITCH_MESSAGES = {
   startFailed:
-    "We could not start your payment. Check your cart, for example a product whose sizes add up to more than we have, and your connection, then try again. Nothing has been charged.",
+    "Payment didn’t start. Check your cart before trying again.",
 }
 
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
+  hasContact?: boolean
   "data-testid": string
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
+  hasContact,
   "data-testid": dataTestId,
 }) => {
   const notReady =
@@ -66,6 +68,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <CryptoPaymentButton
           cart={cart}
           paymentSession={paymentSession!}
+          hasContact={hasContact}
           notReady={notReady}
         />
       )
@@ -87,10 +90,12 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 export const CryptoPaymentButton = ({
   cart,
   paymentSession,
+  hasContact,
   notReady,
 }: {
   cart: HttpTypes.StoreCart
   paymentSession: HttpTypes.StorePaymentSession
+  hasContact?: boolean
   notReady: boolean
 }) => {
   const pollRequests = useRequestGeneration([paymentSession.id])
@@ -121,7 +126,7 @@ export const CryptoPaymentButton = ({
           if (ok) setVerified(true)
         }
       } catch {
-        if (current()) setVerificationError("We could not check your payment. We will try again shortly.")
+        if (current()) setVerificationError("Payment status unavailable. We’ll check again automatically.")
       } finally {
         pollRunning.current = false
       }
@@ -138,7 +143,7 @@ export const CryptoPaymentButton = ({
 
   return (
     <div className="flex flex-col gap-y-6" data-testid="crypto-payment-step">
-      <CryptoPayment cart={cart} paymentSession={paymentSession} />
+      <CryptoPayment cart={cart} paymentSession={paymentSession} hasContact={hasContact} />
       <div>
         <Button
           disabled={notReady || !verified}
@@ -151,7 +156,7 @@ export const CryptoPaymentButton = ({
         </Button>
         {!verified && (
           <p className="txt-small text-ui-fg-subtle mt-2">
-            The button unlocks once your transaction is verified on chain.
+            You can place your order once payment is verified.
           </p>
         )}
         <PlaceOrderFeedback
@@ -231,7 +236,7 @@ const StripePaymentButton = ({
               return complete()
             }
 
-            unlock(error.message || null)
+            unlock(error.type === "card_error" || error.type === "validation_error" ? error.message || ORDER_FAILED : ORDER_FAILED)
             return
           }
 

@@ -30,7 +30,7 @@ export async function settledCartPromotions(req: MedusaRequest, res: MedusaRespo
       throw new MedusaError(MedusaError.Types.NOT_FOUND, `Cart with id '${cartId}' not found`)
     }
     if (cart.completed_at) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed", "shopper_refusal")
     }
     const existing = (cart.promotions ?? []).map((p) => p?.code).filter((c): c is string => !!c)
     const asked = new Set(parsed.data.promo_codes)

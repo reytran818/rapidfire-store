@@ -62,7 +62,10 @@ export default function DeferredOverlays() {
         if (!cancelled) stopPreload = m.runFirstVisitPreload(preloadWith.current.router, preloadWith.current.countryCode, landing)
       }).catch(() => {})
     }
-    const loaders = [[overlayShell, searchPanel, deliveryPanel], [bagOverlay], [productOverlay], [menuPanel], [filterSheet], [toastRegion]]
+    // A visible tile opens a sheet. Load its code alongside the input panels
+    // so the first touch can start the detail request without another round trip.
+    const loaders = [[overlayShell, searchPanel, deliveryPanel], [bagOverlay], [menuPanel], [filterSheet], [toastRegion]]
+    loaders[document.querySelector(".rf-catalog-card, .rf-search-hit") ? 0 : 1].push(productOverlay)
     const next = () => {
       if (cancelled) return
       if (!loaders.length) return preload()

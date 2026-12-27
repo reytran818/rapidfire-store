@@ -19,10 +19,10 @@ const resolveStoreCartCustomerStep = createStep("resolve-store-cart-customer", a
   const customers = container.resolve(Modules.CUSTOMER)
   const carts = container.resolve(Modules.CART)
   const cart = input.cart_id ? await carts.retrieveCart(input.cart_id) : null
-  if (cart?.completed_at) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed")
+  if (cart?.completed_at) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already completed", "shopper_refusal")
   const current = cart?.customer_id ? await customers.retrieveCustomer(cart.customer_id) : null
   if (current?.has_account) {
-    if (current.id !== input.actor_id) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sign in to update this cart")
+    if (current.id !== input.actor_id) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sign in to update this cart", "shopper_refusal")
     return new StepResponse({ customer_id: current.id })
   }
   // Accounts bind only from the authenticated actor, never the body or email: a new cart, or an existing cart with no

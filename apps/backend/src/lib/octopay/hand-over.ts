@@ -45,7 +45,7 @@ export const paidAtMainStore = async (container: Resolver, cartId: string): Prom
 /** Makes sure that the main store takes no payment for this cart any more, or refuses. */
 export async function endHandOver(container: Resolver, cartId: string): Promise<void> {
   const refuse = (message: string): never => {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, message, "shopper_refusal")
   }
   const handOver = await handOverOf(container, cartId)
   if (!handOver) return

@@ -242,7 +242,7 @@ export function installErasureWriteGuards(scope: Scope, modules = [...new Set([.
                 const selector = wrapped ? row.selector : typeof row === "string" ? { id: row } : row
                 const data = wrapped ? row.data : patch
                 if (!selector || typeof selector !== "object" || Array.isArray(selector) || (wrapped && (!data || typeof data !== "object" || Array.isArray(data)))) {
-                  throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not save your changes. Please refresh and try again.")
+                  throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not save your changes. Please refresh and try again.", "shopper_refusal")
                 }
                 return { selector, data, input: { ...selector, ...data } as Row }
               })
@@ -254,14 +254,14 @@ export function installErasureWriteGuards(scope: Scope, modules = [...new Set([.
                 await assertIngestionAllowed(scope, submitted)
               }
               for (const { selector: target, data, input } of updates) {
-                if (!input || typeof input !== "object") throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not save your changes. Please refresh and try again.")
+                if (!input || typeof input !== "object") throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not save your changes. Please refresh and try again.", "shopper_refusal")
                 const originalId = target.id
-                if (data && "id" in data && data.id !== originalId) throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not find the record to update. Please refresh and try again.")
+                if (data && "id" in data && data.id !== originalId) throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not find the record to update. Please refresh and try again.", "shopper_refusal")
                 if (financialMutation(module, entity, verb, input)) continue
                 // Updates may contain only id + free text. Re-read the old links before trusting the patch.
                 if (["update", "upsert", "restore"].includes(verb) && (verb !== "upsert" || input.id) && typeof service[`list${entity}`] === "function") {
                   const selector = originalId ? { id: originalId } : data ? target : {}
-                  if (!selector.id && !data) throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not find the record to update. Please refresh and try again.")
+                  if (!selector.id && !data) throw new MedusaError(MedusaError.Types.INVALID_DATA, "We could not find the record to update. Please refresh and try again.", "shopper_refusal")
                   const rows = await service[`list${entity}`](selector, { take: null, withDeleted: true })
                   for (const row of rows) await assertIngestionAllowed(scope, row)
                 }

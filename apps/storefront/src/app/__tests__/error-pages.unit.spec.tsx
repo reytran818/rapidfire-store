@@ -39,7 +39,7 @@ it.each(PAGES)("%s is empty first when the answer was cut off", (file) => {
   const { host, leave } = show(file, new TypeError("Load failed"))
   const quiet = host.querySelector(".rf-cut-off")
   // All its words are in the part that the stylesheet hides.
-  expect(quiet?.textContent).toMatch(/could not be loaded/)
+  expect(quiet?.textContent).toMatch(/didn’t load/)
   expect((host === document ? document.body : host).textContent).toBe(quiet!.textContent)
   leave()
 })
@@ -47,7 +47,7 @@ it.each(PAGES)("%s is empty first when the answer was cut off", (file) => {
 it.each(PAGES)("%s shows any other error at once, and Try again loads the page anew", (file) => {
   const { host, leave } = show(file, new Error("a mistake of the shop"))
   expect(host.querySelector(".rf-cut-off")).toBeNull()
-  expect((host === document ? document.body : host).textContent).toMatch(/could not be loaded/)
+  expect((host === document ? document.body : host).textContent).toMatch(/didn’t load/)
   const again = Array.from(host.querySelectorAll("a")).find((a) => a.textContent === "Try again")
   expect(again?.getAttribute("href")).toBe("")
   leave()

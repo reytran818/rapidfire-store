@@ -34,6 +34,17 @@ describe("locked original product card", () => {
     expect(source).not.toMatch(/rf-card-bar[^"]*rounded-(?!none)/)
   })
 
+  it("keeps the original tile utility classes verbatim", () => {
+    const tile = read("modules/products/components/product-tile/index.tsx")
+    for (const classes of [
+      "flex h-full items-center justify-center font-display text-micro uppercase tracking-widest text-fg-muted",
+      "absolute left-2 top-2 flex flex-wrap gap-1",
+      "rf-catalog-card-body flex flex-1 flex-col gap-1 p-2",
+      "pt-1 font-display text-tile-meta font-medium uppercase tracking-[0.14em] text-fg-muted [overflow-wrap:break-word]",
+      "flex items-start justify-between gap-x-2",
+    ]) expect(tile).toContain(`className="${classes}"`)
+  })
+
   it("keeps the card body and photo well colours in both themes", () => {
     const css = read("styles/globals.css")
     const light = css.slice(0, css.indexOf(':root[data-theme="dark"]'))

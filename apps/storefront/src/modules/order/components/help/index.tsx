@@ -9,7 +9,7 @@ const Help = () => {
       <div className="text-base-regular my-2">
         <ul className="gap-y-2 flex flex-col">
           <li>
-            <LocalizedClientLink href="/help#contact">Help and contact</LocalizedClientLink>
+            <LocalizedClientLink href="/help#contact">Get help</LocalizedClientLink>
           </li>
           <li>
             <LocalizedClientLink href="/legal/shipping-returns">

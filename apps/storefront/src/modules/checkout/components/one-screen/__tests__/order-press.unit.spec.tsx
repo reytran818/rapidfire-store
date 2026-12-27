@@ -12,7 +12,7 @@ jest.mock("@lib/tracking/track", () => ({ track: jest.fn() }))
 
 type Answer = Parameters<Parameters<typeof submitCheckout>[1]>[0]
 const input = { cartId: "cart_1", fields: {}, shownTotal: 10, shownGoods: "variant_1:1" }
-const NOT_OPENED = "We could not open the payment page. Please try again."
+const NOT_OPENED = "Payment page didn’t open. Check your connection and try again."
 const onFieldErrors = jest.fn()
 const onSignedOut = jest.fn()
 

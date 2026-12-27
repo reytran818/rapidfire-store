@@ -18,7 +18,7 @@ const SLOW_MS = 15_000
 const DRAWN_MS = 2000
 /** The payment page of Main Store has not come after this time: it does not answer, or the browser stopped the change of page. */
 const LEAVE_MS = 15_000
-const NOT_OPENED = "We could not open the payment page. Please try again."
+const NOT_OPENED = "Payment page didn’t open. Check your connection and try again."
 
 /**
  * "Place order" on the checkout screen: one trip that saves, opens the payment and orders. One press at a time, and after a

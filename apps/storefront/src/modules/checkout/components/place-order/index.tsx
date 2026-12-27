@@ -102,7 +102,7 @@ export const isCashAppCap = (message: string | null) => !!message && /unpaid cas
 
 const OrdersLink = (props: { "data-testid": string }) => (
   <LocalizedClientLink href="/account/orders" className="inline-flex min-h-btn-md items-center rounded-btn bg-fg px-4 font-display font-bold text-canvas" {...props}>
-    See my orders
+    View orders
   </LocalizedClientLink>
 )
 
@@ -134,9 +134,9 @@ export const PlaceOrderFeedback = ({
         className="mt-3 rounded-btn border border-hairline-strong bg-panel p-4 text-body text-danger"
         data-testid="cashapp-cap-message"
       >
-        <p className="font-display font-bold text-danger">You have unpaid Cash App orders</p>
+        <p className="font-display font-bold text-danger">Open Cash App orders</p>
         <p className="mt-1 text-fg">
-          Pay them first: the email of each order says how. An order that is not paid in time is canceled by itself. Your cart is still here.
+          Already paid? Don’t pay again. Wait for confirmation. For orders you haven’t paid, follow the instructions in your order email.
           {guest && others && " You can also choose another payment method above."}
         </p>
         {!guest && (
@@ -156,7 +156,7 @@ export const PlaceOrderFeedback = ({
       data-testid={dataTestId}
     >
       <p className="font-bold text-danger">{ORDER_UNCONFIRMED}</p>
-      <p className="mt-1 text-fg-muted">Trying again uses this same cart, so it will not place a second order.</p>
+      <p className="mt-1 text-fg-muted">When you retry, we check this cart for an order first.</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {!guest && <OrdersLink data-testid="order-unconfirmed-orders-link" />}
         <Button

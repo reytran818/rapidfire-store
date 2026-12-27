@@ -366,3 +366,17 @@ it.each([
     expect(f.events).toEqual([])
   },
 )
+
+it.each(["pending", "error"])("tags payment locks before and after retirement (%s)", async (status) => {
+  const f = fixture([{ id: "ps_a", status }])
+  // Even if retirement returned successfully, the second read may still see a session.
+  jest.mocked(deletePaymentSessionsWorkflow).mockReturnValue({ run: async () => {} } as never)
+  await expect(reselectDeliveryWindow(f.container, {
+    action: "release",
+    cart_id: "cart_a",
+  })).rejects.toMatchObject({
+    code: "shopper_refusal",
+    message: expect.stringContaining(status === "pending" ? "being processed" : "Payment changed"),
+  })
+  expect(f.mutate).not.toHaveBeenCalled()
+})

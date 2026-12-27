@@ -10,6 +10,7 @@ import type { CatalogItem } from "@lib/data/catalog"
 let quantity = 0
 let totalsSettled = true
 jest.mock("@lib/context/bag-context", () => ({ useBag: () => ({
+  ordinaryLimit: (_id: string, stock: number | null) => stock ?? Infinity,
   quantityOf: (id: string) => (id === "variant_one" ? quantity : 0),
   quantityOfProduct: () => quantity,
   isBusy: () => false,

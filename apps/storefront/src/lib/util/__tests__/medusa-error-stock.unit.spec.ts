@@ -29,7 +29,7 @@ it.each([
 
 it("tells a shopper that a delivery method is not offered for the address", () => {
   const error = thrown(fetchError("Shipping Options are invalid for cart."))
-  expect(error.message).toBe("This delivery method is not available for your address. Please choose another one.")
+  expect(error.message).toBe("That delivery option isn’t available here. Choose another option.")
   expect(error.status).toBe(400)
 })
 

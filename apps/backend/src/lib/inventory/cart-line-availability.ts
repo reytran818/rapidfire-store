@@ -154,7 +154,7 @@ export async function assertCartLinesStillSold(
       warnLine(container, `[line-availability] could not read lines after money moved on cart ${cart.id}; order completed unchecked: ${failure.message}`)
       return
     }
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, READ_FAILED_MESSAGE, "shopper_refusal")
   }
   if (!loaded) {
     return
@@ -164,7 +164,7 @@ export async function assertCartLinesStillSold(
     return
   }
   if (!moneyHeld) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, unavailableMessage(gone))
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, unavailableMessage(gone), "shopper_refusal")
   }
   const names = gone.map((l) => `${l.title} (product ${l.product_id}, ${l.reason})`).join("; ")
   await alertStaff(

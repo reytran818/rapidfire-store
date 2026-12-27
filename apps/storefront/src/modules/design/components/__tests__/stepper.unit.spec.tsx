@@ -43,7 +43,7 @@ const UNCHANGED: Array<[string, React.ReactElement, string]> = [
   [
     "bag compact stepper at one",
     <Stepper key="b" quantity={1} label="Gelato" onIncrease={noop} onDecrease={noop} variant="compact" maxReached />,
-    '<div role="group" aria-label="Quantity of Gelato" class="flex items-stretch overflow-hidden min-h-11 rounded-btn text-fg w-fit"><button type="button" aria-label="Remove Gelato from bag" class="flex shrink-0 self-stretch items-center justify-center disabled:cursor-not-allowed disabled:opacity-40 w-11 rounded-btn hover:bg-panel-raised" data-testid="stepper-decrease">',
+    '<div role="group" aria-label="Quantity of Gelato" class="flex items-stretch overflow-hidden min-h-11 rounded-btn text-fg w-fit"><button type="button" aria-label="Remove Gelato from cart" class="flex shrink-0 self-stretch items-center justify-center disabled:cursor-not-allowed disabled:opacity-40 w-11 rounded-btn hover:bg-panel-raised" data-testid="stepper-decrease">',
   ],
 ]
 

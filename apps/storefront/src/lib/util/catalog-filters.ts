@@ -1,3 +1,4 @@
+import { shopHistoryState } from "./shop-history"
 import { catalogFeelings, feelingLabel } from "./feelings"
 import type { CatalogItem } from "@lib/data/catalog"
 import { strainLabel } from "./strain"
@@ -6,8 +7,8 @@ export type SortKey = "newest" | "thc_desc" | "price_asc" | "price_desc" | "name
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "newest", label: "Newest" },
-  { value: "price_asc", label: "Price: low to high" },
-  { value: "price_desc", label: "Price: high to low" },
+  { value: "price_asc", label: "Lowest price first" },
+  { value: "price_desc", label: "Highest price first" },
   { value: "name", label: "Name: A to Z" },
   { value: "thc_desc", label: "Potency: high to low" },
 ]
@@ -28,7 +29,7 @@ export type FacetKey =
 export type ViewKey = "sale" | "new"
 
 export const VIEWS: Record<ViewKey, { title: string; subtitle: string }> = {
-  sale: { title: "Sale", subtitle: "Products on sale now." },
+  sale: { title: "Sale", subtitle: "" },
   new: { title: "New", subtitle: "Recently added and in stock." },
 }
 
@@ -193,8 +194,8 @@ export const serializeFilters = (filters: Filters): string => {
 }
 
 /** Number of active filters (sort does not count, as in the reference). */
-export const countFilters = (filters: Filters): number =>
-  FACET_KEYS.reduce((n, key) => n + filters[key].length, 0) +
+export const countFilters = (filters: Filters, offered = FACET_KEYS): number =>
+  offered.reduce((n, key) => n + filters[key].length, 0) +
   (filters.view ? 1 : 0) +
   (filters.inStock ? 1 : 0) +
   (filters.minPrice !== null || filters.maxPrice !== null ? 1 : 0)
@@ -342,5 +343,5 @@ export function replaceCatalogFilterUrl(win: Window, href: string): void {
     win.location.replace(next.href)
     return
   }
-  win.history.replaceState(null, "", href)
+  win.history.replaceState(shopHistoryState(win), "", href)
 }

@@ -12,8 +12,8 @@ jest.mock("next/head", () => ({ __esModule: true, default: () => null }))
 
 it("renders the branded unavailable page with a plain reload link and no scripts", () => {
   const html = renderToStaticMarkup(<Page500 />)
-  expect(html).toContain("Not available right now.")
-  expect(html).toContain("Please try again in a moment.")
+  expect(html).toContain("This page didn’t load")
+  expect(html).not.toContain("Please try again in a moment.")
   expect(html).toMatch(/<a[^>]*href=""[^>]*>Try again<\/a>/)
   expect(html).not.toMatch(/Internal Server Error/i)
   // No client runtime on either page: hydrating them with the pages runtime crashed (React #31, two React copies).
@@ -39,7 +39,7 @@ it("answers a server error with 503 and no-store, replacing the catalog's edge c
   expect(res.headers["cache-control"]).toBe(NO_STORE_ERROR)
   expect(res.headers["retry-after"]).toBe("30")
   expect(props).toEqual({ statusCode: 503 })
-  expect(renderToStaticMarkup(<ErrorPage statusCode={503} />)).toContain("Not available right now.")
+  expect(renderToStaticMarkup(<ErrorPage statusCode={503} />)).toContain("This page didn’t load")
 })
 
 it("leaves a 4xx status alone but still keeps it out of shared caches", async () => {

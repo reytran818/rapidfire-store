@@ -6,7 +6,7 @@
  * once more. Nothing looks the outcome up on its own (owner decision 67).
  */
 export const ORDER_UNCONFIRMED =
-  "We couldn't confirm your order. It may have gone through. Check your email and your orders before you try again."
+  "Your order may have gone through. Check your email and orders before trying again."
 
 /**
  * True only when the backend clearly refused the completion (a 4xx answer that means "nothing was done"). A lost

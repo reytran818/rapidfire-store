@@ -4,6 +4,7 @@ import { replaceCatalogFilterUrl } from "../../util/catalog-filters"
 import LocalizedClientLink from "../../../modules/common/components/localized-client-link"
 import ShopByFeeling from "../../../modules/home/components/shop-by-feeling"
 
+jest.mock("@lib/hooks/use-age-ok", () => ({ useAgeOk: () => false }))
 jest.mock("next/navigation", () => ({ useParams: () => ({ countryCode: "us" }) }))
 
 function browser(search = "") {

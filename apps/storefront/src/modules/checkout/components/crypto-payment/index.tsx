@@ -5,6 +5,7 @@ import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 import { useRouteRefresh } from "@lib/revalidation/route-refresh"
 
 import { HttpTypes } from "@medusajs/types"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Badge, Button, Heading, Input, Text, clx } from "@modules/common/components/ui"
 import { QRCodeSVG } from "qrcode.react"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -15,21 +16,22 @@ import { CryptoOption, CryptoSessionData, SubmitState } from "./types"
 // session fields (completion state and the like) are never shown.
 const REJECTION_MESSAGES: Record<string, string> = {
   amount_mismatch:
-    "The amount sent does not exactly match the amount quoted for this order, so we could not match it automatically. Contact support and include your transaction hash.",
+    "The amount sent does not exactly match the amount quoted for this order, so we could not match it automatically.",
   before_quote:
-    "This transaction was made before this payment was quoted, so it cannot pay for this order. Send a new payment for the exact amount shown above, or contact support with your transaction hash.",
+    "This transaction was made before this payment was quoted, so it cannot pay for this order.",
   after_expiry:
-    "This transaction was mined after the quote expired. Contact support and include your transaction hash.",
+    "This transaction was mined after the quote expired.",
   wrong_recipient:
-    "This transaction did not send the right token to the payment address shown above. Check the address and network, or contact support with your transaction hash.",
+    "The token or payment address didn’t match this quote. Check the address and network.",
   tx_failed:
-    "This transaction failed on the network, so no payment was received. You can send a new payment, or contact support with your transaction hash.",
+    "This transaction failed on the network, so no payment was received.",
 }
 
 const SUPPORT_CODES = new Set(["amount_mismatch", "before_quote", "after_expiry"])
 
 type CryptoPaymentProps = {
   cart: HttpTypes.StoreCart
+  hasContact?: boolean
   paymentSession: HttpTypes.StorePaymentSession
 }
 
@@ -99,7 +101,7 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
   )
 }
 
-export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
+export const CryptoPayment = ({ cart, paymentSession, hasContact }: CryptoPaymentProps) => {
   const refreshRoute = useRouteRefresh()
   const [data, setData] = useState<CryptoSessionData>(
     paymentSession.data as unknown as CryptoSessionData
@@ -172,7 +174,9 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
         })
       } else if (FAILURE_STATES.includes(state)) {
         const known = code ? REJECTION_MESSAGES[code] : undefined
-        const base = known ?? message ?? "The payment could not be verified."
+        const base = known
+          ? `${known} ${hasContact ? "Contact us with your transaction hash." : "Keep your transaction hash."}`
+          : message ?? "The payment could not be verified."
         setNotice({
           tone: "error",
           text:
@@ -182,7 +186,7 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
         })
       }
     },
-    [refreshRoute]
+    [refreshRoute, hasContact]
   )
 
   const verify = useCallback(
@@ -335,7 +339,7 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
       )}
 
       <div className="flex flex-col gap-y-1">
-        <Text className="text-small-regular text-fg-muted">Send exactly</Text>
+        <Text className="text-small-regular text-fg-muted">{expired ? "Expired quote" : "Send exactly"}</Text>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-2xl font-semibold" data-testid="crypto-amount">
             <AmountWithDust
@@ -350,8 +354,9 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
           on {options.find((o) => o.chain === data.chain)?.chain_label ?? data.chain} ({usdTotal} order total)
         </Text>
         <Text className="text-small-regular font-semibold text-fg" data-testid="crypto-exact-note">
-          Send exactly this amount, including every digit. A different amount
-          will not match your order.
+          {expired
+            ? "Don’t send payment for this quote."
+            : "Send exactly this amount, including every digit. A different amount won’t match your order."}
         </Text>
       </div>
 
@@ -375,7 +380,7 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
         </div>
         <div className="flex w-full min-w-0 flex-col gap-y-3">
           <div className="flex flex-col gap-y-1">
-            <Text className="text-small-regular text-fg-muted">To this address</Text>
+            <Text className="text-small-regular text-fg-muted">{expired ? "Quoted address" : "To this address"}</Text>
             <div className="flex items-start gap-2">
               <code
                 className="min-w-0 flex-1 break-all rounded-btn border border-hairline-strong bg-panel-sunken px-3 py-2 font-mono text-sm"
@@ -410,14 +415,16 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
             </Button>
           </div>
           <Text className="text-small-regular text-fg-muted">
-            Send only {data.symbol} on this network. Anything else sent to this address cannot be recovered.
+            {expired
+              ? "Don’t use this QR code or address for a new payment."
+              : `Send only ${data.symbol} on this network. Anything else sent to this address can’t be recovered.`}
           </Text>
         </div>
       </div>
 
       <div className="flex items-center justify-between rounded-btn border border-hairline bg-panel px-3 py-2 text-sm">
         <span className="text-fg-muted">
-          {locked ? "Quote locked while your transaction is checked" : "Quote valid for"}
+          {locked ? "Quote locked while your transaction is checked" : expired ? "Quote status" : "Quote valid for"}
         </span>
         {!locked && (
           <span
@@ -439,7 +446,7 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
           disabled={busy !== null}
           data-testid="crypto-refresh-quote"
         >
-          Get a new quote
+          Get new quote
         </Button>
       )}
 
@@ -458,7 +465,15 @@ export const CryptoPayment = ({ cart, paymentSession }: CryptoPaymentProps) => {
             data-testid="crypto-tx-input"
           />
           <Text className="text-small-regular text-fg-muted">
-            After sending, paste the transaction hash from your wallet. We check it on-chain before your order is placed.
+            {expired ? (
+              <>
+                Already sent payment? Don’t send more.{" "}
+                {hasContact ? (
+                  <><LocalizedClientLink href="/help#contact" className="underline">Contact us</LocalizedClientLink> with your transaction hash.</>
+                ) : "Keep your transaction hash."}
+                {" "}Haven’t paid? Get a new quote.
+              </>
+            ) : "After paying, paste the transaction hash from your wallet. Select Verify payment."}
           </Text>
           <Button
             type="submit"

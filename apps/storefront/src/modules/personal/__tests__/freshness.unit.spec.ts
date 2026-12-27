@@ -61,13 +61,26 @@ beforeEach(() => {
 })
 
 it("renders fresh For you server props while the personal flag is unchanged", () => {
-  jest.mocked(useState).mockReturnValue([[card(40)], setCards] as never)
+  jest.mocked(useState).mockReturnValue([personal([card(40)]), setCards] as never)
   ForYouSection({ initial: personal([card(40)]) })
   const updated = ForYouSection({ initial: personal([card(27)]) })
   expect(updated.props.cards).toEqual([card(27)])
 })
 
+it.each([
+  [true, true, "Based on your orders and views."],
+  [true, false, "Based on your orders."],
+  [false, true, "Based on what you viewed."],
+  [false, false, undefined],
+] as const)("describes the sources returned for purchases=%s and views=%s", (purchases, viewed, subtitle) => {
+  const initial = { ...personal([card(27)]), based_on: { purchases, viewed } }
+  expect(ForYouSection({ initial }).props.subtitle).toBe(subtitle)
+})
+
 describe.each(["for-you", "recently-viewed"])("%s client refresh", (rail) => {
+  const expectedState = (cards: RecommendationCard[]) => rail === "for-you"
+    ? cards.length ? personal(cards) : null
+    : cards
   const mount = () => rail === "for-you" ? ForYouSection({}) : RecentlyViewedSection({})
   const respond = (cards: RecommendationCard[]) => rail === "for-you"
     ? jest.mocked(getForYou).mockResolvedValueOnce(personal(cards, cards.length > 0))
@@ -84,7 +97,7 @@ describe.each(["for-you", "recently-viewed"])("%s client refresh", (rail) => {
     notify()
     await flush()
     expect(request()).toHaveBeenCalledTimes(2)
-    expect(setCards).toHaveBeenLastCalledWith(current)
+    expect(setCards).toHaveBeenLastCalledWith(expectedState(current))
     cleanup?.()
   })
 
@@ -102,7 +115,7 @@ describe.each(["for-you", "recently-viewed"])("%s client refresh", (rail) => {
     finish([card(40)])
     await flush()
     await flush()
-    expect(setCards).toHaveBeenLastCalledWith([card(27)])
+    expect(setCards).toHaveBeenLastCalledWith(expectedState([card(27)]))
     cleanup?.()
   })
 })

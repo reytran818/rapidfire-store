@@ -86,7 +86,7 @@ describe("the payment methods", () => {
   it("are what the backend offers: only Cash App today, with no word about crypto or a discount", async () => {
     await draw()
     expect(names()).toEqual(["Cash App"])
-    expect(given().payments[0]).toMatchObject({ line: null, note: expect.stringMatching(/^Place your order first\./) })
+    expect(given().payments[0]).toMatchObject({ line: null, note: "Place your order first. The next page shows how much to send in Cash App. Our team checks payments by hand. We ship once your payment is confirmed." })
     expect(JSON.stringify(given().payments)).not.toMatch(/crypto|% off|% fee/i)
   })
 
@@ -96,7 +96,7 @@ describe("the payment methods", () => {
     expect(given().payments.map(({ id }) => id)).toEqual([MAIN_STORE, "pp_cashapp_default"])
     expect(names()).toEqual(["Main Store", "Cash App"])
     expect(given().payWith).toBe(MAIN_STORE)
-    expect(given().payments[0].note).toBe("You pay on Main Store's secure page and come back here when you are done.")
+    expect(given().payments[0].note).toBe("Pay on Main Store, then return here to check your order.")
   })
 
   it("have no Main Store while the join is not finished", async () => {
@@ -252,9 +252,24 @@ describe("a payment with a step of its own", () => {
     expect(screen).toHaveBeenCalledTimes(1)
   })
 
-  it("does not open for a method that was switched off since", async () => {
+  it.each([true, false])("opens an existing crypto session on review even if filtered out (offered: %s)", async (offered) => {
+    offer(...(offered ? ["pp_crypto_default"] : []))
+    const existing = crypto()
+    expect(await draw(full({}, [existing]), { step: "review" })).toContain("[payment step]")
+    expect(step.mock.calls[0][0].cart.payment_collection!.payment_sessions).toEqual([existing])
+    expect(screen).not.toHaveBeenCalled()
+  })
+
+  it("keeps disabled providers out of new choices even with an open crypto session", async () => {
     offer("pp_cashapp_default")
-    await draw(full({}, [crypto()]), { step: "review" })
+    await draw(full({}, [crypto({ chain: "example", token: "test", amount: "30000001" })]))
+    expect(step).not.toHaveBeenCalled()
+    expect(names()).toEqual(["Cash App"])
+  })
+
+  it("does not open a canceled session or start a disabled card method", async () => {
+    offer("pp_cashapp_default")
+    await draw(full({}, [session("pp_crypto_default", {}, "canceled")]), { step: "review" })
     expect(step).not.toHaveBeenCalled()
     await draw(full(), { step: "review", pm: "pp_octopay_native" })
     expect(step).not.toHaveBeenCalled()
@@ -265,8 +280,8 @@ describe("a payment with a step of its own", () => {
     offer("pp_cashapp_default")
     const html = await draw(full({ metadata: null }, [crypto({ tx: { hash: "0x1", status: "pending" } })]), address)
     expect(html).toContain("[payment step]")
-    expect(html).not.toContain("Change your details")
-    expect(html).not.toContain("Edit your cart")
+    expect(html).not.toContain("Edit checkout")
+    expect(html).not.toContain("Edit cart")
   })
 
   const soon = () => new Date(Date.now() + 60_000).toISOString()

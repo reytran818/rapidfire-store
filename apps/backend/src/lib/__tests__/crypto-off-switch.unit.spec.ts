@@ -25,7 +25,10 @@ it("allows only exact true, including production", () => {
   expect(isCryptoPaymentsEnabled({ CRYPTO_PAYMENTS_ENABLED: "true", NODE_ENV: "production" })).toBe(true)
 })
 it("refuses completion of an unpaid selected crypto session while off", () => {
-  expect(() => runCheckoutGuards(cart([session()]))).toThrow("Crypto payments are not available. Please choose another payment method.")
+  expect(() => runCheckoutGuards(cart([session()]))).toThrow(expect.objectContaining({
+    code: "shopper_refusal",
+    message: "Crypto payments are not available. Please choose another payment method.",
+  }))
 })
 it("allows existing crypto completion when explicitly on", () => {
   process.env.CRYPTO_PAYMENTS_ENABLED = "true"

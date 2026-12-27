@@ -46,7 +46,8 @@ export function assertNoSystemPaymentInProduction(
   if (sessions.some((s) => s?.provider_id === SYSTEM_PAYMENT_PROVIDER_ID)) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      "This payment method is not available"
+      "This payment method is not available",
+      "shopper_refusal"
     )
   }
 }

@@ -5,12 +5,13 @@ import { useRequestGeneration } from "@lib/hooks/use-request-generation"
 import { Table, Text } from "@modules/common/components/ui"
 import { updateLineItem } from "@lib/bag/actions"
 import { bundleOf } from "@lib/util/bundle-line"
-import { quantityOptions } from "@lib/util/quantity-options"
+import { useBag } from "@lib/context/bag-context"
+import { availableToLine, quantityOptions } from "@lib/util/quantity-options"
 import { HttpTypes } from "@medusajs/types"
 import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import DeleteButton from "@modules/common/components/delete-button"
-import LineItemOptions from "@modules/common/components/line-item-options"
+import LineItemOptions, { lineItemSize } from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LineItemUnitPrice from "@modules/common/components/line-item-unit-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -88,7 +89,7 @@ const Item = ({ item, currencyCode }: ItemProps) => {
       if (!current()) return
       if (!result || !result.ok) {
         setWanted(null)
-        setError(result ? result.message : "We could not update your cart. Please try again.")
+        setError(result ? result.message : "We couldn’t confirm the change. Check your cart before trying again.")
       } else if (shownQuantity.current !== quantity) {
         // Saved, but the page still holds the previous server cart: ask for it again and keep the totals marked.
         setAwaiting(quantity)
@@ -99,20 +100,22 @@ const Item = ({ item, currencyCode }: ItemProps) => {
     } catch {
       if (!current()) return
       setWanted(null)
-      setError("We could not update your cart. Please try again.")
+      setError("We couldn’t confirm the change. Check your cart before trying again.")
     } finally {
       if (current()) setUpdating(false)
     }
   }
 
-  // The select offers at most 10; the server still refuses more than the stock allows.
-  const maxQtyFromInventory = 10
-  const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
+  const bag = useBag()
+  const stock = item.variant_id ? bag.stockOf(item.variant_id) : undefined
+  const maxQuantity = availableToLine(item, bag.lines, stock)
+  const size = lineItemSize(item.variant, item.variant_title)
+  const label = [item.product_title ?? item.title, size].filter(Boolean).join(", ")
 
   const removeButton = (
     <DeleteButton
       id={item.id}
-      label={`Remove ${item.product_title ?? item.title} from cart`}
+      label={`Remove ${label} from cart`}
       data-testid="product-delete-button"
     />
   )
@@ -134,7 +137,7 @@ const Item = ({ item, currencyCode }: ItemProps) => {
           <div className="rf-cart-controls flex flex-wrap items-center gap-2 desktop:w-28 desktop:flex-nowrap">
             {removeFirst && removeButton}
             <CartItemSelect
-              aria-label={`Quantity of ${item.product_title ?? item.title}`}
+              aria-label={`Quantity of ${label}`}
               value={wanted ?? item.quantity}
               onChange={(value) => changeQuantity(parseInt(value.target.value))}
               className="w-16 min-h-11 !p-0 desktop:!p-1"

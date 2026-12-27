@@ -49,10 +49,6 @@ export default async function Profile({ params, searchParams }: Props) {
     <div className="w-full" data-testid="profile-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
         <h1 className="text-2xl-semi">Profile</h1>
-        <p className="text-base-regular">
-          View and update your name and phone number. You can also update your
-          billing address.
-        </p>
       </div>
       {socialError && (
         <SocialNotice tone="error" data-testid="social-error">

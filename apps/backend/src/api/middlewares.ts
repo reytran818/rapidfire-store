@@ -33,6 +33,8 @@ import { forwardCheckoutRoutes } from "../lib/octopay/forward-guard"
 import { publicOrderResponse } from "./store/orders/public-response"
 import { publicCartResponse } from "./store/carts/public-response"
 import { publicMetadataResponse } from "../lib/public-metadata"
+import { checkoutProviderResponse } from "../lib/checkout-providers"
+import { shopperResponse } from "../lib/shopper-response"
 import { AgeVerificationSchema } from "./store/carts/[id]/age-verification/validators"
 import {
   authenticateForCustomerCreate,
@@ -72,6 +74,8 @@ const socialAuthRateLimit = rateLimit([
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    { matcher: "/store/*", middlewares: [shopperResponse] },
+    { method: ["GET"], matcher: "/store/payment-providers", middlewares: [checkoutProviderResponse] },
     // Core skips membership when only one channel exists. Restore the validated channel filter before listing.
     {
       method: ["GET"],

@@ -6,7 +6,7 @@ import { getRegion } from "./regions"
 
 /**
  * Units left for the variants of the given products, read fresh (never from the data cache): the stock of what is in a
- * bag. Only for `/api/shell`, which is private and uncached; the edge-cached catalog pages must not import this file.
+ * bag. Only for the private shell and quantity action. Edge-cached catalog pages must not import this file.
  * Same rule as the catalog tiles (null = stock is not tracked).
  */
 export async function variantStockOf(

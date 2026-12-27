@@ -11,15 +11,16 @@ export const validateCashAppReportStep = createStep(
       throw new MedusaError(MedusaError.Types.NOT_FOUND, "No Cash App payment found for this order")
     }
     if (payment.captured_at) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This payment is already confirmed.")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This payment is already confirmed.", "shopper_refusal")
     }
     if (payment.canceled_at || order.status === "canceled") {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This order was canceled.")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This order was canceled.", "shopper_refusal")
     }
     if ((record.customer_report_count ?? 0) >= MAX_CUSTOMER_REPORTS) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "We already have your payment details. Contact us if something changed."
+        "We already have your payment details. Contact us if something changed.",
+        "shopper_refusal"
       )
     }
     return new StepResponse({ ok: true })

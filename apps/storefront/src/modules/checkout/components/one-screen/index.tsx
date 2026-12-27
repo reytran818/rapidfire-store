@@ -54,10 +54,10 @@ const HEADINGS: Record<string, string> = { shipping_option_id: "checkout-deliver
 /** The button that Enter presses before the script is there. */
 const ENTERED = "entered"
 
-const ANOTHER = "The account in this browser changed, so this form starts anew. Check your cart and your details, then place your order."
-const NO_DELIVERY = "No delivery method is available for this address. Check the address, or enter another one."
-const NO_PAYMENT = "No payment method is available right now. Your cart is saved, so please try again in a few minutes."
-const SLOW = "This is taking longer than usual. You can wait, or load this page again and check your details. Trying again uses this same cart, so it will not place a second order."
+const ANOTHER = "The account changed, so checkout started over. Check your cart and details."
+const NO_DELIVERY = "No delivery options shown for this address. Check the address."
+const NO_PAYMENT = "No payment options right now. Refresh to check again."
+const SLOW = "Still waiting for an answer. If you reload, check your details before trying again. Retrying this cart checks for an existing order first."
 
 const isText = (element: EventTarget | null): element is HTMLInputElement =>
   element instanceof HTMLInputElement && !["radio", "checkbox", "hidden"].includes(element.type)
@@ -137,6 +137,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   const delivery = deliveryFor(deliveries, wanted)
   const shown = totalsWith(totals, delivery)
   const free = shown.total <= 0
+  const unavailable = !free && payments.length === 0
   // When the one that counts as chosen is gone, nothing takes its place: paying another way is up to the shopper.
   const method = payments.find(({ id }) => id === (payWith || props.payWith))
   const money = convertToLocale({ amount: shown.total, currency_code: shown.currency_code })
@@ -173,7 +174,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   }
   /** The phone number that came with an address. */
   const filled = useRef(details.shipping.phone)
-  /** Fills in a saved address. "Another address" starts with an empty one. */
+  /** Fills in a saved address. "Enter new address" starts with an empty one. */
   const fillIn = (id: string) => {
     const values = details.saved.find((one) => one.id === id)?.values ?? details.blank
     setAddress((old) => ({ id, values, turn: old.turn + 1 }))
@@ -264,6 +265,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
   const presses = useRef(0)
   const press = () => {
     if (updating) return
+    if (unavailable) return show({ provider_id: NO_PAYMENT })
     presses.current += 1
     const data = new FormData(form.current!)
     const fields = readFields(data)
@@ -504,7 +506,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
                   errors={errors}
                   data-testid="shipping-address-select"
                 >
-                  <option value="">Another address</option>
+                  <option value="">Enter new address</option>
                   {details.saved.map(({ id, label }) => (
                     <option key={id} value={id}>
                       {label}
@@ -529,7 +531,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
                   className={tick}
                   data-testid="billing-address-checkbox"
                 />
-                Billing address same as shipping address
+                Use shipping address for billing
               </label>
               {/* Hidden, not removed: a billing address that was typed is still there when the tick comes off again. */}
               <fieldset hidden={same} disabled={same} className="min-w-0">
@@ -575,7 +577,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             {/* There from the start, and no margin while it is empty: only a change of it is read out. */}
             <p role="status" className="mt-3 text-body text-fg empty:mt-0" data-testid="delivery-changed">
               {wanted && delivery && delivery.id !== wanted
-                ? "Your delivery method is not available for this address. Another one is ticked now. Please check it."
+                ? "Your delivery option isn’t available here. We selected another option. Check it before ordering."
                 : null}
             </p>
           </Part>
@@ -639,7 +641,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             <div className="grid justify-items-start gap-3" data-testid="checkout-slow">
               <p className="text-body text-fg">{SLOW}</p>
               <button type="button" className={actionButtonClasses({ variant: "outline" })} onClick={() => window.location.reload()} data-testid="checkout-reload">
-                Load this page again
+                Reload page
               </button>
             </div>
           )}
@@ -647,7 +649,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
             <div role="alert" className="grid justify-items-start gap-3" data-testid="checkout-signed-out">
               <p className="text-body text-fg">
                 <strong className="block text-danger">You were signed out.</strong>
-                This cart belongs to your account. Sign in again to go on. Your cart is still here.
+                Sign in again to use this cart.
               </p>
               <SignInAgain />
             </div>
@@ -656,7 +658,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
           <PlaceOrderFeedback order={{ ...order, submit: async () => press() }} guest={!props.owner} others={payments.length > 1} data-testid="place-order-error" />
           {order.errorMessage && !isCashAppCap(order.errorMessage) && (
             <LocalizedClientLink href="/cart" className="inline-flex min-h-11 items-center justify-self-start text-body underline underline-offset-4" data-testid="order-error-cart-link">
-              Edit your cart
+              Edit cart
             </LocalizedClientLink>
           )}
         </div>
@@ -674,11 +676,11 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
           <button
             type="submit"
             form={FORM}
-            aria-disabled={busy ? true : undefined}
+            aria-disabled={busy || unavailable ? true : undefined}
             className={actionButtonClasses({ size: "lg", fullWidth: true, className: "!whitespace-normal tabular-nums aria-disabled:!opacity-80" })}
             data-testid="submit-order-button"
           >
-            {busy ?? `${verb} · ${money}`}
+            {busy ?? (unavailable ? "No payment method available" : `${verb} · ${money}`)}
           </button>
           <p role="status" className="sr-only">
             {order.slow ? SLOW : (busy ?? `Total ${money}`)}

@@ -13,8 +13,8 @@ export async function lookUpOrder(_: LookupState, form: FormData): Promise<Looku
     return { order }
   } catch (error) {
     const status = (error as { status?: number } | null)?.status
-    if (status === 404) return { error: "We could not find an order with that number and email. Check both in your confirmation email." }
-    if (status === 429) return { error: "Too many tries. Please wait a while and try again." }
+    if (status === 404) return { error: "No matching order. Check both the order number and email." }
+    if (status === 429) return { error: "Order lookup paused after too many tries. Wait before searching again." }
     return { error: LOOKUP_UNAVAILABLE }
   }
 }

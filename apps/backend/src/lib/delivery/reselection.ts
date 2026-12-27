@@ -25,6 +25,7 @@ export async function reselectDeliveryWindow(
         throw new MedusaError(
           MedusaError.Types.NOT_ALLOWED,
           "This cart already has an order",
+          "shopper_refusal",
         )
       const sessions = cart.payment_collection?.payment_sessions ?? []
       const service = deliveryService(container)
@@ -49,6 +50,7 @@ export async function reselectDeliveryWindow(
         throw new MedusaError(
           MedusaError.Types.NOT_ALLOWED,
           "Payment is being processed for this window. Contact the store to change it.",
+          "shopper_refusal",
         )
       if (sessions.length)
         await deletePaymentSessionsWorkflow(container).run({
@@ -64,6 +66,7 @@ export async function reselectDeliveryWindow(
         throw new MedusaError(
           MedusaError.Types.NOT_ALLOWED,
           "Payment changed. Refresh and try again.",
+          "shopper_refusal",
         )
       await service.mutate({
         action: "reset",

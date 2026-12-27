@@ -21,6 +21,7 @@ const bag = (() => {
   }
   return {
     quantities,
+    bundled: 0,
     writes: [] as Array<[string, number]>,
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -35,6 +36,7 @@ const bag = (() => {
       return new Promise<void>(() => {})
     },
     reset() {
+      this.bundled = 0
       quantities.clear()
       this.writes.length = 0
       emit()
@@ -48,6 +50,7 @@ jest.mock("@lib/context/bag-context", () => {
     useBag: () => {
       useSyncExternalStore(bag.subscribe, bag.version, bag.version)
       return {
+        ordinaryLimit: (_id: string, stock: number) => bag.bundled ? 3 - bag.bundled : stock,
         quantityOf: (id: string) => bag.quantities.get(id) ?? 0,
         quantityOfProduct: () => Array.from(bag.quantities.values()).reduce((sum, value) => sum + value, 0),
         isBusy: () => true, // a write is always in flight: busy must never block the next tap
@@ -104,6 +107,28 @@ const click = (el: Element | null) => {
   if (!el) throw new Error("control missing")
   act(() => { el.dispatchEvent(new MouseEvent("click", { bubbles: true })) })
 }
+
+describe.each([
+  ["rec_v1", () => <RecCard card={buyAgain} />, "rec-price-button"],
+  ["rec_v1", () => <RecCard card={{ ...buyAgain, variant: null, alternative_variant: buyAgain.variant }} />, "rec-price-button"],
+  ["tile_v1", () => <ProductTile item={tile} />, "tile-price-button"],
+  ["pdp_v1", () => <AddToBagButton variant={size} currency="usd" productTitle="Test flower" />, "add-product-button"],
+] as const)("%s shares fresh stock with bundles", (id, render, addId) => {
+  it("disables increase at one ordinary and two bundled units", () => {
+    bag.bundled = 2
+    bag.quantities.set(id, 1)
+    mount(render())
+    expect(q("stepper-increase")?.disabled).toBe(true)
+    expect(q("stepper-decrease")?.disabled).toBe(false)
+  })
+
+  it("disables the first add when all units are bundled", () => {
+    bag.bundled = 3
+    mount(render())
+    expect(q(addId)?.disabled).toBe(true)
+    expect(q(addId)?.textContent).toContain("Maximum in cart")
+  })
+})
 
 describe.each([
   ["product tile", () => <ProductTile item={tile} />, "tile-price-button", "tile_v1"],

@@ -297,3 +297,60 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
 [data-testid="product-modal"] h2 {
   overflow-wrap: anywhere;
 }
+
+/* The sheet names the product below the photo. Keep the breadcrumb on one
+   row when possible so the first size prices clear the sticky action. */
+@media (max-width: 47.999rem) {
+  .rf-product-modal-content .rf-product-breadcrumb [aria-current] {
+    @apply sr-only;
+  }
+  .rf-product-modal-content .rf-product-grid {
+    gap: 1rem;
+  }
+  .rf-product-gallery-modal [data-pdp-image] {
+    max-width: max(12rem, calc(100dvh - 29rem));
+    margin-inline: auto;
+  }
+}
+
+/* Query the space in text units so zoom and large default fonts can reflow controls. */
+.rf-catalog-results,
+.rf-deals-v2 .rf-deal-v2-product,
+.rf-search-page,
+[data-testid="search-results"] {
+  container-type: inline-size;
+}
+
+/* Leave room for the amount at larger text sizes. At most six cards with five 1rem gaps. */
+.rf-search-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.5rem, (100% - 5rem) / 6)), 1fr));
+}
+
+@container (width < 17.75rem) {
+  .rf-catalog-results [data-testid="products-list"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rf-catalog-card-body .line-clamp-2,
+  .rf-search-hit .line-clamp-2 {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .rf-catalog-results > div:first-child {
+    flex-wrap: wrap;
+  }
+  .rf-catalog-card-body > .justify-between {
+    flex-wrap: wrap;
+  }
+  .rf-catalog-card-body > .justify-between > div {
+    min-width: min-content;
+  }
+}
+
+@container (width < 14rem) {
+  .rf-deals-v2 .rf-deal-v2-product > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}

@@ -10,16 +10,15 @@ import SignInAgain from "../sign-in-again"
 
 const NOT_PAID = { title: "Your payment did not complete.", text: "Nothing was ordered, and your cart is still here." }
 
-/** In the words of the plugin's own return page. */
 const SAYS = {
-  checking: { title: "We are checking your order.", text: "One moment, please." },
+  checking: { title: "Checking your order…", text: null },
   paid: { title: "Your order is confirmed.", text: "Check your email for the order." },
-  pending: { title: "We are confirming your payment.", text: "This can take a minute. If you paid, please do not pay again." },
-  unavailable: { title: "We could not confirm your order.", text: "Please do not pay again. Check your email for the order, or check here again in a minute." },
+  pending: { title: "Checking your payment", text: "Already paid? Don’t pay again." },
+  unavailable: { title: "Order status unknown", text: "Don’t pay again. Check your email for an order confirmation." },
   failed: NOT_PAID,
   none: NOT_PAID,
   gone: { title: "There is no open payment.", text: "If you paid, check your email for the order." },
-  "signed-out": { title: "Sign in to see your order.", text: "This cart belongs to your account, and you were signed out. If you paid, please do not pay again." },
+  "signed-out": { title: "You were signed out", text: "Sign in to check this order. Already paid? Don’t pay again." },
 }
 
 type Answer = Parameters<Parameters<typeof checkMainStoreOrder>[1]>[0]
@@ -97,8 +96,8 @@ export default function PaymentReturn({ countryCode }: { countryCode: string }) 
     <div className="mt-6 grid max-w-prose justify-items-start gap-6" data-testid="payment-return" data-state={state}>
       <div role="status" className="grid gap-2">
         <p className="font-display text-title font-semibold tracking-tight text-fg">{SAYS[state].title}</p>
-        <p className="text-prose text-fg-muted">{SAYS[state].text}</p>
-        {more && <p className="text-prose text-fg">What you added since is in your cart. It is not part of this order.</p>}
+        {SAYS[state].text && <p className="text-prose text-fg-muted">{SAYS[state].text}</p>}
+        {more && <p className="text-prose text-fg">Items still in your cart are separate from this order.</p>}
         {added && <p className="text-prose text-fg">{ADDED_SINCE[added]}</p>}
       </div>
       {state === "signed-out" && <SignInAgain />}
@@ -109,17 +108,17 @@ export default function PaymentReturn({ countryCode }: { countryCode: string }) 
       )}
       {(state === "failed" || state === "none") && (
         <LocalizedClientLink href="/checkout" className={button} data-testid="payment-return-pay">
-          Pay again
+          Return to checkout
         </LocalizedClientLink>
       )}
       {(open || more || state === "failed" || state === "none") && (
         <LocalizedClientLink href="/cart" className={more ? button : link} data-testid="payment-return-cart">
-          {more ? "Go to your cart" : "Back to your cart"}
+          View cart
         </LocalizedClientLink>
       )}
       {(state === "paid" || state === "gone" || state === "signed-out") && (
         <LocalizedClientLink href="/store" className={more || state === "signed-out" ? link : button} data-testid="payment-return-store">
-          Back to the menu
+          Shop all
         </LocalizedClientLink>
       )}
     </div>

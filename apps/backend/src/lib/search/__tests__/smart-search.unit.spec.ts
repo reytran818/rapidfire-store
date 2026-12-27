@@ -94,10 +94,20 @@ describe("instant layer", () => {
     expect(r.parser).toBe("none")
     expect(r.explanation).toBeNull()
     expect(r.hits).toHaveLength(3)
-    expect(Object.keys(r.hits[0]).sort()).toEqual(["brand", "handle", "id", "in_stock", "price_from", "strain_type", "thumbnail", "title"])
+    expect(Object.keys(r.hits[0]).sort()).toEqual(["brand", "handle", "id", "in_stock", "price_from", "price_to", "strain_type", "thumbnail", "title"])
     expect(calls).toHaveLength(1)
     expect(parse).not.toHaveBeenCalled()
     expect(typeof r.took_ms).toBe("number")
+  })
+
+  it("returns the price range of the matching sizes, preserving missing prices", async () => {
+    for (const [low, high] of [[30, 70], [70, 70], [null, null]]) {
+      const { db } = fakeDb(() => [{
+        ...hitsFor(1)[0], price_from: low?.toFixed(2) ?? null, price_to: high?.toFixed(2) ?? null, in_stock: low !== null,
+      }])
+      const result = await smartSearch(deps(db), { ...base, q: "product", mode: "instant" })
+      expect(result.hits[0]).toMatchObject({ price_from: low, price_to: high, in_stock: low !== null })
+    }
   })
 
   it("never calls the model in instant mode, even for an intent query", async () => {

@@ -130,7 +130,8 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
     if (!this.config_.cashtag) {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "Cash App payments are not available on this store right now"
+        "Cash App payments are not available on this store right now",
+        "shopper_refusal"
       )
     }
     return this.config_.cashtag
@@ -138,7 +139,7 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
 
   protected amountCents_(amount: unknown, currencyCode: string): number {
     if (currencyCode.toLowerCase() !== "usd") {
-      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Cash App payments only support USD orders")
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Cash App payments only support USD orders", "shopper_refusal")
     }
     let cents: number
     try {
@@ -149,7 +150,8 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
     if (cents <= 0) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
-        "Cash App payments need an order total above $0"
+        "Cash App payments need an order total above $0",
+        "shopper_refusal"
       )
     }
     return cents
@@ -230,7 +232,8 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
     if (row.status !== "pending") {
       throw new MedusaError(
         MedusaError.Types.NOT_ALLOWED,
-        "This Cash App payment can no longer be changed"
+        "This Cash App payment can no longer be changed",
+        "shopper_refusal"
       )
     }
     return ledger.updateCashAppPayments({

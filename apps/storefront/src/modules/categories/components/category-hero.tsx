@@ -14,7 +14,7 @@ type CategoryHeroProps = {
   itemCount: number
   /** category.metadata.hero_image, the picture the category data already carries. */
   image: string | null
-  /** "Find Deals" shows only while a deal is live. */
+  /** "View deals" shows only while a deal is live. */
   hasDeals: boolean
   dealsAction?: ReactNode
   /** The picture's real size (`hero_image_dimensions`); the current square set when unknown. */
@@ -143,11 +143,11 @@ export default function CategoryHero({ title, tagline, itemCount, image, hasDeal
           </div>
           <div className="flex flex-wrap gap-3">
             <ActionButton href="/brands" variant="outline" className="!whitespace-normal text-center">
-              Shop by Brand
+              Shop by brand
             </ActionButton>
             {dealsAction ?? (hasDeals && (
               <ActionButton href="/deals" variant="outline" className="!whitespace-normal text-center">
-                Find Deals
+                View deals
               </ActionButton>
             ))}
           </div>

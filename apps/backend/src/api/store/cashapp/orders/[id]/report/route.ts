@@ -20,7 +20,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (!name) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
-      "Enter the Cash App name or $cashtag you paid from (2 to 60 characters)."
+      "Enter the Cash App name or $cashtag you paid from (2 to 60 characters).",
+      "shopper_refusal"
     )
   }
   await reportCashAppPaymentWorkflow(req.scope).run({

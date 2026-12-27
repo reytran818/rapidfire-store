@@ -1,3 +1,4 @@
+import { ShopperMessage } from "@lib/util/action-result"
 import { getRuntimeBackendUrl } from "@lib/util/backend-url"
 import { getRequestShopperIp, getShopperIp } from "@lib/util/shopper-ip"
 import { boundedCatalogRead } from "@lib/util/bounded-read"
@@ -63,5 +64,20 @@ sdk.client.fetch = async <T>(
       callerSignal
     )
   }
-  return originalFetch(input, init)
+  // FetchError drops the response code. Only a server-side store write can
+  // request its own one-use marker from shopperResponse. Never vary cache keys.
+  if (typeof window !== "undefined" || typeof input !== "string" || !input.startsWith("/store/") ||
+      !init.method || /^(GET|HEAD)$/i.test(init.method) || usesDataCache(init)) {
+    return originalFetch(input, init)
+  }
+  const marker = crypto.randomUUID()
+  try {
+    return await originalFetch<T>(input, { ...init, headers: { ...newHeaders, "x-rf-refusal": marker } })
+  } catch (error) {
+    const status = (error as { status?: number } | null)?.status
+    if (error instanceof Error && status && status >= 400 && status < 500 && error.message.startsWith(marker)) {
+      throw Object.assign(new ShopperMessage(error.message.slice(marker.length)), { status })
+    }
+    throw error
+  }
 }

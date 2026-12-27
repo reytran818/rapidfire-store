@@ -20,7 +20,7 @@ const CardDetails = () => {
           options={{ layout: "accordion" }}
           onChange={() => setError(null)}
           // Without a handler a failed load leaves a blank space and says nothing.
-          onLoadError={(event) => setError(event.error?.message ?? "Could not load the payment methods.")}
+          onLoadError={() => setError("Could not load the payment methods.")}
         />
       ) : (
         <SkeletonCardDetails />
@@ -30,12 +30,12 @@ const CardDetails = () => {
   )
 }
 
-export default function Payment({ cart }: { cart: HttpTypes.StoreCart }) {
+export default function Payment({ cart, hasContact }: { cart: HttpTypes.StoreCart; hasContact: boolean }) {
   return (
     <PaymentWrapper cart={cart}>
       <div className="grid gap-4">
         {isStripeLike(cart.payment_collection?.payment_sessions?.[0]?.provider_id) && <CardDetails />}
-        <PaymentButton cart={cart} data-testid="submit-order-button" />
+        <PaymentButton cart={cart} hasContact={hasContact} data-testid="submit-order-button" />
       </div>
     </PaymentWrapper>
   )

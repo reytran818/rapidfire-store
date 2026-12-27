@@ -17,7 +17,7 @@ import { SubmitButton } from "../submit-button"
 
 type DiscountCodeProps = {
   cart: Pick<HttpTypes.StoreCart, "id" | "promotions" | "currency_code">
-  /** Show the code field without the "Add promotion code" toggle (the bag has its own button). */
+  /** Show the code field without the "Add promo code" toggle (the bag has its own button). */
   alwaysOpen?: boolean
   /** Only list applied promotions. */
   hideForm?: boolean
@@ -97,7 +97,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
     track({ type: "promo_code", ok: works })
     const field = formRef.current?.querySelector("input")
     if (works && field) field.value = ""
-    if (!works) setErrorMessage(!result ? "We could not apply that code. Please try again." : result.ok ? "That code does not apply to this cart." : result.message)
+    if (!works) setErrorMessage(!result ? "We could not apply that code. Please try again." : result.ok ? "That code doesn’t apply to this cart. Check the offer details." : result.message)
   }
 
   return (
@@ -117,20 +117,20 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
               className="txt-medium font-semibold text-fg underline underline-offset-4 hover:text-ui-fg-interactive-hover my-2"
               data-testid="add-discount-button"
             >
-              Add promotion code
+              Add promo code
             </button>
           )}
 
           {open && (
             <div className="flex w-full gap-x-2 items-end">
               <label className="flex min-w-0 flex-1 flex-col gap-2 text-note font-medium text-fg">
-                <span>Promotion code</span>
+                <span>Promo code</span>
                 <Input
                   className="w-full"
                   id="promotion-input"
                   name="code"
                   type="text"
-                  aria-label="Promotion code"
+                  aria-label="Promo code"
                   autoComplete="off"
                   autoFocus={false}
                   data-testid="discount-input"
@@ -157,7 +157,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
             <div className="flex flex-col w-full">
               <span className="txt-medium text-ui-fg-base mb-2 flex items-center gap-1.5">
                 <CheckDraw size={16} tick className="text-action-text" />
-                Promotions applied
+                Applied discounts
               </span>
 
               {promotions.map((promotion) => {
@@ -198,7 +198,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
                       >
                         <Trash size={14} />
                         <span className="sr-only">
-                          Remove promotion code {promotion.code} from order
+                          Remove promo code {promotion.code}
                         </span>
                       </button>
                     )}

@@ -466,6 +466,15 @@
   @apply mt-6 flex flex-wrap gap-3 border-t border-hairline pt-4;
 }
 
+[data-testid="login-page"] .rf-auth-alternatives {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+[data-testid="login-page"] .rf-auth-alternatives button {
+  padding-inline: 0.5rem;
+}
+
 .rf-auth-alternatives button {
   @apply whitespace-normal;
 }

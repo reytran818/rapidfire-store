@@ -58,7 +58,8 @@ export function validateCartForCompletion(
   if (!hasValidAgeVerification(cart.metadata, cart.id, options.secret)) {
     throw new MedusaError(
       MedusaError.Types.NOT_ALLOWED,
-      "Age verification required"
+      "Age verification required",
+      "shopper_refusal"
     )
   }
 }

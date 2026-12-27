@@ -146,7 +146,7 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
             data-testid="billing-address-1-input"
           />
           <Input
-            label="Apartment, suite, etc."
+            label="Apt, suite (optional)"
             name="address_2"
             defaultValue={billingAddress?.address_2 || undefined}
             data-testid="billing-address-2-input"

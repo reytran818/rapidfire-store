@@ -140,6 +140,7 @@ export function toHit(row: SearchRow): Hit {
     brand: row.brand ?? null,
     strain_type: row.strain_type ?? null,
     price_from: row.price_from === null || row.price_from === undefined ? null : Number(row.price_from),
+    price_to: row.price_to == null ? null : Number(row.price_to),
     in_stock: row.in_stock === true,
   }
 }

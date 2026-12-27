@@ -19,6 +19,7 @@ import React from "react"
 
 type OrderDetailsTemplateProps = {
   order: HttpTypes.StoreOrder
+  hasContact: boolean
   tracking?: TrackingEntry[]
   delivery?: OrderDeliveryData | null
 }
@@ -26,6 +27,7 @@ type OrderDetailsTemplateProps = {
 const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
   order,
   tracking,
+  hasContact,
   delivery,
 }) => {
   return (
@@ -45,7 +47,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
       </header>
       <div className="rf-order-layout" data-testid="order-details-container">
         <div className="grid min-w-0 content-start gap-6">
-          {hasCashAppPayment(order) && <CashAppOrderPayment orderId={order.id} />}
+          {hasCashAppPayment(order) && <CashAppOrderPayment orderId={order.id} hasContact={hasContact} />}
           <Panel className="grid min-w-0 gap-4 p-4 small:p-6">
             <DeliveryStatus orderId={order.id} initialData={delivery} />
             <OrderDetails order={order} showStatus />

@@ -113,7 +113,7 @@ const alertBox = () => host.querySelector('[data-testid="checkout-options-error"
 const status = () => host.querySelector('[role="status"]')
 const retryButton = () => host.querySelector("button") as HTMLButtonElement
 const click = () => act(async () => retryButton().click())
-const STILL_FAILING = "That did not work. Try again in a moment."
+const STILL_FAILING = "Checkout options still won’t load. Check your connection and try again."
 
 it.each<[string, unknown, unknown]>([
   ["shipping methods", null, []],
@@ -125,8 +125,8 @@ it.each<[string, unknown, unknown]>([
   const box = alertBox()
   expect(box).not.toBeNull()
   expect(box!.getAttribute("role")).toBe("alert")
-  expect(box!.querySelector("h2")!.textContent).toBe("We could not load checkout")
-  expect(box!.querySelector("p")!.textContent).toBe("Your items are still saved. Select Try again to reload this page.")
+  expect(box!.querySelector("h2")!.textContent).toBe("Checkout didn’t load")
+  expect(box!.textContent).not.toContain("Your items are still saved")
   expect(retryButton().textContent).toBe("Try again")
   expect(emailField()).toBeNull()
 })

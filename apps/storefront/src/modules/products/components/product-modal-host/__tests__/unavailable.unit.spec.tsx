@@ -5,7 +5,7 @@ import ProductModalHost from ".."
 import { loadProduct, peekProduct } from "@lib/data/product-cache"
 
 // QA walk finding 5: a failed product read (timeout, 503) is not a missing product. The sheet says it could not load
-// and offers Try again; "This product is not available" is kept for a genuine miss.
+// and offers Try again; "Product unavailable" is kept for a genuine miss.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 jest.mock("@lib/data/product-cache", () => ({ peekProduct: jest.fn(() => undefined), loadProduct: jest.fn() }))
@@ -54,8 +54,8 @@ beforeEach(() => {
 it("shows a retry state, not 'not available', when the read fails, and Try again loads it", async () => {
   load.mockRejectedValueOnce(new Error("product 503")).mockResolvedValueOnce({ product: { id: "p", title: "Peach Rings" } as never, stale: false })
   const { host, unmount } = await render()
-  expect(host.textContent).toContain("We could not load this product")
-  expect(host.textContent).not.toContain("This product is not available")
+  expect(host.textContent).toContain("This product didn’t load")
+  expect(host.textContent).not.toContain("Product unavailable")
   const retry = Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Try again")!
   expect(retry).toBeTruthy()
   await act(async () => retry.click())
@@ -68,7 +68,7 @@ it("shows a retry state, not 'not available', when the read fails, and Try again
 it("keeps 'not available' for a genuine miss", async () => {
   load.mockResolvedValueOnce({ product: null, stale: false })
   const { host, unmount } = await render()
-  expect(host.textContent).toContain("This product is not available")
+  expect(host.textContent).toContain("Product unavailable")
   unmount()
 })
 
@@ -172,7 +172,7 @@ it("closing during a retry leaves no busy button, and the reopened product asks 
   await ui.rerender()
   expect(load).toHaveBeenLastCalledWith("peach-rings", "us", undefined)
   // the earlier failure is not shown again while the fresh read runs: the sheet shows its loading state
-  expect(ui.host.textContent).not.toContain("We could not load this product")
+  expect(ui.host.textContent).not.toContain("This product didn’t load")
   expect(ui.host.querySelector('[aria-busy="true"]')).not.toBeNull()
   ui.unmount()
 })

@@ -33,3 +33,25 @@ test("loads what is typed in together with the overlay shell, and everything els
   act(() => root.unmount())
   jest.useRealTimers()
 })
+
+test("a page with product tiles warms the sheet in the first idle slot after confirmation", async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  jest.useFakeTimers()
+  jest.clearAllMocks()
+  const card = document.createElement("article")
+  card.className = "rf-catalog-card"
+  document.body.append(card)
+  const root = createRoot(document.createElement("div"))
+  try {
+    act(() => root.render(<DeferredOverlays />))
+    expect(loaded()).toEqual([])
+    await act(() => jest.advanceTimersByTimeAsync(1500))
+    expect(loaded()).toContain("productOverlay")
+    await act(() => jest.advanceTimersByTimeAsync(6000))
+    expect(parts.productOverlay.load).toHaveBeenCalledTimes(1)
+  } finally {
+    act(() => root.unmount())
+    card.remove()
+    jest.useRealTimers()
+  }
+})

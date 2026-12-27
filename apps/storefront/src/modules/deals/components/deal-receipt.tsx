@@ -80,7 +80,6 @@ export default function DealReceipt({
       <div className="min-w-0" data-testid="deal-price">
         {priced ? (
           <>
-            <p className="rf-deal-v2-ready text-chip font-bold uppercase text-fg-muted">Ready</p>
             <dl className="rf-deal-v2-quote">
               <div className="rf-deal-v2-comparison">
                 <dt>Items separately</dt>
@@ -102,7 +101,7 @@ export default function DealReceipt({
           </>
         ) : !quoteError && (
           <p className="text-note text-fg-muted">
-            {complete ? "Working out your bundle price..." : `Pick ${remaining} more to see your bundle price.`}
+            {complete ? "Checking bundle price…" : `Pick ${remaining} more to see the price.`}
           </p>
         )}
       </div>

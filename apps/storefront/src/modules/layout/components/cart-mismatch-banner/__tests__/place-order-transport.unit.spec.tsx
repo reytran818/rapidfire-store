@@ -74,7 +74,7 @@ it("shows a fixed verification fallback on a lost poll and clears it when pollin
   const root = createRoot(host)
   try {
     await act(async () => { root.render(<CryptoPaymentButton cart={{} as HttpTypes.StoreCart} paymentSession={{ id: "test-session" } as HttpTypes.StorePaymentSession} notReady={false} />) })
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("We could not check your payment. We will try again shortly.")
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Payment status unavailable. We’ll check again automatically.")
     expect(host.querySelector("button")!.disabled).toBe(true)
     jest.mocked(isCryptoSessionVerified).mockResolvedValueOnce(true)
     await act(async () => { jest.advanceTimersByTime(5000) })
@@ -137,7 +137,7 @@ it.each([true, false])("ignores a poll settled after its session changed (succes
 it.each(["stripe", "elements"])("releases Place order when %s changes while confirmation is deferred", async dependency => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   const old = deferred<{ error: { message: string } }>()
-  const next = deferred<{ error: { message: string } }>()
+  const next = deferred<{ error: { type?: string; message: string } }>()
   const confirmPayment = jest.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(next.promise)
   const stripe = { confirmPayment } as unknown as NonNullable<ReturnType<typeof useStripe>>
   const elements = {} as NonNullable<ReturnType<typeof useElements>>
@@ -165,13 +165,15 @@ it.each(["stripe", "elements"])("releases Place order when %s changes while conf
     await act(async () => old.resolve({ error: { message: "Obsolete refusal." } }))
     expect(button().disabled).toBe(true)
     expect(host.textContent).not.toContain("Obsolete refusal.")
-    await act(async () => next.resolve({ error: { message: "Please retry." } }))
+    await act(async () => next.resolve({ error: { type: dependency === "stripe" ? "card_error" : undefined, message: "Please retry." } }))
     expect(button().disabled).toBe(false)
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Please retry.")
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(
+      dependency === "stripe" ? "Please retry." : "We could not place your order. Please try again."
+    )
   } finally { act(() => root.unmount()); host.remove() }
 })
 
-const UNCONFIRMED = "We couldn't confirm your order. It may have gone through. Check your email and your orders before you try again."
+const UNCONFIRMED = "Your order may have gone through. Check your email and orders before trying again."
 
 function storageSpy() {
   const writes: string[] = []

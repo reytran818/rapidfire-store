@@ -35,6 +35,7 @@ export default function DeliveryWindow({
   const [data, setData] = useState(availability)
   const [chosen, setChosen] = useState(availability.selected?.start ?? "")
   const [error, setError] = useState<string | null>(null)
+  const [renewalError, setRenewalError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const router = useRouter()
   const routerRef = useRef(router)
@@ -45,6 +46,7 @@ export default function DeliveryWindow({
   useEffect(() => {
     busyRef.current = false
     setBusy(false)
+    setRenewalError(null)
   }, [cartId, hasAddress])
   useEffect(() => {
     const guard = requests
@@ -60,13 +62,26 @@ export default function DeliveryWindow({
   // seen before the latest of them is older and must not replace it.
   const loadCount = useRef(0)
   const applyData = useCallback((next: DeliveryAvailability) => {
+    // A reopened window resolves a capacity refusal, but says nothing about payment locks.
+    const recorded = dataRef.current.selected
+    if (
+      !next.payment_recovery || !next.payment_renewal || !recorded ||
+      next.selected?.start !== recorded.start || next.selected.end !== recorded.end
+    ) {
+      setRenewalError(null)
+    } else if (!next.error && pickableWindows(next).some(
+      (window) => window.start === recorded.start && window.end === recorded.end
+    )) {
+      setRenewalError((message) => message === "That delivery window is full. Choose another window." ? null : message)
+    }
     dataRef.current = next
     appliedKey.current = availabilityKey(next)
+    if (next.payment_recovery) setError(null)
     setData(next)
   }, [])
   // Fetch the windows; only the newest reply is applied, and never after unmount.
   // `clearError` is true for polls and manual refreshes (a good read supersedes
-  // an old failure) and false after a save, whose own message must stay.
+  // an old failure) and false after a save, unless payment recovery supersedes it.
   const load = useCallback(
     async ({ clearError }: { clearError: boolean }) => {
       const current = requests.begin()
@@ -168,8 +183,7 @@ export default function DeliveryWindow({
       >
         {title}
         <Text>
-          Your payment attempt is being processed. Use the payment controls
-          below to check its status or finish checkout.
+          Payment is processing. Check payment status before continuing.
         </Text>
         <p role="status">
           {data.selected
@@ -180,12 +194,15 @@ export default function DeliveryWindow({
           href="/help"
           className="underline min-h-[44px] inline-flex items-center"
         >
-          Get help with delivery changes
+          Get delivery help
         </LocalizedClientLink>
       </section>
     )
   }
   const windows = pickableWindows(data)
+  // The backend can list other windows that this payment does not allow the shopper to pick.
+  const canChangeWindow = windows.some((window) => window.start !== (renewalError ? data.selected?.start : chosen))
+  const errorText = [renewalError, error].filter(Boolean).join(" ")
   // Another window that was picked and not reserved is not the shopper's yet.
   const reserved = data.selected && (!chosen || chosen === data.selected.start) ? data.selected.start : ""
   const refresh = () =>
@@ -196,10 +213,16 @@ export default function DeliveryWindow({
   const save = () =>
     run(async (current) => {
       setError(null)
+      setRenewalError(null)
       const result = await selectDeliveryWindow(chosen)
       if (!current()) return
       if (!result.ok) {
-        setError(result.message ?? "Choose a window again.")
+        const message = result.message ?? "Choose a window again."
+        if (data.payment_recovery && data.payment_renewal && chosen === data.selected?.start) {
+          setRenewalError(message)
+        } else {
+          setError(message)
+        }
         await load({ clearError: false })
         return
       }
@@ -222,26 +245,25 @@ export default function DeliveryWindow({
       {!data.payment_recovery && !data.error && <input type="hidden" name="delivery_window" value={reserved} />}
       {!reserved && <FieldError name="delivery_window" errors={errors} />}
       {!hasAddress ? (
-        <Text>Enter your delivery address to see available windows.</Text>
+        <Text>Enter your delivery address to see available times.</Text>
       ) : (
         <>
           {data.payment_recovery ? (
             <Text>
-              Times are shown in Los Angeles time.{" "}
+              All times are Pacific.{" "}
               {data.payment_reselection
-                ? "Reserve an available window before starting a new payment attempt."
-                : "You can renew the recorded window if it is still available."}{" "}
-              Use the payment controls below to check a payment already sent.
+                ? "Reserve a window before you try to pay again."
+                : "Renew your window if it’s still available."}{" "}
+              Already paid? Check payment status before continuing.
             </Text>
           ) : (
             <Text>
-              Times are shown in Los Angeles time. Full windows are hidden. You
-              can change your window before payment. If payment is being
-              processed, contact the store.
+              All times are Pacific. You can change your window before payment.
+              Payment processing? Contact the store for changes.
             </Text>
           )}
           {!!windows.length && <Text>Next available: {windows[0].label}</Text>}
-          {data.message && (
+          {data.message && !(data.error && error) && (
             <p role={data.error ? "alert" : "status"} className={data.error ? "text-danger" : undefined}>{data.message}</p>
           )}
           {data.message && (
@@ -249,7 +271,7 @@ export default function DeliveryWindow({
               href="/help"
               className="underline min-h-[44px] inline-flex items-center"
             >
-              Get help with delivery
+              Get delivery help
             </LocalizedClientLink>
           )}
           {data.selected && (
@@ -293,9 +315,9 @@ export default function DeliveryWindow({
               </Button>
             </>
           )}
-          {error && (
+          {errorText && (
             <p role="alert" className="text-danger">
-              {error}
+              {canChangeWindow ? errorText : errorText.replace("Choose another window.", "Select Refresh windows to check again.")}
             </p>
           )}
           <button
@@ -305,7 +327,7 @@ export default function DeliveryWindow({
             aria-busy={busy}
             onClick={() => void refresh()}
           >
-            Refresh available windows
+            Refresh windows
           </button>
         </>
       )}

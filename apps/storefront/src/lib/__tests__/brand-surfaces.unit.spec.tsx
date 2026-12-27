@@ -75,6 +75,7 @@ it("uses logos and named links on the home strip while retaining missing-logo wo
 it("keeps brand identity on every clickable wall tile even when a mapped image cannot load", async () => {
   const html = renderToStaticMarkup(await BrandsPage({ params: Promise.resolve({ countryCode: "us" }) }))
   expectBrandLinkContent(html)
+  expect(html).toContain("Browse by letter")
   expect(brandLink(html, "blem")).toContain(">Blem</span>")
   expect(html).toContain("%2Fbrand-logos%2Fblem.webp")
   expect(html).not.toMatch(/<a[^>]*rf-brand-card[^>]*aria-label=|<a[^>]*aria-label=[^>]*rf-brand-card/)
@@ -112,8 +113,9 @@ it("loads only the first phone row of grid logos eagerly: a production trace nam
 it("offers browse recovery without an empty alphabet when no brands are active", async () => {
   listBrands.mockResolvedValue([{ slug: "blem", name: "Blem", count: 0 }])
   const html = renderToStaticMarkup(await BrandsPage({ params: Promise.resolve({ countryCode: "us" }) }))
-  expect(html).toMatch(/href="\/store"[^>]*>Browse all products/)
-  expect(html).toContain("No brands are listed on the menu.")
+  expect(html).toMatch(/href="\/store"[^>]*>Shop all/)
+  expect(html).toContain("No brands listed.")
+  expect(html).not.toContain("Browse by letter")
   expect(html).not.toContain('aria-label="Jump to letter"')
   expect(html).not.toContain('data-testid="brand-tile"')
 })

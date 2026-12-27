@@ -43,7 +43,7 @@ function Probe() {
 
 async function shopperSees(status: number, body: unknown) {
   const fetchMock = jest.fn(async () => ({
-    ok: false,
+    ok: status >= 200 && status < 300,
     status,
     json: async () => (typeof body === "string" ? JSON.parse(body) : body),
   }))
@@ -56,7 +56,28 @@ async function shopperSees(status: number, body: unknown) {
   return { message: show.mock.calls[0][0].message as string, calls: fetchMock.mock.calls.length }
 }
 
-const FIXED = "That order can't be reordered."
+it("does not diagnose a failed cart write as a stock problem", async () => {
+  const result = await shopperSees(200, {
+    cart_id: "cart_1", cart_created: false, added: [], adjusted: [],
+    skipped: [{ reason: "could_not_add", quantity: 1 }],
+  })
+  expect(result.message).toBe("We couldn’t add those items. Check your cart before trying again.")
+})
+
+it("does not call a skipped write unavailable alongside a successful addition", async () => {
+  global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({
+    cart_id: "cart_1", added: [{ quantity: 1 }], adjusted: [], skipped: [{ reason: "could_not_add" }],
+  }) })) as never
+  const root = createRoot(document.createElement("div"))
+  act(() => root.render(<Probe />))
+  await act(async () => { await run("order_1") })
+  act(() => root.unmount())
+  expect(show.mock.calls.map(([toast]) => toast.message)).toEqual([
+    "Added 1 item to your cart", "1 item couldn’t be added. Check your cart before trying again.",
+  ])
+})
+
+const FIXED = "That order can’t be reordered."
 
 it("shows the locked-cart reason", async () => {
   const r = await shopperSees(400, { code: "reorder_refused", type: "not_allowed", message: "Your crypto payment is being confirmed; changes are locked." })
@@ -98,11 +119,11 @@ it("says what became of the cart before also when the order was refused", async 
   }
 })
 it("uses the fallback for a 500", async () => {
-  expect(await shopperSees(500, { message: "boom" })).toEqual({ message: "Could not reorder", calls: 1 })
+  expect(await shopperSees(500, { message: "boom" })).toEqual({ message: "We couldn’t confirm the change. Check your cart before adding again.", calls: 1 })
 })
 
 // The cart that was there before was paid at Main Store, and this is the only place that says so.
-it.each([["", ["Added 2 items to your bag"]], [", also to somebody who went on to another page", []]])("tells what happened to the cart before, beside what was added%s", async (left, more) => {
+it.each([["", ["Added 2 items to your cart"]], [", also to somebody who went on to another page", []]])("tells what happened to the cart before, beside what was added%s", async (left, more) => {
   mockLeft = { moved: true, notice: "Your earlier cart is paid and ordered." }
   const answers = [{ ok: false, status: 404, json: async () => ({ message: "Cart not found" }) }, { ok: true, json: async () => ({ cart_id: "cart_2", added: [{ quantity: 2 }], skipped: [], adjusted: [] }) }]
   let go!: () => void

@@ -2,39 +2,24 @@
 
 import { FacetKey, FacetOption, Filters } from "@lib/util/catalog-filters"
 import { FEELINGS_AI_NOTE } from "@lib/util/feelings"
-import { clsx as clx } from "clsx"
 import { useEffect, useId, useRef, useState } from "react"
 
 export type FacetOptions = Record<FacetKey, FacetOption[]>
 
 const TITLES: Record<FacetKey, string> = {
   feeling: "Feeling",
+  potency: "Potency",
   strain: "Strain type",
   category: "Category",
   tier: "Tier",
-  format: "Subcategory",
+  format: "Product type",
   brand: "Brand",
-  potency: "Potency",
 }
 
-/** Order of the groups (spec 3.10): sale, potency, strain, category, then the rest. */
-const GROUP_ORDER: FacetKey[] = [
-  "feeling",
-  "potency",
-  "strain",
-  "category",
-  "tier",
-  "format",
-  "brand",
-]
-
+const GROUP_ORDER = Object.keys(TITLES) as FacetKey[]
 const COLLAPSED_COUNT = 12
 
-/**
- * Filter pill (spec 3.10): a label wrapping a visually hidden checkbox, so it
- * is keyboard and screen-reader native. 14px lowercase, padding 8/12, 1px
- * border, radius 8. Selected = filled with the text colour.
- */
+/** The label wraps the native checkbox so the whole pill is clickable. */
 const Pill = ({
   label,
   checked,
@@ -48,34 +33,17 @@ const Pill = ({
   onChange: () => void
   testId?: string
 }) => {
-  const id = useId()
   return (
-    <label
-      htmlFor={id}
-      className={clx(
-        "relative inline-flex cursor-pointer",
-        disabled && "cursor-not-allowed opacity-40",
-      )}
-    >
+    <label className="rf-filter-pill">
       <input
-        id={id}
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={onChange}
-        className="peer sr-only"
+        className="sr-only"
         data-testid={testId}
       />
-      <span
-        className={clx(
-          "inline-flex min-h-11 min-w-11 items-center justify-center rounded-chip border px-3 py-2 text-micro uppercase tracking-[0.1em]",
-          "border-hairline-strong bg-panel text-fg hover:border-hairline-strong",
-          "peer-checked:border-hairline-strong peer-checked:bg-fg peer-checked:text-canvas",
-          "peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand",
-        )}
-      >
-        {label}
-      </span>
+      <span>{label}</span>
     </label>
   )
 }
@@ -107,7 +75,7 @@ const Group = ({
         event.currentTarget.querySelector("summary")?.focus()
       }}
     >
-      <summary className="min-h-11 cursor-pointer rounded-btn border border-hairline-strong bg-panel-sunken px-3 py-3 text-body">
+      <summary>
         {title}
         {selectedCount > 0 ? ` (${selectedCount})` : ""}
       </summary>
@@ -119,17 +87,9 @@ const Group = ({
   ) : (
     <fieldset
       data-clarity-mask={mask ? "True" : undefined}
-      className="mb-[21px] min-w-0"
     >
-      <legend
-        className={clx(
-          "mb-3 font-display text-body font-bold uppercase",
-          accent && "text-action-text",
-        )}
-      >
-        {title}
-      </legend>
-      <div className="flex flex-wrap gap-x-4 gap-y-4">{children}</div>
+      <legend className={accent ? "text-action-text" : undefined}>{title}</legend>
+      <div>{children}</div>
     </fieldset>
   )
 
@@ -174,7 +134,7 @@ export default function FilterGroups({
           accent
         >
           <Pill
-            label="view sale items only"
+            label="On sale"
             checked={filters.view === "sale"}
             onChange={() => onView(filters.view !== "sale")}
             testId="filter-sale"
@@ -187,7 +147,7 @@ export default function FilterGroups({
         title="Availability"
       >
         <Pill
-          label="in stock only"
+          label="In stock"
           checked={filters.inStock}
           onChange={() => onStock(!filters.inStock)}
           testId="filter-in-stock"
@@ -234,7 +194,7 @@ export default function FilterGroups({
                   type="button"
                   onClick={() => setExpanded((e) => ({ ...e, [key]: !open }))}
                   aria-expanded={open}
-                  className="min-h-11 px-1 py-2 text-body underline underline-offset-4 hover:no-underline"
+                  className="rf-filter-expand"
                 >
                   {open ? "Show fewer" : `Show all ${options.length}`}
                 </button>
@@ -292,49 +252,31 @@ const PriceRange = ({
     )
   }
 
-  const field =
-    "min-h-btn-md w-24 rounded-btn border border-hairline-strong bg-panel-sunken px-3 text-base text-fg focus:border-hairline-strong"
+  const field = (id: string, label: string, value: string, update: (value: string) => void) => (
+    <div>
+      <label htmlFor={id}>{label} $</label>
+      <input
+        id={id}
+        type="number"
+        inputMode="decimal"
+        min={0}
+        value={value}
+        onChange={(e) => update(e.target.value)}
+        data-testid={`filter-price-${label.toLowerCase()}`}
+      />
+    </div>
+  )
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex flex-col gap-1">
-        <label htmlFor={minId} className="font-mono text-micro text-fg-muted">
-          Min $
-        </label>
-        <input
-          id={minId}
-          type="number"
-          inputMode="decimal"
-          min={0}
-          value={minText}
-          onChange={(e) => {
-            setMinText(e.target.value)
-            push(e.target.value, maxText)
-          }}
-          className={field}
-          data-testid="filter-price-min"
-        />
-      </div>
-      <span aria-hidden className="mt-5 text-fg-muted">
-        to
-      </span>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={maxId} className="font-mono text-micro text-fg-muted">
-          Max $
-        </label>
-        <input
-          id={maxId}
-          type="number"
-          inputMode="decimal"
-          min={0}
-          value={maxText}
-          onChange={(e) => {
-            setMaxText(e.target.value)
-            push(minText, e.target.value)
-          }}
-          className={field}
-          data-testid="filter-price-max"
-        />
-      </div>
+    <div className="rf-filter-price">
+      {field(minId, "Min", minText, (value) => {
+        setMinText(value)
+        push(value, maxText)
+      })}
+      <span aria-hidden>to</span>
+      {field(maxId, "Max", maxText, (value) => {
+        setMaxText(value)
+        push(minText, value)
+      })}
     </div>
   )
 }

@@ -120,17 +120,17 @@ async function requireOwnCart(scope: Scope, cartId: string, customerId: string):
   // An unowned cart that is locked or committed answers with the lock message (nothing was transferred), before
   // the ownership check; a cart owned by someone else still answers exactly like a missing one.
   if (cart && !cart.customer_id && !cart.completed_at && (cartIsLocked(cart as never) || creditPaymentCommitted(cart))) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE, "shopper_refusal")
   }
   if (!cart || cart.customer_id !== customerId) {
     // The same answer for "no such cart" and "someone else's cart".
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found")
   }
   if (cart.completed_at) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already placed")
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This cart is already placed", "shopper_refusal")
   }
   if (cartIsLocked(cart as never) || creditPaymentCommitted(cart)) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE)
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, CART_LOCKED_MESSAGE, "shopper_refusal")
   }
   return cart
 }
@@ -344,23 +344,23 @@ export async function applyStoreCredit(
   const service = loyaltyService(scope)
   const settings = await service.getSettings()
   if (!settings.program_enabled) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Store credit is not available right now")
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Store credit is not available right now", "shopper_refusal")
   }
   await withCartLock(scope, input.cartId, async () => {
     const cart = await requireOwnCart(scope, input.cartId, input.customerId)
     const account = await findAccount(scope, input.customerId)
     if (!account) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have no store credit to use")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have no store credit to use", "shopper_refusal")
     }
     const avail = await service.availableForCart(account.id, cart.id)
     const money = cartMoney(cart)
     const cap = capFor(settings, money, avail)
     if (cap.maxCents <= 0) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, reasonMessage(cap.reason, settings))
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, reasonMessage(cap.reason, settings), "shopper_refusal")
     }
     const amount = clampRedeemCents(input.requestedCents, cap)
     if (amount <= 0) {
-      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Enter an amount of store credit to use")
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, "Enter an amount of store credit to use", "shopper_refusal")
     }
     await setCredit(scope, cart, account, amount)
   })

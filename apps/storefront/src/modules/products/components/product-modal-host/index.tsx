@@ -160,10 +160,7 @@ export default function ProductModalHost() {
         <div role="status" className="relative flex flex-1 flex-col items-center justify-center gap-4 px-modal-pad py-16 text-center">
           {closeButton}
           <p className="font-display text-section-title font-bold">
-            We could not load this product
-          </p>
-          <p className="text-body text-fg-muted">
-            The menu is slow to answer right now. Please try again.
+            This product didn’t load
           </p>
           <ActionButton
             onClick={retry}
@@ -177,12 +174,9 @@ export default function ProductModalHost() {
         <div className="relative flex flex-1 flex-col items-center justify-center gap-4 px-modal-pad py-16 text-center">
           {closeButton}
           <p className="font-display text-section-title font-bold">
-            This product is not available
+            Product unavailable
           </p>
-          <p className="text-body text-fg-muted">
-            It may have been removed from the menu.
-          </p>
-          <ActionButton onClick={close}>Back to the menu</ActionButton>
+          <ActionButton onClick={close}>Close</ActionButton>
         </div>
       ) : (
         <ProductDetail

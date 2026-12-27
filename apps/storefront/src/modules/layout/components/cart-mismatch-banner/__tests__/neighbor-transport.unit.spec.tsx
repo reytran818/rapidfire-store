@@ -86,7 +86,7 @@ it("contains a rejected stock-alert request and releases pending", async () => {
   jest.mocked(requestBackInStock).mockRejectedValue(new Error("private details"))
   act(() => root.render(<BackInStockButton variantId="test" sizeLabel="Test size" />))
   await click(host.querySelector("button")!)
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We could not save that. Please try again.")
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We couldn’t confirm your alert. Refresh to check this size again.")
   expect(host.textContent).not.toContain("Saving")
 })
 it("contains a rejected review report without losing the retry form", async () => {
@@ -116,7 +116,7 @@ it("preserves the real logout redirect control flow", async () => {
 it("reports an eligibility read failure without claiming the shopper did not buy the product", async () => {
   jest.mocked(getReviewEligibility).mockRejectedValue(new Error("private details"))
   await act(async () => { root.render(<ReviewForm productId="test" productName="Test product" />) })
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We could not check review eligibility. Please try again later.")
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("We couldn’t check if you can review this product. Refresh this page.")
   expect(host.textContent).not.toContain("Only customers")
 })
 

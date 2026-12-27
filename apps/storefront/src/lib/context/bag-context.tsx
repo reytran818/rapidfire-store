@@ -43,6 +43,8 @@ export const isBundleLine = (l: { metadata?: Record<string, unknown> | null }) =
 
 /** What the add animation needs: the element the photo leaves and its URL. */
 export type AddOptions = {
+  /** Catalog fallback until the shell supplies this size. */
+  stock?: number | null
   source?: Element | null
   thumbnail?: string | null
   /** Display name for the toast text. */
@@ -92,6 +94,8 @@ type BagContextValue = {
   buyAgain: BuyAgainCard[]
   /** Units left for a variant in the bag; null = not tracked, undefined = unknown. */
   stockOf: (variantId: string) => number | null | undefined
+  /** Maximum ordinary quantity after accounting for bundles of the same size. */
+  ordinaryLimit: (id: string, catalogStock?: number | null) => number
   /** True when some line asks for more than is available. */
   overStock: boolean
 }
@@ -129,7 +133,7 @@ type BagProviderProps = {
  */
 type CartScope = {
   /** Wanted quantity per variant (what the shopper last asked for), in flight or not. */
-  desired: Map<string, number>
+  desired: Map<string, { quantity: number; stock?: number | null }>
   /**
    * What the server last confirmed for a variant through OUR requests. The cart prop can lag a moment behind them (or be
    * an older cached page), so "is there anything left to send" must not trust it alone. Cleared when a read settles.
@@ -160,7 +164,7 @@ const newCartScope = (): CartScope => ({
   running: new Map(),
 })
 
-const GENERIC_ERROR = "We could not update your cart. Please try again."
+const GENERIC_ERROR = "We couldn’t confirm the change. Check your cart before trying again."
 
 /** Units of one variant in ordinary (non-bundle) lines. */
 const qtyIn = (lines: HttpTypes.StoreCartLineItem[] | null | undefined, variantId: string) =>
@@ -168,7 +172,7 @@ const qtyIn = (lines: HttpTypes.StoreCartLineItem[] | null | undefined, variantI
 
 /** What our own changes last said about a variant. Undefined: nothing, the cart decides. */
 const ownQty = (store: CartScope, variantId: string) =>
-  store.desired.get(variantId) ?? store.unresolvedSent.get(variantId) ?? store.confirmed.get(variantId)
+  store.desired.get(variantId)?.quantity ?? store.unresolvedSent.get(variantId) ?? store.confirmed.get(variantId)
 
 /** A copy of `record` without `key`. */
 const omit = <T,>(record: Record<string, T>, key: string) => {
@@ -479,9 +483,16 @@ export function BagProvider({
     [lines]
   )
   const stockOf = useCallback(
-    (variantId: string) => stock[variantId],
+    (id: string, fallback?: number | null) => stock[id] === undefined ? fallback : stock[id],
     [stock]
   )
+  const ordinaryLimit = useCallback((id: string, catalogStock?: number | null) => {
+    const units = stockOf(id, catalogStock)
+    if (units == null) return Infinity
+    const bundled = linesRef.current.reduce((sum, line) =>
+      line.variant_id === id && isBundleLine(line) ? sum + line.quantity : sum, 0)
+    return Math.max(0, units - bundled)
+  }, [stockOf])
   // Per size: the lines of one size are summed (a bundle line beside an ordinary one) before comparing with that size's
   // units left (audit 8, finding 2). Two sizes of one shared pool are judged together only by the pool guard at payment.
   const overStock = useMemo(() => {
@@ -564,8 +575,9 @@ export function BagProvider({
       }
       try {
         for (;;) {
-          const target = store.desired.get(variantId)
-          if (target === undefined) break
+          const desired = store.desired.get(variantId)
+          if (!desired) break
+          const target = desired.quantity
           const onTop = store.onTop.has(variantId)
           const snapshot = cartSettlement.getSnapshot()
           const source = snapshot.cart === undefined ? linesRef.current : snapshot.cart?.items ?? []
@@ -594,12 +606,16 @@ export function BagProvider({
           sentTarget = target
           // Not the whole cart after an early add whose answer was lost: what it sent is all the page knows then.
           from = cartKnown.current ? have : store.unresolvedSent.get(variantId) ?? have
+          const input = { variantId, countryCode, lineId, cartId: identity.current, ...desired }
           const count = (known: HttpTypes.StoreCart | null) => {
             from = qtyIn(known && known.items, variantId)
-            const wanted = from + (store.desired.get(variantId) ?? target)
+            // Early taps coalesce during the first read. Send the stock for that same quantity.
+            const latest = store.desired.get(variantId) ?? desired
+            const wanted = from + latest.quantity
+            input.stock = latest.stock
             sentTarget = wanted
             store.onTop.delete(variantId)
-            store.desired.set(variantId, wanted)
+            store.desired.set(variantId, { ...latest, quantity: wanted })
             if (current()) {
               setPending((p) => ({ ...p, [variantId]: wanted }))
               setTotalsPending((p) => ({ ...p, [variantId]: wanted }))
@@ -608,7 +624,7 @@ export function BagProvider({
           }
           // The write names the cart it belongs to; the action refuses it if the browser's cart cookie names another.
           const result = await setBagQuantity(
-            { variantId, quantity: target, countryCode, lineId, cartId: identity.current },
+            input,
             (answer) => {
               if (!answer.ok && answer.outcome === "refused" && current()) {
                 rolledBack = true
@@ -628,7 +644,7 @@ export function BagProvider({
           store.unresolvedSent.delete(variantId)
           if (sent !== from) noteAdded(variantId, sent - from)
           if (lineId && sent === 0) store.deletedLines.add(lineId)
-          if (store.desired.get(variantId) === sent) break
+          if (store.desired.get(variantId)?.quantity === sent) break
           // The uncached reconciliation supplies current line ids before sending the latest target.
         }
       } catch (e) {
@@ -645,7 +661,7 @@ export function BagProvider({
           // otherwise keep it unresolved until a refreshed server cart confirms it.
           window.clearTimeout(settleTimers.current.get(variantId))
           if (store.desired.has(variantId)) {
-            if (serverQtyNow(variantId) === store.desired.get(variantId)) {
+            if (serverQtyNow(variantId) === store.desired.get(variantId)?.quantity) {
               clearOptimistic(store, variantId)
             } else {
               settleTimers.current.set(
@@ -671,8 +687,11 @@ export function BagProvider({
       const own = ownQty(store, variantId)
       const before = own ?? serverQtyNow(variantId)
       if (next === before) return
+      // A minus can leave part of an early add. Keep its stock until the write is sent.
+      const fallback = options?.stock === undefined ? store.desired.get(variantId)?.stock : options.stock
+      if (next > before && next > ordinaryLimit(variantId, fallback)) return
       if (own === undefined && !cartKnown.current) store.onTop.add(variantId)
-      store.desired.set(variantId, next)
+      store.desired.set(variantId, { quantity: next, stock: stockOf(variantId, fallback) })
       setPending((p) => ({ ...p, [variantId]: next }))
       setTotalsPending((p) => ({ ...p, [variantId]: next }))
       haptic()
@@ -683,7 +702,7 @@ export function BagProvider({
         const name = options?.title ?? line?.product_title ?? line?.title ?? "Item"
         toast.show({
           message: `Removed ${name}`,
-          action: {
+          action: before > ordinaryLimit(variantId, fallback) ? undefined : {
             label: "Undo",
             onClick: () => {
               // `before` is a quantity of THIS cart: an Undo after the cart was replaced must not write it into another.
@@ -710,7 +729,7 @@ export function BagProvider({
 
       await pump(variantId)
     },
-    [serverQtyNow, pump, toast]
+    [serverQtyNow, pump, toast, ordinaryLimit, stockOf]
   )
 
   const totalsSettled = !restored && Object.keys(totalsPending).length === 0 && Object.keys(pending).length === 0 && Object.keys(busyIds).length === 0
@@ -743,6 +762,7 @@ export function BagProvider({
       upsellCheap,
       buyAgain,
       stockOf,
+      ordinaryLimit,
       overStock,
     }),
     [
@@ -769,6 +789,7 @@ export function BagProvider({
       upsellCheap,
       buyAgain,
       stockOf,
+      ordinaryLimit,
       overStock,
     ]
   )

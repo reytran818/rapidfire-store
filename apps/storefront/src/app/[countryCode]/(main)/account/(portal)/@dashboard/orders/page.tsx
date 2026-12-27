@@ -31,15 +31,12 @@ export default async function Orders(props: Props) {
     <div className="w-full" data-testid="orders-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
         <h1 className="text-2xl-semi">Orders</h1>
-        <p className="text-base-regular">
-          Your previous orders and their status.
-        </p>
       </div>
       <div>
         {view.kind === "error" ? (
           <div role="alert" data-testid="orders-error">
             <p className="text-base-regular">
-              We couldn&apos;t load your orders just now. Refresh the page to try again.
+              Orders didn’t load. Refresh this page.
             </p>
           </div>
         ) : (

@@ -46,7 +46,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const body = parseOrThrow(CreateReviewSchema, req.body)
   const input = validateReviewInput(body)
   if (!input.ok) {
-    throw new MedusaError(MedusaError.Types.INVALID_DATA, input.message)
+    throw new MedusaError(MedusaError.Types.INVALID_DATA, input.message, "shopper_refusal")
   }
 
   const service = reviewService(req.scope)
@@ -56,7 +56,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     (r) => countsTowardPendingLimit(r as never)
   )
   if (pending.length >= MAX_PENDING_PER_CUSTOMER) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have reviews waiting to be read. Please wait until they are published.")
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have reviews waiting to be read. Please wait until they are published.", "shopper_refusal")
   }
 
   const orders = await loadCustomerOrders(req.scope, customerId)
@@ -66,7 +66,8 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
       MedusaError.Types.NOT_ALLOWED,
       eligibility.reason === "already_reviewed"
         ? "You have already reviewed this product."
-        : "Only customers with a paid order for this product can review it."
+        : "Only customers with a paid order for this product can review it.",
+      "shopper_refusal"
     )
   }
 
@@ -96,7 +97,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     })
   } catch (error) {
     if (isUniqueViolation(error)) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have already reviewed this product.")
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "You have already reviewed this product.", "shopper_refusal")
     }
     throw error
   }

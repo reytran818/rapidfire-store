@@ -29,9 +29,9 @@ export default async function Checkout({ params, searchParams }: Props) {
         <div className="rf-checkout-page content-container py-8 desktop:py-12">
           <div role="alert" className="flex flex-col items-start gap-4" data-testid="checkout-load-error">
             <h1 className="rf-checkout-heading font-display text-3xl font-semibold tracking-tight small:text-4xl">
-              We could not load your cart
+              Your cart didn’t load
             </h1>
-            <p className="text-prose">Your items are still saved. Refresh the page to try again.</p>
+            <p className="text-prose">Refresh this page.</p>
           </div>
         </div>
       </LastGood>

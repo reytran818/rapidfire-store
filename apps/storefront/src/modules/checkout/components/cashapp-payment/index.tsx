@@ -33,7 +33,7 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
       variant="secondary"
       size="small"
       onClick={copy}
-      aria-label={`Copy ${label}`}
+      aria-label={`${copied ? "Copied" : "Copy"} ${label === "reference" ? "note" : label}`}
       data-testid={`cashapp-copy-${label.replace(/\s+/g, "-").toLowerCase()}`}
     >
       {copied ? "Copied" : "Copy"}
@@ -100,7 +100,7 @@ export const CashAppInstructions = ({
           copyLabel="cashtag"
         />
         <Field step={2} label="Exact amount" value={amount} display={formatUsd(amount)} copyLabel="amount" />
-        <Field step={3} label="Type this in the note" value={reference} copyLabel="reference" />
+        <Field step={3} label="Add this note" value={reference} copyLabel="reference" />
       </ol>
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
         <div className="rounded-panel bg-white p-3" aria-hidden>
@@ -117,8 +117,7 @@ export const CashAppInstructions = ({
             Open Cash App
           </a>
           <Text className="text-small-regular text-fg-muted">
-            On a computer, scan the code with your phone. Cash App fills in the cashtag and amount; add the note
-            yourself.
+            On a computer? Scan the code with your phone. Add the note in Cash App.
           </Text>
           {payByLabel && (
             <Text className="text-small-regular text-fg-muted">
@@ -128,7 +127,7 @@ export const CashAppInstructions = ({
         </div>
       </div>
       <Text className="text-small-regular text-fg-muted">
-        Send the exact amount in one payment and include the note, so we can match it to your order.
+        Send the exact amount in one payment. Include the note so we can match your payment.
       </Text>
     </div>
   )
@@ -163,15 +162,16 @@ function readWithDeadline(orderId: string, controller: AbortController): Promise
 
 type OrderProps = {
   orderId: string
+  hasContact: boolean
   /** Optional server-fetched view to render without a loading state. */
   initial?: CashAppOrderView | null
 }
 
 /**
  * Order confirmation / order page: the same instructions, the status, and an
- * optional "I've paid" form. Renders nothing when the order is not Cash App.
+ * optional "Report payment" form. Renders nothing when the order is not Cash App.
  */
-export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
+export const CashAppOrderPayment = ({ orderId, initial, hasContact }: OrderProps) => {
   const [view, setView] = useState<CashAppOrderView | null>(initial ?? null)
   const [loaded, setLoaded] = useState(Boolean(initial))
   const [failed, setFailed] = useState(false)
@@ -194,6 +194,7 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     inFlight.current = null
     setLoading(false)
     // Another order: never keep the previous order's instructions or its retry state.
+    setNotice(null)
     setView(initial ?? null)
     setLoaded(Boolean(initial))
     setFailed(false)
@@ -225,6 +226,9 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     if (!current()) return
     if (result.ok && result.body) {
       setView(result.body.cashapp)
+      if (result.body.cashapp.status !== "awaiting_payment" || result.body.cashapp.reported) {
+        setNotice((previous) => previous?.tone === "error" ? null : previous)
+      }
       setFailed(false)
       setFailures(0)
     } else if (result.status === 404) {
@@ -267,6 +271,10 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     event.preventDefault()
     if (busy || !name.trim()) return
     const current = requests.begin()
+    // A poll started before this report cannot settle it or block the follow-up read.
+    inFlight.current?.controller.abort()
+    inFlight.current = null
+    setLoading(false)
     reporting.current = true
     setBusy(true)
     setNotice(null)
@@ -276,9 +284,11 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     setBusy(false)
     if (result.ok && result.body?.cashapp) {
       setView(result.body.cashapp)
-      setNotice({ tone: "success", text: "Thanks. We'll match your payment and confirm it shortly." })
+      setNotice({ tone: "success", text: "Thanks. We got your report." })
     } else {
-      setNotice({ tone: "error", text: result.message ?? "We could not save that. Please try again." })
+      const reason = result.message ?? "We couldn’t confirm your report. Select Report payment again."
+      setNotice({ tone: "error", text: `${reason} Don’t send another payment.` })
+      void refresh()
     }
   }
 
@@ -292,13 +302,13 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
         data-testid="cashapp-order-loading"
       >
         <Heading level="h2" id="cashapp-heading" className="text-lg">
-          Pay with Cash App
+          Cash App
         </Heading>
         <Text role="status" className="text-fg">
           {gaveUp
-            ? "We could not load the payment instructions. Check your connection, then select Try again."
+            ? "Payment instructions didn’t load. Check your connection."
             : failed
-              ? "We could not load the payment instructions yet. Trying again..."
+              ? "Payment instructions didn’t load. Trying again…"
               : "Loading the Cash App payment instructions..."}
         </Text>
         {failed && (
@@ -325,7 +335,7 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading level="h2" id="cashapp-heading" className="text-lg">
-          Pay with Cash App
+          Cash App
         </Heading>
         <span
           role="status"
@@ -338,25 +348,29 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
           data-testid="cashapp-status"
         >
           {view.status === "awaiting_payment"
-            ? "Waiting for payment"
+            ? view.reported ? "Checking your payment" : "Waiting for payment"
             : view.status === "paid"
               ? "Payment confirmed"
               : "Canceled"}
         </span>
       </div>
 
-      {view.status === "paid" && (
-        <Text className="text-fg">We received your Cash App payment. Your order is being prepared.</Text>
-      )}
-
       {view.status === "canceled" && (
         <Text className="text-fg">
-          This order was canceled. If you already sent a Cash App payment for it, contact us with your reference{" "}
-          <span className="font-mono font-bold">{view.reference}</span> and we will sort it out.
+          Already paid? Keep your receipt{hasContact ? " and select Get help." : "."}
+          {hasContact && view.reference && " Include your payment reference."}
+          {view.reference && <> Your reference is <span className="font-mono font-bold">{view.reference}</span>.</>}
         </Text>
       )}
 
-      {view.status === "awaiting_payment" && view.cashtag && view.reference && view.pay_url && (
+      {view.status === "awaiting_payment" && view.reported && (
+        <Text className="text-fg" data-testid="cashapp-confirm-note">
+          You reported a payment. Don’t send it again. Watch this page for updates.
+          {formatPayBy(view.pay_by) && ` Payment deadline: ${formatPayBy(view.pay_by)}.`}
+        </Text>
+      )}
+
+      {view.status === "awaiting_payment" && !view.reported && view.cashtag && view.reference && view.pay_url && (
         <>
           <CashAppInstructions
             cashtag={view.cashtag}
@@ -367,28 +381,23 @@ export const CashAppOrderPayment = ({ orderId, initial }: OrderProps) => {
             payBy={view.pay_by}
           />
           <Text className="text-fg" data-testid="cashapp-confirm-note">
-            We&apos;ll confirm your payment shortly. This page updates when we do.
+            Our team checks payments by hand. Watch this page for updates.
           </Text>
-          {view.reported ? (
-            <Text className="text-small-regular text-fg-muted">
-              You told us you paid. We&apos;ll confirm as soon as we match it.
-            </Text>
-          ) : (
-            <form onSubmit={onReport} className="flex flex-col gap-y-2" data-testid="cashapp-report-form">
-              <Input
-                label="Already paid? Your Cash App name or $cashtag (optional)"
-                name="cashapp_name"
-                value={name}
-                maxLength={60}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="$yourcashtag"
-                autoComplete="off"
-              />
-              <Button type="submit" variant="secondary" isLoading={busy} disabled={!name.trim()}>
-                I&apos;ve paid
-              </Button>
-            </form>
-          )}
+          <form onSubmit={onReport} className="flex flex-col gap-y-2" data-testid="cashapp-report-form">
+            <Text>Already paid? Reporting it here is optional.</Text>
+            <Input
+              label="Cash App name or $cashtag"
+              name="cashapp_name"
+              value={name}
+              maxLength={60}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="$yourcashtag"
+              autoComplete="off"
+            />
+            <Button type="submit" variant="secondary" isLoading={busy} disabled={!name.trim()}>
+              Report payment
+            </Button>
+          </form>
         </>
       )}
 

@@ -28,6 +28,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,
       "Choose a valid delivery window.",
+      "shopper_refusal",
     )
   const body = parsed.data
   const { result } = await mutateDeliveryWorkflow(req.scope).run({

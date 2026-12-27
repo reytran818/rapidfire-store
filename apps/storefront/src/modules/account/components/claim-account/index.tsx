@@ -29,8 +29,8 @@ const ClaimAccount = ({ setCurrentView }: Props) => {
       data-testid="claim-account-page"
     >
       <header className="rf-auth-intro rf-editorial-masthead" data-rf-accent="section">
-        <h1>Claim your account</h1>
-        <p className="text-prose">Enter the email you used with our old store to request a password link.</p>
+        <h1>Reset password</h1>
+        <p className="text-prose">Enter your account email. Used our old site? Use that same email.</p>
       </header>
       <div className="rf-auth-form">
 
@@ -40,9 +40,8 @@ const ClaimAccount = ({ setCurrentView }: Props) => {
             role="status"
             data-testid="claim-account-sent"
           >
-            If an account exists for <strong>{message.email}</strong>, a link to
-            set your password is on its way. It can take a few minutes. The link
-            expires after 15 minutes.
+            If you have an account, check <strong>{message.email}</strong> for a reset link.
+            The link expires in 15 minutes.
           </div>
         ) : (
           <form className="w-full" action={formAction} ref={keepEntries}>
@@ -65,7 +64,7 @@ const ClaimAccount = ({ setCurrentView }: Props) => {
               data-testid="claim-submit-button"
               className="w-full mt-6"
             >
-              Send me the link
+              Request link
             </SubmitButton>
           </form>
         )}

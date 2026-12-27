@@ -1,6 +1,7 @@
 import { retrieveCustomer } from "@lib/data/customer"
 import { getOrderDelivery } from "@lib/data/delivery"
 import { retrieveOrder, retrieveOrderTracking } from "@lib/data/orders"
+import { parseContact } from "@lib/content/contact"
 import OrderDetailsTemplate from "@modules/order/templates/order-details-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -36,5 +37,5 @@ export default async function OrderDetailPage(props: Props) {
 
   const [tracking, delivery] = await Promise.all([retrieveOrderTracking(order.id), getOrderDelivery(order.id).catch(() => null)])
 
-  return <OrderDetailsTemplate order={order} tracking={tracking} delivery={delivery} />
+  return <OrderDetailsTemplate order={order} tracking={tracking} delivery={delivery} hasContact={parseContact().channels.length > 0} />
 }

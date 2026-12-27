@@ -2,7 +2,7 @@
 import React, { act } from "react"
 import { createRoot } from "react-dom/client"
 import { CashAppOrderPayment } from ".."
-import { getCashAppOrder } from "../api"
+import { getCashAppOrder, reportCashAppPaid } from "../api"
 
 // QA walk finding 8: on the first visit of the confirmation page the Cash App block stayed empty while its first read
 // was slow, and a failed first read left it empty with no retry. It now holds its place with a loading line, retries a
@@ -15,13 +15,13 @@ jest.mock("qrcode.react", () => ({ QRCodeSVG: () => <svg /> }))
 const get = jest.mocked(getCashAppOrder)
 const view = { order_id: "order_1", status: "awaiting_payment", reference: "RF-7K2Q", cashtag: "$ExampleTag", recipient_name: null, amount: "10.00", amount_cents: 1000, currency_code: "usd", pay_url: "https://cash.app/$ExampleTag/10.00", pay_by: null, reported: false } as const
 
-function mount(initial?: typeof view) {
+function mount(initial?: typeof view, hasContact = false) {
   const host = document.createElement("div")
   document.body.appendChild(host)
   const root = createRoot(host)
   return {
     host,
-    render: (orderId = "order_1") => act(async () => root.render(<CashAppOrderPayment orderId={orderId} initial={initial as never} />)),
+    render: (orderId = "order_1") => act(async () => root.render(<CashAppOrderPayment orderId={orderId} initial={initial as never} hasContact={hasContact} />)),
     unmount: () => act(() => root.unmount()),
   }
 }
@@ -38,6 +38,44 @@ beforeEach(() => {
 })
 afterEach(() => jest.useRealTimers())
 
+async function submitReport(host: HTMLElement) {
+  const input = host.querySelector("input")!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Example")
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await act(async () => {
+    host.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+  })
+}
+
+it.each(["paid", "canceled", "reported"] as const)("refreshes immediately on refusal and retires the notice when %s", async (outcome) => {
+  const cashapp = outcome === "reported" ? { ...view, reported: true } : { ...view, status: outcome }
+  get.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue({ ok: true, status: 200, body: { cashapp } })
+  jest.mocked(reportCashAppPaid).mockResolvedValueOnce({ ok: false, status: 400, body: null, message: "Report refused." })
+  const ui = mount(view)
+  await ui.render()
+  await submitReport(ui.host)
+  expect(get).toHaveBeenCalledTimes(2)
+  expect(ui.host.querySelector("form")).toBeNull()
+  expect(ui.host.querySelector('[role="alert"]')).toBeNull()
+  await ui.unmount()
+})
+
+it("clears a retry notice when a later poll confirms payment", async () => {
+  get.mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: view } })
+    .mockResolvedValueOnce(failure)
+    .mockResolvedValue({ ok: true, status: 200, body: { cashapp: { ...view, status: "paid" } } })
+  jest.mocked(reportCashAppPaid).mockResolvedValueOnce(failure)
+  const ui = mount(view)
+  await ui.render()
+  await submitReport(ui.host)
+  expect(ui.host.textContent).toContain("Report payment again")
+  await tick(60_000)
+  expect(ui.host.textContent).not.toContain("Report payment again")
+  await ui.unmount()
+})
+
 it("holds its place with a loading line while the first read is slow", async () => {
   get.mockReturnValue(new Promise(() => {}))
   const ui = mount()
@@ -50,7 +88,7 @@ it("retries a failed first read and then shows the instructions", async () => {
   get.mockResolvedValueOnce({ ok: false, status: 503, body: null }).mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: view } } as never)
   const ui = mount()
   await ui.render()
-  expect(ui.host.textContent).toContain("could not load the payment instructions")
+  expect(ui.host.textContent).toContain("Payment instructions didn’t load")
   await act(async () => { jest.advanceTimersByTime(5_000) })
   await act(async () => { await Promise.resolve() })
   expect(get).toHaveBeenCalledTimes(2)
@@ -206,7 +244,7 @@ it("a read that never settles fails at its 10 s deadline, aborts its request, an
   expect(ui.host.textContent).toContain("Loading the Cash App payment instructions")
   await tick(1)
   expect(signalOf(0)?.aborted).toBe(true)
-  expect(ui.host.textContent).toContain("We could not load the payment instructions yet. Trying again...")
+  expect(ui.host.textContent).toContain("Payment instructions didn’t load. Trying again…")
   expect(tryAgainButton(ui.host).getAttribute("aria-busy")).toBeNull()
   await tick()
   expect(get).toHaveBeenCalledTimes(2)
@@ -232,7 +270,7 @@ it("keeps the 12-retry bound and its messages when every read hangs", async () =
   await ui.render()
   for (let i = 0; i < 20; i += 1) await tick(15_000)
   expect(get).toHaveBeenCalledTimes(13)
-  expect(ui.host.textContent).toContain("We could not load the payment instructions. Check your connection, then select Try again.")
+  expect(ui.host.textContent).toContain("Payment instructions didn’t load. Check your connection.")
   await act(async () => { tryAgainButton(ui.host).click() })
   await act(async () => { await Promise.resolve() })
   expect(get).toHaveBeenCalledTimes(14)
@@ -283,4 +321,37 @@ it("unmounting aborts a hung read and nothing more is read", async () => {
   expect(signalOf(0)?.aborted).toBe(true)
   await tick(30_000)
   expect(get).toHaveBeenCalledTimes(1)
+})
+
+it.each([true, false])("keeps the receipt and reference after cancellation, contact configured: %s", async (hasContact) => {
+  for (const reference of [view.reference, null]) {
+    get.mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: { ...view, reference, status: "canceled" } } })
+    const ui = mount(undefined, hasContact)
+    await ui.render()
+    const text = ui.host.textContent!
+    expect(text).toContain("Already paid? Keep your receipt")
+    expect(text.includes("Get help")).toBe(hasContact)
+    expect(text.includes("Include your payment reference")).toBe(hasContact && !!reference)
+    expect(text.includes("Your reference is RF-7K2Q")).toBe(!!reference)
+    ui.unmount()
+  }
+})
+
+it("replaces payment instructions with a warning when a payment is reported", async () => {
+  get.mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: view } })
+  const ui = mount()
+  await ui.render()
+  const status = () => ui.host.querySelector('[data-testid="cashapp-status"]')?.textContent
+  expect(status()).toBe("Waiting for payment")
+  expect(ui.host.textContent).toContain("Open Cash App")
+  expect(ui.host.textContent).toContain("Report payment")
+  expect(ui.host.querySelector('[data-testid="cashapp-copy-reference"]')?.getAttribute("aria-label")).toBe("Copy note")
+
+  get.mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: { ...view, reported: true } } })
+  await tick(60_000)
+  expect(status()).toBe("Checking your payment")
+  expect(ui.host.textContent).toContain("Don’t send it again.")
+  expect(ui.host.textContent).not.toMatch(/Open Cash App|Report payment|Send the exact amount|Payment confirmed/)
+  expect(ui.host.querySelector('[data-testid="cashapp-instructions"]')).toBeNull()
+  ui.unmount()
 })

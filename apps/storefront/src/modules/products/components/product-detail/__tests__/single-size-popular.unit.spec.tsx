@@ -6,7 +6,7 @@ jest.mock("server-only", () => ({}), { virtual: true })
 jest.mock("@lib/config", () => ({ sdk: {} }))
 jest.mock("@lib/data/regions", () => ({ getRegion: jest.fn() }))
 jest.mock("@lib/context/bag-context", () => ({
-  useBag: () => ({ quantityOf: () => 0, isBusy: () => false, add: jest.fn(), setQuantity: jest.fn() }),
+  useBag: () => ({ ordinaryLimit: (_id: string, stock: number | null) => stock ?? Infinity, quantityOf: () => 0, isBusy: () => false, add: jest.fn(), setQuantity: jest.fn() }),
 }))
 jest.mock("next/navigation", () => ({ useParams: () => ({ countryCode: "us" }) }))
 jest.mock("next/dynamic", () => () => () => null)

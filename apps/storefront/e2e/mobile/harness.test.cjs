@@ -119,8 +119,12 @@ test("a script error fails a test, but not a request or a file Safari cut off be
   await load("../watch-page.ts").watchPage({ goto: async () => {}, addInitScript: async (fn) => { start = fn }, on: (name, fn) => { reports[name] = fn } })
   let now = 1000
   const looks = [], clock = performance.now
+  let heading
   const stubs = {
-    document: { createElement: () => ({}), addEventListener() {}, head: { append() {} }, body: { innerText: "" } },
+    document: {
+      createElement: () => ({}), addEventListener() {}, head: { append() {} }, body: { innerText: "" },
+      querySelector: (selector) => heading && selector.includes(heading.surface) ? { textContent: heading.text } : null,
+    },
     addEventListener: (name, fn) => { (listeners[name] ??= []).push(fn) },
     HTMLLinkElement: class {}, HTMLScriptElement: class {},
   }
@@ -146,11 +150,20 @@ test("a script error fails a test, but not a request or a file Safari cut off be
     // The part of the page that failed has the shop's error page in its place: it must not be on the screen.
     assert.equal(looks.length, 1)
     assert.doesNotThrow(looks[0], "an empty error page")
-    for (const text of ["Not available right now.\nDeals could not be loaded. Please try again in a moment.", "Application error: a client-side exception has occurred while loading shop"]) {
-      document.body.innerText = text
-      assert.throws(looks[0], /a visitor who leaves the page reads: (Not available right now|Application error)/)
+    for (const [surface, text] of [
+      ["catalog-read-error", "Deals didn’t load"],
+      ["server-error-page", "This page didn’t load"],
+    ]) {
+      heading = { surface, text }
+      document.body.innerText = ""
+      assert.doesNotThrow(looks[0], "a hidden error page")
+      document.body.innerText = `${text}\nTry again`
+      assert.throws(looks[0], { message: `a visitor who leaves the page reads: ${text}` })
     }
-    document.body.innerText = "This size is not available."
+    heading = undefined
+    document.body.innerText = "Application error: a client-side exception has occurred while loading shop"
+    assert.throws(looks[0], /a visitor who leaves the page reads: Application error/)
+    document.body.innerText = "This product didn’t load"
     assert.doesNotThrow(looks[0], "words of the shop itself")
     now += 5000
     assert.deepEqual(seen("Load failed"), [false, false], "a page that is still there after 5 seconds was not left")

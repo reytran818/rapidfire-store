@@ -46,8 +46,10 @@ export async function watchPage(page: Page): Promise<string[]> {
       if (!cutOff(event.error)) return
       event.preventDefault()
       setTimeout(() => {
-        const text = document.body.innerText.match(/Application error: a client-side.*|Not available right now\./)
-        if (text) throw new Error(`a visitor who leaves the page reads: ${text[0]}`)
+        const visible = document.body.innerText
+        const heading = document.querySelector('[data-testid="catalog-read-error"] h1, [data-testid="server-error-page"] h1')?.textContent
+        const text = visible.match(/Application error: a client-side.*/)?.[0] ?? (heading && visible.includes(heading) ? heading : null)
+        if (text) throw new Error(`a visitor who leaves the page reads: ${text}`)
       })
     })
     addEventListener("unhandledrejection", (event) => {

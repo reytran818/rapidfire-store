@@ -161,7 +161,7 @@ const AccountNav = ({ isAffiliate, hideOnOverview }: {
               >
                 <div className="flex items-center gap-x-2">
                   <ArrowRightOnRectangle />
-                  <span>Log out</span>
+                  <span>Sign out</span>
                 </div>
                 <ChevronDown className="transform -rotate-90" />
               </button>
@@ -239,7 +239,7 @@ const AccountNav = ({ isAffiliate, hideOnOverview }: {
                   disabled={pending}
                   data-testid="logout-button"
                 >
-                  Log out
+                  Sign out
                 </button>
               </li>
             </ul>

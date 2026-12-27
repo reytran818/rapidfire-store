@@ -29,7 +29,6 @@ export default async function SearchPage(props: Props) {
 
   return (
     <div className="rf-search-page content-container py-6" data-testid="search-page" data-clarity-mask="True">
-      <p className="rf-catalog-eyebrow">Search</p>
       <h1 className="font-display text-display font-semibold">
         {query ? `Results for “${query}”` : "Search"}
       </h1>
@@ -42,9 +41,9 @@ export default async function SearchPage(props: Props) {
         <button type="submit">Search</button>
       </form>
       {query.length < 2 ? (
-        <p className="mt-2 text-body text-fg-muted">Type at least two letters to search.</p>
+        <p className="mt-2 text-body text-fg-muted">Enter at least two characters.</p>
       ) : !result ? (
-        <p className="mt-2 text-body text-fg-muted" role="alert">Search is unavailable right now. Please try again.</p>
+        <p className="mt-2 text-body text-fg-muted" role="alert">Search didn’t load. Select Search to retry.</p>
       ) : (
         <>
           {result.explanation && <p className="mt-2 text-body font-medium">{result.explanation}</p>}
@@ -54,15 +53,15 @@ export default async function SearchPage(props: Props) {
           {result.hits.length === 0 ? (
             <div className="flex flex-wrap items-center gap-4 py-8" data-rf-accent="empty">
               <p className="text-prose">
-                {result.total > 0 ? "No results on this page." : "No results. Try a strain, brand or product type."}
+                {result.total > 0 ? "No results on this page." : "Try a brand or product type."}
               </p>
               {page > 1 && <a href={href(1)} className={linkClass}>First page</a>}
-              <a href={`/${countryCode}/store`} className={linkClass}>Browse products</a>
+              <a href={`/${countryCode}/store`} className={linkClass}>Shop all</a>
             </div>
           ) : (
             <>
               <h2 className="sr-only">Products</h2>
-              <ul className="mt-6 grid grid-cols-2 gap-4 xsmall:grid-cols-3 small:grid-cols-4 medium:grid-cols-6">
+              <ul className="rf-search-grid mt-6 grid gap-4">
                 {result.hits.map((hit, index) => (
                   <li key={hit.id}>
                     <SearchHitCard hit={hit} priority={index === 0} eager={index < 12} />

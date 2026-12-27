@@ -89,6 +89,8 @@ export type Hit = {
   strain_type: string | null
   /** Lowest variant price in USD (major units), null when unpriced. */
   price_from: number | null
+  /** Highest price among the same matching sizes. */
+  price_to: number | null
   in_stock: boolean
 }
 

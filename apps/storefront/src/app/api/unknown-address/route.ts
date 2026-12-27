@@ -22,9 +22,8 @@ const BODY = `<!doctype html>
 </head>
 <body>
 <main>
-<h1>We could not find that page</h1>
-<p>It may have sold out, moved or never existed.</p>
-<p><a href="/us/store">Back to the menu</a></p>
+<h1>Page not found</h1>
+<p><a href="/us/store">Shop now</a></p>
 </main>
 </body>
 </html>`

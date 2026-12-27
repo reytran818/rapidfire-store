@@ -22,7 +22,11 @@ const nothing = new Proxy({ __esModule: true, default: empty }, { get: (known, n
 const stubs = {
   "next/dynamic": { __esModule: true, default: () => empty },
   "next/navigation": { useParams: () => ({ countryCode: "us" }) },
-  "@lib/context/bag-context": { useBag: () => ({ quantityOf: () => quantity, isBusy: () => false }) },
+  "@lib/context/bag-context": { useBag: () => ({
+    quantityOf: () => quantity,
+    ordinaryLimit: (_id, stock) => stock ?? Infinity,
+    isBusy: () => false,
+  }) },
   "@lib/util/format-price": { formatPrice: () => "$10.00" },
   "@lib/util/bundle-line": { bundleOf: () => null },
   "@lib/data/recently-viewed": { recordRecentlyViewed: empty },

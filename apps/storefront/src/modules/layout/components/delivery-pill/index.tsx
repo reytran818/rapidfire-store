@@ -96,15 +96,12 @@ export default function DeliveryPill({
           overlay.open(ADDRESS_PARAM, "1")
         }}
         aria-haspopup="dialog"
-        aria-label={saved ? `${saved}: delivery address label. Change it` : "Set delivery address label"}
+        aria-label={saved ? `${saved}, change address` : "Add address"}
         data-testid="delivery-pill"
-        className={clx(
-          "rf-shell-label flex min-h-11 min-w-0 max-w-full items-center gap-2.5 rounded-btn px-4 text-left text-micro font-medium text-fg hover:bg-panel-raised medium:max-w-[363px] medium:px-2.5",
-          className
-        )}
+        className={clx("rf-shell-label rf-delivery-pill flex", className)}
       >
         <PinIcon size={24} className="shrink-0" />
-        <span className="truncate">{saved || "Delivery address"}</span>
+        <span className="truncate">{saved || "Add address"}</span>
       </button>
 
       {panel && (open || mounted) && <Panel open={open} close={close} saved={saved} draft={draft} setDraft={setDraft} inputId={inputId} save={save} maxLength={MAX_LENGTH} />}

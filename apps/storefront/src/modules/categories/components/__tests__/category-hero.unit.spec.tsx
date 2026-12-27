@@ -139,12 +139,12 @@ describe("full-bleed picture band (owner 2026-12-11; review fix 2026-12-11)", ()
     expect(section).toContain('data-testid="category-count"')
     expect(section).toMatch(/<h1[^>]*>Flower<\/h1>/)
     expect(section).toContain("Wide Lush Strains")
-    expect(section).toContain("Shop by Brand")
-    expect(section).toContain("Find Deals")
+    expect(section).toContain("Shop by brand")
+    expect(section).toContain("View deals")
     expect(sectionClass(html).split(" ")).toContain("rf-cat-hero")
     // The scrim is drawn by the text wrapper (catalog.css), so every line of copy sits inside it at any text size.
     const text = section.slice(section.indexOf('class="rf-cat-hero-text"'))
-    expect(text).toMatch(/^class="rf-cat-hero-text"[\s\S]*data-testid="category-count"[\s\S]*<h1[\s\S]*Shop by Brand/)
+    expect(text).toMatch(/^class="rf-cat-hero-text"[\s\S]*data-testid="category-count"[\s\S]*<h1[\s\S]*Shop by brand/)
     expect(html).toMatch(/<section[^>]*data-photo=""/)
   })
 
@@ -216,7 +216,7 @@ it("falls back to the same black band (same class, so the same reserved height) 
   expect(html).not.toMatch(/<section[^>]*data-photo/)
   expect(sectionClass(html)).toBe(sectionClass(renderToStaticMarkup(<CategoryHero {...category} image="/catalog/flower.webp" />)))
   expect(html).toMatch(/<h1[^>]*>Flower<\/h1>/)
-  expect(html).toContain("Shop by Brand")
+  expect(html).toContain("Shop by brand")
 })
 
 it("falls back to the no-picture band when catalog media has an unusable URL", () => {
@@ -254,7 +254,7 @@ it("refuses addresses that are not http(s), protocol-relative, or another machin
   }
 })
 
-it("shows Find Deals only while a deal is live", () => {
+it("shows View deals only while a deal is live", () => {
   const html = renderToStaticMarkup(<CategoryHero {...category} hasDeals={false} image={null} />)
-  expect(html).not.toContain("Find Deals")
+  expect(html).not.toContain("View deals")
 })

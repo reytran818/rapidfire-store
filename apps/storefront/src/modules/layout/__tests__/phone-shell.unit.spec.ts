@@ -21,9 +21,12 @@ describe("phone app shell (docs/ux-design/app-shell.md)", () => {
     expect(css).toMatch(/\.rf-delivery-strip,\s*\.rf-delivery-strip > div \{\s*display: contents;/)
   })
 
-  it("says plainly that the address is a label, not a delivery coverage check (owner question 58, decided A)", () => {
+  it("explains device storage and rules out a delivery coverage check (owner question 58, decided A)", () => {
     const panel = read("modules/layout/components/delivery-pill/panel.tsx")
-    expect(panel).toMatch(/does not check whether we deliver there/)
+    expect(panel).toMatch(/Save a ZIP code or address on this device\. This won’t check if we deliver there/)
+    const pill = read("modules/layout/components/delivery-pill/index.tsx")
+    expect(pill).toContain('aria-label={saved ? `${saved}, change address` : "Add address"}')
+    expect(pill).toContain('{saved || "Add address"}')
     expect(panel).not.toMatch(/show what we can deliver/)
   })
 
