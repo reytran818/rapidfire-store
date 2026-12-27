@@ -107,7 +107,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({
         <form
           ref={setForm}
           action={addPromotionCode}
-          className={alwaysOpen ? "w-full" : "w-full mb-5"}
+          className={alwaysOpen ? "w-full" : isOpen ? "w-full mb-5" : "w-full desktop:mb-5"}
         >
           {!alwaysOpen && (
             <button

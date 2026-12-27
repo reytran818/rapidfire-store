@@ -7,11 +7,11 @@ import SkeletonOrderSummary from "@modules/skeletons/components/skeleton-order-s
 
 const SkeletonCartPage = () => {
   return (
-    <div className="rf-ux-loading rf-cart-page py-8 desktop:py-12">
+    <div className="rf-ux-loading rf-cart-page py-6 desktop:py-12">
       <p className="sr-only" role="status">Loading your cart</p>
       <div className="content-container" aria-hidden="true">
-        <div className="grid grid-cols-1 desktop:grid-cols-[minmax(0,1fr)_360px] gap-8 desktop:gap-12">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid grid-cols-1 desktop:grid-cols-[minmax(0,1fr)_360px] gap-4 desktop:gap-12">
+          <div className="flex min-w-0 flex-col gap-4 desktop:gap-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 flex-col gap-2">
                 <div className="h-8 w-60 max-w-full bg-panel-sunken animate-pulse" />

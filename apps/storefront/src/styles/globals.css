@@ -1411,6 +1411,9 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
     display: block;
     inline-size: 100%;
   }
+  .rf-cart-page table {
+    container-type: inline-size;
+  }
   .rf-cart-page thead {
     position: absolute;
     inline-size: 1px;
@@ -1419,23 +1422,44 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .rf-cart-page [data-testid="product-row"] {
-    @apply gap-4 py-4;
+  .rf-cart-page .rf-cart-row {
+    @apply gap-x-3 gap-y-2 py-4;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
-  .rf-cart-page [data-testid="product-row"] > td {
+  .rf-cart-page .rf-cart-row > td {
+    inline-size: auto;
     min-inline-size: 0;
     max-inline-size: 100%;
     padding: 0 !important;
   }
-  .rf-cart-page [data-testid="product-row"] > td:last-child {
-    grid-column: 1 / -1;
-    justify-self: end;
+  /* The price stands beside the name and ends with its own text, so it never lies over the controls. */
+  .rf-cart-page .rf-cart-row > td:last-child {
+    align-self: start;
+    text-align: end;
   }
-  .rf-cart-page [data-testid="product-row"] .w-28 {
-    max-inline-size: 100%;
-    flex-wrap: wrap;
+  .rf-cart-page .rf-cart-row > td:last-child * {
+    text-align: inherit;
+  }
+  /* Quantity and remove stay on one line; under the price there is room for them. */
+  .rf-cart-page .rf-cart-controls {
+    min-inline-size: 7.25rem;
+  }
+  /* Large text on a small screen: the price goes below, so the name keeps its room. */
+  @container (max-width: 15rem) {
+    .rf-cart-page .rf-cart-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .rf-cart-page .rf-cart-row > td:last-child {
+      grid-column: 1 / -1;
+      justify-self: end;
+    }
+    .rf-cart-page .rf-cart-row > td:first-child > * {
+      inline-size: 3rem;
+    }
+    .rf-cart-page .rf-cart-controls {
+      min-inline-size: 0;
+    }
   }
 }
 

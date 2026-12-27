@@ -18,12 +18,12 @@ const CartTemplate = ({
   shippingOptions?: HttpTypes.StoreCartShippingOption[]
 }) => {
   return (
-    <div className="rf-cart-page py-8 desktop:py-12">
+    <div className="rf-cart-page py-6 desktop:py-12">
       <div className="content-container" data-testid="cart-container">
         {cart?.items?.length ? (
           <CartUpdatingProvider>
-          <div className="grid grid-cols-1 desktop:grid-cols-[minmax(0,1fr)_360px] gap-8 desktop:gap-12">
-            <div className="flex min-w-0 flex-col gap-y-6">
+          <div className="grid grid-cols-1 desktop:grid-cols-[minmax(0,1fr)_360px] gap-4 desktop:gap-12">
+            <div className="flex min-w-0 flex-col gap-4 desktop:gap-6">
               <TrackViewCart cart={cart} />
               <ItemsTemplate cart={cart} />
               <CartUpdatingRegion label={false}>

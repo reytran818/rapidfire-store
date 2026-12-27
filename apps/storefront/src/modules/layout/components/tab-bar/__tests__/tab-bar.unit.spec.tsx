@@ -106,6 +106,26 @@ it("marks the active destination with aria-current or aria-expanded", () => {
   expect(tab("search").getAttribute("aria-expanded")).toBe("true")
 })
 
+it("marks Cart as the current page on the cart page, and keeps its drawer closed until it is opened", () => {
+  pathname = "/us/cart"
+  render()
+  expect(tab("bag").getAttribute("aria-current")).toBe("page")
+  expect(tab("bag").getAttribute("aria-expanded")).toBe("false")
+  expect(tab("shop").getAttribute("aria-current")).toBeNull()
+  expect(host.querySelector<HTMLElement>(".rf-tab-indicator")?.style.transform).toBe("translateX(200%)")
+
+  bag = { ...bag, isOpen: true }
+  render()
+  expect(tab("bag").getAttribute("aria-current")).toBeNull()
+  expect(tab("bag").getAttribute("aria-expanded")).toBe("true")
+
+  bag = { ...bag, isOpen: false }
+  pathname = "/us/store"
+  render()
+  expect(tab("bag").getAttribute("aria-current")).toBeNull()
+  expect(tab("shop").getAttribute("aria-current")).toBe("page")
+})
+
 describe("labels at enlarged text", () => {
   // At 375 px with 200% text the 12 px label became 24 px and "Account" (about 100 px) overflowed its 94 px tab and was
   // clipped at the screen edge. Each tab is a size container and its label is capped by the tab's own width, so a

@@ -2,16 +2,16 @@ import { Table } from "@modules/common/components/ui"
 
 const SkeletonCartItem = () => {
   return (
-    <Table.Row className="w-full m-4">
-      <Table.Cell className="!pl-0 !pr-2 py-4 w-14 desktop:w-24">
-        <div className="w-12 min-h-12 desktop:w-24 desktop:min-h-24 bg-panel-sunken rounded-panel animate-pulse" />
+    <Table.Row className="rf-cart-row w-full">
+      <Table.Cell className="!pl-0 !pr-2 py-4 w-16 desktop:w-24">
+        <div className="w-16 min-h-16 desktop:w-24 desktop:min-h-24 bg-panel-sunken rounded-panel animate-pulse" />
       </Table.Cell>
       <Table.Cell className="min-w-0 !px-2 text-left">
         <div className="flex flex-col gap-y-2">
-          <div className="h-4 w-32 max-w-full bg-panel-sunken animate-pulse" />
-          <div className="h-4 w-24 max-w-full bg-panel-sunken animate-pulse" />
+          <div className="h-5 w-32 max-w-full bg-panel-sunken animate-pulse" />
+          <div className="h-5 w-24 max-w-full bg-panel-sunken animate-pulse" />
         </div>
-        <div className="mt-3 min-h-11 w-24 max-w-full bg-panel-sunken animate-pulse desktop:hidden" />
+        <div className="mt-2 min-h-11 w-28 max-w-full bg-panel-sunken animate-pulse desktop:hidden" />
       </Table.Cell>
       <Table.Cell className="hidden desktop:table-cell">
         <div className="flex gap-2 items-center">

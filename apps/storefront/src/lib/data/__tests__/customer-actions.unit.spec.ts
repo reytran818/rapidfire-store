@@ -50,6 +50,31 @@ it("login still succeeds when the bag could not be moved to the account", async 
   expect(result).toEqual({ state: "success" })
 })
 
+describe("the cart that is in the browser at a sign-in", () => {
+  const { removeCartId } = jest.requireMock("../cookies") as { removeCartId: jest.Mock }
+  const signIn = () => login(null, form({ email: "a@example.com", password: "pw" }))
+  beforeEach(() => {
+    removeCartId.mockClear()
+    sdk.auth.login.mockResolvedValue("token")
+  })
+
+  it("leaves the browser when it belongs to another account", async () => {
+    sdk.store.cart.transferCart.mockRejectedValue(fetchError(404, "Cart not found"))
+    await expect(signIn()).resolves.toEqual({ state: "success" })
+    expect(removeCartId).toHaveBeenCalledTimes(1)
+  })
+
+  it("stays when it was moved, and when it only could not be moved right now", async () => {
+    sdk.store.cart.transferCart.mockResolvedValue({})
+    await signIn()
+    for (const status of [409, 500]) {
+      sdk.store.cart.transferCart.mockRejectedValue(fetchError(status, "not now"))
+      await signIn()
+    }
+    expect(removeCartId).not.toHaveBeenCalled()
+  })
+})
+
 it("login succeeds when the transfer works", async () => {
   sdk.auth.login.mockResolvedValue("token")
   sdk.store.cart.transferCart.mockResolvedValue({})

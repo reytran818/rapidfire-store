@@ -25,9 +25,10 @@ const resolveStoreCartCustomerStep = createStep("resolve-store-cart-customer", a
     if (current.id !== input.actor_id) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sign in to update this cart")
     return new StepResponse({ customer_id: current.id })
   }
-  // Accounts bind only from the authenticated actor, never the body or email: a new cart, or an
-  // existing cart with no customer (a failed transfer), takes the signed-in account, not a guest twin.
-  if (input.actor_id && !cart?.customer_id) return new StepResponse({ customer_id: input.actor_id })
+  // Accounts bind only from the authenticated actor, never the body or email: a new cart, or an existing cart with no
+  // customer or a guest (a failed transfer), takes the signed-in account. As a guest's cart, the next person who signs
+  // in on this browser would get it, with the address that is saved now.
+  if (input.actor_id) return new StepResponse({ customer_id: input.actor_id })
   const email = input.email ?? cart?.email
   if (!email) return new StepResponse({ customer_id: current?.id })
   const validated = validateEmail(email)

@@ -1,4 +1,5 @@
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
+import { reloadShellAfter } from "@lib/revalidation/route-refresh"
 import { withClientFallback } from "@lib/util/client-action"
 import { keepEntries } from "@lib/util/keep-entries"
 import { login } from "@lib/data/customer"
@@ -21,8 +22,10 @@ type Props = {
   from?: string
 }
 
+const signIn = reloadShellAfter(login)
+
 const Login = ({ setCurrentView, social, from }: Props) => {
-  const [message, formAction] = useCurrentActionState(withClientFallback(login, { state: "error", error: "We could not sign you in. Please try again." }), null, [])
+  const [message, formAction] = useCurrentActionState(withClientFallback(signIn, { state: "error", error: "We could not sign you in. Please try again." }), null, [])
 
   return (
     <div

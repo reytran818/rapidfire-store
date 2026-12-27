@@ -164,3 +164,12 @@ it.each(["buyer@example.com", "other@example.com"])("binds a signed-in actor to 
   expect(f.customers.some((c) => c.has_account === false)).toBe(false)
   expect(f.cart().email).toBe(email)
 })
+
+// The move at the sign-in failed, so the cart still has the guest. What the customer saves now must not stay in a guest's cart.
+it("gives a guest's cart to the account that saves something in it", async () => {
+  const f = fixture()
+  f.customers.push({ id: "cus_guest_old", email: "old@example.com", has_account: false })
+  Object.assign(f.cart(), { customer_id: "cus_guest_old", email: "old@example.com" })
+  await update(f.request({ email: "buyer@example.com" }, "cus_account") as never, f.response() as never)
+  expect(f.cart().customer_id).toBe("cus_account")
+})

@@ -109,11 +109,20 @@ const Item = ({ item, currencyCode }: ItemProps) => {
   const maxQtyFromInventory = 10
   const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
 
-  const quantityControls = (
+  const removeButton = (
+    <DeleteButton
+      id={item.id}
+      label={`Remove ${item.product_title ?? item.title} from cart`}
+      data-testid="product-delete-button"
+    />
+  )
+
+  // The table on a wide screen shows remove first, a phone the quantity; the keyboard follows what is seen.
+  const quantityControls = (removeFirst: boolean) => (
     <>
       {bundle && (
         <>
-          <div className="flex flex-col items-start gap-1 w-28">
+          <div className="flex flex-col items-start gap-1 desktop:w-28">
             <Text className="txt-small text-ui-fg-subtle">Qty {item.quantity}</Text>
             <RemoveBundleButton instanceId={bundle.instance_id} title={bundle.deal_title ?? "Deal"} />
           </div>
@@ -122,17 +131,13 @@ const Item = ({ item, currencyCode }: ItemProps) => {
 
       {!bundle && (
         <>
-          <div className="flex gap-2 items-center w-28">
-            <DeleteButton
-              id={item.id}
-              label={`Remove ${item.product_title ?? item.title} from cart`}
-              data-testid="product-delete-button"
-            />
+          <div className="rf-cart-controls flex flex-wrap items-center gap-2 desktop:w-28 desktop:flex-nowrap">
+            {removeFirst && removeButton}
             <CartItemSelect
               aria-label={`Quantity of ${item.product_title ?? item.title}`}
               value={wanted ?? item.quantity}
               onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-16 min-h-11"
+              className="w-16 min-h-11 !p-0 desktop:!p-1"
               data-testid="product-select-button"
             >
               {quantityOptions(Math.min(maxQuantity, 10), wanted ?? item.quantity).map((n) => (
@@ -141,6 +146,7 @@ const Item = ({ item, currencyCode }: ItemProps) => {
                 </option>
               ))}
             </CartItemSelect>
+            {!removeFirst && removeButton}
             {pending && <Spinner />}
           </div>
           <ErrorMessage error={error} data-testid="product-error-message" />
@@ -151,19 +157,19 @@ const Item = ({ item, currencyCode }: ItemProps) => {
   )
 
   return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 !pr-2 py-4 w-14 desktop:w-24 desktop:!pr-4">
+    <Table.Row className="rf-cart-row w-full" data-testid="product-row">
+      <Table.Cell className="!pl-0 !pr-2 py-4 w-16 desktop:w-24 desktop:!pr-4">
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           aria-label={item.product_title ?? item.title}
-          className="flex w-12 desktop:w-24"
+          className="flex w-16 desktop:w-24"
         >
           <Thumbnail
             thumbnail={item.thumbnail}
             alt={item.product_title ?? item.title}
             images={item.variant?.product?.images}
             size="square"
-            sizes="(min-width: 1024px) 96px, 48px"
+            sizes="(min-width: 1024px) 96px, 64px"
           />
         </LocalizedClientLink>
       </Table.Cell>
@@ -177,11 +183,11 @@ const Item = ({ item, currencyCode }: ItemProps) => {
         </Text>
         <LineItemOptions variant={item.variant} data-testid="product-variant" />
         {bundle && <BundleLabel bundle={bundle} />}
-        <div className="mt-3 desktop:hidden">{quantityControls}</div>
+        <div className="mt-2 desktop:hidden">{quantityControls(false)}</div>
       </Table.Cell>
 
       <Table.Cell className="hidden desktop:table-cell">
-        {quantityControls}
+        {quantityControls(true)}
       </Table.Cell>
 
       <Table.Cell className="hidden desktop:table-cell">

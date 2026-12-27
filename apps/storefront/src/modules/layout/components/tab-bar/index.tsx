@@ -65,6 +65,8 @@ export default function TabBar() {
     ? "search"
     : path.startsWith("/account")
     ? "account"
+    : path === "/cart"
+    ? "bag"
     : "shop"
 
   const index = ORDER.indexOf(active)
@@ -89,6 +91,8 @@ export default function TabBar() {
     extra: { href?: string; onClick?: () => void; badge?: ReactNode; popup?: boolean; label?: string }
   ) => {
     const isActive = active === id
+    // On the cart page the Cart tab is the current page; its drawer counts as open only when it really is.
+    const isPage = id === "bag" && isActive && !bag.isOpen
     const cls = clx(
       "rf-tab relative flex min-h-tabbar flex-col items-center justify-center gap-0.5 px-1 font-ui text-micro font-medium",
       isActive ? "text-fg" : "text-fg-muted"
@@ -127,7 +131,8 @@ export default function TabBar() {
             onClick={extra.onClick}
             aria-label={extra.label}
             aria-haspopup={extra.popup ? "dialog" : undefined}
-            aria-expanded={extra.popup ? isActive : undefined}
+            aria-current={isPage ? "page" : undefined}
+            aria-expanded={extra.popup ? isActive && !isPage : undefined}
             className={clx(cls, "w-full")}
             data-testid={`tab-${id}`}
             data-bag-target={id === "bag" ? "tab" : undefined}

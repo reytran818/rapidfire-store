@@ -26,6 +26,14 @@ export const routeRefreshCount = {
   },
 }
 
+/** A sign-in without a new page: the header and the bag still show what was there before, so they are read again. */
+export const reloadShellAfter = <Args extends unknown[], Result extends { state: string } | null>(signIn: (...args: Args) => Promise<Result>) =>
+  async (...args: Args): Promise<Result> => {
+    const result = await signIn(...args)
+    if (result?.state === "success") routeRefreshCount.bump()
+    return result
+  }
+
 export function holdRouteRefresh() {
   const tab = window
   let active = holds.get(tab)

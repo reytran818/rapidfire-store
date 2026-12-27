@@ -255,7 +255,8 @@ async function completeLogin(
   revalidateTag(customerCacheTag)
 
   // The sign-in worked, so it is reported as success whatever happens to the bag (as in the Google / Apple callback).
-  // transferCart returns a failure instead of throwing; the guest bag then simply stays the shopper's current bag.
+  // transferCart returns a failure instead of throwing; the guest bag then simply stays the shopper's current bag. The cart of another
+  // account does not stay.
   await transferCart()
 
   return { state: "success" }
@@ -405,6 +406,10 @@ export async function signInAgain(page: string) {
   redirect(`/${countryCode}/account?returnTo=${encodeURIComponent(page)}`)
 }
 
+/**
+ * Gives the cart of this browser to the account that is signed in. When somebody else's sign-in ran out here, the cart is still theirs:
+ * the backend answers as if there was none (`ofAnotherAccount` in its lib/data-requests/routes.ts), and this browser lets go of it.
+ */
 export async function transferCart() {
   const cartId = await getCartId()
 
@@ -415,7 +420,12 @@ export async function transferCart() {
   return runAction(async () => {
     const headers = await getAuthHeaders()
 
-    await sdk.store.cart.transferCart(cartId, {}, headers)
+    try {
+      await sdk.store.cart.transferCart(cartId, {}, headers)
+    } catch (error) {
+      if ((error as { status?: unknown } | null)?.status !== 404) throw error
+      await removeCartId()
+    }
 
     const cartCacheTag = await getCacheTag("carts")
     revalidateTag(cartCacheTag)

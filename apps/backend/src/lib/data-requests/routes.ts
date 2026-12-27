@@ -27,10 +27,11 @@ function pathOf(req: MedusaRequest): string {
   }
 }
 
-// Two requests pay for a cart that their address does not name. Neither may run beside the other, nor beside the order of the same cart: the
-// hand-over to the main store has the cart in its body, and a new payment here belongs to the cart through its collection.
+// Three requests pay for a cart that their address does not name. None may run beside another, nor beside the order of the same cart: the
+// hand-over to the main store and a new payment collection have the cart in their body, and a new payment here belongs to the cart
+// through its collection.
 async function cartPathOf(req: MedusaRequest, path: string): Promise<string> {
-  if (/^\/store\/forward-checkout\/?$/i.test(path)) return `/store/carts/${(req.body as { cart_id?: unknown } | undefined)?.cart_id}`
+  if (/^\/store\/(forward-checkout|payment-collections)\/?$/i.test(path)) return `/store/carts/${(req.body as { cart_id?: unknown } | undefined)?.cart_id}`
   const collection = path.match(/^\/store\/payment-collections\/([A-Za-z0-9_]+)\/payment-sessions\/?$/i)?.[1]
   if (!collection) return path
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as { graph(args: Record<string, unknown>): Promise<{ data: Array<{ cart?: { id?: string } | null }> }> }
@@ -42,11 +43,24 @@ async function cartPathOf(req: MedusaRequest, path: string): Promise<string> {
 // purchase, no person: so nothing else of this customer waits for it, just as nothing of a guest does. An erased customer still gets no answer.
 const asksMainStore = (path: string): boolean => /^\/store\/forward-checkout\/status\/?$/i.test(path)
 
+/**
+ * Is this the cart of another account? A sign-in that ran out leaves its cart in the browser, and the next person who signs in there must
+ * not get it, with the address in it: Medusa's own transfer route moves any cart to whoever asks. The cart of a guest is not refused.
+ */
+async function ofAnotherAccount(req: MedusaRequest, cartId: string, actorId: string): Promise<boolean> {
+  const carts = req.scope.resolve(Modules.CART) as { listCarts(filters: unknown, config: unknown): Promise<Array<{ customer_id?: string | null }>> }
+  const owner = (await carts.listCarts({ id: cartId }, { take: 1, select: ["id", "customer_id"] }))[0]?.customer_id
+  if (!owner || owner === actorId) return false
+  const customers = req.scope.resolve(Modules.CUSTOMER) as { listCustomers(filters: unknown, config: unknown): Promise<unknown[]> }
+  return (await customers.listCustomers({ id: owner, has_account: true }, { take: 1, select: ["id"], withDeleted: true })).length > 0
+}
+
 // Store requests and erasure share customer/cart keys (per subject, never one global key). Wait for the handler to end before releasing the lock, so a
 // request admitted just before a tombstone cannot restore personal fields after the erasure has completed.
 export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
   const auth = (req as MedusaRequest & { auth_context?: { actor_type?: string; actor_id?: string } }).auth_context
-  let customerId = auth?.actor_type === "customer" ? auth.actor_id : undefined
+  const actorId = auth?.actor_type === "customer" ? auth.actor_id : undefined
+  let customerId = actorId
   const path = pathOf(req)
   const keys: string[] = []
   let handedOff = false
@@ -89,6 +103,11 @@ export async function serialiseCustomerRequest(req: MedusaRequest, res: MedusaRe
       if (customerId) {
         const erased = await (req.scope.resolve("emailLifecycle") as { listEmailSuppressions(filters: unknown, config: unknown): Promise<unknown[]> }).listEmailSuppressions({ $or: [{ email: recordKey(customerId) }, { source: `data-request:${customerId}` }] }, { take: 1, withDeleted: true })
         if (erased.length) { handedOff = true; return next(new MedusaError(MedusaError.Types.UNAUTHORIZED, "This customer account has been removed")) }
+      }
+      // Under the cart's lock, so that no other request changes the owner in between. The same answer as for a cart that does not exist.
+      if (cartId && actorId && (await ofAnotherAccount(req, cartId, actorId))) {
+        handedOff = true
+        return next(new MedusaError(MedusaError.Types.NOT_FOUND, "Cart not found"))
       }
       handedOff = true
       next()

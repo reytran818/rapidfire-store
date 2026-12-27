@@ -2,6 +2,7 @@
 
 import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 
+import { reloadShellAfter } from "@lib/revalidation/route-refresh"
 import { withClientFallback } from "@lib/util/client-action"
 import { keepEntries } from "@lib/util/keep-entries"
 
@@ -21,8 +22,10 @@ type Props = {
   social: SocialLoginProps
 }
 
+const signUp = reloadShellAfter(signup)
+
 const Register = ({ setCurrentView, social }: Props) => {
-  const [message, formAction] = useCurrentActionState(withClientFallback(signup, { state: "error", error: "We could not create your account. Please try again." }), null, [])
+  const [message, formAction] = useCurrentActionState(withClientFallback(signUp, { state: "error", error: "We could not create your account. Please try again." }), null, [])
 
   return (
     <div

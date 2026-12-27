@@ -159,6 +159,24 @@
     padding-bottom: calc(var(--rf-bottom-offset) + var(--rf-bottom-lift) + var(--rf-bottom-dock));
   }
 
+  /* The bar reaches up to a notice above it, so no cut-off line of the page shows between the two. */
+  body:has(:is([data-testid="install-prompt"], .rf-privacy-notice)):not(:has(.rf-cart-page input:focus)) .rf-cart-checkout-dock::before {
+    @apply absolute inset-x-0 border-t border-hairline bg-panel;
+    content: "";
+    bottom: 100%;
+    height: 14px;
+  }
+
+  /* The kept line of "Updating cart..." is already space above the heading. */
+  .rf-cart-summary:has(.rf-cart-checkout-dock) {
+    @apply pt-2;
+  }
+
+  /* The Checkout button is in the bar, so nothing follows the totals: no line below them. */
+  .rf-cart-summary:has(.rf-cart-checkout-dock) .rf-cart-totals > :last-child {
+    display: none;
+  }
+
   .rf-cart-page:has(input:focus) .rf-cart-checkout-dock {
     @apply static border-0 p-0;
   }

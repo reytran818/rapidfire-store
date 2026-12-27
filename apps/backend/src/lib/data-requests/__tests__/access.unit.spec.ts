@@ -81,7 +81,8 @@ describe("data request access", () => {
     const execute = jest.fn(async (_keys: string[] | string, job: () => Promise<void>) => job())
     let erased = false
     const listEmailSuppressions = async (filters: unknown) => (erased && JSON.stringify(filters).includes("data-request:cus_example") ? [{ id: "supp_example" }] : [])
-    const scope = { resolve: (key: string) => key === "locking" ? { execute } : { listEmailSuppressions } }
+    let owner: string | null = "cus_example"
+    const scope = { resolve: (key: string) => key === "locking" ? { execute } : key === "cart" ? { listCarts: async () => [{ customer_id: owner }] } : key === "customer" ? { listCustomers: async ({ id }: { id: string }) => (id === "cus_other" ? [{ id }] : []) } : { listEmailSuppressions } }
     const ask = async (originalUrl: string) => {
       const response = new EventEmitter()
       const next = jest.fn(() => response.emit("finish"))
@@ -93,6 +94,10 @@ describe("data request access", () => {
     // Sending the cart there is a write like any other.
     expect(await ask("/store/forward-checkout")).toEqual([[]])
     expect(execute.mock.calls.map(([keys]) => keys)).toEqual([["cart-data:cart_example", "customer-data:cus_example"]])
+    // Nor is there a cart of another account to send, while the one of a guest, or of nobody yet, is fine.
+    owner = "cus_other"
+    for (const url of ["/store/forward-checkout", "/store/carts/cart_example"]) expect(await ask(url)).toEqual([[expect.objectContaining({ type: "not_found", message: "Cart not found" })]])
+    for (owner of ["cus_guest", null]) expect(await ask("/store/carts/cart_example")).toEqual([[]])
     erased = true
     expect(await ask("/store/forward-checkout/status")).toEqual([[expect.objectContaining({ message: "This customer account has been removed" })]])
   })
