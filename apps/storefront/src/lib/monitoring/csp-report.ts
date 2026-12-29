@@ -21,9 +21,12 @@ const originOnly = (value: string): string => {
   }
 }
 
+// The code in an order transfer link accepts the transfer, and the id of an order opens it: neither belongs in a log.
+const SECRET = /(\/transfer\/)[^/]+|\b[a-z]{2,12}_[0-9A-Za-z]{8,}/g
+
 const pathOnly = (value: string): string => {
   try {
-    return new URL(value).pathname.slice(0, 120)
+    return new URL(value).pathname.replace(SECRET, (_, transfer) => (transfer ? `${transfer}:code` : ":id")).slice(0, 120)
   } catch {
     return ""
   }

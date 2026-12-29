@@ -14,6 +14,15 @@ describe("summariseCspReport", () => {
     expect(JSON.stringify(out)).not.toMatch(/secret|a@b\.com|cart=/)
   })
 
+  it("keeps the code of an order transfer and the id of an order out of the log", () => {
+    const page = (path: string) => summariseCspReport({ "csp-report": { "effective-directive": "img-src", "document-uri": `https://x.test${path}` } })[0].page
+    expect(page("/us/order/order_01ABCDEFGH/transfer/f3b9-secret_code/accept")).toBe("/us/order/:id/transfer/:code/accept")
+    expect(page("/us/order/order_01ABCDEFGH/transfer/order_01SECRETCODE")).toBe("/us/order/:id/transfer/:code")
+    expect(page("/us/order/order_01ABCDEFGH/confirmed")).toBe("/us/order/:id/confirmed")
+    expect(page(`/us/order/order_01ABCDEFGH/transfer/${"s".repeat(400)}`)).toBe("/us/order/:id/transfer/:code")
+    expect(page("/us/products/blue-dream")).toBe("/us/products/blue-dream")
+  })
+
   it("reads the Reporting API shape and special blocked values", () => {
     const out = summariseCspReport([
       { type: "csp-violation", body: { documentURL: "https://x.test/us", effectiveDirective: "script-src", blockedURL: "inline", disposition: "enforce" } },

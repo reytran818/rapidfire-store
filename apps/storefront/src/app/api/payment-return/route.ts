@@ -1,6 +1,6 @@
 import { sdk } from "@lib/config"
 import { placeOrder } from "@lib/data/cart"
-import { getAuthHeaders, setCartId } from "@lib/data/cookies"
+import { getAuthHeaders, getCartId } from "@lib/data/cookies"
 import { HttpTypes } from "@medusajs/types"
 import { unstable_rethrow } from "next/navigation"
 import { NextRequest, NextResponse } from "next/server"
@@ -22,7 +22,8 @@ export async function GET(req: NextRequest) {
   const rejected = () =>
     NextResponse.redirect(`${origin}${prefix}/cart?error=payment_failed`)
 
-  if (!cartId || !paymentIntent || !paymentIntentClientSecret) {
+  // Only the cart of this browser: a link must never put somebody else's cart, with their address, into it.
+  if (!cartId || cartId !== (await getCartId()) || !paymentIntent || !paymentIntentClientSecret) {
     return rejected()
   }
 
@@ -46,8 +47,6 @@ export async function GET(req: NextRequest) {
   ) {
     return rejected()
   }
-
-  await setCartId(cartId)
 
   // The customer backed out or the bank declined. Stripe puts the PaymentIntent
   // back into `requires_payment_method`, so the Payment Element can mount

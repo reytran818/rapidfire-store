@@ -135,6 +135,16 @@ it("a parent re-render with equal content keeps an unsaved pick", async () => {
   expect(select$().value).toBe(B.start)
 })
 
+it("follows a window that another tab reserved, unless the shopper has picked one here", async () => {
+  const reserved = () => (container.querySelector('input[name="delivery_window"]') as HTMLInputElement).value
+  await mount(avail({ selected: A }))
+  await rerender(avail({ selected: B }))
+  expect([select$().value, reserved()]).toEqual([B.start, B.start])
+  await pick(A.start)
+  await rerender(avail({ selected: { ...B, expires_at: "2030-01-01T09:00:00Z" } }))
+  expect([select$().value, reserved()]).toEqual([A.start, ""])
+})
+
 it("a changed snapshot keeps the pick while it is still offered", async () => {
   await mount(avail())
   await pick(B.start)

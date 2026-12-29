@@ -112,8 +112,8 @@ export type OrderCosts = {
 export const getOrderCosts = (orderId: string) => request<OrderCosts>(`/admin/costs/orders/${orderId}`)
 export const setDeliveryOverride = (orderId: string, cost: string | null) => request<{ order_id: string }>(`/admin/costs/orders/${orderId}/delivery`, json("PUT", { cost }))
 
-export type MakeUnitsBody = { pool_inventory_item_id: string; bulk_inventory_item_id: string; quantity: number; bulk_grams_per_unit: number; materials: Array<{ material_id: string; quantity: number }>; labour?: string | null; note?: string | null }
-export const makeUnits = (body: MakeUnitsBody) => request<{ production_id: string; import_id: string; quantity: number; total_cents: number; per_unit_cents: number }>("/admin/costs/make-units", json("POST", body))
+export type MakeUnitsBody = { request_id: string; pool_inventory_item_id: string; bulk_inventory_item_id: string; quantity: number; bulk_grams_per_unit: number; materials: Array<{ material_id: string; quantity: number }>; labour?: string | null; note?: string | null }
+export const makeUnits = (body: MakeUnitsBody) => request<{ production_id: string; import_id: string; quantity: number; total_cents: number; per_unit_cents: number; repeated?: boolean }>("/admin/costs/make-units", json("POST", body))
 export const getRuns = () => request<{ runs: Array<{ id: string; quantity: number; bulk_half_grams: number; total_cents: number; status: string; created_at: string; bulk_sku: string | null; pool_sku: string | null }> }>("/admin/costs/make-units")
 export const undoRun = (id: string) => request<{ undone: boolean; conflicts: string[] }>(`/admin/costs/make-units/${id}/undo`, json("POST", {}))
 

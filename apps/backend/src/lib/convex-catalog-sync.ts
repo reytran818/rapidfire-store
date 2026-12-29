@@ -354,6 +354,9 @@ function strainFields(p: ConvexDoc) {
 // page, product widgets, Buying settings). The import writes them only when it
 // CREATES a product or size; a re-import never touches them on an existing one.
 // Add a key here whenever an admin screen starts writing a key the import also writes.
+/** On a product this sync created and has not published yet. */
+export const PUBLISH_PENDING = "import_publish_pending"
+
 export const STAFF_OWNED_PRODUCT_METADATA_KEYS = [
   "low_stock_threshold",
   "reorder_pack_size",
@@ -481,7 +484,6 @@ type InventoryContext = {
     location_id: string
     stocked_quantity: number
   }[]
-  variantsToManage: string[]
 }
 
 type StockPlan = {
@@ -596,7 +598,6 @@ async function loadInventoryContext(
     items,
     levelCreates: [],
     levelUpdates: [],
-    variantsToManage: [],
   }
 }
 
@@ -705,6 +706,7 @@ async function reconcileInventory(
     : { data: [] as any[] }
   const dismiss: Record<string, any>[] = []
   const create: Record<string, any>[] = []
+  const manage: string[] = []
   for (const v of variants as any[]) {
     const d = v.metadata?.denomination
     const target = plan.links.get(sizeKey(typeof d === "number" ? d : undefined))
@@ -734,7 +736,7 @@ async function reconcileInventory(
       changed = true
     }
     if (v.manage_inventory !== true) {
-      ctx.variantsToManage.push(v.id)
+      manage.push(v.id)
       changed = true
     }
   }
@@ -744,13 +746,16 @@ async function reconcileInventory(
   if (!dry && create.length) {
     await link.create(create)
   }
+  // At once, not with the levels at the end: a new size of a product that is on sale counts its stock from here on, and
+  // has none until its level is written. Set on the product module, because the product workflows would add a default
+  // inventory item to variants that are linked on purpose.
+  if (!dry && manage.length) {
+    await container.resolve(Modules.PRODUCT).updateProductVariants({ id: manage }, { manage_inventory: true })
+  }
   return changed
 }
 
-// Writes the queued level changes and turns inventory management on for the
-// linked variants. manage_inventory is set directly on the product module so
-// the product workflows do not add a default inventory item to variants that
-// are linked on purpose.
+// Writes the queued level changes.
 async function flushInventory(
   container: MedusaContainer,
   ctx: InventoryContext,
@@ -761,7 +766,6 @@ async function flushInventory(
     result.levels_set += ctx.levelCreates.length + ctx.levelUpdates.length
     return
   }
-  const productService = container.resolve(Modules.PRODUCT)
   for (const group of chunk(ctx.levelCreates, 200)) {
     await createInventoryLevelsWorkflow(container).run({
       input: { inventory_levels: group },
@@ -773,12 +777,6 @@ async function flushInventory(
     })
   }
   result.levels_set += ctx.levelCreates.length + ctx.levelUpdates.length
-  for (const group of chunk(ctx.variantsToManage, 200)) {
-    await productService.updateProductVariants(
-      { id: group },
-      { manage_inventory: true }
-    )
-  }
 }
 
 type SyncInput = {
@@ -947,6 +945,7 @@ export async function syncConvexCatalog(
   const handles = new Set((existing as any[]).map((e) => e.handle))
 
   const seen = new Set<string>()
+  const toPublish: string[] = []
   let processed = 0
 
   for (const p of input.products) {
@@ -957,6 +956,8 @@ export async function syncConvexCatalog(
     }
     seen.add(p._id)
 
+    // A product that is on sale and got a new size, which has no stock count until its inventory is written.
+    let uncounted: string | undefined
     try {
       const denominations: (number | undefined)[] =
         Array.isArray(p.availableDenominations) && p.availableDenominations.length
@@ -1038,7 +1039,9 @@ export async function syncConvexCatalog(
               handle,
               subtitle: subtitle ?? undefined,
               description: description ?? undefined,
-              status,
+              // Published at the very end, once its stock is counted: a sync that stops halfway leaves a draft, not a
+              // product that sells without a stock count. The mark lets the next run finish it.
+              status: ProductStatus.DRAFT,
               thumbnail: thumbnail ?? undefined,
               images: imageUrls.map((url) => ({ url })),
               category_ids: categoryId ? [categoryId] : [],
@@ -1050,6 +1053,7 @@ export async function syncConvexCatalog(
                 ...metadata,
                 ...planDescriptionUpdate({}, { subtitle, description }, descriptionMode).metadata,
                 ...oldShopListingDate(p, status),
+                ...(status === ProductStatus.PUBLISHED ? { [PUBLISH_PENDING]: true } : {}),
               },
             }],
           },
@@ -1099,6 +1103,8 @@ export async function syncConvexCatalog(
           ...withoutKeys(metadata, STAFF_OWNED_PRODUCT_METADATA_KEYS),
           ...descriptionPlan.metadata,
         }
+        // Staff published it in the meantime: from now on its status is theirs.
+        if (mergedMetadata[PUBLISH_PENDING] === true && current.status !== ProductStatus.DRAFT) mergedMetadata[PUBLISH_PENDING] = ""
         if (!same(mergedMetadata, current.metadata)) {
           update.metadata = mergedMetadata
         }
@@ -1235,6 +1241,10 @@ export async function syncConvexCatalog(
           await updateProductsWorkflow(container).run({
             input: { products: [update] } as any,
           })
+          // Only now does the new size exist. A product that the old shop withdrew is a draft already.
+          if (current.status === ProductStatus.PUBLISHED && update.status !== ProductStatus.DRAFT && variantUpdates.some((v) => !v.id)) {
+            uncounted = current.id
+          }
         }
         // Drop size values that no variant uses any more.
         if (staleValueIds.length && dry) {
@@ -1273,6 +1283,10 @@ export async function syncConvexCatalog(
         result,
         dry
       )
+      if (status === ProductStatus.PUBLISHED && (!current || (current.status === ProductStatus.DRAFT && current.metadata?.[PUBLISH_PENDING] === true))) {
+        toPublish.push(productId)
+        if (current) productChanged = true
+      }
       if (current) {
         if (productChanged || inventoryChanged) {
           result.updated++
@@ -1282,6 +1296,16 @@ export async function syncConvexCatalog(
       }
     } catch (e) {
       result.failed.push(`${handle}: ${(e as Error).message}`)
+      if (uncounted) {
+        try {
+          await updateProductsWorkflow(container).run({
+            input: { products: [{ id: uncounted, status: ProductStatus.DRAFT, metadata: { [PUBLISH_PENDING]: true } }] } as any,
+          })
+          result.failed.push(`${handle}: taken off sale, because its new size has no stock count yet; the next import puts it back`)
+        } catch (e) {
+          result.failed.push(`${handle}: ON SALE WITHOUT A STOCK COUNT, take it off sale by hand: ${(e as Error).message}`)
+        }
+      }
     }
     processed++
     if (processed % 50 === 0) {
@@ -1290,6 +1314,17 @@ export async function syncConvexCatalog(
   }
 
   await flushInventory(container, inventory, result, dry)
+
+  // Medusa drops a metadata key that is written as "".
+  for (const group of chunk(dry ? [] : toPublish, 50)) {
+    try {
+      await updateProductsWorkflow(container).run({
+        input: { products: group.map((id) => ({ id, status: ProductStatus.PUBLISHED, metadata: { [PUBLISH_PENDING]: "" } })) } as any,
+      })
+    } catch (e) {
+      result.failed.push(`publish batch: ${(e as Error).message}`)
+    }
+  }
 
   // Sale prices: variant.metadata.sale_price is only data; Medusa charges the
   // "Rapid Fire sale" price list, which is rebuilt from the metadata just written.

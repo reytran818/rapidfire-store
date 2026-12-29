@@ -29,6 +29,8 @@ let account: { id: string } | Error | null
 /** What the main store answers when it is given the cart, and when it is asked about the payment. */
 let page: Record<string, unknown>
 let state: string
+/** The delivery window that the cart holds, by its start; an error when it cannot be read. */
+let held: string | null | Error
 /** What another cart of this browser holds. */
 let second: object[]
 /** What the backend answers to a deal and to "Buy again", by the cart that is named. */
@@ -117,6 +119,7 @@ beforeEach(() => {
   jar.cart = "cart_1"
   delete jar.handed
   second = []
+  held = null
   bundles = jest.fn(async () => ({ bundle: { total_cents: 9500, savings_cents: 500, title: "Mix & Match" } }))
   again = jest.fn(async (cart_id: string | null) => ({ ok: true, cart_id: cart_id ?? "cart_new", added: [], skipped: [] }))
   page = { object: "checkout_forward", url: "https://main.example/pay/t_1" }
@@ -129,6 +132,10 @@ beforeEach(() => {
     if (url === "/store/customers/me") {
       if (!account || account instanceof Error) throw account ?? refusal("Unauthorized", 401)
       return { customer: account }
+    }
+    if (url.endsWith("/delivery-window")) {
+      if (held instanceof Error) throw held
+      return { enabled: true, windows: [], message: null, selected: held && { start: held } }
     }
     if (init.method === "GET") return answer("read", () => ({ cart: /^cart_[23]$/.test(named!) ? { id: named, region_id: "reg_us", items: second } : view() }))
     if (url.endsWith("/age-verification")) {
@@ -267,6 +274,26 @@ describe("one press of Place order", () => {
     await expect(press({ provider_id: "" }, 0)).rejects.toEqual(order())
     expect(sent).toEqual([...READ, "age", "pricing", "complete"])
     expect(cart.priced).toBeNull()
+  })
+})
+
+describe("the delivery window on the page", () => {
+  const at = (shownWindow?: string) => submitCheckout({ cartId: "cart_1", fields: filled, shownTotal: 112.99, shownGoods: "", shownWindow })
+
+  it("places no order when another tab reserved another one, and has the page drawn again", async () => {
+    held = "2026-12-30T22:00:00.000Z"
+    expect(await at("2026-12-30T18:00:00.000Z")).toEqual({ ok: false, outcome: "stopped", message: "Your delivery window changed. Check it, then place your order." })
+    expect(sent).toEqual([...READ])
+    expect(revalidateTag).toHaveBeenCalledWith("carts")
+  })
+
+  it.each([
+    ["is the one on the page", "2026-12-30T18:00:00.000Z"],
+    ["is gone, which the backend judges", null],
+    ["cannot be read, which the backend judges", lost()],
+  ])("places the order when the one of the cart %s", async (_name, now) => {
+    held = now
+    await expect(at("2026-12-30T18:00:00.000Z")).rejects.toEqual(order())
   })
 })
 

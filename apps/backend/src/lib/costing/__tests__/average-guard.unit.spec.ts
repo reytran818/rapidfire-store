@@ -1,4 +1,5 @@
-import { assertBulkAverageUnmoved, expectationHolds, expectationOf } from "../average-guard"
+import { getHttpResponseFromError } from "@medusajs/framework/http"
+import { assertBulkAverageUnmoved, assertWholeRun, expectationHolds, expectationOf } from "../average-guard"
 import { shouldHideRun } from "../make-units"
 
 const mockAverages = jest.fn()
@@ -36,8 +37,8 @@ describe("assertBulkAverageUnmoved (runs inside the stock locks)", () => {
 
   it("passes when the average is unchanged, and for imports that are not Make units runs", async () => {
     mockAverages.mockResolvedValue(new Map([["item_b", { value_micro: 50, units: 10, last_receipt_id: null, last_supplier: null }]]))
-    await expect(assertBulkAverageUnmoved(dbWith({ item_id: "item_b", value_micro: 50, units: 10 }) as never, "imp_1")).resolves.toBeUndefined()
-    await expect(assertBulkAverageUnmoved(dbWith(undefined) as never, "imp_2")).resolves.toBeUndefined()
+    await expect(assertBulkAverageUnmoved(dbWith({ item_id: "item_b", value_micro: 50, units: 10 }) as never, "imp_1")).resolves.toBe(true)
+    await expect(assertBulkAverageUnmoved(dbWith(undefined) as never, "imp_2")).resolves.toBe(false)
     expect(mockAverages).toHaveBeenCalledTimes(1)
   })
 })
@@ -49,4 +50,16 @@ describe("a failed Make units apply", () => {
     expect(shouldHideRun("rolled_back")).toBe(false)
     expect(shouldHideRun(null)).toBe(false)
   })
+})
+
+it("tells staff why nothing was changed: Medusa replaces the text of some error types", async () => {
+  mockAverages.mockResolvedValue(new Map([["item_b", { value_micro: 70, units: 20 }]]))
+  const refusals = [
+    () => assertWholeRun([{ reason: "Only 3 g can be removed now." }]),
+    () => assertBulkAverageUnmoved(dbWith({ item_id: "item_b", value_micro: 50, units: 10 }) as never, "imp_1"),
+  ]
+  for (const refusal of refusals) {
+    const error = await (async () => refusal())().catch((e: unknown) => e)
+    expect(getHttpResponseFromError(error as never)).toMatchObject({ statusCode: 400, body: { message: expect.stringContaining("Nothing was changed") } })
+  }
 })

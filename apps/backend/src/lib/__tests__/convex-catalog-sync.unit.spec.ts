@@ -649,10 +649,70 @@ describe("catalog re-import never resets staff edits (audit 3 finding 5)", () =>
     const h = harness()
     await syncConvexCatalog(h.scope, { products: [{ ...convexDoc, popularDenomination: [], lowStockThreshold: 3 }] })
     expect(h.created[0]).toMatchObject({
-      status: "published", thumbnail: "https://cdn.example.com/convex.jpg", category_ids: ["cat_import"],
-      metadata: { low_stock_threshold: 3 },
+      status: "draft", thumbnail: "https://cdn.example.com/convex.jpg", category_ids: ["cat_import"],
+      metadata: { low_stock_threshold: 3, import_publish_pending: true },
     })
+    expect(h.updates).toEqual([{ id: "product", status: "published", metadata: { import_publish_pending: "" } }])
     expect(h.created[0].images).toEqual([{ url: "https://cdn.example.com/convex.jpg" }])
+  })
+
+  it("publishes a CREATED product only after its stock is written, and the next run finishes one that was left a draft", async () => {
+    const { createInventoryLevelsWorkflow } = require("@medusajs/medusa/core-flows")
+    const h = harness()
+    const items = h.graph.getMockImplementation()!
+    h.graph.mockImplementation(async (q: any) => (q.entity === "inventory_item" ? { data: [{ id: "item", sku: "flower", location_levels: [] }] } : items(q)))
+    const order: string[] = []
+    createInventoryLevelsWorkflow.mockImplementation(() => ({ run: async () => { order.push(`levels, ${h.updates.length} published`); throw new Error("the database went away") } }))
+    await expect(syncConvexCatalog(h.scope, { products: [convexDoc] })).rejects.toThrow("the database went away")
+    expect(order).toEqual(["levels, 0 published"])
+    expect(h.updates).toEqual([])
+    createInventoryLevelsWorkflow.mockReset()
+
+    const left = { ...staffProduct(), metadata: { ...staffProduct().metadata, import_publish_pending: true } }
+    const again = harness({ product: left })
+    expect(await syncConvexCatalog(again.scope, { products: [convexDoc] })).toMatchObject({ failed: [], updated: 1 })
+    expect(again.updates.at(-1)).toEqual({ id: "product", status: "published", metadata: { import_publish_pending: "" } })
+    // Not for sale in the old shop any more, or already published by staff: the mark does not publish it.
+    const gone = harness({ product: left })
+    await syncConvexCatalog(gone.scope, { products: [{ ...convexDoc, available: false }] })
+    expect(gone.updates.every((u) => u.status === undefined)).toBe(true)
+    const live = harness({ product: { ...left, status: "published" } })
+    await syncConvexCatalog(live.scope, { products: [convexDoc] })
+    expect(live.updates).toEqual([expect.objectContaining({ metadata: expect.objectContaining({ import_publish_pending: "" }) })])
+    expect(live.updates[0]).not.toHaveProperty("status")
+  })
+
+  it("reports a publication that failed and goes on with the rest of the import", async () => {
+    const { updateProductsWorkflow } = require("@medusajs/medusa/core-flows")
+    const h = harness()
+    updateProductsWorkflow.mockImplementation(() => ({ run: async () => { throw new Error("the product is gone") } }))
+    const result = await syncConvexCatalog(h.scope, { products: [convexDoc] })
+    expect(result.failed).toEqual(expect.arrayContaining(["publish batch: the product is gone"]))
+    expect(result.created).toBe(1)
+  })
+
+  it("takes a live product off sale when its new size could not get a stock count, and the next import puts it back", async () => {
+    const sized = { ...convexDoc, availableDenominations: [1], unit: "unit", inventoryMode: "shared" }
+    const h = harness({ product: { ...staffProduct(), status: "published" } })
+    const resolve = h.scope.resolve
+    h.scope.resolve = (key: string) => (key === "query" ? { graph: async (q: any) => {
+      if (q.entity === "product_variant") throw new Error("the database went away")
+      return h.graph(q)
+    } } : resolve(key))
+    const result = await syncConvexCatalog(h.scope, { products: [sized] })
+    expect(h.updates.at(-1)).toEqual({ id: "product", status: "draft", metadata: { import_publish_pending: true } })
+    expect(result.failed.join("\n")).toContain("taken off sale")
+  })
+
+  it("leaves a live product on sale when the update that adds the new size fails", async () => {
+    const { updateProductsWorkflow } = require("@medusajs/medusa/core-flows")
+    const h = harness({ product: { ...staffProduct(), status: "published" } })
+    const tried: any[] = []
+    updateProductsWorkflow.mockImplementation(() => ({ run: async ({ input }: any) => { tried.push(...input.products); throw new Error("the SKU is taken") } }))
+    const result = await syncConvexCatalog(h.scope, { products: [{ ...convexDoc, availableDenominations: [1], unit: "unit", inventoryMode: "shared" }] })
+    expect(result.failed.join("\n")).toContain("the SKU is taken")
+    expect(tried.some((u) => u.variants)).toBe(true)
+    expect(tried.some((u) => u.status === "draft")).toBe(false)
   })
 
   it("dates a CREATED product by the old shop, so an import does not make the whole catalog New", async () => {

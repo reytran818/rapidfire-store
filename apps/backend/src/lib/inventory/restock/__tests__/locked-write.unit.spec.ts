@@ -7,9 +7,11 @@ import { settleItems } from "../../settle"
 import { parseRestockGrid } from "../sheet"
 import { planRestock } from "../match"
 import * as catalog from "../catalog-index"
+import { assertBulkAverageUnmoved } from "../../../costing/average-guard"
 
 jest.mock("../service", () => ({ prepareApply: jest.fn(), releaseImport: jest.fn(), flushLedger: jest.fn() }))
 jest.mock("../catalog-index", () => ({ loadCatalogIndex: jest.fn() }))
+jest.mock("../../../costing/average-guard", () => ({ ...jest.requireActual("../../../costing/average-guard"), assertBulkAverageUnmoved: jest.fn(async () => false) }))
 jest.mock("../rollback-service", () => ({ planImportRollback: jest.fn() }))
 jest.mock("../../settle", () => ({ dbOf: (scope: any) => scope.resolve("__pg_connection__"), settleItems: jest.fn(), pgArray: jest.requireActual("../../settle").pgArray }))
 
@@ -113,6 +115,22 @@ beforeEach(() => {
 })
 
 describe("atomic stock imports through Medusa inventory", () => {
+  it("books both rows of a Make units run or none, while an ordinary import may skip a row", async () => {
+    const skipped = [{ row: 2, reason: "Only 3 g can be removed now." }]
+    const plan = async (scoped: any) => {
+      await scoped.resolve("__pg_connection__").raw("claim")
+      return { import_id: "import", location_id: "warehouse", changes: [change], skipped, warnings: [] }
+    }
+    const f = fixture()
+    const before = f.state()
+    jest.mocked(prepareApply).mockImplementation(plan as never)
+    jest.mocked(assertBulkAverageUnmoved).mockResolvedValueOnce(true)
+    await expect(applyLockedImport(f.scope, input)).rejects.toThrow("Nothing was changed, because the bulk and the finished units must be booked together. Only 3 g can be removed now.")
+    expect(f.state()).toEqual(before)
+    expect(f.updates).not.toHaveBeenCalled()
+    await expect(applyLockedImport(f.scope, input)).resolves.toMatchObject({ applied: 1, skipped })
+  })
+
   it("refuses a missing transaction connection with a Medusa error before undo writes", async () => {
     const f = fixture(true)
     const before = f.state()

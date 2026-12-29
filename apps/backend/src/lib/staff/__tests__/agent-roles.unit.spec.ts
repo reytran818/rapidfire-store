@@ -264,7 +264,19 @@ describe("named routes from the brief", () => {
     for (const path of [...PAYMENT_READS, ...CUSTOMER_READS]) expect(`${path} ${can("catalog", "GET", path)}`).toBe(`${path} false`)
     for (const path of ["/admin/promotions", "/admin/price-lists/plist_01ABCDEFGHJKMNPQ"]) expect(can("catalog", "POST", path)).toBe(false)
     expect(can("catalog", "POST", "/admin/products/prod_01ABCDEFGHJKMNPQRS", { variants: [{ prices: [{ amount: 1 }] }] })).toBe(false)
-    expect(can("catalog", "POST", "/admin/products/import")).toBe(false)
+    for (const path of ["import", "import/t1/confirm", "imports", "imports/t1/confirm"]) expect(can("catalog", "POST", `/admin/products/${path}`)).toBe(false)
+    // A sale price in the metadata becomes a charged price.
+    const variant = "/admin/products/prod_01ABCDEFGHJKMNPQRS/variants/variant_01ABCDEFGHJKMNPQRS"
+    expect(can("catalog", "POST", variant, { metadata: { sale_price: 1 } })).toBe(false)
+    expect(can("catalog", "POST", variant, { metadata: { sale_price: "" } })).toBe(false)
+    // The metadata form of Medusa sends every key back.
+    expect(can("catalog", "POST", variant, { metadata: { denomination: 1, sale_price: null, popular: true } })).toBe(true)
+    expect(can("manager", "POST", variant, { metadata: { sale_price: 1 } })).toBe(true)
+    for (const role of ["catalog", "manager"] as const) {
+      expect(can(role, "DELETE", "/admin/stock-locations/sloc_01ABCDEFGHJKMNPQ")).toBe(false)
+      expect(can(role, "POST", "/admin/stock-locations/sloc_01ABCDEFGHJKMNPQ/sales-channels")).toBe(false)
+      expect(can(role, "POST", "/admin/inventory-items/iitem_01ABCDEFGHJKMNPQ/location-levels")).toBe(true)
+    }
   })
 
   it("marketing reads email settings, abandoned-cart stats, deals and rewards settings; nothing is sent or changed", () => {

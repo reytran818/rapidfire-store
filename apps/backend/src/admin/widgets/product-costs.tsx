@@ -2,7 +2,8 @@ import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminProduct, DetailWidgetProps } from "@medusajs/framework/types"
 import { Badge, Button, Container, Heading, Input, Label, Select, Text, toast } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { newIdempotencyKey } from "../components/lab-data/coa-api"
 import { SizeEditor } from "../components/costs/size-editor"
 import { ApiError, getProductCosts, makeUnits, unitDollars, type ProductCostsResponse } from "../lib/costs-api"
 import { dateTime, money } from "../lib/inventory-api"
@@ -18,16 +19,25 @@ const MakeUnits = ({ data, onSaved }: { data: ProductCostsResponse; onSaved: () 
   const [labour, setLabour] = useState("")
   const [picked, setPicked] = useState<Array<{ material_id: string; quantity: number }>>(data.sizes.find((s) => s.profile.materials.length)?.profile.materials ?? [])
   const [busy, setBusy] = useState(false)
+  // Kept until an answer says that the units were made, so a press after a lost answer cannot make them twice.
+  const attempt = useRef<{ id: string; content: string } | null>(null)
   if (poolItems.length === 0) return null
   const run = async () => {
     setBusy(true)
     try {
-      const r = await makeUnits({ pool_inventory_item_id: pool, bulk_inventory_item_id: bulk, quantity: Number(quantity), bulk_grams_per_unit: Number(grams), materials: picked, labour: labour.trim() || null })
-      toast.success(`Made ${r.quantity} units at ${money(r.per_unit_cents)} each`)
+      const body = { pool_inventory_item_id: pool, bulk_inventory_item_id: bulk, quantity: Number(quantity), bulk_grams_per_unit: Number(grams), materials: picked, labour: labour.trim() || null }
+      const content = JSON.stringify(body)
+      if (attempt.current?.content !== content) attempt.current = { id: newIdempotencyKey("make"), content }
+      const r = await makeUnits({ request_id: attempt.current.id, ...body })
+      attempt.current = null
+      if (r.repeated) toast.info(`These ${r.quantity} units had already been made. Nothing was added now.`)
+      else toast.success(`Made ${r.quantity} units at ${money(r.per_unit_cents)} each`)
       setOpen(false)
       setQuantity("")
       onSaved()
     } catch (e) {
+      // A plain refusal made nothing, so the next press is a new one.
+      if (e instanceof ApiError && e.status === 400) attempt.current = null
       toast.error((e as Error).message)
     } finally {
       setBusy(false)

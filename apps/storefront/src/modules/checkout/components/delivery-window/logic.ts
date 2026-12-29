@@ -15,14 +15,17 @@ export function pickableWindows(data: DeliveryAvailability): DeliveryWindow[] {
 /**
  * Keep the shopper's pick only while it is still offered; otherwise fall back
  * to the recorded window if offered, else nothing. A stale pick would show a
- * blank select while the button stays enabled for a closed window.
+ * blank select while the button stays enabled for a closed window. A choice that was only the window
+ * reserved `before` is no pick: it follows when another tab reserves another one.
  */
 export function reconcileChoice(
   chosen: string,
-  data: DeliveryAvailability
+  data: DeliveryAvailability,
+  before?: DeliveryWindow | null
 ): string {
   const windows = pickableWindows(data)
-  if (chosen && windows.some((w) => w.start === chosen)) return chosen
+  const followed = !!data.selected && chosen === before?.start
+  if (chosen && !followed && windows.some((w) => w.start === chosen)) return chosen
   const recorded = data.selected?.start ?? ""
   return recorded && windows.some((w) => w.start === recorded) ? recorded : ""
 }

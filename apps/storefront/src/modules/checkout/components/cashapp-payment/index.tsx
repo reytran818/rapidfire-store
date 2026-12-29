@@ -261,6 +261,24 @@ export const CashAppOrderPayment = ({ orderId, initial, hasContact }: OrderProps
   }
   const gaveUp = failed && failures > RETRY_LIMIT
 
+  // The deadline can pass while the order cannot be read, and money must not be sent to an order that is being canceled. Every
+  // good answer brings a new `view`, so this counts from that answer, by the time that went by and not by this device's clock.
+  const [expired, setExpired] = useState(false)
+  useEffect(() => {
+    const left = view?.status === "awaiting_payment" ? view.pay_in_ms : null
+    setExpired(left === 0)
+    if (!left) return
+    const end = Date.now() + left
+    // Looked at often instead of once: a phone that slept does not count a long timer.
+    const timer = setInterval(() => {
+      if (Date.now() < end) return
+      clearInterval(timer)
+      setExpired(true)
+      void refresh()
+    }, 1_000)
+    return () => clearInterval(timer)
+  }, [view, refresh])
+
   useEffect(() => {
     if (view?.status !== "awaiting_payment") return
     const timer = setInterval(refresh, POLL_MS)
@@ -372,17 +390,25 @@ export const CashAppOrderPayment = ({ orderId, initial, hasContact }: OrderProps
 
       {view.status === "awaiting_payment" && !view.reported && view.cashtag && view.reference && view.pay_url && (
         <>
-          <CashAppInstructions
-            cashtag={view.cashtag}
-            amount={view.amount}
-            reference={view.reference}
-            payUrl={view.pay_url}
-            recipientName={view.recipient_name}
-            payBy={view.pay_by}
-          />
-          <Text className="text-fg" data-testid="cashapp-confirm-note">
-            Our team checks payments by hand. Watch this page for updates.
-          </Text>
+          {expired ? (
+            <Text role="status" className="text-fg" data-testid="cashapp-expired">
+              The time to pay for this order is over. Don’t send a payment now.
+            </Text>
+          ) : (
+            <>
+              <CashAppInstructions
+                cashtag={view.cashtag}
+                amount={view.amount}
+                reference={view.reference}
+                payUrl={view.pay_url}
+                recipientName={view.recipient_name}
+                payBy={view.pay_by}
+              />
+              <Text className="text-fg" data-testid="cashapp-confirm-note">
+                Our team checks payments by hand. Watch this page for updates.
+              </Text>
+            </>
+          )}
           <form onSubmit={onReport} className="flex flex-col gap-y-2" data-testid="cashapp-report-form">
             <Text>Already paid? Reporting it here is optional.</Text>
             <Input

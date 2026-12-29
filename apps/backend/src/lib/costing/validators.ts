@@ -65,6 +65,8 @@ export function operatingAmount(basis: string, amount: string | number): number 
 
 export const MakeUnitsBody = z
   .object({
+    /** One id per press of the button: sending it again returns the same run instead of making the units twice. */
+    request_id: z.string().trim().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
     /** The pack pool's inventory item (receives the finished units). */
     pool_inventory_item_id: z.string().trim().min(1).max(100),
     bulk_inventory_item_id: z.string().trim().min(1).max(100),

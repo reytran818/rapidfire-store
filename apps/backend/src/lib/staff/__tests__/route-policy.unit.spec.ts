@@ -260,6 +260,10 @@ describe("money routes outside the payment routes", () => {
   it("a product import needs prices.edit, and a long body array cannot hide a price", () => {
     expect(matchRoute("POST", "/admin/products/import").permission).toBe("prices.edit")
     expect(matchRoute("POST", "/admin/products/import/confirm").permission).toBe("prices.edit")
+    // Medusa's second import address, and the statuses in the file.
+    for (const path of ["import", "import/t1/confirm", "imports", "imports/t1/confirm"]) {
+      expect(requiredPermissions(matchRoute("POST", `/admin/products/${path}`), {}).sort()).toEqual(["catalog.publish", "prices.edit"])
+    }
     const many = Array.from({ length: 300 }, () => ({ title: "x" }))
     many.push({ prices: [{ amount: 1 }] } as never)
     expect(bodyHasKey(many, ["prices"])).toBe(true)

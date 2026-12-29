@@ -46,6 +46,24 @@ if (process.env.ROLE_MATRIX_WRITE === "1" && !existsSync(FIXTURE)) {
       "GET /admin/stores/x_000000000000 {}": "1111101111",
       "GET /admin/stores/zz {}": "1111101111",
       "HEAD /admin/stores/zz {}": "1111101111",
+      // Audit of 2026-12-27 (M3): a stock location holds the links that checkout needs, so changing one is a store setting.
+      "DELETE /admin/stock-locations {}": "1000000110",
+      "DELETE /admin/stock-locations/x_000000000000 {}": "1000000110",
+      "DELETE /admin/stock-locations/zz {}": "1000000110",
+      "DELETE /admin/stock-locations/zz/yy {}": "1000000110",
+      "PATCH /admin/stock-locations {}": "1000000110",
+      "PATCH /admin/stock-locations/zz {}": "1000000110",
+      "PATCH /admin/stock-locations/zz/yy {}": "1000000110",
+      "POST /admin/stock-locations {}": "1000000110",
+      "POST /admin/stock-locations/x_000000000000 {}": "1000000110",
+      "POST /admin/stock-locations/x_000000000000/fulfillment-providers {}": "1000000110",
+      "POST /admin/stock-locations/x_000000000000/fulfillment-sets {}": "1000000110",
+      "POST /admin/stock-locations/x_000000000000/sales-channels {}": "1000000110",
+      "POST /admin/stock-locations/zz {}": "1000000110",
+      "POST /admin/stock-locations/zz/yy {}": "1000000110",
+      "PUT /admin/stock-locations {}": "1000000110",
+      "PUT /admin/stock-locations/zz {}": "1000000110",
+      "PUT /admin/stock-locations/zz/yy {}": "1000000110",
     }
 
     it("covers the whole route surface", () => {

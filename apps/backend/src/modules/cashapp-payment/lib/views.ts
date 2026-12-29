@@ -50,10 +50,11 @@ const isoOrNull = (value: Date | string | null | undefined) =>
   value ? new Date(value).toISOString() : null
 
 /** What the customer sees on the confirmation / order page. */
-export function toStoreView(loaded: LoadedCashApp, config: CashAppConfig) {
+export function toStoreView(loaded: LoadedCashApp, config: CashAppConfig, now = new Date()) {
   const { payment, order, record } = loaded
   const cashtag = record?.cashtag ?? config.cashtag ?? null
   const status = statusOf(loaded)
+  const payBy = order && status === "awaiting_payment" ? dueAt(order.created_at, config, graceReportedAt(record)) : null
   return {
     order_id: order?.id ?? null,
     status,
@@ -64,8 +65,9 @@ export function toStoreView(loaded: LoadedCashApp, config: CashAppConfig) {
     amount_cents: payment.amount_cents,
     currency_code: payment.currency_code,
     pay_url: cashtag ? buildPayUrl(cashtag, payment.amount_cents) : null,
-    pay_by:
-      order && status === "awaiting_payment" ? dueAt(order.created_at, config, graceReportedAt(record)) : null,
+    pay_by: payBy,
+    // The time left by this server's clock: the clock of a phone can be wrong.
+    pay_in_ms: payBy ? Math.max(0, new Date(payBy).getTime() - now.getTime()) : null,
     reported: Boolean(record?.customer_reported_at),
   }
 }

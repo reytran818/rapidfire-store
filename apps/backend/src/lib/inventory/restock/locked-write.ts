@@ -1,7 +1,7 @@
 import type { SqlEntityManager } from "@medusajs/framework/mikro-orm/postgresql"
 import type { Context, DAL, IInventoryService, ILockingModule } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, MedusaError, MessageAggregator, Modules } from "@medusajs/framework/utils"
-import { assertBulkAverageUnmoved } from "../../costing/average-guard"
+import { assertBulkAverageUnmoved, assertWholeRun } from "../../costing/average-guard"
 import { LOCK_LEASE_SECONDS } from "../../data-requests/writer-guard"
 import { recordReceipts, undoReceipts, type UndoReport } from "../../costing/store"
 import { ledgerService } from "../module"
@@ -116,8 +116,9 @@ export async function applyLockedImport(scope: Scope, input: Input & { rows: num
     const saved = await savedResult<ReturnType<typeof resultOfApply>>(scope, input.import_id, "applied")
     if (saved) return saved
     // A Make units run was priced from the bulk's average cost: it must still hold now that the locks are held.
-    await assertBulkAverageUnmoved(dbOf(scope), input.import_id)
+    const makesUnits = await assertBulkAverageUnmoved(dbOf(scope), input.import_id)
     const plan = await prepareApply(scope, input)
+    if (makesUnits) assertWholeRun(plan.skipped)
     await adjust(scope, plan.changes, context)
     const written = await recordChanges(scope, plan.changes, input)
     // Cost of what arrived (staff only), in the same transaction as the stock write: both commit or neither does.

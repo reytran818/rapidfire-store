@@ -27,6 +27,7 @@ import {
 } from "./cookies"
 import { withShopperIp } from "@lib/util/shopper-ip"
 import { ORDER_UNCONFIRMED, isCompletionRefusal } from "@lib/util/order-outcome"
+import { getDeliveryWindows } from "./delivery"
 import { getRegion } from "./regions"
 import { getLocale } from "./locale-actions"
 import { syncCartReferral } from "./affiliate"
@@ -496,10 +497,12 @@ export async function applyPromotions(codes: string[]): Promise<ActionResult<str
 /** What the checkout form sends: the cart it was drawn for and everything typed, picked and ticked. */
 export type CheckoutInput = { cartId: string; fields: CheckoutFields }
 /** The press sends what it agrees to as well: the total on the button and the goods beside it (`cartGoods`). */
-type OrderInput = CheckoutInput & { shownTotal: number; shownGoods: string }
+/** `shownWindow`: the reserved delivery window on the page, by its start. None when the page asked for none. */
+type OrderInput = CheckoutInput & { shownTotal: number; shownGoods: string; shownWindow?: string }
 
 const CHECKOUT_FAILED = "We could not save your details. Check your connection and try again."
 const CHECKOUT_CHANGED = "Your cart changed. Check it, then place your order."
+const WINDOW_CHANGED = "Your delivery window changed. Check it, then place your order."
 /** What the backend answers when the cart belongs to an account and this browser is not signed in to it, or not any more. */
 const SIGN_IN_FIRST = "Sign in to update this cart"
 
@@ -608,7 +611,7 @@ const stopped = (why: Failure): CheckoutFailure => ({ ok: false, outcome: "stopp
  * trip. `{ ok: true }` means that the shopper pays first: on the page at `url`, or in a step of this store when there is none.
  * A cart that is paid on the main store already gets the page that says so.
  *
- * The press agrees to what stood on the page: when the cart holds other goods by now, or comes to another total, the order is not
+ * The press agrees to what stood on the page: when the cart holds other goods or another delivery window by now, or comes to another total, the order is not
  * placed. The page is drawn again with what is true, and the next press agrees to that. The total is compared before a payment is
  * opened, so a press that is stopped leaves none behind. The backend still judges everything (`runCheckoutGuards`).
  */
@@ -616,7 +619,11 @@ export async function submitCheckout(input: OrderInput): Promise<CheckoutFailure
   const { cartId, shownTotal } = input
   const fields = readFields(input.fields)
   try {
-    const [found, handedOver] = await Promise.all([readCheckoutCart(cartId), handOverState(cartId)])
+    const [found, handedOver, windows] = await Promise.all([
+      readCheckoutCart(cartId),
+      handOverState(cartId),
+      input.shownWindow ? getDeliveryWindows(cartId) : null,
+    ])
     // An earlier press placed the order and its answer was lost: completing the same cart returns that one order.
     if (found.completed_at) return await placeOrder(cartId)
     // Paid on the main store, and this is a form that the browser kept from before: no second order with another method.
@@ -629,6 +636,11 @@ export async function submitCheckout(input: OrderInput): Promise<CheckoutFailure
     if ((await getCartId()) !== cartId || cartGoods(found) !== input.shownGoods) {
       revalidateTag(await getCacheTag("carts"))
       return stopped({ message: CHECKOUT_CHANGED })
+    }
+    // Another tab reserved another time. A window that is gone, or cannot be read, is for the backend to judge.
+    if (windows?.selected && windows.selected.start !== input.shownWindow) {
+      revalidateTag(await getCacheTag("carts"))
+      return stopped({ message: WINDOW_CHANGED })
     }
 
     const wrong: FieldErrors = {

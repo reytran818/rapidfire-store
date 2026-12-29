@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from "node:crypto"
-import { MedusaError } from "@medusajs/framework/utils"
+import type { ILockingModule } from "@medusajs/framework/types"
+import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { applyStockImportWorkflow, rollbackStockImportWorkflow } from "../../workflows/inventory-ops/stock-import"
 import { rowsOf } from "../inventory/ledger-store"
 import { createPreview } from "../inventory/restock/service"
 import type { RestockRow } from "../inventory/restock/types"
 import { dbOf } from "../inventory/settle"
+import { LOCK_LEASE_SECONDS } from "../data-requests/writer-guard"
 import { averageMoved, expectationOf } from "./average-guard"
 import { loadAverages, bn, newId } from "./store"
 
@@ -16,6 +18,8 @@ import { makeUnitsCost, type MaterialLine } from "./unit-cost"
 type Scope = { resolve<T = unknown>(key: string): T }
 
 export type MakeUnitsInput = {
+  /** The same id again is the same run (a lost answer, a second click), never a second one. */
+  request_id?: string | null
   pool_inventory_item_id: string
   bulk_inventory_item_id: string
   quantity: number
@@ -42,7 +46,45 @@ export function makeUnitsRows(input: { bulk_sku: string; pool_sku: string; quant
  * the bulk cost + packaging materials + labour carried into that pool's average cost. It is a two-row restock import,
  * so locking, ledger rows, events and undo are exactly those of Restock by file. Refused when the bulk lacks the grams.
  */
-export async function makeUnits(scope: Scope, input: MakeUnitsInput) {
+export async function makeUnits(scope: Scope, input: MakeUnitsInput): Promise<MadeUnits> {
+  const { request_id } = input
+  if (!request_id) return makeUnitsOnce(scope, input, null)
+  const parts = [input.pool_inventory_item_id, input.bulk_inventory_item_id, input.quantity, input.bulk_grams_per_unit, input.materials.map((m) => [m.material_id, m.quantity]), input.labour_micro, input.note ?? null]
+  const request = { id: request_id, content: createHash("sha256").update(JSON.stringify(parts)).digest("hex") }
+  return scope.resolve<ILockingModule>(Modules.LOCKING).execute(`make-units-${request_id}`, async () => {
+    const made = await runOfRequest(dbOf(scope), request)
+    return made ?? makeUnitsOnce(scope, input, request)
+  }, { timeout: 15, expire: LOCK_LEASE_SECONDS })
+}
+
+type RunRequest = { id: string; content: string }
+export type MadeUnits = { production_id: string; import_id: string; quantity: number; total_cents: number; per_unit_cents: number; repeated?: boolean }
+
+/** What an earlier try of this request did: its run, or null when it certainly moved no stock. */
+async function runOfRequest(db: ReturnType<typeof dbOf>, request: RunRequest): Promise<MadeUnits | null> {
+  const [run] = rowsOf(await db.raw(
+    `select p.id, p.quantity, p.total_micro::text as total_micro, p.status, p.parts, i.status as import_status
+       from cost_production p left join stock_import i on i.id = p.parts ->> 'import_id' and i.deleted_at is null
+      where p.parts -> 'request' ->> 'id' = ? and p.deleted_at is null order by p.created_at desc limit 1`, [request.id]))
+  if (!run) return null
+  if (run.parts.request.content !== request.content) throw new MedusaError(MedusaError.Types.INVALID_DATA, "These numbers were changed after the units were sent. Check the Make units runs, then start again.")
+  if (run.import_status === "previewed") {
+    // That try stopped before the stock moved. Hide it, so that only the new one can be applied. The run goes first: the
+    // import of a hidden run is refused, so a stop in between leaves nothing that could be applied or that blocks this id.
+    await hideRun(db, run.id)
+    await cancelImport(db, run.parts.import_id)
+    return null
+  }
+  if (run.import_status !== "applied" || run.status !== "made") throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "These units were already made and undone, or their state cannot be read. Check the Make units runs, then start again.")
+  return { ...madeUnits(run.id, run.parts.import_id, Number(run.quantity), Number(run.total_micro)), repeated: true }
+}
+
+const madeUnits = (production_id: string, import_id: string, quantity: number, micro: number): MadeUnits =>
+  ({ production_id, import_id, quantity, total_cents: microToCents(micro), per_unit_cents: microToCents(Math.round(micro / quantity)) })
+
+const hideRun = (db: ReturnType<typeof dbOf>, id: string) => db.raw(`update cost_production set deleted_at = now(), updated_at = now() where id = ?`, [id])
+
+async function makeUnitsOnce(scope: Scope, input: MakeUnitsInput, request: RunRequest | null): Promise<MadeUnits> {
   const db = dbOf(scope)
   const items = rowsOf(await db.raw(`select id, sku, metadata ->> 'stock_unit' as stock_unit from inventory_item where id = any(?::text[]) and deleted_at is null`, [`{"${input.bulk_inventory_item_id}","${input.pool_inventory_item_id}"}`]))
   const bulk = items.find((i) => i.id === input.bulk_inventory_item_id)
@@ -81,7 +123,7 @@ export async function makeUnits(scope: Scope, input: MakeUnitsInput) {
     await db.raw(
     `insert into cost_production (id, bulk_inventory_item_id, pool_inventory_item_id, quantity, bulk_half_grams, total_micro, raw_total_micro, parts, status, actor_id)
      values (?, ?, ?, ?, ?, ?::numeric, ?::jsonb, ?::jsonb, 'made', ?)`,
-    [productionId, bulk.id, pool.id, input.quantity, Math.round(input.bulk_grams_per_unit * 2) * input.quantity, String(cost.total_micro), bn(cost.total_micro), JSON.stringify({ ...cost.parts, import_id: record.id, expect_bulk: expectationOf(bulk.id, averages.get(bulk.id) ?? null) }), input.actor_id]
+    [productionId, bulk.id, pool.id, input.quantity, Math.round(input.bulk_grams_per_unit * 2) * input.quantity, String(cost.total_micro), bn(cost.total_micro), JSON.stringify({ ...cost.parts, import_id: record.id, ...(request ? { request } : {}), expect_bulk: expectationOf(bulk.id, averages.get(bulk.id) ?? null) }), input.actor_id]
     )
   } catch (error) {
     await cancelImport(db, record.id)
@@ -94,7 +136,7 @@ export async function makeUnits(scope: Scope, input: MakeUnitsInput) {
     // its state cannot be read, the run stays so it can be undone, and the error is surfaced.
     const status = await importStatus(db, record.id)
     if (shouldHideRun(status)) {
-      await db.raw(`update cost_production set deleted_at = now(), updated_at = now() where id = ?`, [productionId])
+      await hideRun(db, productionId)
       // The import must not stay applicable from Restock by file: cancel it with the run.
       await cancelImport(db, record.id)
     }
@@ -103,7 +145,7 @@ export async function makeUnits(scope: Scope, input: MakeUnitsInput) {
   }
   // The bulk average the price was computed from is re-checked INSIDE the apply's stock locks (assertBulkAverageUnmoved),
   // so a receipt landing in between refuses the run instead of pricing it wrongly.
-  return { production_id: productionId, import_id: record.id, quantity: input.quantity, total_cents: microToCents(cost.total_micro), per_unit_cents: microToCents(Math.round(cost.total_micro / input.quantity)) }
+  return madeUnits(productionId, record.id, input.quantity, cost.total_micro)
 }
 
 /** Soft-deletes a still-previewed import so Restock cannot apply it (claimImport requires deleted_at is null). */

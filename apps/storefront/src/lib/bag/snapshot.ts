@@ -1,3 +1,4 @@
+import { bundleOf } from "@lib/util/bundle-line"
 import type { HttpTypes } from "@medusajs/types"
 
 /**
@@ -23,12 +24,15 @@ export type SnapshotLine = {
   compare_at_unit_price: number | null
   quantity: number
   created_at: string | null
+  /** The mark of a deal-bundle line, which no stepper may change. */
+  metadata: Record<string, unknown> | null
   variant: { title: string | null; metadata: Record<string, unknown> | null } | null
   product: { metadata: Record<string, unknown> | null } | null
 }
 
 export type BagSnapshot = {
-  v: 1
+  /** 2: a copy from before the bundle mark was kept is dropped. */
+  v: 2
   cartId: string
   /** `cart.updated_at` of the cart this was taken from. */
   updatedAt: string
@@ -52,12 +56,13 @@ export function writeBagSnapshot(cart: HttpTypes.StoreCart) {
   const ls = store()
   if (!ls) return
   const snapshot: BagSnapshot = {
-    v: 1,
+    v: 2,
     cartId: cart.id,
     updatedAt: iso(cart.updated_at),
     currency: cart.currency_code ?? "usd",
     savedAt: Date.now(),
     lines: (cart.items ?? []).map((l) => ({
+      metadata: bundleOf(l) && { bundle: bundleOf(l) },
       id: l.id,
       variant_id: l.variant_id ?? null,
       product_id: l.product_id ?? null,
@@ -101,7 +106,7 @@ export function readBagSnapshot(): BagSnapshot | null {
     const parsed = JSON.parse(ls.getItem(KEY) ?? "null") as BagSnapshot | null
     if (
       !parsed ||
-      parsed.v !== 1 ||
+      parsed.v !== 2 ||
       typeof parsed.cartId !== "string" ||
       !Array.isArray(parsed.lines) ||
       Date.now() - parsed.savedAt > MAX_AGE_MS

@@ -26,5 +26,7 @@ export type CashAppOrderView = {
   currency_code: string
   pay_url: string | null
   pay_by: string | null
+  /** What is left until `pay_by`, by the clock of the server at the moment of its answer. */
+  pay_in_ms?: number | null
   reported: boolean
 }

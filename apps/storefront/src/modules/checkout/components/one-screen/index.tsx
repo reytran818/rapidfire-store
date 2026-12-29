@@ -286,7 +286,7 @@ function Screen(props: CheckoutScreenProps & { whose: string; anew: boolean }) {
     setDone({ details: true, age: true })
     tapTick()
     sent.current.push(fields)
-    void order.place({ cartId, fields, shownTotal: shown.total, shownGoods: props.goods })
+    void order.place({ cartId, fields, shownTotal: shown.total, shownGoods: props.goods, shownWindow: data.get("delivery_window")?.toString() })
   }
   const latest = useRef(press)
   latest.current = press

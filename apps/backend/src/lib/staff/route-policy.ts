@@ -45,6 +45,8 @@ const G = ["GET", "HEAD"] as const
 const ALL_WRITES = W
 const ALL_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] as const
 
+// `metadata.sale_price` becomes a charged price when the sale list is built from it.
+const PRICE_REQUIRES = { prices: "prices.edit", sale_price: "prices.edit" } as const satisfies Readonly<Record<string, Permission>>
 const PUBLISH_REQUIRES = { status: { published: "catalog.publish" } } as const satisfies Readonly<Record<string, Readonly<Record<string, Permission>>>>
 
 const ORDER_TARGET = { type: "order", param: "id" } as const
@@ -240,11 +242,13 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { methods: ALL_WRITES, pattern: "/admin/campaigns/*", permission: "prices.edit", money: {} },
 
   // --- catalogue (a product edit that carries prices needs prices.edit) -------------------------------------------
-  { methods: ALL_WRITES, pattern: "/admin/products/import", permission: "prices.edit", action: "catalog.import" },
-  { methods: ALL_WRITES, pattern: "/admin/products/import/*", permission: "prices.edit", action: "catalog.import" },
+  // Medusa has two import addresses. The file sets prices and statuses, which the body rules below cannot see.
+  ...["/admin/products/import", "/admin/products/import/*", "/admin/products/imports", "/admin/products/imports/*"].map((pattern): RoutePolicy => ({
+    methods: ALL_WRITES, pattern, permission: "prices.edit", alsoRequires: ["catalog.publish"], action: "catalog.import",
+  })),
   // Publishing is a separate act (catalog.publish: owner and manager): a product body that sets status "published" needs it.
-  { methods: ALL_WRITES, pattern: "/admin/products/*", permission: "catalog.edit", bodyKeyRequires: { prices: "prices.edit" }, bodyValueRequires: PUBLISH_REQUIRES },
-  { methods: ALL_WRITES, pattern: "/admin/product-variants/*", permission: "catalog.edit", bodyKeyRequires: { prices: "prices.edit" } },
+  { methods: ALL_WRITES, pattern: "/admin/products/*", permission: "catalog.edit", bodyKeyRequires: PRICE_REQUIRES, bodyValueRequires: PUBLISH_REQUIRES },
+  { methods: ALL_WRITES, pattern: "/admin/product-variants/*", permission: "catalog.edit", bodyKeyRequires: PRICE_REQUIRES },
   { methods: ALL_WRITES, pattern: "/admin/product-categories/*", permission: "catalog.edit" },
   { methods: ALL_WRITES, pattern: "/admin/collections/*", permission: "catalog.edit" },
   { methods: ALL_WRITES, pattern: "/admin/product-tags/*", permission: "catalog.edit" },
@@ -280,7 +284,8 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { methods: ALL_WRITES, pattern: "/admin/inventory-items/*", permission: "inventory.edit" },
   { methods: ALL_WRITES, pattern: "/admin/inventory-ops/*", permission: "inventory.edit" },
   { methods: ALL_WRITES, pattern: "/admin/reservations/*", permission: "inventory.edit" },
-  { methods: ALL_WRITES, pattern: "/admin/stock-locations/*", permission: "inventory.edit" },
+  // A location carries the shipping and sales channel links that checkout needs: a setting, not a stock count.
+  { methods: ALL_WRITES, pattern: "/admin/stock-locations/*", permission: "settings.edit", action: "settings.stock_location_changed" },
   { methods: G, pattern: "/admin/forecasting/*", permission: "buying.view" },
   { methods: G, pattern: "/admin/forecasting", permission: "buying.view" },
   { methods: ALL_WRITES, pattern: "/admin/forecasting/*", permission: "buying.edit" },
@@ -593,7 +598,8 @@ export function bodyHasKey(body: unknown, keys: readonly string[], depth = 0): b
     return body.length > 200 || body.some((item) => bodyHasKey(item, keys, depth + 1))
   }
   for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
-    if (keys.includes(k) || bodyHasKey(v, keys, depth + 1)) {
+    // The metadata form sends every key back, and most sizes hold an empty sale price: null sets no price.
+    if ((keys.includes(k) && !(k === "sale_price" && v === null)) || bodyHasKey(v, keys, depth + 1)) {
       return true
     }
   }

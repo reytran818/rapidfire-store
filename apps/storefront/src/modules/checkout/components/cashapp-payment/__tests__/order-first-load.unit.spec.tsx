@@ -355,3 +355,22 @@ it("replaces payment instructions with a warning when a payment is reported", as
   expect(ui.host.querySelector('[data-testid="cashapp-instructions"]')).toBeNull()
   ui.unmount()
 })
+
+it("stops showing where to pay once the time is over, also while the order cannot be read", async () => {
+  get.mockResolvedValueOnce({ ok: true, status: 200, body: { cashapp: { ...view, pay_in_ms: 90_000 } } } as never).mockResolvedValue(failure)
+  const ui = mount()
+  await ui.render()
+  await tick(80_000)
+  expect(ui.host.textContent).toContain("ExampleTag")
+  await tick(15_000)
+  expect(ui.host.textContent).not.toContain("ExampleTag")
+  expect(ui.host.querySelector('[data-testid="cashapp-open-link"]')).toBeNull()
+  expect(ui.host.querySelector('[data-testid="cashapp-expired"]')?.textContent).toContain("Don’t send a payment now.")
+  // Somebody who paid in time can still say so.
+  expect(ui.host.querySelector("form")).not.toBeNull()
+  // Staff gave more time: the next good answer shows the instructions again.
+  get.mockResolvedValue({ ok: true, status: 200, body: { cashapp: { ...view, pay_in_ms: 600_000 } } } as never)
+  for (let s = 0; s < 60; s += 5) await tick()
+  expect(ui.host.textContent).toContain("ExampleTag")
+  await ui.unmount()
+})

@@ -354,6 +354,13 @@ describe("Place order", () => {
     expect(sent().shownGoods).toBe("variant_a:2 variant_b:1")
   })
 
+  it("agrees to the delivery window on the page", async () => {
+    await open({}, { windows: { enabled: true, selected: { start: "2026-12-30T18:00:00.000Z" }, windows: [], message: null } as never })
+    await fillAll()
+    await press()
+    expect(sent().shownWindow).toBe("2026-12-30T18:00:00.000Z")
+  })
+
   it("says after a while that it takes long, and offers the way out: loading the page again", async () => {
     await open()
     await fillAll()

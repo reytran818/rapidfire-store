@@ -99,8 +99,9 @@ export default function DeliveryWindow({
         // step until the refreshed form can remove it and renumber its siblings.
         if (!enabledChanged) {
           loadCount.current += 1
+          const before = dataRef.current.selected
           applyData(fresh)
-          setChosen((current) => reconcileChoice(current, fresh))
+          setChosen((current) => reconcileChoice(current, fresh, before))
         }
         if (clearError) setError(null)
         if (refreshForm) {
@@ -130,8 +131,9 @@ export default function DeliveryWindow({
     if (loadCount.current !== seenAt.current) return
     if (appliedKey.current === availabilityKey(availability)) return
     requests.invalidate()
+    const before = dataRef.current.selected
     applyData(availability)
-    setChosen((current) => reconcileChoice(current, availability))
+    setChosen((current) => reconcileChoice(current, availability, before))
   }, [availability, busy, applyData, requests])
   useEffect(() => {
     if (!data.enabled || !hasAddress) return
