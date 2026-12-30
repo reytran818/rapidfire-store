@@ -13,26 +13,18 @@ const percent = (value: number) => `${Number(value.toFixed(3))}%`
 
 /**
  * Store credit from GET /store/customers/me/loyalty: available now, pending (inside the hold period) and the history.
- * Balances show whether or not the programme is on; earning and spending only happen while it is. Renders nothing
- * when the endpoint is not there (loyalty is null).
+ * With the programme on it also explains how the credit is earned. With it off, the customer's own balance, pending
+ * credit, amount owed or history still show as plain facts (no earning offer, no tier); all zero renders nothing.
  */
 const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
-  if (!loyalty) {
-    return null
-  }
-
+  if (!loyalty) return null
   const { program } = loyalty
-  const entries = loyalty.recent_entries.slice(0, 10)
-  const hasAnything =
-    loyalty.store_credit_cents > 0 ||
-    loyalty.pending_cents > 0 ||
-    loyalty.clawback_cents > 0 ||
-    entries.length > 0
-
-  // With the programme off and nothing to show, the panel would only be noise.
-  if (!program.enabled && !hasAnything) {
-    return null
-  }
+  const on = Boolean(program?.enabled)
+  const hasFacts = [loyalty.store_credit_cents, loyalty.available_cents, loyalty.pending_cents, loyalty.reserved_cents, loyalty.clawback_cents]
+    .some((cents) => typeof cents === "number" && cents !== 0)
+    || (loyalty.recent_entries?.length ?? 0) > 0 || (loyalty.pending_entries?.length ?? 0) > 0
+  if (!on && !hasFacts) return null
+  const entries = (loyalty.recent_entries ?? []).slice(0, 10)
 
   const reservedNote =
     loyalty.reserved_cents > 0
@@ -41,15 +33,15 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
 
   return (
     <section
-      className="original-rewards flex flex-col gap-y-4 py-8 border-t border-hairline"
+      className="original-rewards grid min-w-0 gap-4 rounded-panel border border-hairline bg-panel p-4 small:p-6"
       aria-labelledby="rewards-heading"
       data-testid="rewards-panel"
     >
       <div className="flex items-center gap-x-3">
-        <h3 id="rewards-heading" className="text-large-semi">
-          Rewards
-        </h3>
-        {loyalty.tier && (
+        <h2 id="rewards-heading" className="text-section-title font-bold">
+          Store credit
+        </h2>
+        {on && loyalty.tier && (
           <span
             className="uppercase text-small-semi text-ui-fg-subtle border border-hairline rounded-chip px-3 py-0.5"
             data-testid="rewards-tier"
@@ -59,9 +51,8 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
         )}
       </div>
 
-      <p className="text-base-regular text-ui-fg-subtle" data-testid="rewards-program-note">
-        {program.enabled
-          ? `You earn cash back as store credit on every paid order${
+      {on && <p className="text-base-regular text-ui-fg-subtle" data-testid="rewards-program-note">
+        {`You earn cash back as store credit on every paid order${
               program.tiers.length
                 ? ` (${program.tiers.map((t) => percent(t.rate_percent)).join(", ")} depending on the size of the order)`
                 : ""
@@ -69,17 +60,19 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
               program.hold_days > 0
                 ? ` New cash back is ready to use ${program.hold_days} day${program.hold_days === 1 ? "" : "s"} after your order is paid.`
                 : ""
-            }`
-          : "Rewards are not earning or being spent right now. Your balance is safe and shows here."}
-      </p>
+            }`}
+      </p>}
 
-      <dl className="grid grid-cols-2 gap-4 small:max-w-xl">
-        <div className="flex flex-col gap-y-2">
+      {on && <p className="text-base-regular text-fg [overflow-wrap:anywhere]">
+        Balance · {loyalty.store_credit_cents.toLocaleString("en-US")} points ({money(loyalty.store_credit_cents)})
+      </p>}
+      <dl className="grid grid-cols-[minmax(0,1fr)] small:grid-cols-2 gap-4">
+        <div className="flex min-w-0 flex-col gap-y-2">
           <dt className="uppercase text-base-regular text-ui-fg-subtle">
             Available
           </dt>
           <dd
-            className="text-3xl-semi leading-none"
+            className="text-[1.0625rem] font-semibold small:text-3xl-semi leading-none [overflow-wrap:anywhere]"
             data-testid="rewards-credit"
             data-value={loyalty.available_cents}
           >
@@ -91,12 +84,12 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
             </span>
           )}
         </div>
-        <div className="flex flex-col gap-y-2">
+        <div className="flex min-w-0 flex-col gap-y-2">
           <dt className="uppercase text-base-regular text-ui-fg-subtle">
             Pending
           </dt>
           <dd
-            className="text-3xl-semi leading-none"
+            className="text-[1.0625rem] font-semibold small:text-3xl-semi leading-none [overflow-wrap:anywhere]"
             data-testid="rewards-pending"
             data-value={loyalty.pending_cents}
           >
@@ -116,13 +109,12 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
           role="status"
           data-testid="rewards-clawback"
         >
-          A refund took back {money(loyalty.clawback_cents)} of cash back you
-          had already used. Store credit is paused until your next rewards
-          cover it.
+          A refund took back {money(loyalty.clawback_cents)} of {on ? "cash back" : "store credit"} you
+          had already used.{on && " Store credit is paused until your next rewards cover it."}
         </p>
       )}
 
-      {loyalty.pending_entries.length > 0 && (
+      {(loyalty.pending_entries?.length ?? 0) > 0 && (
         <ul className="flex flex-col gap-y-2" data-testid="rewards-pending-entries">
           {loyalty.pending_entries.map((entry) => (
             <li
@@ -146,8 +138,8 @@ const RewardsPanel = ({ loyalty }: RewardsPanelProps) => {
       )}
 
       {entries.length > 0 && (
-        <div className="flex flex-col gap-y-2">
-          <h4 className="text-base-semi">History</h4>
+        <div className="flex min-w-0 flex-col gap-y-2">
+          <h3 className="text-base-semi">History</h3>
           <ul className="flex flex-col gap-y-2" data-testid="rewards-entries">
             {entries.map((entry, index) => {
               const label =

@@ -536,6 +536,17 @@ for (const table of ["link_module_migrations", "mikro_orm_migrations", "script_m
   defer: "Any change to the reviewed columns requires classification before the schema gate passes",
 }
 
+for (const table of ["friend_code", "friend_visit", "friend_reward", "friend_setting"]) {
+  DATA_INVENTORY["custom." + table] = {
+    find: "Review both sides by loyalty account id, code and hashed visit receipt. Shared settings contain no shopper data.",
+    disclose: "Manual review of own activity only. Exclude the other account, order, code, receipt and refusal reasons.",
+    erase: "Delete code and visits on account detachment. Close pending claims and retain only financial links through anonymous parents.",
+    writers: "Loyalty transaction, account detachment trigger and sender mail suppression check",
+    finance: financial,
+    defer: policy,
+  }
+}
+
 export function inventoryMarkdown(): string {
   const lines = [
     "# Data request table inventory",

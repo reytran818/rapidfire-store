@@ -83,3 +83,24 @@ it.each(["page", "modal"] as const)("keeps the bolt on the flagged size of a two
     unmount()
   }
 })
+
+it.each(["page", "modal"] as const)("tracks the selected comparison without switching the pick in %s", mode => {
+  const host = document.createElement("div")
+  const root = createRoot(host)
+  const raw = rawProduct([{ id: "a", title: "0.125oz" }, { id: "b", title: "0.25oz" }])
+  const note = "7 g at $7.14/g · $20 more than your pick · $10 less than two 3.5 g packs"
+  const product = toDetailProduct({ ...raw, size_comparisons: { a: note } } as never, {}, "usd")
+  act(() => root.render(<ProductDetail product={product} mode={mode} />))
+  try {
+    const [small, large] = sizeButtons(host)
+    const line = () => host.querySelector('fieldset [role="status"]')?.textContent
+    expect(line()).toBe(note)
+    expect(small.getAttribute("aria-pressed")).toBe("true")
+    act(() => large.click())
+    expect(line()).toBe("")
+    act(() => small.click())
+    expect(line()).toBe(note)
+  } finally {
+    act(() => root.unmount())
+  }
+})

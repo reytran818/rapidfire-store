@@ -13,6 +13,7 @@ import {
   STAFF_NEW_ORDER_TEMPLATE,
 } from "../../modules/email/templates"
 import { type EmailRuntimeConfig, loadEmailRuntimeConfig } from "./config"
+import { recipientsFor } from "./recipients"
 import { adminOrderUrl } from "./links"
 import { formatMoney, toNumber } from "./money"
 import {
@@ -134,7 +135,7 @@ export async function handleOrderPlaced(
       }
     }
 
-    if (!config.staffRecipients.length) {
+    if (!recipientsFor(config, "new_order").length) {
       logger.warn("[email] STAFF_ALERT_EMAILS is empty: no new-order alert sent")
       return
     }
@@ -155,7 +156,7 @@ export async function handleOrderPlaced(
       },
       brand
     )
-    for (const recipient of config.staffRecipients) {
+    for (const recipient of recipientsFor(config, "new_order")) {
       if (unpaidCashApp) {
         const limited = await overHourlyLimit(container, {
           to: recipient,
@@ -349,6 +350,19 @@ function shipmentContents(order: RawOrder, items: ShipmentItem[], actions: Fulfi
   return { order: { ...order, items: shipped }, partial }
 }
 
+/** What one fulfilment holds, from the applied order actions; null when it cannot be matched with certainty. */
+export async function fulfilmentContents(container: ResolverContainer, order: RawOrder, fulfillment: { id: string; items?: ShipmentItem[] | null }) {
+  const orderService = container.resolve(Modules.ORDER) as IOrderModuleService
+  const actions = await orderService.listOrderChangeActions(
+    { reference: Modules.FULFILLMENT, reference_id: fulfillment.id },
+    { select: ["details", "order_id", "action", "applied"], take: null }
+  )
+  // Medusa 2.21.2 omits order_id, action and applied from its action filter type.
+  const applied = actions.filter((action) => action.order_id === order.id &&
+    action.action === ChangeActionType.FULFILL_ITEM && "applied" in action && action.applied === true)
+  return shipmentContents(order, fulfillment.items ?? [], applied)
+}
+
 /** shipment.created: tracking email. Honours Medusa's no_notification flag. */
 export async function handleShipmentCreated(
   container: ResolverContainer,
@@ -387,18 +401,7 @@ export async function handleShipmentCreated(
       outcome = "skipped"
       return
     }
-    const orderService = container.resolve(Modules.ORDER) as IOrderModuleService
-    const actions = await orderService.listOrderChangeActions(
-      {
-        reference: Modules.FULFILLMENT,
-        reference_id: fulfillment.id,
-      },
-      { select: ["details", "order_id", "action", "applied"], take: null }
-    )
-    // Medusa 2.21.2 omits order_id, action and applied from its action filter type.
-    const appliedActions = actions.filter((action) => action.order_id === orderId &&
-      action.action === ChangeActionType.FULFILL_ITEM && "applied" in action && action.applied === true)
-    const contents = shipmentContents(order, fulfillment.items ?? [], appliedActions)
+    const contents = await fulfilmentContents(container, order, fulfillment as { id: string; items?: ShipmentItem[] })
     if (!contents) {
       loggerOf(container).warn(`[email] shipment.created: fulfillment ${data.id} shipment contents could not be matched`)
       return

@@ -32,9 +32,10 @@ export function renderStockAlertConfirm(data: StockAlertConfirmData, brand: Bran
   ]
   return renderDocument(
     {
-      subject: `Confirm your back-in-stock request: ${data.productTitle}`,
+      subject: "Confirm your back-in-stock request",
       preheader: "Confirm to get one email when it is back.",
       heading: "Confirm your request",
+      hero: { section: "Stock alert", art: "letter", lines: ["Confirm your", "request."] },
       blocks,
       marketing: data.marketing,
     },
@@ -60,9 +61,10 @@ export function renderBackInStock(data: BackInStockData, brand: Brand): Rendered
   ]
   return renderDocument(
     {
-      subject: `${data.productTitle} is back in stock`,
-      preheader: `${label} is back in stock.`,
+      subject: "An item you asked about is back in stock",
+      preheader: "Here is the stock update you requested.",
       heading: "Back in stock",
+      hero: { section: "Stock alert", art: "cart", lines: ["Back in", "stock."] },
       blocks,
       marketing: data.marketing,
     },
@@ -84,9 +86,10 @@ export function renderReorderReminder(data: ReorderReminderData, brand: Brand): 
   ]
   return renderDocument(
     {
-      subject: `Running low on ${data.productTitle}?`,
+      subject: "Your Rapid Fire reorder reminder",
       preheader: "It is in stock now.",
       heading: "Running low?",
+      hero: { section: "Reminder", art: "cart", lines: ["Running", "low?"] },
       blocks,
       marketing: data.marketing,
     },

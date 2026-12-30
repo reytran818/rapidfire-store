@@ -2,6 +2,7 @@ import type { ILockingModule, IPaymentModuleService, MedusaContainer } from "@me
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { cancelUnpaidCashAppOrderWorkflow } from "../workflows/cancel-unpaid-cashapp-order"
 import { CANCELED_PAYMENT_LOOKBACK_MS, CashAppConfig, loadCashAppConfig } from "./config"
+import { autoCancelHoursFor, reportedGraceHoursFor } from "./hours"
 import { AutoCancelDecision, decideAutoCancel, orderPaymentCancelBlock } from "./decisions"
 import { LoadedCashApp, loadCashAppByPayment } from "./load"
 import { CASHAPP_PROVIDER_ID } from "./session"
@@ -35,7 +36,7 @@ const NEEDS_STAFF_REASONS: Record<string, string> = {
 
 export function decisionFor(
   loaded: LoadedCashApp,
-  config: Pick<CashAppConfig, "autoCancelHours" | "reportedGraceHours">,
+  config: Pick<CashAppConfig, "autoCancelHours" | "reportedGraceHours" | "autoCancelChange" | "reportedGraceChange">,
   now: Date
 ): AutoCancelDecision | null {
   const { order, payment, record } = loaded
@@ -49,8 +50,8 @@ export function decisionFor(
   const decision = decideAutoCancel({
     placedAt: new Date(order.created_at),
     now,
-    windowHours: config.autoCancelHours,
-    reportedGraceHours: config.reportedGraceHours,
+    windowHours: autoCancelHoursFor(config, order.created_at),
+    reportedGraceHours: reportedGraceHoursFor(config, order.created_at),
     reportedAt,
     payment,
     orderStatus: order.status,
@@ -149,7 +150,7 @@ export async function runCashAppAutoCancel(
               loaded.payment.id,
               decision.reason === "payment_canceled"
                 ? "Order was open but its Cash App payment was already canceled"
-                : `Unpaid ${config.autoCancelHours} h after the order was placed`
+                : `Unpaid ${autoCancelHoursFor(config, order.created_at)} h after the order was placed`
             )
             logger.info(
               decision.reason === "payment_canceled"

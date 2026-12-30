@@ -38,8 +38,14 @@ export const TodayTile = ({ label, path, tone, value, detail, state, onRetry }: 
     return (
       <div className={`${TILE_BASE} bg-ui-bg-base border-ui-border-base`}>
         <Text size="small" leading="compact" className="text-ui-fg-subtle">{label}</Text>
-        <Text size="small" className="text-ui-fg-error">Could not load this number.</Text>
-        <Button size="small" variant="secondary" onClick={onRetry}>Try again</Button>
+        {onRetry ? (
+          <>
+            <Text size="small" className="text-ui-fg-error">Could not load this number.</Text>
+            <Button size="small" variant="secondary" onClick={onRetry}>Try again</Button>
+          </>
+        ) : (
+          <Text size="small" className="text-ui-fg-subtle">Your role cannot see this number.</Text>
+        )}
       </div>
     )
   }

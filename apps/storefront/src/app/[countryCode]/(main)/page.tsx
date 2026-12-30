@@ -1,7 +1,8 @@
+import FriendWelcome from "@modules/account/components/refer/welcome"
 import { Metadata } from "next"
 import { Suspense } from "react"
 
-import { parseContact } from "@lib/content/contact"
+import { getContact } from "@lib/data/shop-info"
 import { organizationLd, websiteLd } from "@lib/seo/json-ld"
 import { pageMetadata } from "@lib/seo/metadata"
 import { SITE_DESCRIPTION } from "@lib/seo/site"
@@ -24,7 +25,7 @@ export default async function Home(props: {
   params: Promise<{ countryCode: string }>
 }) {
   const { countryCode } = await props.params
-  const contact = parseContact()
+  const contact = await getContact()
   const href = (id: string) => contact.channels.find((c) => c.id === id)?.href
   return (
     <>
@@ -34,6 +35,7 @@ export default async function Home(props: {
         })}
       />
       <JsonLd data={websiteLd()} />
+      <FriendWelcome />
       <Menu countryCode={countryCode} />
       {/* Streamed with a short timeout: the backend never holds the home page back. */}
       <Suspense fallback={null}>

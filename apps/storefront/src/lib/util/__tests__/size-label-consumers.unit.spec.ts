@@ -215,7 +215,7 @@ describe("the size-label guard catches overrides on either side of the shared cl
     document.head.append(fonts, product)
     const host = document.createElement("div")
     host.innerHTML = `
-      <span class="${SIZE_LABEL_CLASS}" data-k="plain">Oz</span>
+      <span class="${SIZE_LABEL_CLASS}" data-k="plain">1 oz</span>
       <div class="rf-product-options"><button class="rf-product-size">
         <span class="rf-product-size-label ${SIZE_LABEL_CLASS}" data-k="product">3.5 g</span>
         <span class="rf-product-size-price" data-k="price">$20.00</span>

@@ -60,6 +60,8 @@ async function openTab(name: string) {
   } } }
   const fetch = (path: string, init: RequestInit) => {
     if (!init.method && path.includes("/changes?")) return Promise.resolve({ ok: true, json: async () => ({ order_changes: rounds }) })
+    // The friend-referral hint (staff only): an order with no friend claim.
+    if (!init.method && path.includes("/admin/loyalty/friends/orders/")) return Promise.resolve({ ok: true, json: async () => ({ claim: null }) })
     if (!init.method) {
       const fields = new URL(path, "https://example.com").searchParams.get("fields")!.split(",")
       // Mirror the serialized order response: unrequested raw fields never reach the widget.
@@ -96,6 +98,7 @@ async function openTab(name: string) {
     } }
     if (id === "../../modules/loyalty/lib/refund-allocation") return { allocationFromRefund, allocationNote }
     if (id === "../../modules/affiliate/lib/money") return { toCents }
+    if (id === "../lib/friend-rewards-words") return require("../../lib/friend-rewards-words")
     if (id === "../../modules/loyalty/lib/refund-ceiling") return refundCeiling
     if (id === "../../modules/loyalty/lib/return-receipts") return returnReceipts
     return require(id)

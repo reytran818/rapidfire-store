@@ -77,12 +77,12 @@ const CashAppPaymentsPage = () => {
     try {
       const preview = await runAutoCancel(true)
       if (preview.canceled.length === 0) {
-        toast.info(`Nothing is overdue (window: ${preview.window_hours} h)`)
+        toast.info(`Nothing is overdue (window for new orders: ${preview.window_hours} h)`)
         return
       }
       const confirmed = await prompt({
         title: `Cancel ${preview.canceled.length} overdue order(s)?`,
-        description: `These Cash App orders are unpaid after ${preview.window_hours} h: ${preview.canceled
+        description: `These Cash App orders are unpaid past the time each one was told (${preview.window_hours} h for new orders): ${preview.canceled
           .map((c) => `#${c.display_id ?? "?"} (${c.reference ?? "no reference"})`)
           .join(", ")}. The scheduled job would cancel them too.`,
         confirmText: "Cancel them",
@@ -108,8 +108,8 @@ const CashAppPaymentsPage = () => {
             Orders waiting for a Cash App payment
             {data?.config.cashtag ? ` to $${data.config.cashtag}` : ""}. Mark an order paid only after the
             money is in the store's Cash App account with the reference in the note. Unpaid orders are canceled
-            automatically after {data?.config.auto_cancel_hours ?? 48} h (+{data?.config.reported_grace_hours ?? 24} h
-            when the customer reported paying). Do not fulfill an order until it is marked paid.
+            automatically after {data?.config.auto_cancel_hours ?? 48} h for new orders (+{data?.config.reported_grace_hours ?? 24} h
+            when the customer reported paying). An order already waiting keeps the time it was told. Do not fulfill an order until it is marked paid.
           </Text>
         </div>
         <Button variant="secondary" size="small" onClick={autoCancel} disabled={!me.can("payments.cancel_unpaid")}>

@@ -13,14 +13,16 @@ export function renderOrderCancelled(order: OrderView, brand: Brand): RenderedEm
       type: "p",
       text: `${order.firstName ? `${order.firstName}, order` : "Order"} #${order.displayId} has been cancelled.`,
     },
-    ...orderSummaryBlocks(order),
     { type: "p", text: contact },
+    ...orderSummaryBlocks(order),
   ]
   return renderDocument(
     {
       subject: `Order #${order.displayId} was cancelled`,
       preheader: `Order #${order.displayId} has been cancelled.`,
       heading: "Order cancelled",
+      hero: { lines: ["Order", "cancelled."] },
+      order: { number: order.displayId, stage: "Cancelled" },
       blocks,
     },
     brand

@@ -1,6 +1,7 @@
 import { LOCK_LEASE_SECONDS, withMailLock } from "../data-requests/writer-guard"
 import { createHash } from "node:crypto"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { emailSwitchedOff } from "../shop-settings/email-switches"
 import { erasureBlocksEmail, suppressionHash } from "./suppression-hash"
 import type { RenderedEmail } from "../../modules/email/templates/layout"
 import {
@@ -118,6 +119,10 @@ export async function sendEmail(
     if (config.provider === "none") {
       logger.info(`[email] skipped (EMAIL_PROVIDER=none) ${ref}`)
       return { status: "skipped", reason: "EMAIL_PROVIDER=none" }
+    }
+    if (emailSwitchedOff(input.template)) {
+      logger.info(`[email] skipped (switched off in Shop settings) ${ref}`)
+      return { status: "skipped", reason: "switched off" }
     }
     // Lower-cased so the per-recipient limits (throttle.ts) count one address once.
     const to = input.to?.trim().toLowerCase()

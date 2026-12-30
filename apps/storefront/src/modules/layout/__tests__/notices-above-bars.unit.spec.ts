@@ -39,6 +39,11 @@ describe("toasts and notices sit above the bars at the bottom", () => {
     expect(source).not.toMatch(/\bbottom:|bottom-\[/)
   })
 
+  test("the order minimum is said in the cart, never in the shell, where it moved the page or lay over products (QA F9)", () => {
+    expect(read("modules/layout/templates/nav/index.tsx")).not.toMatch(/minimum/i)
+    for (const file of ["modules/cart/templates/summary.tsx", "modules/bag/components/bag-modal/index.tsx"]) expect(read(file)).toContain("order minimum.")
+  })
+
   test("every bar that is docked at the bottom says how tall it is, on the same screens", () => {
     const name = (selector: string) => selector.match(/\.[\w-]+(?=(?:\[[^\]]*\])*$)/)?.[0] ?? selector
     // Not bars of a page: the notices themselves, the mini-cart (counted by --rf-bottom-lift), and the older name of the

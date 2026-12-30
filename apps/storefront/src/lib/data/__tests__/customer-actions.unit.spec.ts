@@ -31,6 +31,7 @@ jest.mock("../cookies", () => ({
 jest.mock("@lib/util/shopper-ip", () => ({ withShopperIp: (f: () => Promise<unknown>) => f() }))
 jest.mock("@lib/social/server", () => ({ finishPendingSocialLink: jest.fn() }))
 jest.mock("../affiliate", () => ({ syncCartReferral: jest.fn() }))
+jest.mock("../friends", () => ({ bindFriend: jest.fn(async () => true), visitFriend: jest.fn(async () => null) }))
 
 const form = (entries: Record<string, string> = {}) => {
   const f = new FormData()
@@ -49,6 +50,16 @@ it("login still succeeds when the bag could not be moved to the account", async 
   sdk.auth.login.mockResolvedValue("token")
   sdk.store.cart.transferCart.mockRejectedValue(fetchError(500, "boom internals"))
   const result = await login(null, form({ email: "a@example.com", password: "pw" }))
+  expect(result).toEqual({ state: "success" })
+})
+
+it("login binds a pending invitation and still succeeds when binding fails", async () => {
+  const { bindFriend } = jest.requireMock("../friends") as { bindFriend: jest.Mock }
+  sdk.auth.login.mockResolvedValue("token")
+  sdk.store.cart.transferCart.mockResolvedValue({})
+  bindFriend.mockClear().mockRejectedValueOnce(new Error("temporary"))
+  const result = await login(null, form({ email: "a@example.com", password: "pw" })).catch(() => "threw")
+  expect(bindFriend).toHaveBeenCalled()
   expect(result).toEqual({ state: "success" })
 })
 

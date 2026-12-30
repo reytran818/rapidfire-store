@@ -44,14 +44,13 @@ export type OrderTracking = { number: string | null; url: string; carrier: strin
 /**
  * Tracking links of an order's shipments. The store order API returns whole fulfillment rows (staff ids, provider data)
  * and no labels, so the backend serves an allow-listed list at /store/orders/:id/tracking. Never throws: no list is
- * shown when it cannot be read. Re-read every 30 s because the admin never revalidates the order cache.
+ * shown when it cannot be read. Keep customer tracking out of the shared cache.
  */
 export const retrieveOrderTracking = async (id: string): Promise<OrderTracking[]> => {
   return sdk.client
     .fetch<{ tracking: OrderTracking[] }>(`/store/orders/${id}/tracking`, {
       method: "GET",
-      next: { revalidate: 30 },
-      cache: "force-cache",
+      cache: "no-store",
     })
     .then(({ tracking }) => (Array.isArray(tracking) ? tracking : []))
     .catch(() => [])
@@ -101,10 +100,6 @@ export const listOrdersPage = async (
     ...(await getAuthHeaders()),
   }
 
-  const next = {
-    ...(await getCacheOptions("orders")),
-  }
-
   return sdk.client
     .fetch<HttpTypes.StoreOrderListResponse>(`/store/orders`, {
       method: "GET",
@@ -115,8 +110,7 @@ export const listOrdersPage = async (
         fields: ORDER_LIST_FIELDS,
       },
       headers,
-      next,
-      cache: "force-cache",
+      cache: "no-store",
     })
     .then(({ orders, count }) => ({ ok: true as const, orders, count }))
     .catch((err: unknown) => {

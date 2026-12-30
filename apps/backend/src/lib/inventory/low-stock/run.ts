@@ -1,7 +1,9 @@
 import { dayKey } from "../../forecasting/engine"
 import { businessClock } from "../../forecasting/schedule"
 import { forecastingService, loadSettings } from "../../forecasting/store"
+import { stored } from "../../shop-settings/snapshot"
 import { type EmailRuntimeConfig, loadEmailRuntimeConfig } from "../../email/config"
+import { recipientsFor } from "../../email/recipients"
 import { digest, type ResolverContainer, sendEmail } from "../../email/send"
 import { rowsOf, type KnexLike } from "../ledger-store"
 import { loadCatalogIndex } from "../restock/catalog-index"
@@ -56,11 +58,17 @@ export async function newlyOutOfStockIds(db: KnexLike, locationId: string, hours
 export const DIGEST_HOUR = Number(process.env.LOW_STOCK_DIGEST_HOUR ?? 8)
 
 /** True from DIGEST_HOUR (default 08:00) America/Los_Angeles onwards; the job wakes often and acts once per LA day. */
-export function isDigestWindow(now: number, hour: number = DIGEST_HOUR): boolean {
+/** The hour staff chose in Admin > Shop settings, else the server value, else 8. */
+export const digestHour = (): number => stored<number>("alerts.low_stock_hour") ?? DIGEST_HOUR
+
+export function isDigestWindow(now: number, hour: number = digestHour()): boolean {
   return businessClock(now).hour >= hour
 }
 
 export function digestEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  // The stored switch (Admin > Shop settings) overlays only the real environment; a caller's own env is read as it is.
+  const own = env === process.env ? stored<boolean>("alerts.low_stock_enabled") : undefined
+  if (own !== undefined) return own
   return (env.LOW_STOCK_DIGEST ?? "on").toLowerCase() !== "off"
 }
 
@@ -105,12 +113,12 @@ export async function deliverDigest(
   const content = buildDigest(rows, newlyOutIds)
   const base = { out: content.counts.out, low: content.counts.low, no_stock_level: content.counts.no_stock_level }
   if (!hasContent(content)) return { status: "nothing_low", ...base, sent: 0, skipped: 0, failed: 0 }
-  if (config.staffRecipients.length === 0) return { status: "no_recipients", ...base, sent: 0, skipped: 0, failed: 0 }
+  if (recipientsFor(config, "low_stock").length === 0) return { status: "no_recipients", ...base, sent: 0, skipped: 0, failed: 0 }
 
   const day = dayKey(now)
   const rendered = renderLowStockDigest(content, day, config)
   const counts = { sent: 0, skipped: 0, failed: 0 }
-  for (const to of config.staffRecipients) {
+  for (const to of recipientsFor(config, "low_stock")) {
     const result = await sendEmail(
       scope,
       {

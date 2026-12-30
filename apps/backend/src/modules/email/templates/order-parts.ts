@@ -24,7 +24,7 @@ export function deliveryBlocks(order: OrderView): Block[] {
     return []
   }
   const blocks: Block[] = []
-  if (order.deliveryWindow) blocks.push({ type: "rows", title: "Delivery window", rows: [["Window", order.deliveryWindow]] })
+  if (order.deliveryWindow) blocks.push({ type: "notice", title: "Delivery window", lines: [order.deliveryWindow] })
   if (order.shippingMethod) {
     blocks.push({ type: "rows", title: "Delivery", rows: [["Method", order.shippingMethod]] })
   }

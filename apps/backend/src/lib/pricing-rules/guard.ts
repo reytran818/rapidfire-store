@@ -9,6 +9,7 @@ import type { DealConfig } from "../deals/config"
 import { FIRST_ORDER_PROMOTION_CODE, firstOrderShippingApplies } from "./first-order"
 import { isFirstOrderForBuyer } from "./first-order-store"
 import { amountToCents } from "./money"
+import { orderMinimumDollars, orderMinimumProblem } from "./order-minimum"
 import { appliedPaymentAdjustments, checkPaymentPricing, PAYMENT_PRICING_STALE_MESSAGE } from "./payment-method"
 import { itemTotalFloorCents, loadTierPrices, SHIPPING_TIER_STALE_MESSAGE, shippingAdjustmentsExceedAmount, shippingTierMismatches } from "./shipping-tier"
 import { overCapCodes } from "./promotion-caps"
@@ -150,6 +151,10 @@ export async function assertDealsAndFeesRules(container: Pick<MedusaContainer, "
 
   // LIVENESS: first order, promotion caps, deals still live and unedited. Refused before money moves; only logged after.
   const problems: string[] = []
+
+  // The minimum order (Admin > Shop settings): the items before discount codes and shipping. Refused only while no money has moved.
+  const belowMinimum = orderMinimumProblem(cart.item_subtotal, orderMinimumDollars())
+  if (belowMinimum) problems.push(belowMinimum)
 
   const hasFirstOrderShipping = (cart.shipping_methods ?? []).some((m) =>
     (m.adjustments ?? []).some((a) => a.code === FIRST_ORDER_PROMOTION_CODE)

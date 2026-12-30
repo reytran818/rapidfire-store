@@ -166,6 +166,8 @@ module.exports = defineConfig({
     { resolve: "./src/modules/staff" },
     // compliance dates: staff-only sales tax filing and licence deadlines.
     { resolve: "./src/modules/compliance" },
+    // shop settings: the one typed list of business settings staff change in Admin > Shop settings.
+    { resolve: "./src/modules/shop-settings" },
     // catalog data lane: weekly catalog health snapshots (counts only), for the report's trend.
     { resolve: "./src/modules/catalog-health" },
     // inventory lane: append-only stock movement ledger and restock-file imports.

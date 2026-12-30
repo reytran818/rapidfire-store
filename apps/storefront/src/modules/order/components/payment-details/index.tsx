@@ -41,8 +41,10 @@ const providerTitle = (providerId: string) =>
 /** Where the money stands, from what Medusa recorded on the payment. */
 const paymentStatus = (
   payment: OrderPayment,
-  collectionStatus?: string
+  collectionStatus?: string,
+  cancelled?: string | null
 ) => {
+  if (cancelled) return cancelled
   const captured = (payment as { captured_at?: string | null }).captured_at
 
   const paidAt = formatOrderDateTime(captured)
@@ -148,6 +150,8 @@ const MainStoreDetails = ({ data }: { data: PaymentData }) => {
   )
 }
 
+import { cancelledPayment } from "@modules/account/components/overview/dashboard"
+
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const collection = order.payment_collections?.[0]
   const payment = livePayment(collection?.payments)
@@ -189,12 +193,12 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                       })}
                 </Text>
               </div>
-              {paymentStatus(payment, collection?.status) && (
+              {paymentStatus(payment, collection?.status, cancelledPayment(order)) && (
                 <Text
                   className="txt-medium text-ui-fg-subtle"
                   data-testid="payment-status"
                 >
-                  {paymentStatus(payment, collection?.status)}
+                  {paymentStatus(payment, collection?.status, cancelledPayment(order))}
                 </Text>
               )}
               {isCrypto(payment.provider_id) && <CryptoDetails data={data} />}

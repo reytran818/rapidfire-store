@@ -18,6 +18,8 @@ const PERSONAL_PATHS = [
   "/admin/price-preferences/ppref_01",
   "/admin/users",
   "/admin/users/user_01",
+  "/admin/loyalty/friends",
+  "/admin/rewards/settings/friends",
   "/admin/orders",
   "/admin/customers",
   "/admin/notifications",

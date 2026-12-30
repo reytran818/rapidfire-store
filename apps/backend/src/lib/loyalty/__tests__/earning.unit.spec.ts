@@ -380,3 +380,10 @@ it("does not recover payments captured before activation even on a recently upda
   expect(await reconcileRewardsBatch(scope as never, NOW)).toMatchObject({ created: 0, errors: 0 })
   expect(service.ledger).toHaveLength(0)
 })
+
+it("keeps ordinary cash back for a transferred guest order as before: only friend rewards look at the cart owner", async () => {
+  const { orders, run, service } = setup()
+  orders.order_1.cart.customer_id = "guest"
+  expect((await run()).outcome).not.toBe("skipped")
+  expect(service.earnings).toHaveLength(1)
+})

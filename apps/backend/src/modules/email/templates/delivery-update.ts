@@ -18,6 +18,10 @@ export function renderDeliveryUpdate(
       subject: heading,
       preheader: data.window,
       heading,
+      order: { number: data.displayId, stage: data.kind === "out" ? "Out for delivery" : "Window changed" },
+      hero: data.kind === "out"
+        ? { art: "parcel", lines: ["Out for", "delivery."] }
+        : { lines: ["New delivery", "window."] },
       blocks: [
         {
           type: "p",
@@ -27,11 +31,10 @@ export function renderDeliveryUpdate(
               : "Your delivery window has been updated.",
         },
         {
-          type: "rows",
+          type: "notice",
           title: "Delivery window",
-          rows: [["Window", data.window]],
+          lines: [data.window, ...(data.eta ? [`ETA: ${data.eta}`] : [])],
         },
-        ...(data.eta ? [{ type: "p" as const, text: `ETA: ${data.eta}` }] : []),
       ],
     },
     brand,

@@ -26,6 +26,7 @@ export type ShellState = {
   /** A read failed in a way that no longer lets the bag copy in localStorage stand in for the real bag (shell-failure.ts). */
   unverified: boolean
   signedIn: boolean
+  friendReceipt?: boolean
   customerHasCart: boolean
   cart: ShellPayload["cart"]
   shippingOptions: ShellPayload["shippingOptions"]
@@ -79,6 +80,23 @@ export function ShellProvider({ children }: { children: React.ReactNode }) {
   const retryTimer = useRef(0)
   const requests = useRequestGeneration([countryCode, refreshes, sessionPath])
   const failureRef = useRef(NO_FAILURES)
+
+  // A signed-in browser still carrying the receipt may have hit a rate limit
+  // during signup. Retry across the minute boundary, within the signup window.
+  useEffect(() => {
+    if (!state.signedIn || !state.friendReceipt) return
+    let stopped = false
+    let attempts = 0
+    const retry = async () => {
+      const done = await import("@lib/data/friends").then(m => m.bindFriend()).catch(() => false)
+      if (!stopped && !done && ++attempts < 4) timer = window.setTimeout(retry, 61000)
+    }
+    let timer = window.setTimeout(retry, 5000)
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }, [state.signedIn, state.friendReceipt])
 
   useEffect(() => { firstLoad.current = true }, [])
   useEffect(() => {

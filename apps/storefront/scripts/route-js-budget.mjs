@@ -63,6 +63,8 @@ export const DEFERRED_IMPORTS = new Set([
   "modules/affiliate/shell-referral-capture.tsx -> ./referral-capture",
   "modules/layout/components/cart-mismatch-banner/gate.tsx -> ./index",
   "modules/tracking/shell-visitor-link.tsx -> ./visitor-link",
+  // A signed-in browser that still holds an invitation receipt retries binding 5 s or more after hydration.
+  "lib/context/shell-context.tsx -> @lib/data/friends",
   "modules/store/components/catalog-browser/sort-select.tsx -> ./sort-menu",
   "modules/pwa/install-prompt.tsx -> ./install-card",
   "modules/products/hooks/use-open-product.ts -> @lib/data/product-cache",

@@ -216,7 +216,7 @@ export type SizeOption = {
   denomination: number
   // Variant title and "Size" option value, as the catalog sync writes them.
   title: string
-  // Customer-facing label, as the storefront formats it ("3.5 g", "Oz").
+  // Customer-facing label, as the storefront formats it ("3.5 g", "1 oz").
   label: string
   // Printed on the packaging (true) or a usual store size offered (false).
   seen: boolean
@@ -250,7 +250,7 @@ const OZ_FRACTION: Record<string, string> = { "0.125": "⅛", "0.25": "¼", "0.5
 export function sizeLabel(denomination: number, unit: SizeUnit): string {
   const key = String(denomination)
   if (unit === "oz" && denomination < 1 && OZ_GRAMS[key]) return `${OZ_GRAMS[key]} g`
-  if (unit === "oz" && denomination === 1) return "Oz"
+  if (unit === "oz" && denomination === 1) return "1 oz"
   if (unit === "oz") return `${OZ_FRACTION[key] ?? key} oz`
   if (unit === "unit") return `${key} ${denomination > 1 ? "units" : "unit"}`
   return `${key} ${unit}`

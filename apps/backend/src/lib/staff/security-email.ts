@@ -6,7 +6,7 @@ import { type Block, type Brand, type RenderedEmail, oneLine, renderDocument } f
 export const STAFF_SECURITY_TEMPLATE = "staff-security-alert"
 
 export type StaffSecurityAlertData = {
-  kind: "login_failures" | "role_escalation" | "large_money_action"
+  kind: "login_failures" | "role_escalation" | "large_money_action" | "alert_list_changed"
   title: string
   /** One short sentence of what happened. */
   detail: string

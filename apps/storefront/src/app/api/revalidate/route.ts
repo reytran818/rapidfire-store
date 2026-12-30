@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache"
 import { noteCatalogChange } from "@lib/data/catalog-change-clock"
 import { clearCatalogIndexMemo } from "@lib/data/catalog-memo"
-import { catalogPlan } from "@lib/revalidation/catalog"
+import { catalogPlan, isShopSettingsOnly } from "@lib/revalidation/catalog"
 import { createCloudflarePurge } from "@lib/revalidation/cloudflare"
 import { purgeCatalogEdge } from "@lib/revalidation/edge"
 import { createRateLimit, readChange, validSecret } from "@lib/revalidation/request"
@@ -28,10 +28,13 @@ export async function POST(request: Request) {
   }
   try {
     const plan = catalogPlan(change)
-    // The listing API keeps a short per-process index; drop it before any rebuild or purge can read it.
-    clearCatalogIndexMemo()
-    // A listing remembered before this change never stands in for a failed read again (listing-recovery.ts).
-    noteCatalogChange()
+    // A change of shop settings alone (contact details, the New window ...) leaves the catalog and its listings as they are.
+    if (!isShopSettingsOnly(change)) {
+      // The listing API keeps a short per-process index; drop it before any rebuild or purge can read it.
+      clearCatalogIndexMemo()
+      // A listing remembered before this change never stands in for a failed read again (listing-recovery.ts).
+      noteCatalogChange()
+    }
     for (const tag of plan.tags) revalidateTag(tag)
     // `/api/product-detail/[handle]` is in the plan for the edge purge only. It reads through the tags above, and Next can
     // expire no pattern of a route handler: it does nothing but log a warning, on every order.

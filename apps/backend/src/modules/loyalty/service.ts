@@ -1,3 +1,4 @@
+import type { Adjust, Database } from "./lib/friends"
 import {
   InjectManager,
   InjectTransactionManager,
@@ -216,6 +217,22 @@ class LoyaltyModuleService extends MedusaService({
   LoyaltyEarning,
   LoyaltyHold,
 }) {
+  @InjectManager()
+  async friendTransaction<T>(
+    work: (db: Database, adjust: Adjust) => Promise<T>,
+    @MedusaContext() context: Context<SqlEntityManager> = {}
+  ): Promise<T> {
+    return this.friendTransaction_(work, context)
+  }
+
+  @InjectTransactionManager()
+  protected async friendTransaction_<T>(
+    work: (db: Database, adjust: Adjust) => Promise<T>,
+    @MedusaContext() context: Context<SqlEntityManager> = {}
+  ): Promise<T> {
+    return work(context.transactionManager as Database, input => this.adjust_(input, context))
+  }
+
   /**
    * Returns the customer's loyalty account, creating an empty one when none
    * exists. Never changes the balance of an existing account.

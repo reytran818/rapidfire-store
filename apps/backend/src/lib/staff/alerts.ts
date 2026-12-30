@@ -1,5 +1,7 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { stored } from "../shop-settings/snapshot"
 import { loadEmailRuntimeConfig, type EmailRuntimeConfig } from "../email/config"
+import { recipientsFor } from "../email/recipients"
 import { digest, sendEmail, SUPERSEDED_MARKER, type ResolverContainer } from "../email/send"
 import { hourBucket, overHourlyLimit } from "../email/throttle"
 import {
@@ -31,8 +33,10 @@ export function alertSettings(env: Record<string, string | undefined> = process.
     const n = Number(raw)
     return raw !== undefined && raw.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : fallback
   }
+  // The amount staff chose in Admin > Shop settings wins, but only for the real environment (tests pass their own).
+  const chosen = env === process.env ? stored<number>("alerts.money_threshold") : undefined
   return {
-    moneyThreshold: num(env.STAFF_MONEY_ALERT_THRESHOLD, 500),
+    moneyThreshold: chosen ?? num(env.STAFF_MONEY_ALERT_THRESHOLD, 500),
     loginFailureLimit: Math.max(1, Math.round(num(env.STAFF_LOGIN_FAILURE_LIMIT, 5))),
     loginFailureWindowMinutes: Math.max(1, Math.round(num(env.STAFF_LOGIN_FAILURE_WINDOW_MINUTES, 15))),
   }
@@ -45,6 +49,25 @@ export function isLargeMoneyAction(amount: number | null | undefined, threshold:
 
 export function formatAmount(amount: number): string {
   return `$${amount.toFixed(2)}`
+}
+
+/**
+ * How a staff member is named in a security alert: their name, else their email, else "a staff member". Never the raw
+ * id (nobody can read it) and never a failure: a lookup that does not work names nobody.
+ */
+export async function staffLabel(scope: Scope, userId: string | null | undefined): Promise<string> {
+  if (!userId) return "a staff member"
+  try {
+    const query = (scope as unknown as { resolve(key: string): any }).resolve(ContainerRegistrationKeys.QUERY)
+    const { data } = await query.graph({ entity: "user", fields: ["id", "first_name", "last_name", "email"], filters: { id: userId }, pagination: { take: 1 } })
+    const user = data?.[0]
+    if (!user || user.id !== userId) return "a staff member"
+    const name = [user.first_name, user.last_name].filter((part: unknown) => typeof part === "string" && part.trim()).join(" ").trim()
+    const email = typeof user.email === "string" ? user.email.trim() : ""
+    return name && email ? `${name} (${email})` : name || email || "a staff member"
+  } catch {
+    return "a staff member"
+  }
 }
 
 async function sendSecurityAlert(
@@ -60,8 +83,8 @@ async function sendSecurityAlert(
     supportEmail: config.supportEmail,
   })
   let sent = 0
-  let delivered = config.staffRecipients.length > 0
-  for (const recipient of config.staffRecipients) {
+  let delivered = recipientsFor(config, "security").length > 0
+  for (const recipient of recipientsFor(config, "security")) {
     const idempotencyKey = `${STAFF_SECURITY_TEMPLATE}:${keyPart}:${digest(recipient, 10)}`
     if (completion) {
       const recovery = await recoverRoleNotification(container, idempotencyKey, config, false)
@@ -259,8 +282,8 @@ export async function alertRoleChange(
       title: `Staff role changed to ${label(input.to)}`,
       detail: `A staff account was given the ${label(input.to)} role.`,
       rows: [
-        ["Account", input.targetUserId],
-        ["Changed by", input.actorId ?? "unknown"],
+        ["Account", await staffLabel(scope, input.targetUserId)],
+        ["Changed by", await staffLabel(scope, input.actorId)],
         ["Before", label(input.from)],
         ["After", label(input.to)],
       ],
@@ -288,7 +311,7 @@ export async function alertLargeMoney(
         ["Action", input.action],
         ["Amount", formatAmount(input.amount)],
         ["Target", input.targetId ?? "-"],
-        ["Staff user", input.actorId ?? "unknown"],
+        ["Staff user", await staffLabel(scope, input.actorId)],
       ],
       adminUrl: activityUrl(config),
     },

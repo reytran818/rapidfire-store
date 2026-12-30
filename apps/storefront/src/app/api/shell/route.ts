@@ -28,9 +28,10 @@ export async function GET(request: NextRequest) {
   }
 
   const auth = await getAuthHeaders()
+  const friendReceipt = !!jar.get("_rf_friend")?.value
   const hasToken = "authorization" in auth
   const hasCart = !!jar.get("_medusa_cart_id")?.value
-  if (!hasToken && !hasCart) return NextResponse.json(EMPTY, { headers })
+  if (!hasToken && !hasCart) return NextResponse.json({ ...EMPTY, friendReceipt }, { headers })
   if (!/^[a-z]{2}$/.test(cc)) return NextResponse.json({ error: "Invalid country" }, { status: 400, headers })
 
   try {
@@ -53,6 +54,7 @@ export async function GET(request: NextRequest) {
     }
     const payload: ShellPayload = {
       signedIn: !!customer,
+      friendReceipt,
       cart: cart ?? null,
       shippingOptions,
       stock,

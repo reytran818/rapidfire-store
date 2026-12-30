@@ -52,14 +52,24 @@ const OrderShippingAccountWidget = ({ data: order }: DetailWidgetProps<AdminOrde
 
   const s = data.suggestion
   if (!s) {
-    // Customer matching is off (no matching key): never assign without it.
+    // Customer matching is off (no matching key on the server). That is a set-up step, not an error on every order:
+    // one quiet line for the people who can set it up (the owner, `settings.edit`), nothing for anyone else unless
+    // the order already has an account to show.
+    const canSetUp = me.can("settings.edit")
+    if (!canSetUp && !data.current) return null
     return (
       <Container className="flex flex-col gap-2">
         <Heading level="h2">Shipping account</Heading>
-        <Text size="small" weight="plus">
-          Current: {data.current ? accountLabel(data.current.account) : "Not assigned yet"}
-        </Text>
-        <Alert variant="error">{data.matching.message ?? "Customer matching is off."}</Alert>
+        {(data.current || canSetUp) && (
+          <Text size="small" weight="plus">
+            Current: {data.current ? accountLabel(data.current.account) : "Not assigned yet"}
+          </Text>
+        )}
+        {canSetUp && (
+          <Text size="small" className="text-ui-fg-subtle" data-testid="shipping-accounts-not-set-up">
+            Shipping accounts are not set up yet.
+          </Text>
+        )}
         <LinksPendingAlert count={data.links_pending ? 1 : 0} orderId={order.id} canRepair={canAssign} onDone={() => qc.invalidateQueries({ queryKey: ["shipping-accounts"] })} />
       </Container>
     )

@@ -2,6 +2,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { renderDeliveryUpdate } from "../../modules/email/templates/delivery-update"
 import { renderDocument } from "../../modules/email/templates/layout"
 import { loadEmailRuntimeConfig } from "../email/config"
+import { recipientsFor } from "../email/recipients"
 import { loadOrder } from "../email/order-emails"
 import { isLegacyOrder } from "../email/order-view"
 import { digest, sendEmail, type ResolverContainer } from "../email/send"
@@ -146,7 +147,7 @@ export async function retryDeliveryNotices(scope: DeliveryScope) {
     { take: 50, order: { updated_at: "DESC" } },
   )
   for (const hold of attention) {
-    for (const to of config.staffRecipients)
+    for (const to of recipientsFor(config, "action_needed"))
       await sendEmail(
         scope,
         {
@@ -180,7 +181,7 @@ export async function retryDeliveryNotices(scope: DeliveryScope) {
     { take: null, order: { id: "ASC" } },
   )
   for (const payment of payments) {
-    for (const to of config.staffRecipients)
+    for (const to of recipientsFor(config, "action_needed"))
       await sendEmail(
         scope,
         {

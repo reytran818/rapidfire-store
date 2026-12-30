@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { isRefusal } from "../../lib/refusal"
 import { Badge, Button, Container, Heading, Input, Label, Table, Text, Textarea, toast, usePrompt } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -117,7 +118,7 @@ const CompliancePage = () => {
         ) : error ? (
           <div className="flex flex-col gap-y-2 px-6 py-4">
             <Text className="text-ui-fg-error">Could not load the deadlines. {(error as Error).message}</Text>
-            <div><Button size="small" variant="secondary" onClick={() => refetch()}>Try again</Button></div>
+            {!isRefusal(error) && <div><Button size="small" variant="secondary" onClick={() => refetch()}>Try again</Button></div>}
           </div>
         ) : !data || data.dates.length === 0 ? (
           <Text className="px-6 py-4 text-ui-fg-subtle">No deadlines yet. Add your next sales tax filing and licence dates above.</Text>

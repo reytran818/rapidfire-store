@@ -1,4 +1,4 @@
-import { isOrderPaid, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
+import { isFullyRefunded, isOrderPaid, paymentMoneyJsonSql, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
 import { isLegacyOrder } from "../email/order-view"
 import { type KnexLike, rowsOf } from "../inventory/ledger-store"
 import { pgArray } from "../inventory/settle"
@@ -14,6 +14,8 @@ export type PackOrderStatus = {
   imported: boolean
   paid: boolean
   provider_id: string | null
+  /** Refunded in full (the shared rule): nothing new is packed for it. */
+  refunded?: boolean
 }
 
 const DROPPED = new Set(["canceled", "draft", "archived"])
@@ -23,6 +25,7 @@ export function droppedReason(s: PackOrderStatus | undefined): string | null {
   if (!s) return "not found"
   if (DROPPED.has(s.status)) return s.status
   if (s.imported) return "imported history"
+  if (s.refunded) return "refunded in full"
   return null
 }
 
@@ -60,7 +63,7 @@ export async function loadPackOrderStatuses(db: KnexLike, orderIds: string[]): P
       `select o.id, o.status, o.is_draft_order, o.custom_display_id, o.metadata,
               ${PAID_CHECK_TOTAL_SQL.replace("= ?", "= o.id")} as total,
               (select coalesce(json_agg(json_build_object('provider_id', p.provider_id, 'amount', p.amount, 'raw_amount', p.raw_amount,
-                                                          'captured_at', p.captured_at, 'canceled_at', p.canceled_at) order by p.created_at, p.id), '[]'::json)
+                                                          'captured_at', p.captured_at, 'canceled_at', p.canceled_at, ${paymentMoneyJsonSql("p")}) order by p.created_at, p.id), '[]'::json)
                  from order_payment_collection opc
                  join payment p on p.payment_collection_id = opc.payment_collection_id and p.deleted_at is null
                  join payment_collection pc on pc.id = opc.payment_collection_id and pc.deleted_at is null
@@ -76,6 +79,7 @@ export async function loadPackOrderStatuses(db: KnexLike, orderIds: string[]): P
       status: r.is_draft_order ? "draft" : String(r.status),
       imported: isLegacyOrder({ custom_display_id: r.custom_display_id, metadata: r.metadata }),
       paid: isOrderPaid({ total: r.total, payment_collections: [{ payments }] }),
+      refunded: isFullyRefunded({ total: r.total, payment_collections: [{ payments }] }),
       provider_id: methodProvider(payments),
     })
   }

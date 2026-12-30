@@ -354,3 +354,16 @@ html:has(#main-content[data-rf-arcade="2"]):not(:has([data-rf-arcade-route="1"])
     min-width: 0;
   }
 }
+
+/* Overlap the possible lines so a wrapped note never moves the controls. */
+.rf-size-comparison {
+  display: grid;
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.rf-size-comparison > span {
+  grid-area: 1 / 1;
+}

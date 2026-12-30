@@ -30,6 +30,7 @@ import { ORDER_UNCONFIRMED, isCompletionRefusal } from "@lib/util/order-outcome"
 import { getDeliveryWindows } from "./delivery"
 import { getRegion } from "./regions"
 import { getLocale } from "./locale-actions"
+import { bindFriend } from "./friends"
 import { syncCartReferral } from "./affiliate"
 import { handOver, handOverState, isSignedOut } from "./main-store"
 import { readOwnCart } from "./own-cart"
@@ -623,6 +624,7 @@ export async function submitCheckout(input: OrderInput): Promise<CheckoutFailure
       readCheckoutCart(cartId),
       handOverState(cartId),
       input.shownWindow ? getDeliveryWindows(cartId) : null,
+      bindFriend({ quick: true }).catch(() => false),
     ])
     // An earlier press placed the order and its answer was lost: completing the same cart returns that one order.
     if (found.completed_at) return await placeOrder(cartId)
@@ -829,7 +831,10 @@ export async function placeOrder(cartId?: string): Promise<PlaceOrderFailure> {
   // Make sure the backend knows which referral code (if any) this cart carries before the order exists: the
   // order.placed subscriber reads that server-side record, never cart metadata. Silent, idempotent, record-only (no
   // promotion is applied here: the cart total must not change before completion) and bounded to 1.5 s.
-  await syncCartReferral(undefined, { recordOnly: true, timeoutMs: 1500 }).catch(() => null)
+  await Promise.all([
+    bindFriend({ quick: true }).catch(() => false),
+    syncCartReferral(undefined, { recordOnly: true, timeoutMs: 1500 }).catch(() => null),
+  ])
 
   let cartRes: HttpTypes.StoreCompleteCartResponse
   try {

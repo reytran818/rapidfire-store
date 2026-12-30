@@ -30,7 +30,7 @@ const newCustomer = (over: Record<string, unknown> = {}) => ({
 })
 
 function world(
-  over: { customers?: any[]; orders?: any[]; payments?: any[]; fulfillments?: any[]; settings?: any; notifications?: any; promotions?: any[] | "throws" } = {}
+  over: { customers?: any[]; orders?: any[]; payments?: any[]; fulfillments?: any[]; orderChangeActions?: any[]; settings?: any; notifications?: any; promotions?: any[] | "throws" } = {}
 ) {
   const lifecycle = fakeLifecycleService(over.settings ?? {})
   const promotions = over.promotions ?? [{ id: "promo_1", code: "WELCOME10", status: "active", campaign: null }]
@@ -41,7 +41,7 @@ function world(
     },
   }
   const w = fakeContainer(
-    { customers: over.customers, orders: over.orders, payments: over.payments, fulfillments: over.fulfillments },
+    { customers: over.customers, orders: over.orders, payments: over.payments, fulfillments: over.fulfillments, orderChangeActions: over.orderChangeActions },
     over.notifications,
     { emailLifecycle: lifecycle.service, promotion }
   )
@@ -187,6 +187,34 @@ describe("order delivered (EM5)", () => {
     await handleDeliveryCreated(w.container, { id: "ful_01" }, config())
     expect(w.delivered.map((d) => d.content.subject)).toEqual(["Order #1042 was delivered"])
     expect(w.delivered[0].idempotency_key).toBe("order-delivered:ful_01")
+  })
+
+  it("names only the package that arrived, and lists nothing it cannot prove", async () => {
+    const order = rawOrder()
+    const [first, ...others] = order.items as any[]
+    const lines = [{ ...first, id: "line_a", quantity: 2, detail: { quantity: 2 } }, ...others]
+    const action = { reference: "fulfillment", reference_id: "ful_01", order_id: "order_01TEST", action: "FULFILL_ITEM", applied: true,
+      details: { reference_id: "line_a", quantity: 1 } }
+    const w = world({ orders: [{ ...order, items: lines }], fulfillments: [{ ...fulfillment, items: [{ line_item_id: "line_a", quantity: 1 }] }],
+      orderChangeActions: [action] })
+    await handleDeliveryCreated(w.container, { id: "ful_01" }, config())
+    expect(w.delivered[0].content.subject).toBe("Part of order #1042 was delivered")
+    expect(w.delivered[0].content.text).toContain("In this package\n- 1 x ")
+    expect(w.delivered[0].content.html).toContain("Part delivered")
+    // The last package completes the order, and unknown contents never turn a part into the whole.
+    const counted = (delivered: number) => ({ ...order, items: [{ ...lines[0], detail: { quantity: 2, delivered_quantity: delivered } }] })
+    const last = world({ orders: [counted(2)], fulfillments: [{ ...fulfillment, items: [{ line_item_id: "line_a", quantity: 1 }] }], orderChangeActions: [action] })
+    await handleDeliveryCreated(last.container, { id: "ful_01" }, config())
+    expect(last.delivered[0].content.subject).toBe("Order #1042 was delivered")
+    expect(last.delivered[0].content.text).toContain("In this package\n- 1 x ")
+    const whole = world({ orders: [counted(1)], fulfillments: [{ ...fulfillment, items: [{ line_item_id: "line_a", quantity: 2 }] }],
+      orderChangeActions: [{ ...action, details: { reference_id: "line_a", quantity: 2 } }] })
+    await handleDeliveryCreated(whole.container, { id: "ful_01" }, config())
+    expect(whole.delivered[0].content.subject).toBe("Order #1042 was delivered")
+    const unknown = world({ orders: [counted(1)], fulfillments: [fulfillment] })
+    await handleDeliveryCreated(unknown.container, { id: "ful_01" }, config())
+    expect(unknown.delivered[0].content.subject).toBe("Part of order #1042 was delivered")
+    expect(unknown.delivered[0].content.text).not.toMatch(/In this (order|package)/)
   })
 
   it("honours no_notification and skips imported orders", async () => {

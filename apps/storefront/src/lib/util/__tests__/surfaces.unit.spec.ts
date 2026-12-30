@@ -325,6 +325,7 @@ const backgroundExceptions: Record<string, [string[], string]> = {
 const radiusExceptions: Record<string, [string, string]> = {
   "styles/original/catalog.css .rf-catalog-browser[data-compact] .rf-catalog-filters border-radius": ["0", "Unboxed search toolbar has no panel boundary"],
   'styles/original/product.css [data-testid="product-modal"][data-sheet] border-radius': ["0", "Product build owns the edge-to-edge phone sheet"],
+  "modules/account/components/refer/refer.css .rf-invite-steps li::before border-radius": ["50%", "Circular step number on the refer a friend page"],
   "styles/original/shell.css .rf-logo::before border-radius": ["50%", "Circular hover and focus disc behind the round RF mark"],
   "styles/original/shell.css .rf-sunset-twinkle border-radius": ["50%", "Circular decorative footer star"],
   "styles/original/shell.css .rf-sunset-glow border-radius": ["50%", "Locked footer artwork: circular glow behind the 3D RF sun"],

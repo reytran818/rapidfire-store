@@ -6,6 +6,8 @@ import ShippingPriceNudge from "../index"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 jest.mock("@modules/common/components/ui", () => ({ clx: (...c: unknown[]) => c.filter(Boolean).join(" ") }))
 jest.mock("@modules/design", () => ({ CheckIcon: () => <svg /> }))
+jest.mock("@lib/data/cart-tip", () => ({ getCartTip: jest.fn() }))
+jest.mock("@lib/context/bag-context", () => ({ useOptionalBag: () => null }))
 
 const rule = (operator: string, value: string) => ({ attribute: "item_total", operator, value })
 const options = [

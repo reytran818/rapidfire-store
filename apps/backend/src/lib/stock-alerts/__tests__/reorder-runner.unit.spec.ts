@@ -73,7 +73,7 @@ describe("reorder reminders", () => {
     expect(out.sent).toBe(1)
     const mail = w.notification.delivered[0]
     expect(mail.template).toBe(REORDER_REMINDER_TEMPLATE)
-    expect(mail.content.subject).toBe("Running low on Example Flower?")
+    expect(mail.content.subject).toBe("Your Rapid Fire reorder reminder")
     expect(mail.content.html).toContain("/us/products/example-flower")
     // the one-tap reorder route: the orders page, where each order has the Reorder button
     expect(mail.content.html).toContain("/us/account/orders")

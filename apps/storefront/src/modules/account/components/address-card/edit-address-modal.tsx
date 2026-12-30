@@ -14,10 +14,9 @@ import {
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { PencilSquare as Edit, Trash } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import CountrySelect from "@modules/checkout/components/country-select"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
+import AddressDialogFields, { useAddressGuard } from "./dialog-fields"
 import AddressModalTitle from "./address-modal-title"
 import Panel from "@modules/design/components/panel"
 import ActionButton from "@modules/design/components/action-button"
@@ -40,6 +39,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
   const [removeError, setRemoveError] = useState<string | null>(null)
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
+  const guard = useAddressGuard()
 
   const [formState, formAction] = useCurrentActionState(withClientFallback(updateCustomerAddress, { success: false, error: "We could not save that address. Please try again." }), {
     success: false,
@@ -48,6 +48,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
 
   const close = () => {
     setSuccessState(false)
+    guard.reset()
     closeModal()
   }
 
@@ -144,91 +145,10 @@ const EditAddress: React.FC<EditAddressProps> = ({
 
       <Modal isOpen={state} close={close} data-testid="edit-address-modal">
         <AddressModalTitle close={close}>Edit address</AddressModalTitle>
-        <form action={formAction} ref={keepEntries} className="rf-address-dialog-form">
+        <form action={formAction} ref={keepEntries} onSubmit={guard.onSubmit} onChange={guard.onChange} noValidate className="rf-address-dialog-form">
           <input type="hidden" name="addressId" value={address.id} />
           <Modal.Body>
-            <div className="grid w-full gap-3">
-              <div className="grid gap-3 xsmall:grid-cols-2">
-                <Input
-                  label="First name"
-                  name="first_name"
-                  required
-                  autoComplete="given-name"
-                  defaultValue={address.first_name || undefined}
-                  data-testid="first-name-input"
-                />
-                <Input
-                  label="Last name"
-                  name="last_name"
-                  required
-                  autoComplete="family-name"
-                  defaultValue={address.last_name || undefined}
-                  data-testid="last-name-input"
-                />
-              </div>
-              <Input
-                label="Company"
-                name="company"
-                autoComplete="organization"
-                defaultValue={address.company || undefined}
-                data-testid="company-input"
-              />
-              <Input
-                label="Address"
-                name="address_1"
-                required
-                autoComplete="address-line1"
-                defaultValue={address.address_1 || undefined}
-                data-testid="address-1-input"
-              />
-              <Input
-                label="Apt, suite (optional)"
-                name="address_2"
-                autoComplete="address-line2"
-                defaultValue={address.address_2 || undefined}
-                data-testid="address-2-input"
-              />
-              <div className="grid gap-3 xsmall:grid-cols-2">
-                <Input
-                  label="Postal code"
-                  name="postal_code"
-                  required
-                  autoComplete="postal-code"
-                  defaultValue={address.postal_code || undefined}
-                  data-testid="postal-code-input"
-                />
-                <Input
-                  label="City"
-                  name="city"
-                  required
-                  autoComplete="address-level2"
-                  defaultValue={address.city || undefined}
-                  data-testid="city-input"
-                />
-              </div>
-              <Input
-                label="Province / State"
-                name="province"
-                autoComplete="address-level1"
-                defaultValue={address.province || undefined}
-                data-testid="state-input"
-              />
-              <CountrySelect
-                name="country_code"
-                region={region}
-                required
-                autoComplete="country"
-                defaultValue={address.country_code || undefined}
-                data-testid="country-select"
-              />
-              <Input
-                label="Phone"
-                name="phone"
-                autoComplete="tel"
-                defaultValue={address.phone || undefined}
-                data-testid="phone-input"
-              />
-            </div>
+            <AddressDialogFields region={region} errors={guard.errors} address={address} />
             <div role="alert">
               {formState.error && (
                 <div className="text-danger text-small-regular py-2">

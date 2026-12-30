@@ -1,4 +1,5 @@
 import type { EmailRuntimeConfig } from "../email/config"
+import { recipientsFor } from "../email/recipients"
 import { digest, type ResolverContainer, sendEmail } from "../email/send"
 import { type Block, renderDocument, type RenderedEmail } from "../../modules/email/templates"
 import { weekKey } from "../forecasting/brief"
@@ -55,11 +56,11 @@ export async function deliverComplianceReminder(
   const due = reminderRows(rows, today).length
   const none = { sent: 0, skipped: 0, failed: 0 }
   if (due === 0) return { status: "nothing_due", due, ...none }
-  if (config.staffRecipients.length === 0) return { status: "no_recipients", due, ...none }
+  if (recipientsFor(config, "compliance").length === 0) return { status: "no_recipients", due, ...none }
   const rendered = renderComplianceReminder(rows, today, config)
   const week = weekKey(now)
   const counts = { ...none }
-  for (const to of config.staffRecipients) {
+  for (const to of recipientsFor(config, "compliance")) {
     const result = await sendEmail(
       scope,
       {

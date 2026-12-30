@@ -1,4 +1,4 @@
-import { parseContact } from "@lib/content/contact"
+import { getContact } from "@lib/data/shop-info"
 import { getOrderDelivery } from "@lib/data/delivery"
 import { cookies as nextCookies } from "next/headers"
 
@@ -84,7 +84,7 @@ export default async function OrderCompletedTemplate({
             <div className="grid min-w-0 content-start gap-6">
               {hasCashAppPayment(order) && (
                 // Instructions, live status (polls while unpaid) and the "Report payment" form.
-                <CashAppOrderPayment orderId={order.id} initial={cashapp} hasContact={parseContact().channels.length > 0} />
+                <CashAppOrderPayment orderId={order.id} initial={cashapp} hasContact={(await getContact()).channels.length > 0} />
               )}
               <Panel className="grid min-w-0 gap-4 p-4 small:p-6">
                 <DeliveryStatus orderId={order.id} initialData={delivery} />

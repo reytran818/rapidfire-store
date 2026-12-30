@@ -24,6 +24,8 @@ export class FakeLoyaltyService {
   earnings: Row[] = []
   holds: Row[] = []
 
+  friendTransaction = async (work: (db: { execute: () => Promise<unknown[]> }) => Promise<unknown>) =>
+    work({ execute: async () => [] })
   getSettings = async () => this.settings
   getOrCreate = async ({ customer_id }: { customer_id: string }) => {
     let account = this.accounts.find((a) => a.customer_id === customer_id)

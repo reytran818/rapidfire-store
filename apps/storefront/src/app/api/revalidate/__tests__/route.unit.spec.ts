@@ -7,7 +7,7 @@ jest.mock("next/cache", () => ({
   revalidateTag: () => void order.push("tag"),
   revalidatePath: () => void order.push("path"),
 }))
-jest.mock("@lib/revalidation/catalog", () => ({ catalogPlan: () => ({ tags: ["catalog:list"], paths: ["/us/store"] }) }))
+jest.mock("@lib/revalidation/catalog", () => ({ catalogPlan: () => ({ tags: ["catalog:list"], paths: ["/us/store"] }), isShopSettingsOnly: () => false }))
 jest.mock("@lib/revalidation/cloudflare", () => ({ createCloudflarePurge: () => ({}) }))
 jest.mock("@lib/revalidation/edge", () => ({
   purgeCatalogEdge: async () => {

@@ -1,4 +1,4 @@
-import { catalogPlan, productQueryTags, parseChange } from "../catalog"
+import { catalogPlan, isShopSettingsOnly, productQueryTags, parseChange } from "../catalog"
 
 describe("catalog revalidation mapping", () => {
   it("expires the product and its listing dependencies without unrelated details", () => {
@@ -62,4 +62,38 @@ describe("the Deals lead photo tray", () => {
       expect(tags.some((tag) => catalogPlan(product).tags.includes(tag))).toBe(true)
     }
   })
+})
+
+describe("shop settings revalidation", () => {
+  it("shop settings alone expire one tag and the few pages that show them, never the catalog", () => {
+    const plan = catalogPlan(parseChange({ shopSettings: ["contact"] }))
+    expect(plan.tags).toEqual(["shop-settings"])
+    expect(plan.paths).toEqual(expect.arrayContaining(["/[countryCode]", "/[countryCode]/help"]))
+    expect(plan.paths).not.toContain("/[countryCode]/products/[handle]")
+    expect(plan.paths).not.toContain("/sitemap.xml")
+    // the dashboard and the cart are not edge cached: a tag and no path
+    expect(catalogPlan(parseChange({ shopSettings: ["dashboard"] }))).toEqual({ tags: ["shop-settings"], paths: [] })
+    expect(isShopSettingsOnly(parseChange({ shopSettings: ["new_window"] }))).toBe(true)
+  })
+
+  it("beside a catalog change it only adds its tag", () => {
+    const plan = catalogPlan(parseChange({ products: [{ id: "prod_a", handle: "alpha" }], shopSettings: ["order_minimum"] }))
+    expect(plan.tags).toEqual(expect.arrayContaining(["shop-settings", "catalog:list", "product:prod_a"]))
+    expect(isShopSettingsOnly(parseChange({ all: true, shopSettings: ["contact"] }))).toBe(false)
+  })
+
+  it("accepts only the named kinds", () => {
+    expect(() => parseChange({ shopSettings: ["contact", "../account"] })).toThrow()
+    expect(() => parseChange({ shopSettings: [] })).toThrow("Empty catalog change")
+    expect(() => parseChange({ shopSettings: "contact" })).toThrow()
+  })
+})
+
+it("every kind the backend can send is known here, and Rewards refreshes the Help page only", () => {
+  const { readFileSync } = jest.requireActual("node:fs") as typeof import("node:fs")
+  const { join } = jest.requireActual("node:path") as typeof import("node:path")
+  const source = readFileSync(join(__dirname, "../../../../../backend/src/lib/shop-settings/public-kinds.ts"), "utf8")
+  const sent = JSON.parse(/PUBLIC_KINDS = (\[[^\]]*\])/.exec(source)![1]) as string[]
+  expect(() => parseChange({ shopSettings: sent })).not.toThrow()
+  expect(catalogPlan(parseChange({ shopSettings: ["rewards"] }))).toEqual({ tags: ["shop-settings"], paths: ["/[countryCode]/help"] })
 })

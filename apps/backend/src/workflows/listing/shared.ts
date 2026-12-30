@@ -220,7 +220,7 @@ export async function loadCatalog(container: MedusaContainer): Promise<{ vocab: 
   }
 }
 
-/** Customer-facing size labels ("3.5 g", "Oz", "3 units") in size order. */
+/** Customer-facing size labels ("3.5 g", "1 oz", "3 units") in size order. */
 export function sizeLabels(
   variants: Array<{ title: string; metadata: Record<string, unknown> | null }>,
   unit: unknown

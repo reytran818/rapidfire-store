@@ -52,6 +52,7 @@ export type DetailProduct = {
   category: Pick<CatalogCategory, "handle" | "name"> | null
   /** `alt` is the staff-reviewed alt text from `image.metadata.alt` (listing assistant); the view falls back to the title. */
   images: { id: string; url: string; alt: string | null; naturalSize?: { width: number; height: number } | null }[]
+  comparisons?: Record<string, string>
   variants: CatalogVariant[]
   currency: string
 }
@@ -68,6 +69,7 @@ const labels = (values?: string[] | null) =>
 export const toDetailProduct = (
   product: ProductWithStrain & {
     categories?: HttpTypes.StoreProductCategory[] | null
+    size_comparisons?: Record<string, string>
   },
   brandNames: Record<string, string>,
   currency: string
@@ -142,6 +144,7 @@ export const toDetailProduct = (
     flavors: labels(profile?.flavor_notes),
     category: category ? { handle: category.handle, name: category.name } : null,
     images,
+    comparisons: currency === "usd" ? product.size_comparisons : undefined,
     variants,
     currency,
   }

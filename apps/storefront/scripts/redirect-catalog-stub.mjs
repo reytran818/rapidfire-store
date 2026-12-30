@@ -45,6 +45,7 @@ export function createRedirectCatalog(redirects) {
     [`/store/regions/${region.id}`, { region }],
     ["/store/catalog-summary", summary],
     ["/store/deals", { deals: [] }],
+    ["/store/shop-info", { settings: {} }],
     ["/store/payment-providers", { payment_providers: [] }],
     ["/store/affiliates/config", { program_enabled: false, accept_applications: false }],
     ["/store/testimonials", { testimonials: [] }],

@@ -6,7 +6,7 @@ export const ORDERS_PAGE_SIZE = 10
  * quantity (OrderCard), so the variant, product and metadata expansions are left out. Order detail still loads everything.
  */
 export const ORDER_LIST_FIELDS =
-  "+id,+display_id,+created_at,+currency_code,+total,*items,*items.detail"
+  "+id,+display_id,+created_at,+currency_code,+total,+payment_status,+fulfillment_status,*items,*items.detail"
 
 /**
  * Units on an order line. Medusa returns `items.quantity` as null on some list reads and keeps the number on

@@ -4,9 +4,17 @@ import { Tag } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Input, Label, Switch, Table, Text, toast } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
+import { useStaffMe } from "../../lib/staff-api"
 import {
   dollars,
   getSettings,
+  getComparison,
+  saveComparison,
+  getCartTipSettings,
+  saveCartTipSettings,
+  parseHandles,
+  type CartTipSettings,
+  type ComparisonSettings,
   listDeals,
   saveSettings,
   updateDeal,
@@ -45,6 +53,7 @@ const Rule = ({
   description,
   enabled,
   onToggle,
+  disabled,
   children,
 }: {
   id: string
@@ -52,11 +61,12 @@ const Rule = ({
   description: string
   enabled: boolean
   onToggle: (value: boolean) => void
+  disabled?: boolean
   children?: React.ReactNode
 }) => (
   <div className="flex flex-col gap-y-3 px-6 py-4">
     <div className="flex items-center gap-x-3">
-      <Switch id={id} checked={enabled} onCheckedChange={onToggle} aria-label={`${title} on`} />
+      <Switch id={id} checked={enabled} onCheckedChange={onToggle} disabled={disabled} aria-label={`${title} on`} />
       <Label htmlFor={id} weight="plus">
         {title}: {enabled ? "on" : "off"}
       </Label>
@@ -299,7 +309,87 @@ const DealsPanel = ({ deals }: { deals: AdminDeal[] }) => {
   )
 }
 
+const ComparisonPanel = ({ settings }: { settings: ComparisonSettings }) => {
+  const client = useQueryClient()
+  const staff = useStaffMe()
+  const canEdit = staff.can("deals.edit")
+  const [enabled, setEnabled] = useState(settings.enabled)
+  const [amount, setAmount] = useState((settings.minimum_cents / 100).toFixed(2))
+  const cents = Math.round(Number(amount) * 100)
+  const valid = /^\d+(?:\.\d{1,2})?$/.test(amount) && cents >= 1 && cents <= 100000
+  const save = useMutation({
+    mutationFn: () => saveComparison({ enabled, minimum_cents: cents }),
+    onSuccess: saved => {
+      client.setQueryData(["compare-sizes"], saved)
+      toast.success("Size comparisons saved")
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+  return (
+    <Container className="p-0">
+      <Rule id="compare-sizes" title="Compare sizes" enabled={enabled} onToggle={setEnabled} disabled={!canEdit}
+        description="Show how much a larger size saves over the same weight in smaller packs. This only changes the product page and product sheet.">
+        <div className="flex max-w-xs flex-col gap-y-2">
+          <Label htmlFor="size-minimum">Minimum saving ($)</Label>
+          <Input id="size-minimum" inputMode="decimal" value={amount} disabled={!canEdit} onChange={e => setAmount(e.target.value)}
+            aria-invalid={!valid} aria-describedby="size-range" />
+          <Text id="size-range" size="small">Enter $0.01 to $1,000.00 with up to two decimal places.</Text>
+          {canEdit ? <Button size="small" disabled={!valid || save.isPending} onClick={() => save.mutate()}>Save size comparisons</Button>
+            : <Text size="small">You can read this setting. Only an owner or manager can change it.</Text>}
+        </div>
+      </Rule>
+    </Container>
+  )
+}
+
+const CartTipPanel = ({ settings }: { settings: CartTipSettings }) => {
+  const client = useQueryClient()
+  const staff = useStaffMe()
+  const canEdit = staff.can("deals.edit")
+  const [enabled, setEnabled] = useState(settings.enabled)
+  const [amount, setAmount] = useState((settings.max_price_cents / 100).toFixed(2))
+  const [products, setProducts] = useState(settings.excluded_product_handles.join(", "))
+  const [categories, setCategories] = useState(settings.excluded_category_handles.join(", "))
+  const cents = Math.round(Number(amount) * 100)
+  const valid = /^\d+(?:\.\d{1,2})?$/.test(amount) && cents >= 100 && cents <= 100000
+  const save = useMutation({
+    mutationFn: () => saveCartTipSettings({
+      enabled, max_price_cents: cents, excluded_product_handles: parseHandles(products), excluded_category_handles: parseHandles(categories),
+    }),
+    onSuccess: saved => {
+      client.setQueryData(["cart-tip"], saved)
+      toast.success("Cart tip saved")
+    },
+    onError: (error: Error) => toast.error(error.message),
+  })
+  return (
+    <Container className="p-0">
+      <Rule id="cart-tip" title="Cart tip" enabled={enabled} onToggle={setEnabled} disabled={!canEdit}
+        description="When one small item in stock would lower shipping, the cart suggests it with the true change in the total. Flower, pre-rolls, vapes, extracts and anything sold by weight are never suggested.">
+        <div className="flex max-w-xs flex-col gap-y-2">
+          <Label htmlFor="tip-max">Highest price of a suggested item ($)</Label>
+          <Input id="tip-max" inputMode="decimal" value={amount} disabled={!canEdit} onChange={e => setAmount(e.target.value)}
+            aria-invalid={!valid} aria-describedby="tip-range" />
+          <Text id="tip-range" size="small">Enter $1.00 to $1,000.00 with up to two decimal places.</Text>
+          <Label htmlFor="tip-products">Products never suggested (handles, separated by commas)</Label>
+          <Input id="tip-products" value={products} disabled={!canEdit} onChange={e => setProducts(e.target.value)} />
+          <Label htmlFor="tip-categories">Categories never suggested (handles, separated by commas)</Label>
+          <Input id="tip-categories" value={categories} disabled={!canEdit} onChange={e => setCategories(e.target.value)} aria-describedby="tip-allowed" />
+          <Text id="tip-allowed" size="small">
+            A tip only ever comes from products whose categories are all on this fixed list of goods with no purchase limit:{" "}
+            {(settings.allowed_category_handles ?? []).join(", ") || "none"}. You can remove categories above, never add others.
+          </Text>
+          {canEdit ? <Button size="small" disabled={!valid || save.isPending} onClick={() => save.mutate()}>Save cart tip</Button>
+            : <Text size="small">You can read this setting. Only an owner or manager can change it.</Text>}
+        </div>
+      </Rule>
+    </Container>
+  )
+}
+
 const DealsFeesPage = () => {
+  const cartTip = useQuery({ queryKey: ["cart-tip"], queryFn: getCartTipSettings, retry: false })
+  const comparison = useQuery({ queryKey: ["compare-sizes"], queryFn: getComparison, retry: false })
   const settings = useQuery({ queryKey: ["deals-fees-settings"], queryFn: getSettings })
   const deals = useQuery({ queryKey: ["deals-fees-deals"], queryFn: listDeals })
 
@@ -312,6 +402,10 @@ const DealsFeesPage = () => {
         </Text>
       </div>
       <DealImpactPanel />
+      {comparison.error && <Text className="text-ui-fg-error">{comparison.error.message}</Text>}
+      {comparison.data && <ComparisonPanel key={comparison.dataUpdatedAt} settings={comparison.data} />}
+      {cartTip.error && <Text className="text-ui-fg-error">{cartTip.error.message}</Text>}
+      {cartTip.data && <CartTipPanel key={cartTip.dataUpdatedAt} settings={cartTip.data} />}
       {settings.isLoading ? <Text>Loading...</Text> : null}
       {settings.error ? <Text className="text-ui-fg-error">{(settings.error as Error).message}</Text> : null}
       {settings.data ? <SettingsPanel settings={settings.data.settings} /> : null}

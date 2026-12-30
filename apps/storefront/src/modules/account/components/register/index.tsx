@@ -5,6 +5,7 @@ import { useCurrentActionState } from "@lib/hooks/use-current-action-state"
 import { reloadShellAfter } from "@lib/revalidation/route-refresh"
 import { withClientFallback } from "@lib/util/client-action"
 import { keepEntries } from "@lib/util/keep-entries"
+import { PASSWORD_MAX, PASSWORD_MIN, PASSWORD_RULE } from "@lib/util/password-rule"
 
 import Input from "@modules/common/components/input"
 import ActionButton from "@modules/design/components/action-button"
@@ -13,6 +14,7 @@ import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { signup } from "@lib/data/customer"
+import InvitationCode from "../refer/code-field"
 import SocialButtons from "@modules/account/components/social-buttons"
 import OrDivider from "@modules/account/components/social-buttons/or-divider"
 import type { SocialLoginProps } from "@modules/account/templates/login-template"
@@ -86,13 +88,20 @@ const Register = ({ setCurrentView, social }: Props) => {
               required
               type="password"
               autoComplete="new-password"
+              minLength={PASSWORD_MIN}
+              maxLength={PASSWORD_MAX}
+              aria-describedby="register-password-rule"
               data-testid="password-input"
             />
+            <p id="register-password-rule" className="text-note text-fg-muted" data-testid="password-rule">
+              {PASSWORD_RULE}
+            </p>
           </div>
           <ErrorMessage
             error={message?.state === "error" ? message.error : null}
             data-testid="register-error"
           />
+          <InvitationCode />
           <label className="mt-4 flex min-h-11 items-start gap-x-3 text-small-regular text-ui-fg-base" htmlFor="register-marketing">
             <input
               id="register-marketing"

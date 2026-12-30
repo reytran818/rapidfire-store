@@ -47,3 +47,17 @@ describe("Cash App payment reminder", () => {
     expect(decideCashAppReminder({ ...base, hoursBefore: 6, now: at(42) }).action).toBe("send")
   })
 })
+
+describe("the reminder uses the hours the order was told, not today's figure", () => {
+  const { autoCancelHoursFor } = require("../../../modules/cashapp-payment/lib/hours")
+  const config = { autoCancelHours: 12, autoCancelChange: { at: "2026-10-10T18:00:00.000Z", previous: 48 } }
+  it("an order placed before the shortening keeps its 48 h window; one placed after gets 12 h", () => {
+    const before = autoCancelHoursFor(config, PLACED)
+    expect(before).toBe(48)
+    // 30 h after placing: the 48 h order is due its reminder, and it is not past due, although today's figure is 12 h
+    expect(decideCashAppReminder({ ...base, windowHours: before, now: at(30) })).toEqual({ action: "send", cancelsAt: at(48) })
+    const after = autoCancelHoursFor(config, "2026-10-10T20:00:00Z")
+    expect(after).toBe(12)
+    expect(decideCashAppReminder({ ...base, placedAt: new Date("2026-10-10T20:00:00Z"), windowHours: after, now: new Date("2026-10-11T08:30:00Z") })).toMatchObject({ action: "skip", reason: "past_due" })
+  })
+})

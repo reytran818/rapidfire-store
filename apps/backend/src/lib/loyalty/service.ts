@@ -25,6 +25,8 @@ export const STORE_CREDIT_REFERENCE = "store-credit"
 
 /** Ledger reasons, in the words the storefront and admin show. */
 export const LEDGER_REASON_LABELS: Record<string, string> = {
+  friend_earned: "Referral points earned",
+  friend_reversed: "Referral points reversed",
   opening_balance: "Opening balance",
   earned: "Cash back earned",
   earn_reversed: "Cash back reversed (refund or cancellation)",

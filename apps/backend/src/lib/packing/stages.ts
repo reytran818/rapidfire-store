@@ -1,4 +1,4 @@
-import { isOrderPaid, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
+import { isFullyRefunded, isOrderPaid, paymentMoneyJsonSql, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
 import { type KnexLike, rowsOf } from "../inventory/ledger-store"
 import { pgArray } from "../inventory/settle"
 import { NOT_IMPORTED_SQL } from "../staff/imported-sql"
@@ -44,7 +44,7 @@ const stageSql = (idFilter: string, statuses: string, rowFilter: string, tail: s
               (select max(p.captured_at) from live_payments p
                 where p.order_id = o.id and p.positive_amount and p.canceled_at is null) as paid_at,
               (select coalesce(json_agg(json_build_object('provider_id', p.provider_id, 'amount', p.amount, 'raw_amount', p.raw_amount,
-                                                          'captured_at', p.captured_at, 'canceled_at', p.canceled_at)), '[]'::json)
+                                                          'captured_at', p.captured_at, 'canceled_at', p.canceled_at, ${paymentMoneyJsonSql("p")})), '[]'::json)
                  from live_payments p where p.order_id = o.id) as payments,
               (select p.provider_id from live_payments p
                 where p.order_id = o.id and p.positive_amount and p.captured_at is null and p.canceled_at is null
@@ -103,7 +103,12 @@ export async function loadOrderStages(
     ? 0
     : Number(rowsOf(await db.raw(`select count(*)::int as n from (${stageSql("", LIST_STATUSES, `where not ${OPEN_WORK}`, "")}) t`, []))[0]?.n ?? 0)
   const truncated = rows.length > MAX_STAGE_ORDERS
-  const orders = rows.slice(0, MAX_STAGE_ORDERS).map((r) => {
+  // An order refunded in full has nothing left to pack or ship: it is in no stage (the list view only; the packing list
+  // asks by id and drops such an order itself, with its reason).
+  const listed = options.orderIds
+    ? rows
+    : rows.filter((r) => !isFullyRefunded({ total: r.total, payment_collections: [{ payments: (r.payments as GuardedPayment[] | null) ?? [] }] }))
+  const orders = listed.slice(0, MAX_STAGE_ORDERS).map((r) => {
     const paid = isOrderPaid({
       total: r.total,
       payment_collections: [{ payments: (r.payments as GuardedPayment[] | null) ?? [] }],

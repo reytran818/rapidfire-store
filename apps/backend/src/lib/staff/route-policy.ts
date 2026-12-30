@@ -52,6 +52,11 @@ const PUBLISH_REQUIRES = { status: { published: "catalog.publish" } } as const s
 const ORDER_TARGET = { type: "order", param: "id" } as const
 
 export const ROUTE_POLICIES: readonly RoutePolicy[] = [
+  // Shop settings (business details, alert lists, email wording, order timing): owner only.
+  { methods: G, pattern: "/admin/shop-settings", permission: "settings.edit" },
+  { methods: W, pattern: "/admin/shop-settings/email-preview", permission: "settings.edit" },
+  { methods: W, pattern: "/admin/shop-settings/email-test", permission: "settings.edit", action: "shop_settings.test_email_sent" },
+  { methods: W, pattern: "/admin/shop-settings/groups/:group", permission: "settings.edit", action: "shop_settings.changed", target: { type: "shop_settings", param: "group" } },
   { methods: G, pattern: "/admin/delivery/settings", permission: "admin.write" },
   { methods: W, pattern: "/admin/delivery/settings", permission: "admin.write", action: "delivery.settings_changed" },
   { methods: G, pattern: "/admin/deliveries", permission: "deliveries.view" },
@@ -394,6 +399,9 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { methods: ["POST"], pattern: "/admin/content/compliance-check", permission: "admin.read", action: "content.compliance_checked" },
   { methods: G, pattern: "/admin/cashapp/*", permission: "payments.view" },
   { methods: G, pattern: "/admin/crypto/*", permission: "payments.view" },
+  // Compare sizes (staff setting of the product page line): not part of the role-less reviewed reads.
+  { methods: G, pattern: "/admin/deals-fees/compare-sizes", permission: "marketing.view", alsoRequires: ["marketing.stats"] },
+  { methods: G, pattern: "/admin/deals-fees/cart-tip", permission: "marketing.view", alsoRequires: ["marketing.stats"] },
   { methods: G, pattern: "/admin/deals-fees/*", permission: "marketing.view" },
   { methods: G, pattern: "/admin/deals-fees", permission: "marketing.view" },
   { methods: G, pattern: "/admin/loyalty/settings", permission: "marketing.view" },
@@ -424,6 +432,8 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { methods: G, pattern: "/admin/lab-data", permission: "lab.read" },
   { methods: G, pattern: "/admin/listing-assistant", permission: "listing.read" },
   { methods: G, pattern: "/admin/listing-assistant/*", permission: "listing.read" },
+  // Friend-referral programme terms and counts: closed to accounts with no role (they only reach the reviewed list).
+  { methods: G, pattern: "/admin/rewards/settings/friends", permission: "marketing.view", alsoRequires: ["customers.view"] },
   { methods: G, pattern: "/admin/rewards/settings", permission: "marketing.view" },
   { methods: G, pattern: "/admin/rewards/settings/*", permission: "marketing.view" },
   { methods: G, pattern: "/admin/rewards/*", permission: "customers.view" },

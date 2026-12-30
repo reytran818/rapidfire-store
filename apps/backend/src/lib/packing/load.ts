@@ -1,4 +1,4 @@
-import { isOrderPaid, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
+import { fullyRefundedSql, isOrderPaid, PAID_CHECK_TOTAL_SQL, type GuardedPayment } from "../../modules/cashapp-payment/lib/fulfillment-guard"
 import { NOT_IMPORTED_SQL } from "../staff/imported-sql"
 import { type KnexLike, rowsOf } from "../inventory/ledger-store"
 import { pgArray } from "../inventory/settle"
@@ -33,6 +33,8 @@ function packableOrdersSql(paidFilter: string) {
         where o.deleted_at is null and o.is_draft_order = false and o.status not in ('canceled', 'draft', 'archived', 'completed')
           -- orders imported from the previous app are history: never something to pack
           and ${NOT_IMPORTED_SQL}
+          -- an order refunded in full has nothing to pack (fullyRefundedSql is the SQL twin of isFullyRefunded)
+          and not ${fullyRefundedSql("o")}
           ${paidFilter}
         group by o.id
        having sum(oi.quantity - oi.fulfilled_quantity) > 0

@@ -106,7 +106,7 @@ it("shows the photos of an order in square frames, asked for at the size they ar
   const html = renderToStaticMarkup(<OrderCard order={order("pp_cashapp_default", "authorized")} primary />)
   expect(html).toContain("aspect-[1/1]")
   expect(html).not.toContain("aspect-[9/16]")
-  expect(html).toContain('sizes="(min-width: 768px) 220px, 45vw"')
+  expect(html).toContain('sizes="64px"')
 })
 
 // After an order Next puts the focus on the first element of the shop's layout. Only the keyboard may make it visible.
@@ -115,4 +115,24 @@ it("does not lay the skip link over the logo when a shopper comes from checkout"
   const link = layout.slice(layout.indexOf('href="#main-content"'), layout.indexOf("Skip to content"))
   expect(link).toContain("focus-visible:not-sr-only")
   expect(link).not.toMatch(/\bfocus:/)
+})
+
+describe("a cancelled order reads the same everywhere", () => {
+  const cancelled = (status: string, captured: string | null = null) =>
+    ({ ...order("pp_cashapp_default", status, captured), status: "canceled" }) as HttpTypes.StoreOrder
+
+  it("does not say Paid or Captured on the details page for a cancelled paid order", () => {
+    const o = cancelled("captured", "2026-12-25T05:00:00.000Z")
+    const [details, status] = both(o)
+    expect(status).toContain("Order status: Cancelled")
+    expect(status).toContain("Payment status: Payment received. No refund is recorded yet")
+    expect(status).not.toMatch(/Captured|Paid/)
+    expect(details).not.toMatch(/Paid /)
+    expect(details).toContain("Payment received. No refund is recorded yet")
+    expect(words(<OrderCard order={o} primary={false} />)).toContain("Payment received. No refund is recorded yet")
+  })
+
+  it("says the customer was not charged when a cancelled order never took money", () => {
+    for (const text of both(cancelled("authorized"))) expect(text).toContain("Cancelled, you were not charged")
+  })
 })

@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { isRefusal } from "../../lib/refusal"
 import { Calendar } from "@medusajs/icons"
 import { Container, Heading, Skeleton, Text } from "@medusajs/ui"
 import { useMemo } from "react"
@@ -10,7 +11,9 @@ import { useStaffMe } from "../../lib/staff-api"
 import { money } from "../../lib/inventory-api"
 import { useTodayData } from "../../lib/today-api"
 
-type Q = { data: unknown; isError: boolean; refetch: () => unknown }
+type Q = { data: unknown; isError: boolean; error?: unknown; refetch: () => unknown }
+// A refused (403) number is not retried: asking again cannot change the answer.
+const retryOf = (q: Q) => (isRefusal(q.error) ? undefined : () => q.refetch())
 // A tile with no answer yet (or a query still waiting for the role) is a skeleton, never a made-up zero.
 const stateOf = (q: Q): TileProps["state"] => (q.isError ? "error" : q.data === undefined ? "loading" : "ready")
 
@@ -38,7 +41,7 @@ const TodayPage = () => {
       label: "Unpaid Cash App",
       path: "/cashapp-payments",
       state: stateOf(d.cashApp),
-      onRetry: () => d.cashApp.refetch(),
+      onRetry: retryOf(d.cashApp),
       tone: c ? cashAppTone(c.count, c.oldestHours) : "neutral",
       value: c ? `${c.count}${c.atLeast ? "+" : ""}` : 0,
       detail: c && c.count > 0 ? `Oldest waiting ${ageLabel(c.oldestHours) || "a moment"}` : "All matched",
@@ -51,7 +54,7 @@ const TodayPage = () => {
       label: "Paid, ready to pack",
       path: "/packing-list",
       state: stateOf(d.pack),
-      onRetry: () => d.pack.refetch(),
+      onRetry: retryOf(d.pack),
       tone: p ? packTone(p.count, p.oldestHours) : "neutral",
       value: p?.count ?? 0,
       detail: p && p.count > 0 ? `Oldest paid ${ageLabel(p.oldestHours) || "just now"} ago` : "Nothing to pack",
@@ -64,7 +67,7 @@ const TodayPage = () => {
       label: "Low or out of stock",
       path: "/low-stock",
       state: stateOf(d.stock),
-      onRetry: () => d.stock.refetch(),
+      onRetry: retryOf(d.stock),
       tone: s ? stockTone(s.out, s.low) : "neutral",
       value: s ? s.out + s.low : 0,
       detail: s && s.out + s.low > 0 ? `${s.out} out · ${s.low} running low` : "Everything above its alert level",
@@ -77,7 +80,7 @@ const TodayPage = () => {
       label: "Failed emails",
       path: "/email-log",
       state: stateOf(d.emails),
-      onRetry: () => d.emails.refetch(),
+      onRetry: retryOf(d.emails),
       tone: e ? emailTone(e.failed) : "neutral",
       value: e?.failed ?? 0,
       detail: e && e.failed > 0 ? "Open to retry them" : "All sent",
@@ -91,7 +94,7 @@ const TodayPage = () => {
       label: "Deadlines",
       path: "/compliance-dates",
       state: stateOf(d.deadlines),
-      onRetry: () => d.deadlines.refetch(),
+      onRetry: retryOf(d.deadlines),
       tone: x ? deadlineTone(x.overdue, x.dueSoon) : "neutral",
       value: x ? x.overdue + x.dueSoon : 0,
       detail: x && x.overdue + x.dueSoon > 0 ? `${x.overdue} overdue · ${x.dueSoon} due soon` : "Nothing due soon",

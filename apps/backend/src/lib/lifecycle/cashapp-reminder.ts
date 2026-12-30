@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import type { IPaymentModuleService, MedusaContainer } from "@medusajs/framework/types"
 import { loadCashAppConfig } from "../../modules/cashapp-payment/lib/config"
+import { autoCancelHoursFor } from "../../modules/cashapp-payment/lib/hours"
 import { loadCashAppByPayment } from "../../modules/cashapp-payment/lib/load"
 import { CASHAPP_PROVIDER_ID } from "../../modules/cashapp-payment/lib/session"
 import { CASHAPP_REMINDER_TEMPLATE, renderTemplate } from "../../modules/email/templates"
@@ -97,7 +98,7 @@ export async function runCashAppReminders(
       const decision = decideCashAppReminder({
         placedAt: new Date(loaded.order.created_at),
         now,
-        windowHours: cashApp.autoCancelHours,
+        windowHours: autoCancelHoursFor(cashApp, loaded.order.created_at),
         hoursBefore: settings.cashapp_reminder_hours_before,
         captured: Boolean(loaded.payment.captured_at) || loaded.payment.capture_count > 0,
         paymentCanceled: Boolean(loaded.payment.canceled_at),

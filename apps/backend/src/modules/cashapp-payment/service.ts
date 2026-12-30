@@ -201,7 +201,7 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
   }): Promise<CashAppPaymentRecord> {
     const cashtag = this.requireCashtag_()
     const ledger = this.ledger_()
-    const expiresAt = addHours(new Date(), this.config_.autoCancelHours)
+    const expiresAt = addHours(new Date(), loadCashAppConfig(process.env).autoCancelHours)
 
     let row = await this.findBySession_(ledger, args.sessionId)
     if (!row) {
@@ -356,7 +356,7 @@ class CashAppPaymentProviderService extends AbstractPaymentProvider<Options> {
       cashtag: this.config_.cashtag,
       amount_cents: amountCents,
       placed_at: placedAt,
-      expires_at: addHours(placedAt, this.config_.autoCancelHours),
+      expires_at: addHours(placedAt, loadCashAppConfig(process.env).autoCancelHours),
     })
     if (!wasPlaced) {
       await this.recordEvent_(ledger, updated, "order_placed", { amount_cents: amountCents })

@@ -25,6 +25,7 @@ const closed = [
   "delivery-hold",
   "affiliate-apply-ip", "affiliate-apply-global", "reviews-write-customer", "reviews-write-ip",
   "reviews-write-global", "reviews-report-ip", "reviews-report-global", "email-unsubscribe-replay", "social-auth",
+  "friends-ip-0", "friends-ip-1", "friends-global-0", "friends-global-1",
   "stock-alert-request", "order-lookup-ip", "order-lookup-email-ip", "order-lookup-email", "order-lookup-number",
 ]
 const open = [
@@ -32,7 +33,7 @@ const open = [
   "reviews-read", "reviews-eligibility", "email-unsubscribe-lookup", "email-confirm", "cart-restore", "email-preferences",
   "visitor-ingest-ip", "visitor-ingest-unknown", "visitor-ingest-id", "visitor-link", "visitor-location",
   "visitor-events-minute", "visitor-events-day", "visitor-events-global",
-  "loyalty-read", "loyalty-write-ip", "loyalty-write-cart", "deal-quote", "deal-products", "bundle-add", "payment-pricing",
+  "loyalty-read", "loyalty-write-ip", "loyalty-write-cart", "deal-quote", "deal-products", "bundle-add", "payment-pricing", "cart-tip", "cart-tip-unknown", "cart-tip-cart",
   "client-errors-ip", "client-errors-global", "client-errors-dedup", "cashapp-report-order", "cashapp-report-ip", "crypto-submit-session",
   "stock-alert-confirm", "forward-checkout-ip",
 ]

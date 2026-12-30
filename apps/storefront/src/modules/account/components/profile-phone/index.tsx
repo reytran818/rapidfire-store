@@ -53,7 +53,7 @@ const ProfileEmail: React.FC<MyInformationProps> = ({ customer }) => {
     <form action={formAction} ref={keepEntries} className="w-full">
       <AccountInfo
         label="Phone"
-        currentInfo={`${customer.phone}`}
+        currentInfo={customer.phone || "Not added"}
         isSuccess={successState}
         isError={!!state.error}
         errorMessage={state.error || undefined}

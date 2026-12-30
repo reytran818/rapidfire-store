@@ -1,89 +1,88 @@
-import { formatOrderDate } from "@lib/util/order-date"
-import ActionButton from "@modules/design/components/action-button"
-import Panel from "@modules/design/components/panel"
-import SectionHeading from "@modules/design/components/section-heading"
-import { useMemo } from "react"
-
-import Thumbnail from "@modules/products/components/thumbnail"
+import type { HttpTypes } from "@medusajs/types"
+import type { ReactNode } from "react"
 import { convertToLocale } from "@lib/util/money"
-import { HttpTypes } from "@medusajs/types"
+import { formatOrderDate } from "@lib/util/order-date"
 import { lineQuantity } from "@lib/util/order-paging"
+import Sticker from "@modules/common/icons/sticker"
+import ActionButton from "@modules/design/components/action-button"
 import ReorderButton from "@modules/personal/reorder-button"
+import Thumbnail from "@modules/products/components/thumbnail"
+import { orderState, type StepState } from "../overview/dashboard"
 
-type OrderCardProps = {
+type ReceiptProps = {
   order: HttpTypes.StoreOrder
-  primary: boolean
+  hero?: boolean
+  tracking?: ReactNode
+  list?: boolean
+  primary?: boolean
 }
 
-const OrderCard = ({ order, primary }: OrderCardProps) => {
-  const numberOfLines = useMemo(() => {
-    return (
-      order.items?.reduce((acc, item) => {
-        return acc + lineQuantity(item)
-      }, 0) ?? 0
-    )
-  }, [order])
-
-  const numberOfProducts = useMemo(() => {
-    return order.items?.length ?? 0
-  }, [order])
-
+function Progress({ states }: { states: StepState[] }) {
   return (
-    <Panel as="article" className="grid gap-4 border-t border-t-hairline-strong p-4 small:p-6" data-testid="order-card">
-      <SectionHeading title={<>Order #<span data-testid="order-display-id">{order.display_id}</span></>} />
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-note text-fg-muted">
-        <span data-testid="order-created-at">
-          {formatOrderDate(order.created_at)}
-        </span>
-        <strong className="text-fg" data-testid="order-amount">
-          {convertToLocale({
-            amount: order.total,
-            currency_code: order.currency_code,
-          })}
-        </strong>
-        <span>{`${numberOfLines} ${
-          numberOfLines > 1 ? "items" : "item"
-        }`}</span>
-      </div>
-      <div className="grid grid-cols-2 gap-4 small:grid-cols-4">
-        {order.items?.slice(0, 3).map((i) => {
-          return (
-            <div
-              key={i.id}
-              className="flex min-w-0 flex-col gap-2"
-              data-testid="order-item"
-            >
-              <Thumbnail thumbnail={i.thumbnail} images={[]} size="square" sizes="(min-width: 768px) 220px, 45vw" />
-              <div className="text-note">
-                <span
-                  className="text-ui-fg-base font-semibold"
-                  data-testid="item-title"
-                >
-                  {i.title}
-                </span>
-                <span className="ml-2">x</span>
-                <span data-testid="item-quantity">{lineQuantity(i)}</span>
-              </div>
-            </div>
-          )
-        })}
-        {numberOfProducts > 3 && (
-          <div className="w-full h-full flex flex-col items-center justify-center">
-            <span className="text-small-regular text-ui-fg-base">
-              + {numberOfProducts - 3}
-            </span>
-            <span className="text-small-regular text-ui-fg-base">more</span>
-          </div>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 border-t border-hairline pt-4">
-        <ActionButton href={`/account/orders/details/${order.id}`} data-testid="order-details-link" variant={primary ? "primary" : "outline"}>
-          View order
-        </ActionButton>
-        <ReorderButton orderId={order.id} displayId={order.display_id} placedAt={order.created_at} variant="outline" />
-      </div>
-    </Panel>
+    <ol className="rf-receipt-steps" aria-label="Order progress">
+      {["Placed", "Paid", "Shipped", "Delivered"].map((label, i) => (
+        <li key={label} data-complete={states[i] === "done"} data-partial={states[i] === "partly"}>
+          {label}
+          {states[i] === "partly" && <span className="rf-receipt-step-note" aria-hidden="true">Partly</span>}
+          <span className="sr-only">{states[i] === "done" ? " complete" : states[i] === "partly" ? " partly complete" : " not confirmed"}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
-export default OrderCard
+export function Receipt({ order, hero, tracking, list, primary }: ReceiptProps) {
+  const { title, payment, states } = orderState(order)
+  const lines = order.items ?? []
+  const count = lines.reduce((sum, line) => sum + lineQuantity(line), 0)
+  const Heading = hero || list ? "h2" : "h3"
+
+  return (
+    <article className={`rf-receipt${hero ? " rf-receipt-feature" : ""}`} data-testid={list ? "order-card" : "order-wrapper"} data-value={order.id}>
+      <div className="rf-receipt-heading">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-note">
+          {hero && <Sticker shape="receipt" size={20} />}
+          <strong>
+            Order <span data-testid="order-id" data-value={order.display_id}>#<span data-testid="order-display-id">{order.display_id}</span></span>
+          </strong>
+          <span data-testid="order-created-date"><span data-testid="order-created-at">{formatOrderDate(order.created_at)}</span></span>
+        </div>
+        <Heading className="font-display">{title}</Heading>
+        {payment !== title && <p className="text-note">{payment}</p>}
+        {hero && <Progress states={states} />}
+      </div>
+      <div className="rf-receipt-body">
+        {lines.length > 0 && (
+          <ul className="rf-receipt-photos">
+            {lines.slice(0, 3).map((line) => (
+              <li key={line.id} className="rf-receipt-line" data-testid="order-item">
+                <Thumbnail thumbnail={line.thumbnail} size="square" alt="" sizes={hero ? "(min-width: 768px) 112px, 24vw" : "64px"} />
+                <span className={list ? "text-note" : "sr-only"}>
+                  <span data-testid="item-title">{line.title}</span> × <span data-testid="item-quantity">{lineQuantity(line)}</span>
+                </span>
+              </li>
+            ))}
+            {lines.length > 3 && <li className="text-note">+{lines.length - 3} more</li>}
+          </ul>
+        )}
+        <div className="rf-receipt-total">
+          {count > 0 && <span className="text-note text-fg-muted">{count} {count === 1 ? "item" : "items"}</span>}
+          <strong data-testid="order-amount">
+            {convertToLocale({ amount: order.total, currency_code: order.currency_code })}
+          </strong>
+        </div>
+      </div>
+      <div className="rf-receipt-actions">
+        <ActionButton href={`/account/orders/details/${order.id}`} variant={hero || primary ? "primary" : "outline"} data-testid={list ? "order-details-link" : "open-order-button"}>
+          View order
+        </ActionButton>
+        <ReorderButton label={list ? undefined : "Buy all again"} orderId={order.id} displayId={order.display_id} placedAt={order.created_at} variant="outline" />
+        {tracking}
+      </div>
+    </article>
+  )
+}
+
+export default function OrderCard({ order, primary }: { order: HttpTypes.StoreOrder; primary: boolean }) {
+  return <Receipt order={order} primary={primary} list />
+}

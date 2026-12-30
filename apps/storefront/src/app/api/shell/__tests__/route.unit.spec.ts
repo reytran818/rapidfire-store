@@ -74,7 +74,7 @@ describe("GET /api/shell", () => {
   it("counts a cart that is an order already as none", async () => {
     jar.set("_medusa_cart_id", "cart_1")
     retrieveCart.mockResolvedValue({ id: "cart_1", customer_id: "cus_1", completed_at: "2026-12-26T01:00:00.000Z", items: [{ variant_id: "v1", product_id: "prod_1" }] })
-    expect(await (await call()).json()).toEqual({ signedIn: false, cart: null, shippingOptions: [], stock: {}, customerHasCart: false })
+    expect(await (await call()).json()).toEqual({ signedIn: false, cart: null, shippingOptions: [], stock: {}, customerHasCart: false, friendReceipt: false })
     expect(listCartOptions).not.toHaveBeenCalled()
     expect(variantStockOf).not.toHaveBeenCalled()
   })
@@ -88,4 +88,14 @@ describe("GET /api/shell", () => {
     expect(res.headers.get("cache-control")).toBe("private, no-store")
     expect(await res.json()).toEqual({ error: "Unavailable" })
   })
+})
+
+it("returns only invitation presence even for an empty guest shell", async () => {
+  jar.set("_rf_friend", "a".repeat(64))
+  const response = await call()
+  expect(response.headers.get("cache-control")).toBe("private, no-store")
+  const body = await response.json()
+  expect(body.friendReceipt).toBe(true)
+  expect(JSON.stringify(body)).not.toContain("a".repeat(64))
+  expect(retrieveCustomer).not.toHaveBeenCalled()
 })

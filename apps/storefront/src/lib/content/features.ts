@@ -4,8 +4,7 @@ import { sdk } from "@lib/config"
 import { getPublicAffiliateConfig } from "@lib/data/affiliate-config"
 import { listPublicPaymentMethods } from "@lib/data/payment-public"
 import { getRegion } from "@lib/data/regions"
-import { ORDER_MINIMUM } from "@lib/store-config"
-import { parseContact } from "./contact"
+import { contactFromInfo, getShopInfo, minimumFrom } from "@lib/data/shop-info"
 import { type FaqFeatures } from "./faq"
 import { paymentKindOf, type PaymentKind } from "./facts"
 
@@ -29,13 +28,14 @@ export async function getFaqFeatures(countryCode: string): Promise<FaqFeatures> 
     new Set((providers ?? []).map((p) => paymentKindOf(p.id)).filter((k): k is PaymentKind => !!k))
   )
   const affiliate = await getPublicAffiliateConfig()
+  const info = await getShopInfo()
   return {
     payments,
     cryptoOptions: payments.includes("crypto") ? await cryptoOptions() : [],
     affiliateAccepting: !!affiliate?.accept_applications,
-    // Rewards are lane-owned and display-only until the owner confirms the rules; the answer is a placeholder when on.
-    rewards: (process.env.FAQ_REWARDS ?? "").trim().toLowerCase() === "true",
-    orderMinimum: ORDER_MINIMUM,
-    contact: parseContact(),
+    // Follows the Rewards page: on only while the programme is on. The answer stays a placeholder until the owner confirms the rules.
+    rewards: info["rewards.on"] === true,
+    orderMinimum: minimumFrom(info),
+    contact: contactFromInfo(info),
   }
 }

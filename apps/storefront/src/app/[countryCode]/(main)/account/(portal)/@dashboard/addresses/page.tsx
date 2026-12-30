@@ -32,9 +32,9 @@ export default async function Addresses(props: {
         region={region}
         heading={(
           <header className="min-w-0">
-            <h1 className="text-display">Shipping Addresses</h1>
+            <h1 className="text-display">Shipping addresses</h1>
             <p className="text-prose text-fg-muted">
-              Save an address to use at checkout.
+              {customer.addresses.length ? "Manage the addresses you use at checkout." : "Save an address to use at checkout."}
             </p>
           </header>
         )}

@@ -117,6 +117,17 @@ describe("security headers", () => {
     expect(find(h, "Permissions-Policy")).toMatch(/camera=\(\).*geolocation=\(\)/)
   })
 
+  it("names only features that Chrome 159 still knows (browsing-topics and interest-cohort made it log an error on every page)", () => {
+    const features = find(securityHeaders({ NODE_ENV: "development" }), "Permissions-Policy")!
+      .split(",").map(part => part.trim().split("=")[0])
+    expect(features).not.toContain("browsing-topics")
+    expect(features).not.toContain("interest-cohort")
+    // Every remaining feature stays switched off for everyone.
+    for (const part of find(securityHeaders({ NODE_ENV: "development" }), "Permissions-Policy")!.split(",")) {
+      expect(part.trim()).toMatch(/^[a-z-]+=\(\)$/)
+    }
+  })
+
   it("sends the CSP as report-only, enforcing, or not at all, by mode", () => {
     expect(names(securityHeaders(prod))).toContain("Content-Security-Policy-Report-Only")
     expect(names(securityHeaders(prod))).not.toContain("Content-Security-Policy")

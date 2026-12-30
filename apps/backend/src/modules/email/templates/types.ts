@@ -74,6 +74,14 @@ export type AccountLinkData = {
   expiresInMinutes: number
 }
 
+export type StaffInviteData = {
+  email: string
+  roleLabel: string
+  inviteUrl: string
+  /** Written out, with its time zone; null when unknown. */
+  expires: string | null
+}
+
 export type PaymentReceivedData = {
   order: OrderView
   amount: string
@@ -199,7 +207,12 @@ export type WelcomeData = {
 }
 
 export type OrderDeliveredData = {
+  /** Holds only what this package contained; no items when that is not known. */
   order: OrderView
+  /** Something of the order is still to be delivered. */
+  partial?: boolean
+  /** `order.items` is one package of several. */
+  onePackage?: boolean
   /** Formatted date the fulfilment was marked delivered, when known. */
   deliveredOn: string | null
 }

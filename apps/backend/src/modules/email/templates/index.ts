@@ -1,5 +1,6 @@
 import { renderAccountLink, CLAIM_TEMPLATE, PASSWORD_RESET_TEMPLATE } from "./account-link"
-import type { Brand, RenderedEmail } from "./layout"
+import { BRAND, type Brand, type RenderedEmail } from "./layout"
+import { copyFor } from "../../../lib/shop-settings/email-copy"
 import {
   ABANDONED_CART_1_TEMPLATE,
   ABANDONED_CART_2_TEMPLATE,
@@ -41,6 +42,7 @@ import {
   STAFF_ALERT_DIGEST_TEMPLATE,
   STAFF_NEW_ORDER_TEMPLATE,
 } from "./staff"
+import { renderStaffInvite, STAFF_INVITE_TEMPLATE } from "./staff-invite"
 import type {
   AbandonedCartData,
   AccountLinkData,
@@ -57,6 +59,7 @@ import type {
   StoreNewsData,
   StaffActionData,
   StaffAlertDigestData,
+  StaffInviteData,
   StaffNewOrderData,
   VerifyEmailData,
   WelcomeData,
@@ -74,6 +77,7 @@ export {
   STAFF_NEW_ORDER_TEMPLATE,
   STAFF_ACTION_TEMPLATE,
   STAFF_ALERT_DIGEST_TEMPLATE,
+  STAFF_INVITE_TEMPLATE,
   // lifecycle (lane E)
   MARKETING_CONFIRM_TEMPLATE,
   ABANDONED_CART_1_TEMPLATE,
@@ -99,6 +103,7 @@ export type TemplateInput =
   | { template: typeof STAFF_NEW_ORDER_TEMPLATE; data: StaffNewOrderData }
   | { template: typeof STAFF_ACTION_TEMPLATE; data: StaffActionData }
   | { template: typeof STAFF_ALERT_DIGEST_TEMPLATE; data: StaffAlertDigestData }
+  | { template: typeof STAFF_INVITE_TEMPLATE; data: StaffInviteData }
   | { template: typeof MARKETING_CONFIRM_TEMPLATE; data: MarketingConfirmData }
   | { template: typeof ABANDONED_CART_1_TEMPLATE | typeof ABANDONED_CART_2_TEMPLATE; data: AbandonedCartData }
   | { template: typeof WELCOME_TEMPLATE; data: WelcomeData }
@@ -113,6 +118,21 @@ export type TemplateInput =
 
 /** Renders any template to subject + HTML + plain text. */
 export function renderTemplate(input: TemplateInput, brand: Brand): RenderedEmail {
+  return renderBy(input, withCopyFor(input, brand))
+}
+
+/** The wording staff chose for this template (lib/shop-settings/email-copy.ts), when there is any. */
+function withCopyFor(input: TemplateInput, brand: Brand): Brand {
+  const chosen = copyFor(input.template)
+  if (!chosen) return brand
+  const data = input.data as { displayId?: string; order?: { displayId?: string } }
+  return {
+    ...brand,
+    copy: { ...chosen, values: { store_name: BRAND.name, order_number: data.order?.displayId ?? data.displayId ?? "" } },
+  }
+}
+
+function renderBy(input: TemplateInput, brand: Brand): RenderedEmail {
   switch (input.template) {
     case CLAIM_TEMPLATE:
     case PASSWORD_RESET_TEMPLATE:
@@ -131,6 +151,8 @@ export function renderTemplate(input: TemplateInput, brand: Brand): RenderedEmai
       return renderStaffAction(input.data, brand)
     case STAFF_ALERT_DIGEST_TEMPLATE:
       return renderStaffAlertDigest(input.data, brand)
+    case STAFF_INVITE_TEMPLATE:
+      return renderStaffInvite(input.data, brand)
     case MARKETING_CONFIRM_TEMPLATE:
       return renderMarketingConfirm(input.data, brand)
     case ABANDONED_CART_1_TEMPLATE:

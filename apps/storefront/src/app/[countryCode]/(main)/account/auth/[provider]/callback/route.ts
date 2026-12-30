@@ -1,3 +1,4 @@
+import { bindFriend } from "@lib/data/friends"
 import { getAuthHeaders, setAuthToken, getCacheTag } from "@lib/data/cookies"
 import { transferCart } from "@lib/data/customer"
 import { privateRedirect, publicUrl } from "@lib/social/redirect"
@@ -145,6 +146,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   await clearPendingSocialLink()
   await setAuthToken(token)
+  await bindFriend().catch(() => false)
   const customersTag = await getCacheTag("customers")
   if (customersTag) {
     revalidateTag(customersTag)

@@ -24,10 +24,11 @@ const PUBLIC_CATALOG_PATHS = [
   "/store/payment-providers",
   "/store/affiliates/config",
   "/store/crypto/options",
+  "/store/shop-info",
 ] as const
 
 /** Exact-path entries: their sub-paths are personal (`/store/reviews/eligibility`) or not reads. */
-const EXACT_ONLY = new Set<string>(["/store/catalog-cards", "/store/reviews", "/store/payment-providers", "/store/affiliates/config", "/store/crypto/options"])
+const EXACT_ONLY = new Set<string>(["/store/catalog-cards", "/store/reviews", "/store/payment-providers", "/store/affiliates/config", "/store/crypto/options", "/store/shop-info"])
 
 const PRIVATE_QUERY_KEYS = ["cart_id", "customer_id", "order_id"]
 const PRIVATE_HEADERS = ["authorization", "cookie"]

@@ -56,3 +56,17 @@ it.each([
     now.mockRestore()
   }
 })
+
+it("drops comparisons from a stale device response", async () => {
+  const original = global.fetch
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    headers: new Headers({ "x-rf-stale": "1" }),
+    json: async () => ({ product: { id: "p", comparisons: { a: "old saving" } } }),
+  })
+  try {
+    expect(await loadProduct("stale-selection", "us")).toEqual({ product: { id: "p" }, stale: true })
+  } finally {
+    global.fetch = original
+  }
+})

@@ -62,3 +62,17 @@ it("sweeps catalog caches when a deleted strain profile has lost its link", asyn
   const query = queryWith({})
   expect((await resolveChange(query, [{ name: "strain.strain-profile.deleted", id: "strain_a" }])).all).toBe(true)
 })
+
+it("a shop settings change names its kinds and never sweeps the catalog", async () => {
+  const query = queryWith({})
+  const result = await resolveChange(query, [
+    { name: "shop-settings.updated", id: "contact" },
+    { name: "shop-settings.updated", id: "dashboard" },
+    { name: "shop-settings.updated", id: "contact" },
+  ])
+  expect(result).toMatchObject({ all: false, products: [], categories: [], brands: [], shopSettings: ["contact", "dashboard"] })
+  expect(query.graph).not.toHaveBeenCalled()
+  // a catalog-only change keeps its exact shape (no shopSettings key)
+  const plain = await resolveChange(queryWith({ product: [product] }), [{ name: "product.updated", id: "prod_a" }])
+  expect(plain).not.toHaveProperty("shopSettings")
+})

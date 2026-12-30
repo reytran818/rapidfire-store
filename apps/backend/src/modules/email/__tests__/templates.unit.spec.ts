@@ -115,8 +115,10 @@ describe.each(inputs)("%s", (name, input) => {
     expect(email.text).toContain("[21+ COMPLIANCE PLACEHOLDER]")
   })
 
-  it("has no tracking pixel, no remote image and no script", () => {
-    expect(email.html).not.toMatch(/<img/i)
+  it("has no tracking pixel, only fixed storefront art and no script", () => {
+    for (const [tag] of email.html.matchAll(/<img\b[^>]*>/gi)) {
+      expect(tag).toMatch(/^<img src="https:\/\/shop\.example\.test\/brand\/email\/(rf|lock|parcel|receipt)\.png" width="(36|96)" height="\2" alt="" /)
+    }
     expect(email.html).not.toMatch(/<script/i)
     expect(email.html).not.toMatch(/url\(\s*['"]?https?:/i)
     expect(email.html).not.toMatch(/utm_|\/track\/|\/open\?|pixel/i)

@@ -245,7 +245,7 @@ export async function uploadFiles(files: File[]): Promise<Array<{ id: string; ur
     const chunk = files.slice(i, i + UPLOAD_CHUNK)
     const form = new FormData()
     chunk.forEach((f) => form.append("files", f))
-    const result = await call<{ files: Array<{ id: string; url: string }> }>("/admin/uploads", { method: "POST", body: form })
+    const result = await call<{ files: Array<{ id: string; url: string }> }>("/admin/uploads", { method: "POST", headers: { "x-keep-original": "1" }, body: form })
     result.files.forEach((f, j) => out.push({ ...f, name: chunk[j]?.name ?? f.id }))
   }
   return out

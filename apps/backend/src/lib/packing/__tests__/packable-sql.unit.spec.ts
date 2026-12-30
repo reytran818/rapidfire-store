@@ -71,7 +71,9 @@ describe("packing paid_only SQL execution", () => {
       create table payment_collection (id text primary key, deleted_at timestamptz);
       create table order_payment_collection (order_id text, payment_collection_id text, deleted_at timestamptz);
       create table payment (payment_collection_id text, provider_id text, amount numeric, raw_amount jsonb,
-        captured_at timestamptz, canceled_at timestamptz, deleted_at timestamptz, created_at timestamptz);
+        captured_at timestamptz, canceled_at timestamptz, deleted_at timestamptz, created_at timestamptz, id text, metadata jsonb);
+      create table capture (payment_id text, amount numeric, raw_amount jsonb, deleted_at timestamptz);
+      create table refund (payment_id text, amount numeric, raw_amount jsonb, deleted_at timestamptz, id text, metadata jsonb);
     `)
     for (const [index, f] of fixtures.entries()) {
       await pg.query(`insert into "order" values ($1, $2, null, $3, 'pending', 1, null, false, '{}')`, [f.id, index + 1, timestamp])

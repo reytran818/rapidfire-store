@@ -142,10 +142,12 @@ function securityHeaders(env = process.env) {
     { key: "Strict-Transport-Security", value: "max-age=31536000" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    // Only features Chrome 159 still knows: browsing-topics and interest-cohort are gone, so naming them logged an error on every page and
+    // switched nothing off (checked 2026-12-30 with Chrome 159 over CDP). Add a feature back only after the same check.
     {
       key: "Permissions-Policy",
       value:
-        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=(), interest-cohort=()",
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=()",
     },
     // allow-popups keeps a payment or sign-in window we open able to talk back; the opener is still isolated.
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

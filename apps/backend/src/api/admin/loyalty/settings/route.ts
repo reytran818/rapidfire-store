@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { z } from "@medusajs/framework/zod"
 import { parseOrThrow } from "../../../../lib/affiliate/http"
 import { loyaltyService } from "../../../../lib/loyalty/service"
+import { emitShopSettingsChanged } from "../../../../lib/shop-settings/revalidate"
 import { normaliseTiers } from "../../../../modules/loyalty/lib/settings"
 
 const Tier = z.object({ from_cents: z.number().int().min(0).max(100_000_000), rate_percent: z.number().min(0).max(100) }).strict()
@@ -32,5 +33,8 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     res.status(400).json({ type: "invalid_data", message: "Tiers must start at $0, have different starting amounts and rates from 0 to 100" })
     return
   }
-  res.json({ settings: await service.saveSettings(body) })
+  const settings = await service.saveSettings(body)
+  // The shop's Help page shows its rewards answer only while the programme is on.
+  if (body.program_enabled !== undefined) await emitShopSettingsChanged(req.scope, ["rewards.on"])
+  res.json({ settings })
 }

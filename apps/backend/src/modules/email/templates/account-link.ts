@@ -12,12 +12,11 @@ function greeting(firstName: string | null): string {
 export function renderAccountLink(data: AccountLinkData, brand: Brand): RenderedEmail {
   const minutes = data.expiresInMinutes
   const expiry =
-    `This link expires in ${minutes} minutes and can be used once. ` +
-    (data.audience === "staff"
+    data.audience === "staff"
       ? "If it has expired, request a new reset link from the admin sign-in page."
       : data.kind === "claim"
         ? 'If it has expired, choose "Forgot password?" on the sign-in page to request a new link.'
-        : 'If it has expired, request a new one from the sign-in page with "Forgot password".')
+        : 'If it has expired, request a new one from the sign-in page with "Forgot password".'
 
   const blocks: Block[] = []
   let subject: string
@@ -52,7 +51,7 @@ export function renderAccountLink(data: AccountLinkData, brand: Brand): Rendered
   }
 
   blocks.push(
-    { type: "notice", title: `Link expires in ${minutes} minutes, single use`, lines: [expiry] },
+    { type: "notice", title: `Use once within ${minutes} minutes`, lines: [expiry] },
     { type: "link", label: "If the button does not work, copy this link into your browser:", url: data.resetUrl },
     {
       type: "p",
@@ -64,5 +63,12 @@ export function renderAccountLink(data: AccountLinkData, brand: Brand): Rendered
     }
   )
 
-  return renderDocument({ subject, preheader, heading, blocks }, brand)
+  return renderDocument({
+    subject, preheader, heading, blocks,
+    hero: {
+      section: data.audience === "staff" ? "Admin" : "Account",
+      art: "lock",
+      lines: data.kind === "claim" ? ["Claim your", "account."] : ["Reset your", "password."],
+    },
+  }, brand)
 }

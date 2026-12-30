@@ -8,7 +8,7 @@ import {
 } from "../../modules/email/templates"
 import { type EmailRuntimeConfig, loadEmailRuntimeConfig } from "./config"
 import { formatDate, formatMoney, toNumber } from "./money"
-import { IMPORT_ACTOR, loadOrder } from "./order-emails"
+import { fulfilmentContents, IMPORT_ACTOR, loadOrder } from "./order-emails"
 import { buildOrderView, isLegacyOrder, paymentKind, paymentMethodLabel } from "./order-view"
 import { guarded, type ResolverContainer, sendEmail } from "./send"
 
@@ -48,7 +48,7 @@ export async function handleDeliveryCreated(
     const query = container.resolve(ContainerRegistrationKeys.QUERY) as unknown as QueryLike
     const { data: rows } = await query.graph({
       entity: "fulfillment",
-      fields: ["id", "delivered_at", "order.id"],
+      fields: ["id", "delivered_at", "order.id", "items.line_item_id", "items.quantity"],
       filters: { id: data.id },
     })
     const fulfillment = rows[0]
@@ -57,10 +57,18 @@ export async function handleDeliveryCreated(
       loggerOf(container).info(`[email] delivery.created: fulfillment ${data.id} is not attached to an order`)
       return
     }
-    const order = await loadOrder(container, orderId)
+    const order = await loadOrder(container, orderId, ["items.id", "items.detail.quantity", "items.detail.delivered_quantity"])
     if (!order || isLegacyOrder(order) || !order.email) {
       return
     }
+    // Only this package's items: the rest of the order may still be on its way. Unknown contents are not guessed.
+    const contents = await fulfilmentContents(container, order, fulfillment as { id: string }).catch(() => null)
+    // The order's own count decides whether something is still to come: the last of two packages completes it.
+    const counts = (order.items ?? []).map((item) => (item as { detail?: Record<string, unknown> } | null)?.detail)
+    const counted = counts.length > 0 && counts.every((detail) => detail?.delivered_quantity != null)
+    // A package proven to hold the whole order wins: the count is too low when a pack size was raised after it was sent.
+    const missing = counts.some((detail) => toNumber(detail?.delivered_quantity) < toNumber(detail?.quantity))
+    const partial = contents?.partial !== false && (counted ? missing : contents?.partial ?? false)
     await sendEmail(
       container,
       {
@@ -69,7 +77,12 @@ export async function handleDeliveryCreated(
         rendered: renderTemplate(
           {
             template: ORDER_DELIVERED_TEMPLATE,
-            data: { order: buildOrderView(order, config), deliveredOn: formatDate(fulfillment.delivered_at) },
+            data: {
+              order: buildOrderView(contents?.order ?? { ...order, items: [] }, config),
+              partial,
+              onePackage: contents?.partial,
+              deliveredOn: formatDate(fulfillment.delivered_at),
+            },
           },
           brandOf(config)
         ),

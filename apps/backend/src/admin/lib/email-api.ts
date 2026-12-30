@@ -1,3 +1,4 @@
+import { ApiError } from "./inventory-api"
 // Admin-side client for /admin/email/* and /admin/abandoned-carts (plain fetch, session cookie auth).
 // Types mirror src/lib/lifecycle and src/lib/email (the admin bundle does not import backend code).
 
@@ -82,7 +83,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   const body = (await response.json().catch(() => null)) as (T & { message?: string; note?: string; reason?: string }) | null
   if (!response.ok) {
-    throw new Error(body?.message ?? body?.note ?? body?.reason ?? `Request failed (${response.status})`)
+    throw new ApiError(body?.message ?? body?.note ?? body?.reason ?? `Request failed (${response.status})`, response.status)
   }
   return body as T
 }

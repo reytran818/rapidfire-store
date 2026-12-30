@@ -4,6 +4,7 @@ import {
   type StaffActionData,
 } from "../../modules/email/templates"
 import { type EmailRuntimeConfig, loadEmailRuntimeConfig } from "./config"
+import { recipientsFor } from "./recipients"
 import { adminOrderUrl } from "./links"
 import { digest, type ResolverContainer, sendEmail } from "./send"
 import { countRecentEmails, HOUR_MS, THROTTLES } from "./throttle"
@@ -78,7 +79,7 @@ export async function notifyStaffAction(
   )
 
   let sent = 0
-  for (const recipient of config.staffRecipients) {
+  for (const recipient of recipientsFor(config, "action_needed")) {
     // "Paid cart not placed" can be provoked by anyone who can put a pp_octopay session on a cart (the store routes behind it have no
     // rate limit of their own), so each recipient gets at most a few of them an hour; the rest stay in the log.
     const cap = CAPPED_KINDS[kind]

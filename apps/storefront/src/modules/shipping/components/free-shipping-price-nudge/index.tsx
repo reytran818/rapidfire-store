@@ -6,6 +6,7 @@ import { progressMessage, shippingProgress, tierAnnouncement } from "@lib/util/s
 import { StoreCart, StoreCartShippingOption } from "@medusajs/types"
 import { clx } from "@modules/common/components/ui"
 import { CheckIcon } from "@modules/design"
+import CartTipSlot from "@modules/shipping/components/cart-tip"
 
 /** Shipping progress under the bag lines (bag sheet and bag page). Shows nothing when the options cannot be read. */
 export default function ShippingPriceNudge({
@@ -44,6 +45,7 @@ export default function ShippingPriceNudge({
           style={{ transform: `scaleX(${progress.fillPercent / 100})` }}
         />
       </div>
+      {progress.kind !== "free" && <CartTipSlot cart={cart} gapCents={progress.remainingCents} />}
       <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>

@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 import { retrieveCustomer } from "@lib/data/customer"
-import { notFound } from "next/navigation"
+import ActionButton from "@modules/design/components/action-button"
 
 import { retrieveEmailPreferences } from "@lib/data/email-preferences"
 import EmailPreferencesForm from "@modules/account/components/email-preferences"
@@ -14,7 +14,12 @@ export default async function EmailPreferencesPage() {
   if (!await retrieveCustomer()) return null
   const preferences = await retrieveEmailPreferences()
   if (!preferences) {
-    notFound()
+    return (
+      <div className="rf-account-notice" role="alert">
+        <h1>Email preferences didn’t load</h1>
+        <ActionButton href="/account">Back to account</ActionButton>
+      </div>
+    )
   }
   return (
     <div className="w-full" data-testid="email-preferences-page">

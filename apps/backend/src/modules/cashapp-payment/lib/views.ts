@@ -3,6 +3,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { centsToDecimal } from "./amount"
 import { CANCELED_PAYMENT_LOOKBACK_MS, CashAppConfig } from "./config"
+import { autoCancelHoursFor, reportedGraceHoursFor } from "./hours"
 import type { CashAppPaymentEventRecord, CashAppPaymentRecord } from "./ledger-types"
 import {
   LoadedCashApp,
@@ -39,11 +40,11 @@ export function graceReportedAt(record: CashAppPaymentRecord | null | undefined)
 
 export function dueAt(
   placedAt: string,
-  config: Pick<CashAppConfig, "autoCancelHours" | "reportedGraceHours">,
+  config: Pick<CashAppConfig, "autoCancelHours" | "reportedGraceHours" | "autoCancelChange" | "reportedGraceChange">,
   reportedAt?: Date | string | null
 ): string {
-  const base = addHours(new Date(placedAt), config.autoCancelHours)
-  return (reportedAt ? addHours(base, config.reportedGraceHours) : base).toISOString()
+  const base = addHours(new Date(placedAt), autoCancelHoursFor(config, placedAt))
+  return (reportedAt ? addHours(base, reportedGraceHoursFor(config, placedAt)) : base).toISOString()
 }
 
 const isoOrNull = (value: Date | string | null | undefined) =>

@@ -232,6 +232,22 @@ describe("the back-in-stock email", () => {
     expect(w.notification.delivered.filter((m) => m.template === BACK_IN_STOCK_TEMPLATE)).toHaveLength(1)
   })
 
+  it("sends at most the per-run limit and leaves the rest waiting for the next run (the burst after the switch comes back on)", async () => {
+    const w = world()
+    for (const email of ["a@example.com", "b@example.com", "c@example.com"]) {
+      await requestStockAlert(w.container, { variantId: VARIANT, email, customerId: null }, w.cfg, NOW, reads(0))
+      const row = [...w.stock.values()].find((r) => r.email === email)!
+      await confirmStockAlert(w.container, stockConfirmToken(row.id, NOW, SECRET, NOW), NOW + 1000)
+    }
+    w.notification.delivered.length = 0
+    const first = await notifyRestocked(w.container, w.cfg, Date.now(), reads(4), { maxPerRun: 2 })
+    expect(first).toMatchObject({ sent: 2, held: 1 })
+    expect([...w.stock.values()].filter((r) => r.status === "active")).toHaveLength(1)
+    const second = await notifyRestocked(w.container, w.cfg, Date.now(), reads(4), { maxPerRun: 2 })
+    expect(second).toMatchObject({ sent: 1, held: 0 })
+    expect(w.notification.delivered.filter((m) => m.template === BACK_IN_STOCK_TEMPLATE)).toHaveLength(3)
+  })
+
   it("stays waiting while the size is still sold out", async () => {
     const w = await live()
     const out = await notifyRestocked(w.container, w.cfg, Date.now(), reads(0))

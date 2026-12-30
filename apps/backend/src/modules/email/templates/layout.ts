@@ -1,13 +1,9 @@
-// Shared layout for every Rapid Fire email. Typed HTML + plain-text builders with no
-// dependencies: each email is described once as a list of blocks and rendered to BOTH a
-// table-based, single-column HTML document (fluid below 600px, so it reads on a phone)
-// and a plain-text part. No images, no tracking pixels and no tracked links: every link
-// goes straight to the storefront or the admin.
-
+// One block list feeds the HTML and plain-text parts. No tracking or third-party assets.
 export const BRAND = {
   name: "Rapid Fire",
   magenta: "#D1499B",
   // Magenta darkened until it reads on white at body size (WCAG AA).
+  action: "#BC3386",
   magentaText: "#A3286F",
   black: "#000000",
   ink: "#111111",
@@ -22,6 +18,11 @@ export type Brand = {
   complianceFooter: string
   /** Reply-to / support address, when one is configured. */
   supportEmail: string | null
+  /**
+   * Wording staff set for this email in Admin > Shop settings (already checked: plain text, short, only the listed
+   * placeholders). `values` fills the placeholders. renderTemplate sets it per template; nothing else does.
+   */
+  copy?: { subject?: string; intro?: string; values: Record<string, string> }
 }
 
 export type RenderedEmail = {
@@ -66,7 +67,14 @@ export type Block =
   | { type: "list"; title?: string; items: string[] }
   | { type: "link"; label: string; url: string }
 
+type Artwork = "receipt" | "parcel" | "door" | "lock" | "letter" | "cart"
+type Stage = "Confirmed" | "Awaiting payment" | "Payment received" | "On the way" | "Part shipped" |
+  "Window changed" | "Out for delivery" | "Delivered" | "Part delivered" | "Cancelled" | "Partial refund" | "Full refund"
+
 export type EmailDocument = {
+  /** Compact staff layout by default. Customer mail can art-direct a two-line heading. */
+  hero?: { section?: string; art?: Artwork; lines?: [string, string] }
+  order?: { number: string; stage: Stage }
   subject: string
   preheader: string
   heading: string
@@ -104,99 +112,83 @@ export function safeUrl(value: string | null | undefined): string | null {
   }
 }
 
+const TABLE = '<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%"'
+const FIXED = TABLE + ' style="table-layout:fixed;width:100%">'
+const WRAP = "word-wrap:break-word;overflow-wrap:anywhere;"
+const MONO = "'SFMono-Regular',Consolas,'Liberation Mono',monospace"
+const labelStyle = `font-family:${FONT};font-size:13px;line-height:18px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;`
+
+function sectionTitle(title?: string): string {
+  return title ? `<h2 class="muted" style="margin:0 0 6px;color:${BRAND.muted};${labelStyle}">${esc(title)}</h2>` : ""
+}
+
 function paragraphHtml(text: string, muted = false): string {
-  const color = muted ? BRAND.muted : BRAND.ink
-  const size = muted ? "14px" : "16px"
-  return `<p style="margin:0 0 16px 0;font-size:${size};line-height:1.55;color:${color};">${esc(text).replace(/\n/g, "<br>")}</p>`
+  const style = muted ? "font-size:14px;line-height:21px;color:#555555;" : "font-size:16px;line-height:24px;color:#111111;"
+  return `<p class="${muted ? "muted" : "ink"}" style="margin:0 0 18px;${style}${WRAP}">${esc(text).replace(/\n/g, "<br>")}</p>`
 }
 
 function buttonHtml(label: string, url: string): string {
   const href = safeUrl(url)
-  if (!href) {
-    return paragraphHtml(`${label}: ${url}`)
-  }
-  return (
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 20px 0;"><tr>` +
-    `<td align="center" bgcolor="${BRAND.magenta}" style="border-radius:8px;background:${BRAND.magenta};">` +
-    `<a href="${esc(href)}" style="display:block;padding:16px 24px;font-family:${FONT};font-size:18px;font-weight:700;` +
-    `line-height:1.2;color:${BRAND.black};text-decoration:none;border-radius:8px;">${esc(label)}</a>` +
-    `</td></tr></table>`
-  )
+  if (!href) return paragraphHtml(`${label}: ${url}`)
+  // Word ignores link padding. Give it a fixed, clickable shape inside the 600px desktop wrapper.
+  return `<div style="margin:0 0 20px;text-align:center">
+<!--[if mso]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${esc(href)}" style="height:52px;width:528px;v-text-anchor:middle" stroked="f" fillcolor="${BRAND.action}"><w:anchorlock/><center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:17px;font-weight:bold">${esc(label)}</center></v:rect><![endif]-->
+<!--[if !mso]><!-->
+${TABLE} style="mso-hide:all"><tr><td align="center" bgcolor="${BRAND.action}">
+<a class="primary" href="${esc(href)}" style="display:block;background-color:${BRAND.action};color:#FFFFFF;padding:15px 10px;font-family:${FONT};font-size:17px;line-height:22px;font-weight:700;text-decoration:none">${esc(label)}</a>
+</td></tr></table><!--<![endif]--></div>`
 }
 
 function linkHtml(label: string, url: string): string {
   const href = safeUrl(url)
   const shown = href
-    ? `<a href="${esc(href)}" style="color:${BRAND.magentaText};word-break:break-all;">${esc(href)}</a>`
-    : esc(url)
-  return `<p style="margin:0 0 16px 0;font-size:14px;line-height:1.55;color:${BRAND.muted};">${esc(label)}<br>${shown}</p>`
+    ? `<a class="link" href="${esc(href)}" style="display:block;padding:12px 0;color:${BRAND.magentaText};word-break:break-all;text-decoration:underline">${esc(href)}</a>`
+    : `<br>${esc(url)}`
+  return `<p class="muted" style="margin:0 0 8px;font-size:14px;line-height:21px;color:${BRAND.muted}">${esc(label)}${shown}</p>`
 }
 
 function rowsHtml(title: string | undefined, rows: Array<[string, string]>): string {
-  const head = title
-    ? `<p style="margin:0 0 8px 0;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${BRAND.muted};">${esc(title)}</p>`
-    : ""
-  const body = rows
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:6px 12px 6px 0;font-size:15px;line-height:1.4;color:${BRAND.muted};vertical-align:top;">${esc(k)}</td>` +
-        `<td align="right" style="padding:6px 0;font-size:15px;line-height:1.4;color:${BRAND.ink};font-weight:600;vertical-align:top;word-break:break-word;">${esc(v)}</td></tr>`
-    )
-    .join("")
-  return (
-    head +
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px 0;">${body}</table>`
-  )
+  if (!rows.length) return ""
+  const cell = `font-size:15px;line-height:21px;vertical-align:top;${WRAP}`
+  const body = rows.map(([k, v]) =>
+    `<tr><td width="38%" class="muted" style="${cell}padding:5px 8px 5px 0;color:${BRAND.muted}">${esc(k)}</td>` +
+    `<td align="right" class="ink" style="${cell}padding:5px 0;color:${BRAND.ink};font-weight:700">${esc(v)}</td></tr>`
+  ).join("")
+  return `<div style="margin:0 0 18px">${sectionTitle(title)}${FIXED}${body}</table></div>`
 }
 
 function itemsHtml(items: LineItemView[], totals: Array<[string, string]>): string {
-  const lines = items
-    .map(
-      (item) =>
-        `<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid ${BRAND.line};font-size:15px;line-height:1.4;color:${BRAND.ink};vertical-align:top;">` +
-        `<strong>${esc(item.title)}</strong>` +
-        (item.variant ? `<br><span style="color:${BRAND.muted};">${esc(item.variant)}</span>` : "") +
-        `<br><span style="color:${BRAND.muted};">${esc(item.quantity)} x ${esc(item.unitPrice)}</span></td>` +
-        `<td align="right" style="padding:10px 0;border-bottom:1px solid ${BRAND.line};font-size:15px;font-weight:600;color:${BRAND.ink};vertical-align:top;white-space:nowrap;">${esc(item.total)}</td></tr>`
-    )
-    .join("")
-  const sums = totals
-    .map(([k, v], i) => {
-      const last = i === totals.length - 1
-      const weight = last ? "700" : "400"
-      const size = last ? "17px" : "15px"
-      return (
-        `<tr><td style="padding:6px 12px 0 0;font-size:${size};font-weight:${weight};color:${BRAND.ink};">${esc(k)}</td>` +
-        `<td align="right" style="padding:6px 0 0 0;font-size:${size};font-weight:${weight};color:${BRAND.ink};white-space:nowrap;">${esc(v)}</td></tr>`
-      )
-    })
-    .join("")
-  return (
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px 0;">${lines}${sums}</table>`
-  )
+  const row = `padding:12px 0;border-top:1px solid ${BRAND.line};vertical-align:top;${WRAP}`
+  const lines = items.map((item) =>
+    `<tr><td width="67%" class="hairline" style="${row}font-size:16px;line-height:22px"><strong>${esc(item.title)}</strong>` +
+    `<br><span class="muted" style="font-size:14px;color:${BRAND.muted}">` +
+    (item.variant ? `${esc(item.variant)} &nbsp;/&nbsp; ` : "") +
+    `${esc(item.quantity)} x ${esc(item.unitPrice)}</span></td>` +
+    `<td align="right" class="hairline" style="${row}font-family:${MONO};font-size:15px;line-height:22px;font-weight:700">${esc(item.total)}</td></tr>`
+  ).join("")
+  const sums = totals.map(([k, v], i) => {
+    const last = i === totals.length - 1
+    const style = last
+      ? `padding:14px 0 0;border-top:2px solid ${BRAND.magenta};font-size:18px;font-weight:700;`
+      : `padding:0 0 10px;font-size:15px;`
+    return `<tr><td width="63%" style="${style}">${esc(k)}</td>` +
+      `<td align="right" style="${style}font-family:${MONO};${WRAP}">${esc(v)}</td></tr>`
+  }).join("")
+  return `<div style="margin:0 0 24px">${sectionTitle("Items")}${FIXED}${lines}</table>` +
+    `<div class="hairline" style="border-top:1px solid ${BRAND.line};padding-top:14px">${FIXED}${sums}</table></div></div>`
 }
 
 function noticeHtml(title: string | undefined, lines: string[]): string {
-  const head = title
-    ? `<p style="margin:0 0 8px 0;font-size:16px;font-weight:700;color:${BRAND.ink};">${esc(title)}</p>`
-    : ""
-  const body = lines
-    .map((l) => `<p style="margin:0 0 8px 0;font-size:15px;line-height:1.5;color:${BRAND.ink};">${esc(l)}</p>`)
-    .join("")
-  return (
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 20px 0;">` +
-    `<tr><td style="padding:14px 16px;background:${BRAND.paper};border-left:4px solid ${BRAND.magenta};border-radius:4px;">${head}${body}</td></tr></table>`
-  )
+  const body = lines.map((line) => esc(line)).join("<br>")
+  return `${FIXED}<tr><td class="note" bgcolor="${BRAND.paper}" style="padding:16px;border-left:4px solid ${BRAND.magenta};font-size:15px;line-height:23px;${WRAP}">` +
+    (title ? `<h2 style="margin:0 0 5px;font-size:17px;line-height:22px">${esc(title)}</h2>` : "") +
+    `${body}</td></tr><tr><td height="18" style="font-size:1px;line-height:18px">&nbsp;</td></tr></table>`
 }
 
 function listHtml(title: string | undefined, items: string[]): string {
-  const head = title
-    ? `<p style="margin:0 0 8px 0;font-size:16px;font-weight:700;color:${BRAND.ink};">${esc(title)}</p>`
-    : ""
-  const lis = items
-    .map((i) => `<li style="margin:0 0 6px 0;font-size:15px;line-height:1.5;color:${BRAND.ink};">${esc(i)}</li>`)
-    .join("")
-  return `${head}<ul style="margin:0 0 20px 0;padding:0 0 0 20px;">${lis}</ul>`
+  if (!items.length) return ""
+  const lines = items.map((item) => `<li style="margin:0 0 6px">${esc(item)}</li>`).join("")
+  return `${sectionTitle(title)}<ul style="margin:0 0 20px;padding:0 0 0 20px;font-size:15px;line-height:22px">${lines}</ul>`
 }
 
 function blockHtml(block: Block): string {
@@ -247,11 +239,12 @@ function blockText(block: Block): string {
 /** Printed first in the footer of every reminder or promotional message. */
 export const ADVERTISEMENT_LINE = "This is an advertisement from Rapid Fire."
 
-export function footerLines(brand: Brand, marketing?: MarketingFooter): string[] {
+export function footerLines(brand: Brand, marketing?: MarketingFooter, staff = false): string[] {
   if (marketing) {
     // The advertisement label, who sent it and where (physical address), why you got it, then the compliance text.
     return [ADVERTISEMENT_LINE, marketing.reason, `Rapid Fire, ${marketing.postalAddress}`, brand.complianceFooter]
   }
+  if (staff) return ["This is a work message for Rapid Fire staff.", brand.complianceFooter]
   return [
     "You are receiving this message because of activity on your Rapid Fire account or order.",
     brand.complianceFooter,
@@ -266,19 +259,87 @@ export function unsubscribeHeaders(marketing: MarketingFooter): Record<string, s
   }
 }
 
-export function renderDocument(doc: EmailDocument, brand: Brand): RenderedEmail {
+// Images are decorative. Only fixed assets can be requested from the configured shop.
+function picture(brand: Brand, name: Artwork | "rf", size: number): string {
+  const base = safeUrl(brand.storefrontUrl)
+  if (!base) return ""
+  const url = new URL(base)
+  if (url.username || url.password || url.search || url.hash) return ""
+  return `<img src="${esc(url.origin)}/brand/email/${name}.png" width="${size}" height="${size}" alt="" style="display:inline-block;vertical-align:middle;border:0;width:${size}px;height:${size}px">`
+}
+
+// Show only the event we can substantiate. A payment or window change is not a shipment.
+function progress(stage: Stage): string {
+  const transit = ["Confirmed", "On the way", "Delivered"]
+  const steps = transit.includes(stage) ? transit : ["Placed", stage]
+  const current = steps.indexOf(stage)
+  const cells = steps.map((label, i) => {
+    const active = i === current
+    const tone = active ? BRAND.magentaText : BRAND.muted
+    const rule = i <= current ? BRAND.magenta : "#B9B9BF"
+    return `<td valign="top" style="padding:0 2px">` +
+      `<div ${active ? 'aria-current="step"' : ""} class="${active ? "link" : "muted"}" style="border-top:${active ? 5 : 2}px solid ${rule};padding-top:${active ? 7 : 10}px;font-size:13px;line-height:18px;font-weight:${active ? 700 : 400};color:${tone}">${esc(label)}</div></td>`
+  }).join("")
+  return `<div style="margin:0 0 23px">${FIXED}<tr>${cells}</tr></table></div>`
+}
+
+function masthead(doc: EmailDocument, brand: Brand): string {
+  const hero = doc.hero
+  const category = doc.order ? `Order #${doc.order.number}` : hero?.section ?? "Staff"
+  const art = hero?.art ? picture(brand, hero.art, 96) : ""
+  const logo = picture(brand, "rf", 36)
+  const title = hero?.lines
+    ? `${esc(hero.lines[0])}<br><span style="color:${BRAND.magenta}">${esc(hero.lines[1])}</span>`
+    : esc(doc.heading)
+  const size = hero ? "font-size:30px;line-height:32px;letter-spacing:-1px" : "font-size:26px;line-height:30px;letter-spacing:-0.5px"
+  return `<tr><td bgcolor="${BRAND.black}" class="inset" style="padding:20px 20px 0;color:#FFFFFF;border-bottom:4px solid ${BRAND.magenta};font-family:${FONT}">
+${FIXED}<tr>
+<td width="148" style="font-size:20px;font-weight:800;letter-spacing:-0.8px;color:#FFFFFF">${logo} <span style="vertical-align:middle">Rapid Fire</span></td>
+<td align="right" style="${labelStyle}color:#FFFFFF;${WRAP}">${esc(category)}</td>
+</tr></table>
+${FIXED}<tr>
+<td valign="middle" style="padding:${hero ? "30px 0 32px" : "16px 0 20px"};${WRAP}">
+<h1 class="${hero ? "display" : "compact"}" style="margin:0;color:#FFFFFF;font-family:${FONT};font-weight:800;text-wrap:balance;${size}">${title}</h1></td>
+${art ? `<td width="96" valign="middle" class="art">${art}</td>` : ""}
+</tr></table></td></tr>`
+}
+
+function footerLink(label: string, href: string | null): string {
+  return href ? `<a class="link" href="${esc(href)}" style="display:inline-block;min-width:44px;padding:12px 0;margin-right:16px;font-size:14px;line-height:20px;font-weight:700;color:${BRAND.magentaText};text-decoration:underline">${esc(label)}</a>` : esc(label)
+}
+
+// Inline type fits a narrow inbox even if the client strips the style block.
+const DESKTOP = `.inset{padding-left:36px!important;padding-right:36px!important}
+.display{font-size:48px!important;line-height:49px!important;letter-spacing:-1.8px!important}`
+
+/** Staff wording: a new subject and one extra opening line above the original content. Everything is plain text. */
+function withStaffCopy(doc: EmailDocument, brand: Brand): EmailDocument {
+  const copy = brand.copy
+  if (!copy || (!copy.subject && !copy.intro)) return doc
+  const fill = (text: string) => oneLine(text.replace(/\{([a-z_]+)\}/g, (_, name: string) => copy.values[name] ?? ""))
+  const subject = copy.subject ? fill(copy.subject) : ""
+  const intro = copy.intro ? fill(copy.intro) : ""
+  return {
+    ...doc,
+    subject: subject || doc.subject,
+    blocks: intro ? [{ type: "p", text: intro }, ...doc.blocks] : doc.blocks,
+  }
+}
+
+export function renderDocument(original: EmailDocument, brand: Brand): RenderedEmail {
+  const doc = withStaffCopy(original, brand)
   const subject = oneLine(doc.subject)
   const preheader = oneLine(doc.preheader)
   const body = doc.blocks.map(blockHtml).join("\n")
   const shop = safeUrl(`${brand.storefrontUrl}/us`)
-  const account = safeUrl(`${brand.storefrontUrl}/us/account`)
-  const footer = footerLines(brand, doc.marketing)
+  // The compact layout is staff mail; so is the admin variant of an account email.
+  const staff = !doc.marketing && (!doc.hero || doc.hero.section === "Admin")
+  const account = staff ? null : safeUrl(`${brand.storefrontUrl}/us/account`)
+  const footer = footerLines(brand, doc.marketing, staff)
   const unsub = doc.marketing ? safeUrl(doc.marketing.unsubscribeUrl) : null
   const prefs = doc.marketing?.preferencesUrl ? safeUrl(doc.marketing.preferencesUrl) : null
   const unsubHtml = doc.marketing
-    ? `<p style="margin:0 0 10px 0;font-size:13px;line-height:1.5;color:${BRAND.muted};">${
-        unsub ? `<a href="${esc(unsub)}" style="color:${BRAND.magentaText};">Unsubscribe</a>` : "Unsubscribe"
-      }${prefs ? ` &middot; <a href="${esc(prefs)}" style="color:${BRAND.magentaText};">Email preferences</a>` : ""}</p>`
+    ? `<div>${footerLink("Unsubscribe", unsub)}${prefs ? footerLink("Email preferences", prefs) : ""}</div>`
     : ""
 
   const html = `<!doctype html>
@@ -286,37 +347,51 @@ export function renderDocument(doc: EmailDocument, brand: Brand): RenderedEmail 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light only">
-<meta name="supported-color-schemes" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <meta name="x-apple-disable-message-reformatting">
 <title>${esc(subject)}</title>
+<style>
+@media screen and (min-width:561px){${DESKTOP}}
+@media screen and (max-width:560px){
+.outer{padding:0!important}
+.display{font-size:34px!important;line-height:36px!important;letter-spacing:-1.3px!important}
+.art{width:72px!important}.art img{width:72px!important;height:72px!important}
+}
+@media screen and (max-width:355px){
+.display{font-size:30px!important;line-height:32px!important}.art{width:56px!important}.art img{width:56px!important;height:56px!important}
+}
+@media (prefers-color-scheme:dark){
+.canvas{background-color:#101012!important}.page{background-color:#1D1D20!important}
+.note{background-color:#303034!important}.ink,.page,.note{color:#FAFAFA!important}
+.hairline{border-top-color:#454549!important}.muted{color:#C9C9CF!important}.link{color:#FF92CF!important}
+}
+</style>
+<!--[if mso]><style>${DESKTOP}
+img{width:36px!important;height:36px!important}.art img{width:96px!important;height:96px!important}
+table,td,p,a,h1,h2{font-family:Arial,sans-serif!important}</style><![endif]-->
 </head>
-<body style="margin:0;padding:0;background:${BRAND.paper};-webkit-text-size-adjust:100%;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(preheader)}</div>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${BRAND.paper};">
-<tr><td align="center" style="padding:16px 12px;font-family:${FONT};">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;background:${BRAND.white};border-radius:12px;overflow:hidden;">
-<tr><td style="background:${BRAND.black};padding:20px 24px;border-bottom:4px solid ${BRAND.magenta};font-family:${FONT};">
-<span style="font-size:22px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:${BRAND.white};">Rapid <span style="color:${BRAND.magenta};">Fire</span></span>
-</td></tr>
-<tr><td style="padding:28px 24px 8px 24px;font-family:${FONT};">
-<h1 style="margin:0 0 16px 0;font-size:24px;line-height:1.25;font-weight:800;color:${BRAND.black};">${esc(doc.heading)}</h1>
+<body class="canvas" style="margin:0;padding:0;background-color:${BRAND.paper};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">${esc(preheader)}</div>
+<div role="main">
+${TABLE} class="canvas" bgcolor="${BRAND.paper}"><tr><td class="outer" align="center" style="padding:24px 0">
+<!--[if mso]><table role="presentation" width="600" align="center" border="0" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+${TABLE} class="page" bgcolor="#FFFFFF" style="width:100%;max-width:600px;table-layout:fixed;color:${BRAND.ink};font-family:${FONT};text-align:left">
+${masthead(doc, brand)}
+<tr><td class="inset" style="padding:${doc.hero ? 26 : 18}px 20px 6px;font-family:${FONT};${WRAP}">
+${doc.order ? progress(doc.order.stage) : ""}
 ${body}
 </td></tr>
-<tr><td style="padding:16px 24px 28px 24px;border-top:1px solid ${BRAND.line};font-family:${FONT};">
-<p style="margin:0 0 10px 0;font-size:13px;line-height:1.5;color:${BRAND.muted};">${
-    shop ? `<a href="${esc(shop)}" style="color:${BRAND.magentaText};">Shop</a>` : "Shop"
-  } &middot; ${
-    account ? `<a href="${esc(account)}" style="color:${BRAND.magentaText};">Your account</a>` : "Your account"
-  }</p>
+<tr><td class="inset hairline" style="padding:6px 20px 20px;border-top:1px solid ${BRAND.line};font-family:${FONT};${WRAP}">
+<div>${footerLink("Shop", shop)}${account ? footerLink("Your account", account) : ""}</div>
 ${unsubHtml}
-${footer.map((l) => `<p style="margin:0 0 8px 0;font-size:12px;line-height:1.5;color:${BRAND.muted};">${esc(l)}</p>`).join("\n")}
+${footer.map((line) => `<p class="muted" style="margin:6px 0 0;font-size:13px;line-height:19px;color:${BRAND.muted}">${esc(line)}</p>`).join("\n")}
 </td></tr>
 </table>
-</td></tr>
-</table>
-</body>
-</html>`
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</div>
+</body></html>`
 
   const text = [
     "RAPID FIRE",

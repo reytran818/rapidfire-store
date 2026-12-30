@@ -133,6 +133,8 @@ export async function uploadCoaFile(file: File): Promise<{ id: string; url: stri
   form.append("files", file)
   const result = await call<{ files: Array<{ id: string; url: string }> }>("/admin/uploads", {
     method: "POST",
+    // The certificate is evidence: stored exactly as it is (src/lib/upload-photos/routes.ts).
+    headers: { "x-keep-original": "1" },
     body: form,
   })
   const uploaded = result.files?.[0]

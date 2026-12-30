@@ -6,7 +6,7 @@ import { getPublicAffiliateConfig } from "@lib/data/affiliate-config"
 import { getTrackingConfig, showsPrivacyChoice } from "@lib/tracking/config"
 import PrivacyChoices from "@modules/tracking/privacy-choices"
 import { LEGAL_PAGES } from "@lib/content/legal"
-import { parseContact } from "@lib/content/contact"
+import { getContact } from "@lib/data/shop-info"
 import FooterSunset from "@modules/layout/components/footer-sunset"
 
 // The legal page list lives with its content; re-exported for the Shop menu.
@@ -20,7 +20,7 @@ export default async function Footer() {
   const topLevel = categories.filter((c) => !c.parentId)
   // Keep the existing configuration gates for optional footer destinations.
   const affiliate = await getPublicAffiliateConfig()
-  const contact = parseContact()
+  const contact = await getContact()
 
   return (
     <footer className="rf-site-footer relative bg-band text-white">

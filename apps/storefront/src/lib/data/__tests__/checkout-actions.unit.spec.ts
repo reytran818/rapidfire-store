@@ -1073,3 +1073,14 @@ describe("a promotion code", () => {
     expect(await applyPromotions(["NOPE"])).toEqual({ ok: false, message: "The promotion code NOPE is invalid" })
   })
 })
+
+const retryBinding = jest.fn(async () => true)
+jest.mock("../friends", () => ({ bindFriend: () => retryBinding() }))
+
+it("retries invitation binding before opening payment without blocking checkout", async () => {
+  retryBinding.mockReset().mockRejectedValue(new Error("temporary"))
+  let attempted = false
+  before.session = () => { attempted = retryBinding.mock.calls.length > 0 }
+  await expect(press()).rejects.toEqual(order())
+  expect(attempted).toBe(true)
+})

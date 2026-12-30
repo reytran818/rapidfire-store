@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { isRefusal } from "../../lib/refusal"
 import { Alert, Badge, Button, Checkbox, Container, Heading, Input, Label, Select, Text } from "@medusajs/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useMemo, useRef, useState } from "react"
@@ -162,7 +163,7 @@ const DashboardPage = () => {
         <Alert variant="error" dismissible={false}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>The dashboard could not load: {(error as Error).message}</span>
-            <Button size="small" variant="secondary" onClick={() => refetch()}>Try again</Button>
+            {!isRefusal(error) && <Button size="small" variant="secondary" onClick={() => refetch()}>Try again</Button>}
           </div>
         </Alert>
       )}

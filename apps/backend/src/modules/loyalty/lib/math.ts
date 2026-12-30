@@ -1,7 +1,7 @@
 import { MedusaError } from "@medusajs/framework/utils"
 
 // Loyalty arithmetic. store_credit_cents is the single source of truth:
-// 1 point = $1 = 100 cents, and balances may have cents (12.34 points).
+// Public points are cents. The legacy mirror and adjustment input still use whole dollars and dollars respectively.
 // Everything else is derived from it.
 
 /** Dollars (a float such as 12.34) to integer cents without float drift. */
@@ -9,9 +9,9 @@ export function dollarsToCents(dollars: number): number {
   return Math.round(Number(dollars.toFixed(2)) * 100)
 }
 
-/** Exact points for a credit balance, to two decimals (1234 -> 12.34). */
+/** 100 display points equal one dollar, including signed ledger changes. */
 export function pointsFromCents(cents: number): number {
-  return Math.round(cents) / 100
+  return cents
 }
 
 /**

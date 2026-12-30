@@ -170,6 +170,7 @@ const StoreCreditControl = ({ cart }: {
       {hasCredit && (
         <div className="flex flex-col gap-y-2">
           <span className="txt-medium font-semibold text-fg">Store credit</span>
+          <span className="txt-small text-fg">{state.balance_cents.toLocaleString("en-US")} points · {money(state.balance_cents)} balance</span>
           {state.applied_cents > 0 ? (
             <div className="flex items-center justify-between gap-x-3">
               <span className="txt-medium text-ui-fg-base" data-testid="store-credit-applied" data-value={state.applied_cents}>

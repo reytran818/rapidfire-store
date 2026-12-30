@@ -2,6 +2,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { STAFF_ACTION_TEMPLATE } from "../../modules/email/templates"
 import { loadEmailRuntimeConfig } from "../email/config"
+import { recipientsFor } from "../email/recipients"
 import { POOL_STOCK_CART_RESOURCE, UNAVAILABLE_PRODUCT_CART_RESOURCE } from "../email/staff-alerts"
 import { problemNames, type PoolProblem } from "./pool-stock-core"
 
@@ -52,7 +53,7 @@ function cacheOf(container: Resolver): Cache | null {
 function emailIsOn(): boolean {
   try {
     const config = loadEmailRuntimeConfig()
-    return config.provider !== "none" && config.staffRecipients.length > 0
+    return config.provider !== "none" && recipientsFor(config, "action_needed").length > 0
   } catch {
     return false
   }

@@ -6,6 +6,7 @@ import { useRouteRefresh } from "@lib/revalidation/route-refresh"
 
 import type { CatalogItem } from "@lib/data/catalog"
 import { CartWriteCancelled, cartSettlement, setBagQuantity } from "@lib/bag/queue"
+import { LOST_ADD_MESSAGE, askBeforeLeaving, setFirstAddNote, takeLostFirstAdd } from "@lib/bag/unsaved-add"
 import type { BuyAgainCard } from "@lib/data/recommendations"
 import { HttpTypes } from "@medusajs/types"
 import { createLiveContext } from "@lib/context/live-context"
@@ -101,6 +102,9 @@ type BagContextValue = {
 }
 
 const [BagLive, useBagValue] = createLiveContext<BagContextValue | null>(null)
+
+/** The bag when a provider is above, else null (for parts that also render without one, such as the cart tip). */
+export const useOptionalBag = () => useBagValue()
 
 export const useBag = () => {
   const ctx = useBagValue()
@@ -436,6 +440,26 @@ export function BagProvider({
       return Object.keys(keep).length === Object.keys(p).length ? p : keep
     })
   }, [cart, serverQty, settlement.unresolved, busyIds])
+
+  // The first add of a visit makes the cart, and this browser learns it only from the answer: a page left before that answer
+  // loses the add silently (QA F8). While it is saved the browser is asked before the page is left and a note stays in the tab's
+  // memory; the page that follows says plainly that the add could not be confirmed if its cart is empty (lib/bag/unsaved-add.ts).
+  // Before the shell has answered nobody knows whether there is a cart already, so nothing is asked yet.
+  const savingFirstAdd = ready && cart === null && Object.keys(busyIds).length > 0
+  useEffect(() => {
+    if (savingFirstAdd) {
+      setFirstAddNote(true)
+      window.addEventListener("beforeunload", askBeforeLeaving)
+      return () => {
+        window.removeEventListener("beforeunload", askBeforeLeaving)
+        setFirstAddNote(false)
+      }
+    }
+    // Judged when the shell has answered, never while a first add of this very page is on its way (its cleanup removed the note).
+    // The toast context can still be a no-op (show answers 0) while the page hydrates: keep the note until a real one shows it.
+    if (ready && takeLostFirstAdd({ hasLines: incomingCart?.items?.length }) && !toast.show({ message: LOST_ADD_MESSAGE, tone: "error" })) setFirstAddNote(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, savingFirstAdd, toast])
 
   const quantityOf = useCallback(
     (variantId: string) => pending[variantId] ?? serverQty(variantId),

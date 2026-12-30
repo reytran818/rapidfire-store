@@ -20,7 +20,8 @@ it("shows no crypto claims on Help, About or Terms when the region does not offe
   const features = await getFaqFeatures("us")
   expect(features.payments).toEqual(["cashapp"])
   expect(features.cryptoOptions).toEqual([])
-  expect(sdk.client.fetch).not.toHaveBeenCalled()
+  // The shop settings read is fine; the crypto coin list must never be asked for.
+  expect(jest.mocked(sdk.client.fetch).mock.calls.map((c) => c[0])).not.toContain("/store/crypto/options")
   const text = JSON.stringify({
     help: buildFaq(features),
     about: buildAbout({ categories: [], payments: features.payments, contact: features.contact }),

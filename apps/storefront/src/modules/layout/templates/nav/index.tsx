@@ -8,7 +8,6 @@ import HeaderLead from "@modules/layout/components/header-lead"
 import LocalizedClientLink from "@modules/common/components/localized-client-link/shell"
 import Logo from "@modules/layout/components/logo"
 import MeasuredBlock from "@modules/layout/components/measured-block"
-import MinimumBar from "@modules/layout/components/minimum-bar"
 import RouteProgress from "@modules/layout/components/route-progress"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
@@ -58,7 +57,6 @@ export default async function Nav() {
         data-testid="site-header"
         style={{ viewTransitionName: "rf-header" }}
       >
-        <MinimumBar />
         <header className="rf-header-bar">
           <div className="rf-header-inner mx-auto grid max-w-content grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-6 small:grid-cols-[1fr_auto_1fr] small:gap-0">
             <div className="flex min-h-header items-center justify-start">

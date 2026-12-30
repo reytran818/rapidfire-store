@@ -12,7 +12,7 @@ const RECENT_ENTRY_LIMIT = 20
 
 // GET /store/customers/me/loyalty
 // store_credit_cents (integer cents) is the balance. points_balance is derived
-// from it on every response (1 point = $1, so 1234 cents = 12.34 points); the
+// from it on every response (100 points = $1, so 1234 cents = 1234 points); the
 // deprecated points_balance column is never read.
 // Also: available_cents (spendable now: balance less credit reserved on carts, 0 while a clawback is owed),
 // pending_cents (earned, inside the hold period), reserved_cents, clawback_cents, and the programme switch and rules

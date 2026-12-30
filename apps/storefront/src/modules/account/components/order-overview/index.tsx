@@ -1,5 +1,3 @@
-"use client"
-
 import ActionButton from "@modules/design/components/action-button"
 
 import Sticker from "@modules/common/icons/sticker"

@@ -197,7 +197,7 @@ describe("every discovered route, per new role", () => {
   it("marketing reads exactly its lane", () => {
     expect(readPatterns("marketing")).toEqual([
       ...CATALOG_READS, ...OWN_SCREEN,
-      "/admin/abandoned-carts", "/admin/deals-fees/*", "/admin/email/*", "/admin/email/campaigns", "/admin/loyalty/settings", "/admin/loyalty/summary", "/admin/rewards/settings", "/admin/rewards/settings/*",
+      "/admin/abandoned-carts", "/admin/deals-fees/*", "/admin/deals-fees/cart-tip", "/admin/deals-fees/compare-sizes", "/admin/email/*", "/admin/email/campaigns", "/admin/loyalty/settings", "/admin/loyalty/summary", "/admin/rewards/settings", "/admin/rewards/settings/*",
     ].sort())
   })
 

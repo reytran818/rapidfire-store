@@ -1,4 +1,4 @@
-import { loadRewardsOrder, orderMoney, REWARDS_ORDER_FIELDS } from "../order-load"
+import { loadRewardsOrder, orderMoney, friendOwedCents, REWARDS_ORDER_FIELDS } from "../order-load"
 import { remainingReward } from "../../../modules/loyalty/lib/earn"
 import { FakeLoyaltyService, makeOrder, makeScope } from "./fakes"
 
@@ -315,4 +315,26 @@ describe("sub-cent refund rows in one collection", () => {
   it("still refuses rows that do not account for the collection total", () => {
     expect(() => orderMoney(settled([10.004, 10.004], 20.018) as never)).toThrow(/incomplete/)
   })
+})
+
+it("leaves the ordinary total as main reads it, and the friend path takes the larger of cart and current total", () => {
+  const order = refundedOrder([{ id: "r", amount: 20, metadata: { rewards_allocation:
+    { items_cents: 2000, shipping_cents: 0, tax_cents: 0, return_links: [] } } }], 20)
+  order.total = 62.99
+  order.cart.total = 82.99
+  // Ordinary cash back and affiliate commission never read the cart total.
+  expect(orderMoney(order as never).totalCents).toBe(6299)
+  expect(REWARDS_ORDER_FIELDS).toContain("cart.total")
+  // Friend path: refund credit lines are put back, then the larger value wins.
+  order.credit_lines.push({ reference: "refund", amount: 20 })
+  expect(friendOwedCents(order as never)).toBe(8299)
+  // An edit up makes the order larger than the frozen cart total.
+  order.total = 102.99
+  expect(friendOwedCents(order as never)).toBe(12299)
+  // An edit down never lowers what the cart was paid for; unsure waits.
+  order.total = 40
+  order.credit_lines.length = 0
+  expect(friendOwedCents(order as never)).toBe(8299)
+  order.cart.total = null
+  expect(friendOwedCents(order as never)).toBeNull()
 })

@@ -13,6 +13,10 @@ import { STORE_CREDIT_REFERENCE, type Scope } from "./service"
 // their quantity, and the order total shrinks to the delivery fee, so no paid order would ever earn anything.
 export const REWARDS_ORDER_FIELDS = [
   ...AFFILIATE_ORDER_FIELDS,
+  "cart.customer_id",
+  "cart.completed_at",
+  "cart.total",
+  "payment_collections.payments.id",
   "item_discount_total",
   "items.id",
   "items.is_tax_inclusive",
@@ -36,9 +40,10 @@ type ReturnLine = { id: string; item_id: string; quantity: unknown; received_qua
 
 type Refund = { id: string; amount?: unknown; metadata?: Record<string, unknown> | null; note?: string | null }
 
-export type RewardsOrder = Omit<RawAffiliateOrder, "items" | "payment_collections"> & {
+export type RewardsOrder = Omit<RawAffiliateOrder, "items" | "payment_collections" | "cart"> & {
+  cart?: { id?: string | null; customer_id?: string | null; completed_at?: Date | string | null; total?: unknown } | null
   payment_collections?: Array<NonNullable<NonNullable<RawAffiliateOrder["payment_collections"]>[number]> & {
-    payments?: Array<{ refunds?: Refund[] | null; captures?: Array<{ created_at?: Date | string | null } | null> | null } | null> | null
+    payments?: Array<{ id?: string; refunds?: Refund[] | null; captures?: Array<{ created_at?: Date | string | null } | null> | null } | null> | null
   } | null> | null
   customer?: { id?: string; has_account?: boolean | null } | null
   items?: Array<NonNullable<NonNullable<RawAffiliateOrder["items"]>[number]> & {
@@ -268,6 +273,18 @@ export function shiftAllocation(allocation: RefundAllocation, delta: number): Re
     next.return_links = next.return_links.filter((link) => link.amount_cents > 0)
   }
   return next
+}
+
+/**
+ * What the friend path judges as "owed": the larger of the cart's total frozen at checkout (it includes checkout
+ * credit) and the order's current total with posted refund credit lines put back (it follows an edit or exchange).
+ * Null means unsure: the caller must wait, never pay. Ordinary cash back and affiliate commission do not use this.
+ */
+export function friendOwedCents(order: RewardsOrder): number | null {
+  if (order.cart?.total == null || order.total == null) return null
+  const current = toCents(MathBN.sum(exactAmount(order.total), ...(order.credit_lines ?? [])
+    .filter(line => line?.reference === "refund").map(line => exactAmount(line?.amount))).toString())
+  return Math.max(toCents(order.cart.total), current)
 }
 
 /** Cash refunds carry both non-item allocation and explicit return overlap; no maximum-of-totals inference. */

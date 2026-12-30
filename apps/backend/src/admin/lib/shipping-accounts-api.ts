@@ -1,3 +1,5 @@
+import { ApiError } from "./inventory-api"
+
 // Plain fetch against the admin's own origin (session cookie auth), like the other admin libs.
 
 export async function shippingRequest<T>(path: string, body?: unknown): Promise<T> {
@@ -13,7 +15,7 @@ export async function shippingRequest<T>(path: string, body?: unknown): Promise<
     throw new Error("Could not reach the server. Check your connection and try again.")
   }
   const data = (await response.json().catch(() => ({}))) as T & { message?: string }
-  if (!response.ok) throw new Error(data.message ?? `Something went wrong (${response.status}).`)
+  if (!response.ok) throw new ApiError(data.message ?? `Something went wrong (${response.status}).`, response.status)
   return data
 }
 

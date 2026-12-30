@@ -8,7 +8,8 @@ export type GraphRow = Product & { product_id?: string; price_set_id?: string; i
 export type GraphQuery = {
   graph(input: { entity: string; fields: string[]; filters: Record<string, unknown> }): Promise<{ data: GraphRow[] }>
 }
-export type CatalogChange = { products: Ref[]; categories: Ref[]; brands: string[]; all: boolean; categoryMetadata: boolean }
+export type CatalogChange = { products: Ref[]; categories: Ref[]; brands: string[]; all: boolean; categoryMetadata: boolean; shopSettings?: string[] }
+const SHOP_SETTINGS_EVENT = "shop-settings.updated"
 const unique = (values: (string | undefined)[]) => Array.from(new Set(values.filter((v): v is string => !!v)))
 
 /** Reads only catalog identifiers through Medusa graph, including cross-module links. */
@@ -17,7 +18,10 @@ export async function resolveChange(query: GraphQuery, events: CatalogEvent[]): 
   let all = false
   let categoryMetadata = false
   const grouped = new Map<string, string[]>()
+  // Shop settings (contact details, the New window, dashboard blocks, order minimum): the id IS the kind. It never sweeps the catalog.
+  const shopSettings = unique(events.filter((e) => e.name === SHOP_SETTINGS_EVENT).map((e) => e.id))
   for (const event of events) {
+    if (event.name === SHOP_SETTINGS_EVENT) continue
     const entity = event.name.split(".").slice(-2, -1)[0]
     grouped.set(entity, unique([...(grouped.get(entity) ?? []), event.id]))
     // Before-images aren't emitted: a rename, membership edit or deletion can
@@ -102,5 +106,7 @@ export async function resolveChange(query: GraphQuery, events: CatalogEvent[]): 
     brands: Array.from(brands).slice(0, 50),
     all,
     categoryMetadata,
-  }
+    // Present only when a shop setting changed, so older readers and every catalog-only change keep their exact shape.
+    ...(shopSettings.length ? { shopSettings } : {}),
+  } as CatalogChange
 }

@@ -4,7 +4,7 @@ import { ShellBag } from "@lib/context/shell-bag"
 import { ShellProvider } from "@lib/context/shell-context"
 import { CatalogItem, listCatalogSlice, pickFeatured } from "@lib/data/catalog"
 import { ToastProvider } from "@lib/context/toast-context"
-import { ORDER_MINIMUM } from "@lib/store-config"
+import { getOrderMinimum } from "@lib/data/shop-info"
 import { getBaseURL } from "@lib/util/env"
 import DeferredOverlays from "@modules/layout/components/deferred-overlays"
 import BannerStrip from "@modules/layout/components/banner-strip"
@@ -42,10 +42,13 @@ export default async function PageLayout(props: {
   params: Promise<{ countryCode: string }>
 }) {
   const { countryCode } = await props.params
-  const catalog = await listCatalogSlice(countryCode, { limit: UPSELL_POOL })
-    .then((r) => r.items)
-    .catch(() => [] as CatalogItem[])
-
+  // The minimum order the server enforces (Admin > Shop settings); a failed read keeps the shop's own variable.
+  const [catalog, orderMinimum] = await Promise.all([
+    listCatalogSlice(countryCode, { limit: UPSELL_POOL })
+      .then((r) => r.items)
+      .catch(() => [] as CatalogItem[]),
+    getOrderMinimum(),
+  ])
   const buyable = catalog.filter((i) => i.thumbnail && !i.soldOut)
   const upsellFeatured = pickFeatured(catalog, UPSELL_SIZE)
   const upsellCheap = [...buyable]
@@ -56,7 +59,7 @@ export default async function PageLayout(props: {
   return (
     <ShellProvider>
     <ToastProvider>
-      <ShellBag orderMinimum={ORDER_MINIMUM} upsellFeatured={upsellFeatured} upsellCheap={upsellCheap}>
+      <ShellBag orderMinimum={orderMinimum} upsellFeatured={upsellFeatured} upsellCheap={upsellCheap}>
         {/* Next focuses the first element of a layout it has just entered, which is this link when a shopper comes from
             checkout. Shown on `:focus` it covered the logo of the thank-you page; `:focus-visible` is for the keyboard only. */}
         <a

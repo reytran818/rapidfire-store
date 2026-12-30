@@ -54,6 +54,7 @@ export const PAGES: readonly PageDef[] = [
   { id: "exports", label: "Exports", path: "/exports", section: "insights", description: "Download customers and orders", permission: "reports.view", keywords: ["csv", "download", "customers"] },
   { id: "staff", label: "Staff", path: "/staff", section: "team", description: "Who can do what, and staff invites", permission: "staff.invite", keywords: ["roles", "accounts", "access", "invite"] },
   { id: "activity", label: "Activity", path: "/activity", section: "team", description: "Who changed what, and when", permission: "audit.view", keywords: ["audit", "log", "history"] },
+  { id: "shop-settings", label: "Shop settings", path: "/shop-settings", section: "team", description: "Business details, alerts, email wording, order timing and the customer dashboard", permission: "settings.edit", keywords: ["settings", "configure", "contact", "footer", "alerts", "email", "hours", "licence", "photos"] },
 ]
 
 /** Actions people search for by what they want to do. Each opens the page that does it. */

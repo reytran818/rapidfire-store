@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests read loosely typed JSON-LD and metadata objects */
+import { readdirSync } from "node:fs"
+import { join } from "node:path"
 import { pageMetadata, metaDescription } from "../metadata"
 import { buildRobots } from "../robots"
 import { absoluteUrl, PRIVATE_SEGMENTS, defaultCountry, siteOrigin } from "../site"
@@ -10,6 +12,11 @@ jest.mock("@modules/account/templates/login-template", () => () => null)
 const ORIGIN = "https://shop.example.com"
 
 describe("robots", () => {
+  it("keeps public folders apart from private pages, whose addresses are redirected before any file is served", () => {
+    const folders = readdirSync(join(__dirname, "../../../../public"))
+    expect(folders.filter((name) => (PRIVATE_SEGMENTS as readonly string[]).includes(name))).toEqual([])
+  })
+
   const robots = buildRobots(ORIGIN)
   const rule = robots.rules[0]
 

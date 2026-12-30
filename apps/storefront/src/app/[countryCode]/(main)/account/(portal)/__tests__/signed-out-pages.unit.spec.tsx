@@ -1,3 +1,7 @@
+// The overview page reaches the cart queue (rec-rail -> bag-context -> data/cart -> config -> server-only). Without this
+// stand-in the real package throws on load, and in a one-process run that failed load also broke the next file that
+// mocks it (rail-budget: the resolver keeps the id it worked out for the real module).
+jest.mock("server-only", () => ({}), { virtual: true })
 import Orders from "../@dashboard/orders/page"
 import Profile from "../@dashboard/profile/page"
 import Addresses from "../@dashboard/addresses/page"
@@ -12,6 +16,7 @@ jest.mock("next/navigation", () => ({ notFound: () => { throw new Error("404") }
 jest.mock("@lib/data/customer", () => ({ retrieveCustomer: jest.fn(async () => null) }))
 jest.mock("@lib/data/orders", () => ({ listOrdersPage: jest.fn(async () => ({ kind: "signed-out" })), listOrders: jest.fn(async () => null), retrieveOrder: jest.fn(async () => null) }))
 jest.mock("@lib/util/order-paging", () => ({ parseOrdersPage: () => 1, loadOrdersView: jest.fn(async () => ({ kind: "signed-out" })) }))
+jest.mock("@lib/data/personalization-server", () => ({ buyAgainForRequest: jest.fn(), forYouForRequest: jest.fn() }))
 jest.mock("@lib/data/loyalty", () => ({ retrieveLoyalty: jest.fn(async () => null) }))
 jest.mock("@lib/data/regions", () => ({ listRegions: jest.fn(async () => []), getRegion: jest.fn(async () => ({})) }))
 jest.mock("@lib/data/social-auth", () => ({ getSignInMethods: jest.fn(async () => null), getEnabledSocialProviders: jest.fn(async () => ({ google: false, apple: false })) }))
@@ -23,7 +28,9 @@ jest.mock("@modules/account/components/order-overview", () => () => null)
 jest.mock("@modules/account/components/orders-pagination", () => () => null)
 jest.mock("@modules/account/components/transfer-request-form", () => () => null)
 jest.mock("@modules/account/components/account-nav", () => () => null)
+jest.mock("@modules/personal/buy-again-section", () => () => null)
 jest.mock("@modules/account/components/overview", () => () => null)
+jest.mock("@modules/account/components/refer-card", () => () => null)
 jest.mock("@modules/account/components/profile-phone", () => () => null)
 jest.mock("@modules/account/components/profile-billing-address", () => () => null)
 jest.mock("@modules/account/components/profile-email", () => () => null)

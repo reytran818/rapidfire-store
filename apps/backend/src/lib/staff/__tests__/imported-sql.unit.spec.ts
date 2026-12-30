@@ -43,7 +43,9 @@ describe("NOT_IMPORTED_SQL", () => {
       create table payment_collection (id text primary key, deleted_at timestamptz);
       create table order_payment_collection (order_id text, payment_collection_id text, deleted_at timestamptz);
       create table payment (payment_collection_id text, provider_id text, amount numeric, raw_amount jsonb,
-        captured_at timestamptz, canceled_at timestamptz, deleted_at timestamptz, created_at timestamptz);
+        captured_at timestamptz, canceled_at timestamptz, deleted_at timestamptz, created_at timestamptz, id text, metadata jsonb);
+      create table capture (payment_id text, amount numeric, raw_amount jsonb, deleted_at timestamptz);
+      create table refund (payment_id text, amount numeric, raw_amount jsonb, deleted_at timestamptz, id text, metadata jsonb);
       create table order_fulfillment (order_id text, fulfillment_id text, deleted_at timestamptz);
       create table fulfillment (id text primary key, created_at timestamptz, shipped_at timestamptz, canceled_at timestamptz, deleted_at timestamptz);
     `)

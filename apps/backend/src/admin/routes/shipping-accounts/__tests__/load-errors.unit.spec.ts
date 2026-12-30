@@ -43,7 +43,7 @@ function loadComponent(path: string, overrides: Record<string, any> = {}) {
   }, component, component.exports)
   return component.exports
 }
-const parts = loadComponent("../../../components/shipping-accounts/parts.tsx", { "../../lib/shipping-accounts-api": api })
+const parts = loadComponent("../../../components/shipping-accounts/parts.tsx", { "../../lib/shipping-accounts-api": api, "../../lib/refusal": require("../../../lib/refusal") })
 const Page = loadComponent("../page.tsx", {
   "../../components/shipping-accounts/parts": parts,
   "../../lib/staff-api": { useStaffMe: () => ({ can: () => true }) },

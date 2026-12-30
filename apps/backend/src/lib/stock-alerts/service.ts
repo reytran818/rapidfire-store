@@ -15,7 +15,7 @@ import { resolveTokenSecret, stockConfirmToken, verifyToken } from "../email/tok
 import { type ResolverContainer } from "../email/send"
 import { variantPurchasable } from "../inventory/low-stock/evaluate"
 import { loadProductStock } from "../inventory/low-stock/run"
-import { DAY_MS, isStockAlertLive, STOCK_ALERT_DAILY_LIMIT, stockAlertExpiry } from "./rules"
+import { DAY_MS, isStockAlertLive, STOCK_ALERT_DAILY_LIMIT, STOCK_ALERT_MAX_PER_RUN, stockAlertExpiry } from "./rules"
 
 // Back-in-stock requests ("Email me when it's back"). Everyone confirms the address through an emailed link first (Medusa does not verify account
 // emails); a signed-in customer's request keeps their customer id. The one back-in-stock email per request is sent by notifyRestocked, which runs from
@@ -305,8 +305,10 @@ export async function notifyRestocked(
   container: ResolverContainer,
   config: EmailRuntimeConfig,
   now: number = Date.now(),
-  reads: CatalogReads = defaultCatalogReads
+  reads: CatalogReads = defaultCatalogReads,
+  options: { maxPerRun?: number } = {}
 ): Promise<NotifySummary> {
+  const maxPerRun = options.maxPerRun ?? STOCK_ALERT_MAX_PER_RUN
   const svc = lifecycleService(container)
   const summary: NotifySummary = { checked: 0, sent: 0, held: 0, cancelled: 0, expired: 0 }
 
@@ -338,6 +340,12 @@ export async function notifyRestocked(
     }
     const units = sizesByProduct.get(fact.product_id)!.get(row.variant_id)
     if (typeof units !== "number" || units <= 0) {
+      summary.held += 1
+      continue
+    }
+    // At most `maxPerRun` emails per run (the job runs every 15 minutes): the rest wait for the next run. This is what keeps
+    // the burst small when staff switch back-in-stock emails on again after a long time off (every request was held meanwhile).
+    if (summary.sent >= maxPerRun) {
       summary.held += 1
       continue
     }

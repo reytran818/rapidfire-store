@@ -40,6 +40,7 @@ export function renderMarketingConfirm(data: MarketingConfirmData, brand: Brand)
       subject: "Confirm your Rapid Fire email preferences",
       preheader: "Confirm to start receiving Rapid Fire news and offers.",
       heading: "Confirm your email preferences",
+      hero: { section: "Email", art: "letter", lines: ["Confirm your", "preferences."] },
       blocks,
     },
     brand
@@ -54,7 +55,7 @@ export function renderAbandonedCart(data: AbandonedCartData, brand: Brand): Rend
       type: "p",
       text: last
         ? `${hi(data.firstName)}\nYour cart is still saved. This is the last reminder we will send about it.`
-        : `${hi(data.firstName)}\nYou have items saved in your Rapid Fire cart. You can pick up where you left off.`,
+        : `${hi(data.firstName)}\nYour cart is saved. You can pick up where you left off.`,
     },
     { type: "items", items: data.items, totals: [["Subtotal", data.subtotal]] },
     { type: "button", label: "Return to your cart", url: data.restoreUrl },
@@ -69,6 +70,7 @@ export function renderAbandonedCart(data: AbandonedCartData, brand: Brand): Rend
     {
       subject: last ? "Your Rapid Fire cart is still saved" : "You left items in your Rapid Fire cart",
       preheader: last ? "This is the last reminder about your cart." : "Your cart is saved if you want to finish your order.",
+      hero: { section: "Your cart", art: "cart", lines: ["Your cart is", last ? "still saved." : "saved."] },
       heading: last ? "Your cart is still saved" : "Your cart is saved",
       blocks,
       marketing: data.marketing,
@@ -79,7 +81,7 @@ export function renderAbandonedCart(data: AbandonedCartData, brand: Brand): Rend
 
 /**
  * The one generic promotional campaign ("store news"). Staff write a subject, a headline and a few plain paragraphs; the
- * words are screened with the advertising rules before they can be sent (lib/campaigns/campaign.ts (screenCampaign)). No images, no
+ * words are screened with the advertising rules before they can be sent (lib/campaigns/campaign.ts (screenCampaign)). No campaign images, no
  * tracked links: the only link is the store's own shop page. Promotional, so it always carries the unsubscribe footer.
  */
 export function renderStoreNews(data: StoreNewsData, brand: Brand): RenderedEmail {
@@ -99,6 +101,7 @@ export function renderStoreNews(data: StoreNewsData, brand: Brand): RenderedEmai
       subject: data.testNote ? `[Test] ${data.subject}` : data.subject,
       preheader: first.length > 110 ? `${first.slice(0, 107)}...` : first,
       heading: data.headline,
+      hero: { section: "Store news", art: "letter" },
       blocks,
       marketing: data.marketing,
     },
@@ -142,6 +145,7 @@ export function renderWelcome(data: WelcomeData, brand: Brand): RenderedEmail {
       subject: "Welcome to Rapid Fire",
       preheader: "Your account is ready.",
       heading: "Your account is ready",
+      hero: { section: "Account", art: "letter", lines: ["Welcome to", "Rapid Fire."] },
       blocks,
       ...(data.marketing ? { marketing: data.marketing } : {}),
     },
@@ -170,6 +174,7 @@ export function renderVerifyEmail(data: VerifyEmailData, brand: Brand): Rendered
       subject: "Verify your Rapid Fire email",
       preheader: "Confirm your email address to finish creating your account.",
       heading: "Verify your email",
+      hero: { section: "Account", art: "letter", lines: ["Verify your", "email."] },
       blocks,
     },
     brand

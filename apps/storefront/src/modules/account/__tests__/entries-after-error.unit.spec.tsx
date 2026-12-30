@@ -23,6 +23,8 @@ jest.mock("@lib/data/customer", () => {
   }
 })
 jest.mock("@lib/data/email-preferences", () => ({ saveEmailPreferences: (s: unknown, f: FormData) => refuse(s, f) }))
+jest.mock("@lib/data/friends-read", () => ({ friendsRead: async () => ({ status: "off" }) }))
+jest.mock("@lib/data/friends", () => ({ visitFriend: async () => null, bindFriend: async () => true, acceptsInvites: async () => false }))
 jest.mock("@lib/data/affiliate", () => ({ applyToAffiliate: (s: unknown, f: FormData) => refuse(s, f) }))
 jest.mock("@lib/data/review-actions", () => ({
   submitReview: (s: unknown, f: FormData) => refuse(s, f),
@@ -117,7 +119,7 @@ const fill = (form: HTMLFormElement) => act(async () => {
     if (el.type === "hidden" || el.tagName === "BUTTON" || !el.name) continue
     if (el.type === "checkbox") el.click()
     else if (el.type === "radio") { if (el.value === "4") el.click() }
-    else if (el.tagName === "SELECT") change(el, "ca")
+    else if (el.tagName === "SELECT") change(el, (el as unknown as HTMLSelectElement).options[(el as unknown as HTMLSelectElement).options.length - 1].value)
     else change(el, el.type === "email" ? "new@example.com" : `new ${el.name} 123`)
   }
 })
@@ -220,4 +222,11 @@ it("shows the account email without offering an edit that could not be saved", a
   await act(async () => { root.render(<ProfileEmail customer={customer} />) })
   expect(host.querySelector('[data-testid="current-info"]')?.textContent).toBe("ana@example.com")
   expect(host.querySelector("button, input, form")).toBeNull()
+})
+
+it("shows only recorded profile values when the name or phone is incomplete", () => {
+  const customer = { first_name: "A", last_name: null, phone: null } as never
+  act(() => root.render(<><ProfileName customer={customer} /><ProfilePhone customer={customer} /></>))
+  const values = Array.from(host.querySelectorAll('[data-testid="current-info"]'), (el) => el.textContent)
+  expect(values).toEqual(["A", "Not added"])
 })

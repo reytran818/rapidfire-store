@@ -4,7 +4,7 @@ import LoyaltyLedgerEntry from "./loyalty-ledger-entry"
 // One balance record per customer. Convex tracked a single dollar-equivalent
 // balance (userRewards.availablePoints, 1 point = $1) that can carry cents.
 // `store_credit_cents` is the single source of truth. Points are derived from
-// it (cents / 100, so 12.34 points). `points_balance` is a DEPRECATED whole-
+// it (one point per cent). `points_balance` is a DEPRECATED whole-
 // number mirror, ROUND(store_credit_cents / 100), kept by the service in the
 // same statement as the credit; nothing may read it as a balance. It is not
 // dropped to avoid a destructive migration.

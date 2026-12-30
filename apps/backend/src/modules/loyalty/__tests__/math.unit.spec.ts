@@ -13,13 +13,13 @@ describe("loyalty math (store_credit_cents is canonical)", () => {
     expect(dollarsToCents(0)).toBe(0)
   })
 
-  it("derives points from credit: 1 point = $1, cents kept", () => {
-    expect(pointsFromCents(1234)).toBe(12.34)
-    expect(pointsFromCents(8467)).toBe(84.67)
+  it("derives points from credit: 100 points = $1, cents kept", () => {
+    expect(pointsFromCents(1234)).toBe(1234)
+    expect(pointsFromCents(8467)).toBe(8467)
     expect(pointsFromCents(0)).toBe(0)
-    // points * 100 always gives the credit back, so the two cannot disagree
+    // points always gives the credit back, so the two cannot disagree
     for (const cents of [1, 38, 131, 1844, 8467, 123456]) {
-      expect(Math.round(pointsFromCents(cents) * 100)).toBe(cents)
+      expect(pointsFromCents(cents)).toBe(cents)
     }
   })
 

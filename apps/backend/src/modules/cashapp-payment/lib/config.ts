@@ -1,7 +1,13 @@
 // Cash App is a MANUAL rail: the customer sends money to the store's $cashtag
 // and a staff member confirms it in the admin. Nothing here talks to Cash App.
 
+import { storedRow } from "../../../lib/shop-settings/snapshot"
+
 type Env = Record<string, string | undefined>
+
+import type { HoursChange } from "./hours"
+export { autoCancelHoursFor, hoursFor, reportedGraceHoursFor } from "./hours"
+export type { HoursChange } from "./hours"
 
 export type CashAppConfig = {
   /** Store cashtag without the leading "$" (undefined when unset or invalid: the provider refuses to start payments). */
@@ -17,6 +23,9 @@ export type CashAppConfig = {
    * counted separately per email, per customer and per client IP. 0 disables the cap.
    */
   maxOpenUnpaid: number
+  /** Set when staff changed the hours in Admin > Shop settings: orders placed before the change keep the longer time. */
+  autoCancelChange?: HoursChange
+  reportedGraceChange?: HoursChange
   /** Human-readable configuration problems (never contain secrets). */
   problems: string[]
 }
@@ -60,6 +69,11 @@ function hoursInRange(
     return fallback
   }
   return parsed
+}
+
+function changeOf(key: string): HoursChange | undefined {
+  const row = storedRow(key)
+  return row && typeof row.previous === "number" ? { at: row.changed_at, previous: row.previous } : undefined
 }
 
 export function loadCashAppConfig(env: Env = process.env): CashAppConfig {
@@ -114,12 +128,21 @@ export function loadCashAppConfig(env: Env = process.env): CashAppConfig {
     }
   }
 
+  // Staff may change these three in Admin > Shop settings (never the cashtag). Only the real environment is overlaid.
+  const own = env === process.env
+  const chosen = (key: string) => (own ? storedRow(key)?.value : undefined)
+  const hours = chosen("orders.cashapp_auto_cancel_hours")
+  const grace = chosen("orders.cashapp_reported_grace_hours")
+  const cap = chosen("orders.cashapp_max_open_unpaid")
+
   return {
     cashtag,
     recipientName,
-    autoCancelHours,
-    reportedGraceHours,
-    maxOpenUnpaid,
+    autoCancelHours: typeof hours === "number" ? hours : autoCancelHours,
+    reportedGraceHours: typeof grace === "number" ? grace : reportedGraceHours,
+    maxOpenUnpaid: typeof cap === "number" ? cap : maxOpenUnpaid,
+    ...(own && typeof hours === "number" ? { autoCancelChange: changeOf("orders.cashapp_auto_cancel_hours") } : {}),
+    ...(own && typeof grace === "number" ? { reportedGraceChange: changeOf("orders.cashapp_reported_grace_hours") } : {}),
     problems,
   }
 }

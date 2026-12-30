@@ -59,3 +59,39 @@ export const updateDeal = (id: string, patch: Partial<Pick<AdminDeal, "status" |
 
 export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`
 export const variationLabel = (v: DealVariation) => `${v.total_units} x ${v.denomination_label || v.denomination_per_unit} ${v.unit_label}`
+
+export type ComparisonSettings = { enabled: boolean; minimum_cents: number }
+const comparisonPath = "/admin/deals-fees/compare-sizes"
+/** A refused read is told plainly; the rest of the page keeps working. */
+export const COMPARISON_NOT_ALLOWED = "Your role cannot see the Compare sizes setting. Ask an owner or manager."
+export const getComparison = async () => {
+  const response = await fetch(comparisonPath, { credentials: "include" })
+  if (response.status === 401 || response.status === 403) throw new Error(COMPARISON_NOT_ALLOWED)
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error((body as { message?: string }).message ?? `Request failed (${response.status})`)
+  return body as ComparisonSettings
+}
+export const saveComparison = (settings: ComparisonSettings) =>
+  request<ComparisonSettings>(comparisonPath, { method: "POST", body: JSON.stringify(settings) })
+
+export type CartTipSettings = {
+  enabled: boolean
+  max_price_cents: number
+  excluded_product_handles: string[]
+  excluded_category_handles: string[]
+  /** Read only: the only categories a tip can come from. Staff can narrow it, never widen it. */
+  allowed_category_handles?: string[]
+}
+const cartTipPath = "/admin/deals-fees/cart-tip"
+export const CART_TIP_NOT_ALLOWED = "Your role cannot see the Cart tip setting. Ask an owner or manager."
+export const getCartTipSettings = async () => {
+  const response = await fetch(cartTipPath, { credentials: "include" })
+  if (response.status === 401 || response.status === 403) throw new Error(CART_TIP_NOT_ALLOWED)
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error((body as { message?: string }).message ?? `Request failed (${response.status})`)
+  return body as CartTipSettings
+}
+export const saveCartTipSettings = (settings: CartTipSettings) =>
+  request<CartTipSettings>(cartTipPath, { method: "POST", body: JSON.stringify(settings) })
+/** "a, b" to ["a", "b"]: trimmed, empty and repeated entries dropped. */
+export const parseHandles = (text: string) => [...new Set(text.split(/[\s,]+/).map(h => h.trim()).filter(Boolean))]

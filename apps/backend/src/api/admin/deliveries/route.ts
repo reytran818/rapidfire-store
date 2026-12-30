@@ -12,7 +12,7 @@ import { deliveryService } from "../../../lib/delivery/guard"
 import { publicHold } from "../../../lib/delivery/availability"
 import { parseOrThrow } from "../../../lib/staff/http"
 import { deliveryOrderPaid } from "../../../lib/delivery/paid"
-import { loadPaidCheckTotals } from "../../../modules/cashapp-payment/lib/fulfillment-guard"
+import { isFullyRefunded, loadPaidCheckTotals } from "../../../modules/cashapp-payment/lib/fulfillment-guard"
 
 export async function GET(
   req: AuthenticatedMedusaRequest,
@@ -48,6 +48,13 @@ export async function GET(
           "payment_collections.payments.raw_amount",
           "payment_collections.payments.captured_at",
           "payment_collections.payments.canceled_at",
+          "payment_collections.payments.captures.amount",
+          "payment_collections.payments.captures.raw_amount",
+          "payment_collections.payments.metadata",
+          "payment_collections.payments.refunds.id",
+          "payment_collections.payments.refunds.metadata",
+          "payment_collections.payments.refunds.amount",
+          "payment_collections.payments.refunds.raw_amount",
           "fulfillments.shipped_at",
           "fulfillments.delivered_at",
           "fulfillments.canceled_at",
@@ -62,6 +69,8 @@ export async function GET(
   const orders = holds.map((h) => {
     const o = data.find((o) => o.id === h.order_id)
     const paid = o ? deliveryOrderPaid(o as never, totals.get(o.id)) : false
+    // Refunded in full is still "paid" for the timeline above, but it is not a delivery to make: the screen says so.
+    const refunded = o ? isFullyRefunded({ total: totals.get(o.id), payment_collections: o.payment_collections as never }) : false
     const cashapp =
       o?.payment_collections?.some((p: any) =>
         p.payments?.some((p: any) => p.provider_id === "pp_cashapp_default"),
@@ -73,7 +82,7 @@ export async function GET(
       delivery: publicHold(h as never),
       area: o?.shipping_address?.city ?? h.zip,
       zip: h.zip,
-      payment_status: paid ? "Paid" : "Not paid",
+      payment_status: refunded ? "Refunded" : paid ? "Paid" : "Not paid",
       cashapp_unpaid: cashapp && !paid,
       attention_reason: h.attention_reason,
       out: o ? deliveryTimeline(o, paid).out : false,

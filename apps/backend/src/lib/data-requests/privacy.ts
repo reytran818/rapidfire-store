@@ -198,6 +198,8 @@ export function exportBundle(snapshot: Snapshot) {
         }
       }
       const view = sectionView(row, section)
+      if (section === "loyalty_accounts") view.points_balance = row.store_credit_cents
+      if (section === "loyalty_ledger") view.delta_points = row.delta_credit_cents
       if (section === "abandoned_carts") {
         for (const link of RECOVERY_EXPORT_LINKS) {
           const owned = link.parent === "orders" ? ownOrders : ownCarts

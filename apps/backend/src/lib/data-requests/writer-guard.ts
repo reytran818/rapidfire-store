@@ -102,8 +102,10 @@ function financialAdjustment(row: Row): boolean {
   const fields = ["account_id", "delta_points", "delta_credit_cents", "delta_clawback_cents", "clawback_mode", "restore_shortfall_cents", "idempotency_key", "reason", "metadata"]
   return row && Object.keys(row).every((field) => fields.includes(field)) &&
     typeof row.account_id === "string" && /^[A-Za-z0-9_-]+$/.test(row.account_id) &&
-    ["earned", "earn_reversed", "redeemed", "redeem_restored"].includes(row.reason) &&
-    /^(earn|redeem|restore):order_[A-Za-z0-9_-]+(?::[0-9]+)?$/.test(row.idempotency_key) &&
+    ((["earned", "earn_reversed", "redeemed", "redeem_restored"].includes(row.reason) &&
+      /^(earn|redeem|restore):order_[A-Za-z0-9_-]+(?::[0-9]+)?$/.test(row.idempotency_key)) ||
+      (row.reason === "friend_reversed" && row.metadata == null &&
+        /^friend:[0-9a-f-]{36}:(sender|friend):reversed$/.test(row.idempotency_key))) &&
     ["delta_points", "delta_credit_cents", "delta_clawback_cents", "restore_shortfall_cents"].every((field) => !(field in row) || (typeof row[field] === "number" && Number.isSafeInteger(row[field]))) &&
     (row.clawback_mode == null || ["repay", "take_back", "restore"].includes(row.clawback_mode)) && isFinancialLedgerMetadata(row.metadata)
 }

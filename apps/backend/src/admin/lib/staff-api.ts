@@ -103,7 +103,8 @@ export type RolesResponse = {
 
 export type StaffInvite = { id: string; email: string; role: string | null; accepted: boolean; expires_at: string | null; created_at: string | null; can_change: boolean }
 export type InvitesResponse = { invites: StaffInvite[] }
-export type InviteSent = { invite: StaffInvite; token: string }
+/** `emailed`: the mail service took the invite email; otherwise the inviter passes the link on. */
+export type InviteSent = { invite: StaffInvite; token: string; emailed: boolean }
 
 export type AuditEntry = {
   id: string

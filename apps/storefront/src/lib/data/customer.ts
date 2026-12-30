@@ -1,5 +1,6 @@
 "use server"
 
+import { bindFriend, visitFriend } from "@lib/data/friends"
 import { sdk } from "@lib/config"
 import { withShopperIp } from "@lib/util/shopper-ip"
 import { finishPendingSocialLink } from "@lib/social/server"
@@ -11,6 +12,7 @@ import { HttpTypes } from "@medusajs/types"
 import { FetchError } from "@medusajs/js-sdk"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
+import { PASSWORD_MIN, PASSWORD_RULE } from "@lib/util/password-rule"
 import {
   getAuthHeaders,
   getCacheOptions,
@@ -129,6 +131,8 @@ export async function signup(
   // login, which is deferred until after email verification when the backend
   // requires it.
   await setPendingCustomer(customerForm)
+  const invitation = formData.get("invitation")
+  if (typeof invitation === "string" && invitation.trim()) await visitFriend(invitation.trim()).catch(() => null)
 
   // Continue by logging in. The login response tells us whether the backend
   // requires email verification — we don't need a storefront-side flag.
@@ -246,6 +250,7 @@ async function completeLogin(
   }
 
   await setAuthToken(token)
+  await bindFriend().catch(() => false)
 
   // The shopper came from "Continue with Google / Apple" and was asked to prove the account with its
   // password first: attach that identity now (src/lib/social/server.ts). Never fails the sign-in.
@@ -340,10 +345,10 @@ export async function resetCustomerPassword(
     }
   }
 
-  if (password.length < 8) {
+  if (password.length < PASSWORD_MIN) {
     return {
       state: "error",
-      error: "Use a password with at least 8 characters.",
+      error: PASSWORD_RULE,
     }
   }
 

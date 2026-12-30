@@ -179,7 +179,7 @@ export async function fulfilOrder(
       return { ...base, status: "skipped" as const, message: "Nothing left to fulfil" }
     }
     // Same rule as POST /admin/orders/:id/fulfillments: a Cash App order must be marked paid first.
-    await assertPaidForFulfillment(container, orderId)
+    await assertPaidForFulfillment(container, orderId, { newPackage: true })
     const locationId = await warehouseLocationId(container)
     await createOrderFulfillmentWorkflow(container).run({
       input: {

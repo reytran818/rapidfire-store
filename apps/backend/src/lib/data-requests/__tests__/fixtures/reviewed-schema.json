@@ -816,6 +816,30 @@
     ],
     "inventoryKey": "custom.deal"
   },
+  "public.cart_tip": {
+    "columns": [
+      "key",
+      "enabled",
+      "max_price_cents",
+      "excluded_product_handles",
+      "excluded_category_handles",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.cart_tip"
+  },
+  "public.size_comparison": {
+    "columns": [
+      "key",
+      "enabled",
+      "minimum_cents",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.size_comparison"
+  },
   "public.deals_setting": {
     "columns": [
       "key",
@@ -833,6 +857,17 @@
       "deal_max_saving_percent"
     ],
     "inventoryKey": "custom.deals_setting"
+  },
+  "public.size_comparison": {
+    "columns": [
+      "key",
+      "enabled",
+      "minimum_cents",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.size_comparison"
   },
   "public.email_lifecycle_setting": {
     "columns": [
@@ -1291,6 +1326,47 @@
       "deleted_at"
     ],
     "inventoryKey": "links.location_fulfillment_set"
+  },
+  "public.friend_code": {
+    "columns": [
+      "account_id",
+      "code"
+    ],
+    "inventoryKey": "custom.friend_code"
+  },
+  "public.friend_reward": {
+    "columns": [
+      "id",
+      "sender_id",
+      "friend_id",
+      "order_id",
+      "terms",
+      "reason",
+      "state",
+      "joined_at",
+      "ordered_at",
+      "release_at",
+      "earned_at",
+      "notified"
+    ],
+    "inventoryKey": "custom.friend_reward"
+  },
+  "public.friend_setting": {
+    "columns": [
+      "singleton",
+      "settings",
+      "enabled_since"
+    ],
+    "inventoryKey": "custom.friend_setting"
+  },
+  "public.friend_visit": {
+    "columns": [
+      "digest",
+      "sender_id",
+      "visited_at",
+      "expires_at"
+    ],
+    "inventoryKey": "custom.friend_visit"
   },
   "public.loyalty_account": {
     "columns": [
@@ -3144,6 +3220,20 @@
       "deleted_at"
     ],
     "inventoryKey": "fulfillment.ServiceZone"
+  },
+  "public.shop_setting": {
+    "columns": [
+      "key",
+      "value",
+      "previous",
+      "version",
+      "changed_at",
+      "updated_by",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ],
+    "inventoryKey": "custom.shop_setting"
   },
   "public.shipping_option": {
     "columns": [

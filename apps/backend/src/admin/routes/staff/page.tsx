@@ -198,7 +198,7 @@ const StaffPage = () => {
             the screens named in their description. A tick means the role holds that permission. The owner confirms this table (it is a proposal until then).
           </Text>
         </div>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded outline-none focus-visible:shadow-borders-focus" tabIndex={0} role="region" aria-label="What each role can do (scrolls sideways on small screens)">
           <Table>
             <Table.Header>
               <Table.Row>
@@ -251,15 +251,15 @@ const InviteStaff = ({ roles, locked = false }: { roles: RolesResponse["roles"];
   const queryClient = useQueryClient()
   const [email, setEmail] = useState("")
   const [role, setRole] = useState<string>("")
-  const [link, setLink] = useState<{ email: string; url: string } | null>(null)
+  const [link, setLink] = useState<{ email: string; url: string; emailed: boolean } | null>(null)
   const invites = useQuery({ queryKey: ["staff-invites"], queryFn: () => staffRequest<InvitesResponse>("/invites"), retry: false, enabled: !locked })
   const label = (key: string | null) => roles.find((r) => r.key === key)?.label ?? (key ?? "No role")
-  const show = (sent: InviteSent) => setLink({ email: sent.invite.email, url: `${window.location.origin}/app/invite?token=${encodeURIComponent(sent.token)}` })
+  const show = (sent: InviteSent) => setLink({ email: sent.invite.email, emailed: sent.emailed, url: `${window.location.origin}/app/invite?token=${encodeURIComponent(sent.token)}` })
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["staff-invites"] })
   const send = useMutation({
     mutationFn: () => staffRequest<InviteSent>("/invites", { method: "POST", body: JSON.stringify({ email, role }) }),
     onSuccess: (sent) => {
-      toast.success("Invite created")
+      toast.success(sent.emailed ? "Invite emailed" : "Invite created")
       show(sent)
       setEmail("")
       refresh()
@@ -269,7 +269,7 @@ const InviteStaff = ({ roles, locked = false }: { roles: RolesResponse["roles"];
   const resend = useMutation({
     mutationFn: (id: string) => staffRequest<InviteSent>(`/invites/${id}/resend`, { method: "POST" }),
     onSuccess: (sent) => {
-      toast.success("New invite link created")
+      toast.success(sent.emailed ? "New invite emailed" : "New invite link created")
       show(sent)
       refresh()
     },
@@ -289,7 +289,7 @@ const InviteStaff = ({ roles, locked = false }: { roles: RolesResponse["roles"];
       <div>
         <Heading level="h2">Invite staff</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          The person gets the role you choose when they accept. Send them the link below; it works once and expires. Invites are written to Activity.
+          The person gets the role you choose when they accept. They get an email with a link that works once and expires. Invites are written to Activity.
         </Text>
       </div>
       <form
@@ -328,9 +328,13 @@ const InviteStaff = ({ roles, locked = false }: { roles: RolesResponse["roles"];
         </Button>
       </form>
       {link && (
-        <Alert variant="success">
+        <Alert variant={link.emailed ? "success" : "warning"}>
           <div className="flex flex-col gap-y-1">
-            <span>Invite link for {link.email}. Send it to them; it is shown only now.</span>
+            <span>
+              {link.emailed
+                ? `Invite emailed to ${link.email}. If it does not arrive, send them this link; it is shown only now.`
+                : `The email to ${link.email} could not be sent. Send them this link yourself; it is shown only now.`}
+            </span>
             <code className="break-all text-xs" data-testid="staff-invite-link">{link.url}</code>
           </div>
         </Alert>

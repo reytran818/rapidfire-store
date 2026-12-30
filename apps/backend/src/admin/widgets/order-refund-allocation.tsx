@@ -4,6 +4,7 @@ import { Button, Container, Heading, Input, Label, Text } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useId, useMemo, useState } from "react"
 import { useStaffMe } from "../lib/staff-api"
+import { friendRefundWarning, type FriendOrderView } from "../lib/friend-rewards-words"
 import { allocationFromRefund, allocationNote } from "../../modules/loyalty/lib/refund-allocation"
 import { toCents } from "../../modules/affiliate/lib/money"
 import { paymentRefundCeilingCents } from "../../modules/loyalty/lib/refund-ceiling"
@@ -60,8 +61,8 @@ function missingAllocation(refund: Refund) {
   try { allocationFromRefund(refund, toCents(refund.amount)); return false } catch { return true }
 }
 
-function AllocationForm({ orderId, paymentIds, payment, refund, returns, refresh, pending, blocked, syncPending }: {
-  orderId: string; paymentIds: string[]; payment: Payment; refund?: Refund; returns: RecordedReturn[]; refresh: () => void
+function AllocationForm({ orderId, paymentIds, payment, refund, returns, refresh, pending, blocked, syncPending, friend }: {
+  friend?: FriendOrderView | null; orderId: string; paymentIds: string[]; payment: Payment; refund?: Refund; returns: RecordedReturn[]; refresh: () => void
   pending: ActiveRefund | null; blocked: boolean; syncPending: () => void
 }) {
   const id = useId()
@@ -95,6 +96,8 @@ function AllocationForm({ orderId, paymentIds, payment, refund, returns, refresh
   const validLinks = Object.values(links).every((value) => /^\d+(\.\d{1,2})?$/.test(value)) && matchedCents <= toCents(values.items)
   const valid = validLinks && Object.values(values).every((value) => /^\d+(\.\d{1,2})?$/.test(value)) && total > 0 && (refund ? total === limit : total <= limit)
   const money = (cents: number) => `$${(cents / 100).toFixed(2)}`
+  // Staff only: a refund that takes a friend order under the programme minimum takes the reward back.
+  const friendWarning = refund ? null : friendRefundWarning(friend, toCents(values.items))
   return (
     <form className="space-y-3 px-6 py-4" onSubmit={async (event) => {
       event.preventDefault()
@@ -181,6 +184,7 @@ function AllocationForm({ orderId, paymentIds, payment, refund, returns, refresh
         {!validLinks && <Text size="small" className="text-ui-fg-error" role="alert">Return amounts must be whole cents and cannot exceed Items.</Text>}
       </fieldset>
       <Text size="small">Total: {money(total)}{refund && total !== limit ? `; must equal ${money(limit)}` : ""}</Text>
+      {friendWarning && <Text size="small" className="text-ui-fg-error" role="status" data-testid="friend-refund-warning">{friendWarning}</Text>}
       <Button type="submit" size="small" disabled={(!valid && !pending) || busy || blocked} isLoading={busy}>{refund ? "Record allocation" : `${pending ? "Retry refund" : "Refund"} ${money(pending ? toCents(pending.body.amount) : total)}`}</Button>
       {pending && <Text size="small">This refund is awaiting confirmation. Retry to check and finish the same refund before starting another.</Text>}
       {pending && unconfirmed && !clearing && (
@@ -258,6 +262,8 @@ const OrderRefundAllocationWidget = ({ data: order }: DetailWidgetProps<AdminOrd
   const { data: receipts } = useQuery({ queryKey: [...key, "receipts"], enabled: !!data?.order.returns?.length, queryFn: () => request<{ order_changes?: ReceiptRound[] }>(
     `/admin/orders/${encodeURIComponent(order.id)}/changes?status=confirmed&change_type=return_receive&fields=id,return_id,actions.action,actions.details`,
   ) })
+  // Staff only, and only a hint: a failed read simply shows no warning.
+  const { data: friend } = useQuery({ queryKey: [...key, "friend"], retry: false, queryFn: () => request<FriendOrderView>(`/admin/loyalty/friends/orders/${encodeURIComponent(order.id)}`) })
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: key })
     queryClient.invalidateQueries({ queryKey: ["orders"] })
@@ -290,7 +296,7 @@ const OrderRefundAllocationWidget = ({ data: order }: DetailWidgetProps<AdminOrd
         <div key={payment.id}>
           {(payment.refunds ?? []).filter(missingAllocation).map((refund) => <AllocationForm key={refund.id} orderId={order.id} paymentIds={paymentIds} payment={payment} refund={refund} returns={returns} refresh={refresh} pending={null} blocked={false} syncPending={syncPending} />)}
           {(pending?.paymentId === payment.id || (data?.order.status !== "canceled" && paymentRefundCeilingCents(payment) > 0))
-            && <AllocationForm orderId={order.id} paymentIds={paymentIds} payment={payment} returns={returns} refresh={refresh} pending={pending?.paymentId === payment.id ? pending : null} blocked={!!pending && pending.paymentId !== payment.id} syncPending={syncPending} />}
+            && <AllocationForm friend={friend} orderId={order.id} paymentIds={paymentIds} payment={payment} returns={returns} refresh={refresh} pending={pending?.paymentId === payment.id ? pending : null} blocked={!!pending && pending.paymentId !== payment.id} syncPending={syncPending} />}
         </div>
       ))}
     </Container>

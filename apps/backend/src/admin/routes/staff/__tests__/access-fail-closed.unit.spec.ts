@@ -162,6 +162,17 @@ describe("Staff page: permissions fail closed", () => {
     await unmount()
   })
 
+  it("makes the sideways-scrolling roles table reachable by keyboard and gives it a name", async () => {
+    meMode = { kind: "ok", body: MANAGER }
+    const { container, unmount } = await mount()
+    const region = container.querySelector('[role="region"]') as HTMLElement | null
+    expect(region).not.toBeNull()
+    expect(region!.getAttribute("tabindex")).toBe("0")
+    expect(region!.getAttribute("aria-label")).toMatch(/What each role can do/)
+    expect(region!.className).toContain("overflow-x-auto")
+    await unmount()
+  })
+
   it("shows only a plain message when the access check fails, never the server's own text", async () => {
     meMode = { kind: "fail" }
     const { container, unmount } = await mount()

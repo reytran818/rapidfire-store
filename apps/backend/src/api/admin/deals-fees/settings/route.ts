@@ -1,6 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 import { parseOrThrow } from "../../../../lib/affiliate/http"
+import { clearTipPools } from "../../../../lib/pricing-rules/cart-tip-read"
 import { syncFirstOrderPromotion } from "../../../../lib/pricing-rules/first-order-promotion"
 import { DEFAULT_DEALS_FEES_SETTINGS, MAX_PERCENT, MAX_THRESHOLD_CENTS } from "../../../../lib/pricing-rules/settings"
 import { DEALS_MODULE } from "../../../../modules/deals"
@@ -39,5 +40,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const service = req.scope.resolve(DEALS_MODULE) as DealsModuleService
   const settings = await service.saveSettings(body)
   const promotion = await syncFirstOrderPromotion(req.scope, settings)
+  // The cart tip remembers for a few seconds whether an automatic promotion runs: ask again after a change here.
+  clearTipPools()
   res.json({ settings, first_order_promotion: { id: promotion.id, status: promotion.status } })
 }

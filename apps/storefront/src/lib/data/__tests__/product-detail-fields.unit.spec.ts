@@ -51,7 +51,7 @@ it.each(["page", "modal"] as const)("%s retains stored size labels, stock flags 
     { label: "3.5 g", purchasable: true, stock: 8, price: 70 },
     { label: "7 g", purchasable: false, stock: 0, price: 130 },
     { label: "14 g", purchasable: true, stock: null, price: 240 },
-    { label: "Oz", purchasable: true, stock: null, price: 450 },
+    { label: "1 oz", purchasable: true, stock: null, price: 450 },
   ])
   expect(listProducts).toHaveBeenCalledWith(expect.objectContaining({ anonymous: true }))
 })

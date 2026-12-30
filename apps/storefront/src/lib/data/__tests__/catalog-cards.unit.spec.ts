@@ -50,7 +50,7 @@ beforeEach(() => {
 
 it("reads a small listing in ONE lean request, never the /store/products crawl", async () => {
   const items = await listCatalog("us", "pcat_flower")
-  const reads = fetchMock.mock.calls.filter(([url]) => url !== "/store/product-categories")
+  const reads = fetchMock.mock.calls.filter(([url]) => url !== "/store/product-categories" && url !== "/store/shop-info")
   expect(reads).toHaveLength(1)
   expect(reads[0][0]).toBe("/store/catalog-cards")
   expect(reads[0][1].query).toEqual({ region_id: "reg_test", category_id: "pcat_flower", offset: 0, limit: 150 })

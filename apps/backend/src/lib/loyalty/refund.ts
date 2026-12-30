@@ -20,7 +20,16 @@ export async function prepareAllocatedRefund(scope: Scope, orderId: string, inpu
   const explicit = input.note?.startsWith(REFUND_ALLOCATION_PREFIX)
   const excluded = paidBeforeRewards(order, settings.program_enabled_since) || !settings.program_enabled || !order.customer_id || order.customer?.has_account !== true
     || isLegacyOrder({ metadata: order.metadata ?? null, custom_display_id: order.custom_display_id ?? null } as never)
-  if (!explicit && !earning && excluded) return input
+  if (!explicit && !earning && excluded) {
+    // A capture can beat the first referral sweep. Include the invited account
+    // until its candidate is pinned, then follow the order even after transfer.
+    const [claim] = await service.friendTransaction(db => db.execute(`select 1 from friend_reward r
+      join loyalty_account a on a.id = r.friend_id
+      where r.state in ('joined','ordered','pending','earned') and
+        (r.order_id = ? or (r.order_id is null and a.customer_id = ?)) limit 1`,
+    [orderId, order.cart?.customer_id ?? order.customer_id ?? null]))
+    if (!claim) return input
+  }
 
   let amount = input.amount
   if (amount === undefined) {

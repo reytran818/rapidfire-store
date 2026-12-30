@@ -1,3 +1,4 @@
+import { tipSizeLabel } from "../pricing-rules/cart-tip-label"
 import type {
   AddressView,
   OrderView,
@@ -312,6 +313,9 @@ function addressView(order: RawOrder): AddressView | null {
   return name || lines.length ? { name, lines } : null
 }
 
+// The size words the shop uses everywhere ("1 oz", "3.5 g"); a title that is not a plain size stays as it is.
+const emailSize = (title: string) => (/^\s*(\d*\.?\d+)?\s*(oz|g)\s*$/i.test(title) ? tipSizeLabel({ title: /^\s*oz\s*$/i.test(title) ? "1oz" : title }) : title)
+
 export function buildOrderView(order: RawOrder, config: Pick<EmailRuntimeConfig, "storefrontUrl" | "backendUrl">): OrderView {
   const currency = order.currency_code ?? "usd"
   const items: LineItemView[] = (order.items ?? [])
@@ -321,7 +325,7 @@ export function buildOrderView(order: RawOrder, config: Pick<EmailRuntimeConfig,
       const title = text(i.product_title, 160) ?? text(i.title, 160) ?? "Item"
       return {
         title,
-        variant: variant && variant.toLowerCase() !== "default" ? variant : null,
+        variant: variant && variant.toLowerCase() !== "default" ? emailSize(variant) : null,
         quantity: toNumber(i.quantity),
         unitPrice: formatMoney(i.unit_price, currency),
         total: formatMoney(i.total, currency),

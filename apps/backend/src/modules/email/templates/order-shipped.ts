@@ -36,7 +36,9 @@ export function renderOrderShipped(data: OrderShippedData, brand: Brand): Render
     ...deliveryBlocks(order)
   )
   if (order.viewUrl) {
-    blocks.push({ type: "link", label: "Order details:", url: order.viewUrl })
+    blocks.push(tracking
+      ? { type: "link", label: "Order details:", url: order.viewUrl }
+      : { type: "button", label: "View your order", url: order.viewUrl })
   }
   blocks.push({ type: "p", muted: true, text: supportLine(brand) })
   return renderDocument(
@@ -44,6 +46,8 @@ export function renderOrderShipped(data: OrderShippedData, brand: Brand): Render
       subject: `${data.partial ? "Part of order" : "Order"} #${order.displayId} has shipped`,
       preheader: data.trackingNumber ? `Tracking number ${data.trackingNumber}.` : `${data.partial ? "Part of your" : "Your"} order is on its way.`,
       heading: data.partial ? "Part of your order has shipped" : "Your order has shipped",
+      hero: { art: "parcel", lines: data.partial ? ["Part of your", "order shipped."] : ["On the", "way."] },
+      order: { number: order.displayId, stage: data.partial ? "Part shipped" : "On the way" },
       blocks,
     },
     brand

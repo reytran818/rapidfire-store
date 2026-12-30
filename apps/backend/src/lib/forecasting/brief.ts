@@ -3,6 +3,7 @@ import { formatQuantityTotals, quantityBasis, totalQuantities } from "./quantiti
 import Anthropic from "@anthropic-ai/sdk"
 import { renderDocument, type Block } from "../../modules/email/templates/layout"
 import { loadEmailRuntimeConfig, type EmailRuntimeConfig } from "../email/config"
+import { recipientsFor } from "../email/recipients"
 import { digest, type ResolverContainer, sendEmail } from "../email/send"
 import { aiModel, getAnthropic, isAiEnabled } from "../ai/client"
 import { BUSINESS_TZ, DEAD_STOCK_DAYS, MIN_SEARCH_SOURCES, SLOW_MOVER_COVER_DAYS } from "./config"
@@ -598,8 +599,8 @@ export async function emailBrief(
   config: EmailRuntimeConfig = loadEmailRuntimeConfig()
 ): Promise<{ sent: number; skipped: number; failed: number; recipients: number }> {
   const rendered = renderBriefEmail(brief.text, brief.week_key, config)
-  const counts = { sent: 0, skipped: 0, failed: 0, recipients: config.staffRecipients.length }
-  for (const to of config.staffRecipients) {
+  const counts = { sent: 0, skipped: 0, failed: 0, recipients: recipientsFor(config, "buying_brief").length }
+  for (const to of recipientsFor(config, "buying_brief")) {
     const result = await sendEmail(
       container,
       {

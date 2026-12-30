@@ -1,4 +1,5 @@
 import { Alert, Badge, Button, Input, Label, Select, Table, Text, Textarea, toast } from "@medusajs/ui"
+import { isRefusal } from "../../lib/refusal"
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { accountLabel, day, orderLabel, SECRET_NOTE, shippingRequest, type AccountLabel, type AccountSummary, type PersonView, SHIPPING_LINK, SHIPPING_TARGET_LINK } from "../../lib/shipping-accounts-api"
@@ -297,11 +298,13 @@ export const LoadError = ({ what, error, onRetry, retrying }: { what: string; er
       <span>
         Could not load {what}. {(error as Error | null)?.message ?? ""}
       </span>
-      <div>
-        <Button size="small" variant="secondary" type="button" onClick={onRetry} isLoading={retrying}>
-          Retry
-        </Button>
-      </div>
+      {!isRefusal(error) && (
+        <div>
+          <Button size="small" variant="secondary" type="button" onClick={onRetry} isLoading={retrying}>
+            Retry
+          </Button>
+        </div>
+      )}
     </div>
   </Alert>
 )

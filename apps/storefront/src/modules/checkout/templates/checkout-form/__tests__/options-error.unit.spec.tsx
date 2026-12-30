@@ -18,6 +18,8 @@ jest.mock("@lib/data/delivery", () => ({ getDeliveryWindows: async () => ({ enab
 jest.mock("@lib/data/fulfillment", () => ({ listCartShippingMethods: jest.fn() }))
 jest.mock("@lib/data/main-store", () => ({ mainStoreJoined: async () => null, handOverState: jest.fn() }))
 jest.mock("@lib/data/payment", () => ({ listCartPaymentMethods: jest.fn() }))
+// The contact channels come from Shop settings (a read of the store API); none here.
+jest.mock("@lib/data/shop-info", () => ({ getContact: async () => ({ channels: [], hours: null }) }))
 jest.mock("@modules/affiliate/referral-code-field", () => () => null)
 jest.mock("@modules/checkout/components/discount-code", () => () => null)
 jest.mock("@modules/checkout/components/one-screen", () => function Screen() { return <input aria-label="Email" /> })

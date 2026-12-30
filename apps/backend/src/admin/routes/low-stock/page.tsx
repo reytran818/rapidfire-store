@@ -317,7 +317,7 @@ const LowStockPage = () => {
             {digest.data
               ? digest.data.enabled
                 ? `on, to ${digest.data.recipients} address(es) (STAFF_ALERT_EMAILS), from 08:00 Los Angeles time, once a day, only when something is low. Today: ${digest.data.out} out (${digest.data.newly_out} newly), ${digest.data.low} low, ${digest.data.no_stock_level} with no stock level.`
-                : "off (LOW_STOCK_DIGEST=off)."
+                : "off (switch it on under Shop settings, Staff alerts)."
               : "loading..."}
           </Text>
           <Button size="small" variant="secondary" isLoading={sending} onClick={send} disabled={!digest.data?.enabled}>

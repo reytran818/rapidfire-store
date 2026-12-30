@@ -90,12 +90,12 @@ const FORBIDDEN =
 describe.each(inputs)("%s", (_name, input) => {
   const rendered = renderTemplate(input, brand)
 
-  it("renders HTML and plain text with a subject, one primary action and no images or tracking", () => {
+  it("renders HTML and plain text with a subject, one primary action and no tracking", () => {
     expect(rendered.subject.length).toBeGreaterThan(5)
     expect(rendered.subject).not.toMatch(/[\r\n]/)
     expect(rendered.html).toContain("<!doctype html>")
     expect(rendered.text.length).toBeGreaterThan(50)
-    expect(rendered.html).not.toMatch(/<img\b|<script\b|pixel|track\.|utm_/i)
+    expect(rendered.html).not.toMatch(/<img(?! src="https:\/\/shop\.example\.test\/brand\/email\/(rf|letter|cart|door|receipt)\.png")|<script\b|pixel|track\.|utm_/i)
     expect(rendered.text).not.toMatch(/<[a-z]+[^>]*>/i)
   })
 
@@ -217,10 +217,10 @@ describe("store-news (the one generic campaign template)", () => {
     expect(out.headers?.["List-Unsubscribe"]).toBe("<https://shop.example.test/api/email/unsubscribe?t=TOKEN>")
     expect(out.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click")
   })
-  it("has a plain-text part, escapes the copy and carries no image or tracking pixel", () => {
+  it("has a plain-text part, escapes the copy and carries only fixed storefront art", () => {
     expect(out.text).toContain("First paragraph with <b>tags</b> & an ampersand.")
     expect(out.html).toContain("&lt;b&gt;tags&lt;/b&gt; &amp; an ampersand.")
-    expect(out.html).not.toMatch(/<img/i)
+    expect(out.html).not.toMatch(/<img(?! src="https:\/\/shop\.example\.test\/brand\/email\/(rf|letter)\.png")/i)
     expect(out.text).toContain("Second paragraph.")
   })
   it("links only to the shop when asked, and not at all otherwise", () => {

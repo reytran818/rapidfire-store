@@ -54,14 +54,14 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
     <form action={formAction} ref={keepEntries} className="w-full overflow-visible">
       <AccountInfo
         label="Name"
-        currentInfo={`${customer.first_name} ${customer.last_name}`}
+        currentInfo={[customer.first_name, customer.last_name].filter(Boolean).join(" ") || "Not added"}
         isSuccess={successState}
         isError={!!state?.error}
         errorMessage={state?.error ?? undefined}
         clearState={clearState}
         data-testid="account-name-editor"
       >
-        <div className="grid grid-cols-2 gap-x-4">
+        <div className="grid gap-4 small:grid-cols-2">
           <Input
             label="First name"
             name="first_name"

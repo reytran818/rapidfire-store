@@ -34,7 +34,7 @@ export default async function Orders(props: Props) {
       </div>
       <div>
         {view.kind === "error" ? (
-          <div role="alert" data-testid="orders-error">
+          <div className="rf-account-notice" role="alert" data-testid="orders-error">
             <p className="text-base-regular">
               Orders didn’t load. Refresh this page.
             </p>

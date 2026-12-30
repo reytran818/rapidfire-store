@@ -31,6 +31,8 @@ const SKIP_AUDIT = [
   /^\/admin\/staff\/me$/,
   // Shipping account customer search: the body holds a typed email or phone and must not reach the activity log.
   /^\/admin\/shipping-accounts\/search\/?$/i,
+  // Shop settings: the live email preview is a read-only render with fictional data (a POST so draft wording travels in the body).
+  /^\/admin\/shop-settings\/email-preview\/?$/i,
 ]
 
 /** True for the read-only POSTs that are never written to the activity log. */
@@ -454,25 +456,39 @@ async function watchResponse(
   }
 }
 
-/** Middleware for POST /auth/user/emailpass: logs failed staff sign-ins and alerts on repeats. */
+async function isStaffEmail(scope: MedusaRequest["scope"], email: string): Promise<boolean> {
+  const users = scope.resolve(Modules.USER) as {
+    listUsers: (filter: Record<string, unknown>, config: Record<string, unknown>) => Promise<unknown[]>
+  }
+  const plain = email.trim()
+  return (await users.listUsers({ email: [plain, plain.toLowerCase()] }, { select: ["id"], take: 1 })).length > 0
+}
+
+/** Middleware for POST /auth/<actor>/emailpass: logs failed staff sign-ins, and staff emails tried elsewhere, and alerts on repeats. */
 export function staffLoginWatch(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
   const ip = staffIpDigest(req as never)
   const email = typeof (req.body as { email?: unknown } | undefined)?.email === "string" ? ((req.body as { email: string }).email) : null
+  // From the matched route, not the raw address: /auth/us%65r/emailpass is the same sign-in.
+  const staffSignIn = req.params.actor_type?.toLowerCase() === "user"
   res.once("finish", () => {
     if (res.statusCode !== 401 && res.statusCode !== 403) {
       return
     }
     void (async () => {
+      // A shopper's own wrong password is nobody's business here; one tried on a staff address is.
+      if (!staffSignIn && !(email && (await isStaffEmail(req.scope, email)))) {
+        return
+      }
       await recordAudit(req.scope, {
         action: LOGIN_FAILED_ACTION,
         outcome: "failed",
         source: "auth",
         method: "POST",
-        path: "/auth/user/emailpass",
+        path: staffSignIn ? "/auth/user/emailpass" : "/auth/customer/emailpass",
         statusCode: res.statusCode,
         targetType: "login",
         targetId: email ? valueDigest(email) : null,
-        summary: "admin sign-in failed",
+        summary: staffSignIn ? "admin sign-in failed" : "staff email tried at the shop's sign-in",
         ipDigest: ip,
       })
       await maybeAlertLoginFailures(req.scope, ip)

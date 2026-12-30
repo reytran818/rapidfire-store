@@ -66,7 +66,7 @@ sdk.client.fetch = async <T>(
   }
   // FetchError drops the response code. Only a server-side store write can
   // request its own one-use marker from shopperResponse. Never vary cache keys.
-  if (typeof window !== "undefined" || typeof input !== "string" || !input.startsWith("/store/") ||
+  if (typeof window !== "undefined" || typeof input !== "string" || !(input.startsWith("/store/") || input.startsWith("/auth/")) ||
       !init.method || /^(GET|HEAD)$/i.test(init.method) || usesDataCache(init)) {
     return originalFetch(input, init)
   }

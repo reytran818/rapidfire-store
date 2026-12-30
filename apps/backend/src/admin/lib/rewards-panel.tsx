@@ -81,7 +81,7 @@ export const RewardsPanel = ({ customerId, title = "Rewards" }: { customerId: st
         <Text className="px-6 py-4 text-ui-fg-subtle">No rewards account yet. Adding credit below creates one.</Text>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4">
-          <Stat label="Balance" value={money(s.store_credit_cents)} />
+          <Stat label="Balance" value={money(s.store_credit_cents)} hint={`${s.store_credit_cents.toLocaleString("en-US")} points`} />
           <Stat label="Available now" value={money(s.available_cents)} hint="Balance less credit set aside on bags" />
           <Stat label="Pending" value={money(s.pending_cents)} hint="Earned, inside the hold period" />
           <Stat

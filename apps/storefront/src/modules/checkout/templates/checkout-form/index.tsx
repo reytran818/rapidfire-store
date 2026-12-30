@@ -1,5 +1,5 @@
 import { isSelectablePaymentProvider, paymentInfoMap } from "@lib/constants"
-import { parseContact } from "@lib/content/contact"
+import { getContact } from "@lib/data/shop-info"
 import { getAffiliateConfig } from "@lib/data/affiliate"
 import { retrieveCustomer } from "@lib/data/customer"
 import { getPricingRules, type PricingRules } from "@lib/data/deals"
@@ -149,7 +149,7 @@ export default async function CheckoutForm({ cart, countryCode, step, pm }: {
           </h2>
           <PaymentStep
             cart={{ ...cart, payment_collection: { ...cart.payment_collection!, payment_sessions: sessions } }}
-            hasContact={parseContact().channels.length > 0}
+            hasContact={(await getContact()).channels.length > 0}
           />
           <Terms verb="Place order" />
           {waiting.sent ? null : (

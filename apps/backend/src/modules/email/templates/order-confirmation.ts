@@ -17,15 +17,17 @@ export function renderOrderConfirmation(order: OrderView, brand: Brand): Rendere
       type: "p",
       text:
         `${order.firstName ? `Thanks, ${order.firstName}.` : "Thanks."} We have your order.` +
-        (awaiting ? " It is waiting on your payment, details below." : ""),
+        (awaiting ? " It is waiting on your payment. See how to pay below." : ""),
     },
-    ...orderSummaryBlocks(order),
     ...paymentBlocks(order),
-    ...deliveryBlocks(order),
   ]
   if (order.viewUrl) {
-    blocks.push({ type: "button", label: "View your order", url: order.viewUrl })
+    const paying = blocks.some((block) => block.type === "button")
+    blocks.push(paying
+      ? { type: "link", label: "Order details:", url: order.viewUrl }
+      : { type: "button", label: "View your order", url: order.viewUrl })
   }
+  blocks.push(...orderSummaryBlocks(order), ...deliveryBlocks(order))
   blocks.push({ type: "p", muted: true, text: supportLine(brand) })
 
   return renderDocument(
@@ -33,6 +35,8 @@ export function renderOrderConfirmation(order: OrderView, brand: Brand): Rendere
       subject: `Order #${order.displayId} confirmed`,
       preheader: awaiting ? "Your order is waiting on payment." : "We have your order and will start on it shortly.",
       heading: `Order #${order.displayId} confirmed`,
+      hero: { art: "receipt", lines: ["Order", "confirmed."] },
+      order: { number: order.displayId, stage: awaiting ? "Awaiting payment" : "Confirmed" },
       blocks,
     },
     brand

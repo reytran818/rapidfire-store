@@ -18,8 +18,9 @@ export const staffRoutes = [
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] as ("GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE")[],
     middlewares: [storeRuleShaping],
   },
+  // Every actor, not only "user": one email has one password, so a staff password can also be tried at the shoppers' sign-in.
   {
-    matcher: "/auth/user/emailpass",
+    matcher: "/auth/:actor_type/emailpass",
     methods: ["POST"] as ("POST")[],
     middlewares: [staffLoginWatch],
   },

@@ -220,7 +220,7 @@ export function subjectEmails(snapshot: Snapshot): string[] {
 }
 
 const meaningful = (value: any) => value !== null && value !== undefined && (typeof value !== "object" || Object.keys(value).length > 0)
-const safeLedgerReasons = new Set(["earned", "earn_reversed", "redeemed", "redeem_restored", "import", "imported", "legacy_import", "accrual", "refund", "cancellation", "recalculated", "payout", "clawback"])
+const safeLedgerReasons = new Set(["friend_earned", "friend_reversed", "earned", "earn_reversed", "redeemed", "redeem_restored", "import", "imported", "legacy_import", "accrual", "refund", "cancellation", "recalculated", "payout", "clawback"])
 export function deletionBlockers(snapshot: Snapshot): string[] {
   const blockers: string[] = []
   if (["delivery_holds", "delivery_payments", "delivery_notices"].some(section => snapshot[section]?.length)) blockers.push("Delivery windows and payment promises require an approved enforceable retention or archive policy")

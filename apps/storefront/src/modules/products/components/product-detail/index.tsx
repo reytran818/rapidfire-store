@@ -475,6 +475,16 @@ export default function ProductDetail({
                   )
                 })}
               </div>
+              {product.comparisons && (
+                <div className="rf-size-comparison">
+                  {Object.values(product.comparisons).map(line => (
+                    <span key={line} aria-hidden="true" className="invisible">{line}</span>
+                  ))}
+                  <span role="status">
+                    {variantId && !product.variants.some(v => bag.quantityOf(v.id)) && product.comparisons[variantId]}
+                  </span>
+                </div>
+              )}
             </fieldset>
           )}
         </div>

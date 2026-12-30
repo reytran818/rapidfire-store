@@ -13,10 +13,9 @@ import { useEffect, useState } from "react"
 import { addCustomerAddress } from "@lib/data/customer"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { HttpTypes } from "@medusajs/types"
-import CountrySelect from "@modules/checkout/components/country-select"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import Input from "@modules/common/components/input"
 import Modal from "@modules/common/components/modal"
+import AddressDialogFields, { useAddressGuard } from "./dialog-fields"
 import AddressModalTitle from "./address-modal-title"
 
 const AddAddress = ({
@@ -27,6 +26,7 @@ const AddAddress = ({
 }) => {
   const [successState, setSuccessState] = useState(false)
   const { state, open, close: closeModal } = useToggleState(false)
+  const guard = useAddressGuard()
 
   const [formState, formAction] = useCurrentActionState(withClientFallback(addCustomerAddress, { success: false, error: "We could not save that address. Please try again." }), {
     success: false,
@@ -35,6 +35,7 @@ const AddAddress = ({
 
   const close = () => {
     setSuccessState(false)
+    guard.reset()
     closeModal()
   }
 
@@ -59,80 +60,9 @@ const AddAddress = ({
 
       <Modal isOpen={state} close={close} data-testid="add-address-modal">
         <AddressModalTitle close={close}>Add address</AddressModalTitle>
-        <form action={formAction} ref={keepEntries} className="rf-address-dialog-form">
+        <form action={formAction} ref={keepEntries} onSubmit={guard.onSubmit} onChange={guard.onChange} noValidate className="rf-address-dialog-form">
           <Modal.Body>
-            <div className="grid w-full gap-3">
-              <div className="grid gap-3 xsmall:grid-cols-2">
-                <Input
-                  label="First name"
-                  name="first_name"
-                  required
-                  autoComplete="given-name"
-                  data-testid="first-name-input"
-                />
-                <Input
-                  label="Last name"
-                  name="last_name"
-                  required
-                  autoComplete="family-name"
-                  data-testid="last-name-input"
-                />
-              </div>
-              <Input
-                label="Company"
-                name="company"
-                autoComplete="organization"
-                data-testid="company-input"
-              />
-              <Input
-                label="Address"
-                name="address_1"
-                required
-                autoComplete="address-line1"
-                data-testid="address-1-input"
-              />
-              <Input
-                label="Apt, suite (optional)"
-                name="address_2"
-                autoComplete="address-line2"
-                data-testid="address-2-input"
-              />
-              <div className="grid gap-3 xsmall:grid-cols-2">
-                <Input
-                  label="Postal code"
-                  name="postal_code"
-                  required
-                  autoComplete="postal-code"
-                  data-testid="postal-code-input"
-                />
-                <Input
-                  label="City"
-                  name="city"
-                  required
-                  autoComplete="address-level2"
-                  data-testid="city-input"
-                />
-              </div>
-              <Input
-                label="Province / State"
-                name="province"
-                autoComplete="address-level1"
-                data-testid="state-input"
-              />
-              <CountrySelect
-                region={region}
-                name="country_code"
-                required
-                autoComplete="country"
-                data-testid="country-select"
-              />
-              <Input
-                label="Phone"
-                name="phone"
-                autoComplete="tel"
-                data-testid="phone-input"
-              />
-            </div>
+            <AddressDialogFields region={region} errors={guard.errors} />
             {formState.error && (
               <div
                 className="text-danger text-small-regular py-2"

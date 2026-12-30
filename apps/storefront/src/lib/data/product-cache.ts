@@ -50,6 +50,7 @@ export function loadProduct(
       if (response.status === 404) return { product: null, stale }
       if (!response.ok) throw new Error(`product ${response.status}`)
       const { product } = (await response.json()) as { product: DetailProduct | null }
+      if (stale && product) delete product.comparisons
       return { product, stale }
     })
     .then((loaded) => {

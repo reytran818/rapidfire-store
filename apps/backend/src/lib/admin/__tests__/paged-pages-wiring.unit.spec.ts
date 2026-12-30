@@ -6,7 +6,8 @@ import { join } from "path"
 const ROUTES = join(__dirname, "..", "..", "..", "admin", "routes")
 
 // Pages that page by offset but legitimately need no step-back effect (they always render their paging controls).
-const EXEMPT = new Set(["lab-data", "deliveries"])
+// friend-rewards lists every claim in every state, so a refusal never empties a page.
+const EXEMPT = new Set(["lab-data", "deliveries", "friend-rewards"])
 
 const pages = readdirSync(ROUTES)
   .map((dir) => ({ dir, file: join(ROUTES, dir, "page.tsx") }))

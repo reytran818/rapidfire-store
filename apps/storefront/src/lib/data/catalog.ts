@@ -2,7 +2,8 @@ import "server-only"
 
 import { brandEntriesOf, brandKey, brandSlugsOf } from "@lib/util/brand-slugs"
 import { catalogFeelings } from "@lib/util/feelings"
-import { isNewProduct, listedAt, newWindowDaysFromEnv, sortNewestFirst } from "@lib/util/new-products"
+import { isNewProduct, listedAt, sortNewestFirst } from "@lib/util/new-products"
+import { getNewWindowDays } from "./shop-info"
 
 import { sdk } from "@lib/config"
 import { productQueryTags } from "@lib/revalidation/catalog"
@@ -34,7 +35,7 @@ import { getRegion } from "./regions"
 export type CatalogVariant = {
   id: string
   title: string
-  /** Display size, e.g. "3.5 g", "Oz", "3 units". */
+  /** Display size, e.g. "3.5 g", "1 oz", "3 units". */
   label: string
   /** The size staff flagged as popular (variant.metadata.popular); false when nothing is flagged. */
   popular: boolean
@@ -423,9 +424,8 @@ export const toCatalogItem = (
 
 /** "New" is a dated window (NEW_PRODUCT_WINDOW_DAYS, default 30) of in-stock products: the home rail, its
  * count and /store?view=new all read this flag, so they agree. */
-const toItems = (products: CatalogProduct[], meta: CatalogMeta, currency: string): CatalogItem[] => {
+const toItems = (products: CatalogProduct[], meta: CatalogMeta, currency: string, windowDays: number): CatalogItem[] => {
   const now = Date.now()
-  const windowDays = newWindowDaysFromEnv(process.env.NEW_PRODUCT_WINDOW_DAYS)
   return sortNewestFirst(products.map((p) => toCatalogItem(p, meta.brandNames, currency)))
     .map((item) => ({
       ...item,
@@ -437,7 +437,7 @@ const loadCatalog = async (countryCode: string, categoryId?: string): Promise<Ca
   const region = await getRegion(countryCode)
   if (!region) return []
   const [cards, meta] = await Promise.all([crawl(region.id, categoryId), getCatalogMeta()])
-  return toItems(withCategoryTiers(cards, meta), meta, region.currency_code)
+  return toItems(withCategoryTiers(cards, meta), meta, region.currency_code, await getNewWindowDays())
 }
 
 /**
@@ -469,7 +469,7 @@ export const listCatalogSlice = cache(
       fetchPage(region.id, 0, opts.categoryId, limit, true),
       getCatalogMeta(),
     ])
-    return { items: toItems(page.products, meta, region.currency_code), count: page.count }
+    return { items: toItems(page.products, meta, region.currency_code, await getNewWindowDays()), count: page.count }
   }
 )
 
@@ -538,7 +538,7 @@ export const getCatalogSummary = cache(async (countryCode: string): Promise<Cata
   if (!region) return { categories: [], brands: [], feelings: [], rails: [] }
   return sdk.client.fetch("/store/catalog-summary", {
     method: "GET",
-    query: { region_id: region.id, window_days: newWindowDaysFromEnv(process.env.NEW_PRODUCT_WINDOW_DAYS) },
+    query: { region_id: region.id, window_days: await getNewWindowDays() },
     next: { revalidate: 60, tags: ["catalog:all", "catalog:list", "home", "search-snapshot", "sitemap"] },
     cache: "force-cache",
   })
@@ -559,5 +559,5 @@ export const listHomeCatalog = cache(async (countryCode: string) => {
     })
     products.push(...page.products)
   }
-  return { summary, items: toItems(products, meta, region.currency_code) }
+  return { summary, items: toItems(products, meta, region.currency_code, await getNewWindowDays()) }
 })

@@ -18,6 +18,10 @@ import { MedusaError } from "@medusajs/framework/utils"
 //                    production until it is set.
 //   EMAIL_TOKEN_SECRET       signs unsubscribe / confirm / cart-restore links (default JWT_SECRET)
 
+import { stored } from "../shop-settings/snapshot"
+import { ALERT_KINDS, type AlertKind } from "../shop-settings/definitions"
+export { recipientsFor } from "./recipients"
+
 export const EMAIL_PROVIDERS = ["local", "resend", "sendgrid", "none"] as const
 export type EmailProviderName = (typeof EMAIL_PROVIDERS)[number]
 
@@ -152,7 +156,13 @@ export type EmailRuntimeConfig = {
   complianceFooter: string
   /** Postal address for marketing mail footers; null until the owner supplies it. */
   postalAddress?: string | null
+  /**
+   * Who gets each kind of staff alert when staff set a list for it in Admin > Shop settings. A kind with no list
+   * uses `staffRecipients` (the server list). Use `recipientsFor`.
+   */
+  alertRecipients?: Partial<Record<AlertKind, string[]>>
 }
+
 
 function origin(value: string | undefined, fallback: string): string {
   const v = clean(value) || fallback
@@ -161,19 +171,38 @@ function origin(value: string | undefined, fallback: string): string {
 
 export function loadEmailRuntimeConfig(env: EmailEnv = process.env): EmailRuntimeConfig {
   const production = env.NODE_ENV === "production"
+  // Staff may change these in Admin > Shop settings. Only the real process environment is overlaid (a caller that
+  // passes its own env, such as a test, gets exactly that env), and a missing or unusable stored value changes nothing.
+  const own = env === process.env
+  const text = (key: string) => (own ? stored<string>(key) : undefined)
+  const alertRecipients: Partial<Record<AlertKind, string[]>> = {}
+  if (own) {
+    for (const kind of ALERT_KINDS) {
+      const list = stored<string[]>(`alerts.${kind}`)
+      if (list?.length) alertRecipients[kind] = list
+    }
+  }
+  const footerStored = text("business.compliance_footer")
+  const licence = text("business.licence_number")
+  let complianceFooter = footerStored || clean(env.EMAIL_COMPLIANCE_FOOTER) || DEFAULT_COMPLIANCE_FOOTER
+  // The licence number is added only to text staff wrote (never to the placeholder, which must keep blocking marketing mail).
+  if (licence && complianceFooter !== DEFAULT_COMPLIANCE_FOOTER && !complianceFooter.includes(licence)) {
+    complianceFooter = `${complianceFooter}\nLicence number: ${licence}`
+  }
   return {
     provider: resolveEmailProvider(env),
     production,
     storefrontUrl: origin(env.STOREFRONT_URL, "http://localhost:8000"),
     backendUrl: origin(env.MEDUSA_BACKEND_URL, "http://localhost:9100"),
-    supportEmail: clean(env.EMAIL_REPLY_TO) || null,
+    supportEmail: text("business.support_email") || clean(env.EMAIL_REPLY_TO) || null,
     staffRecipients: parseEmailList(env.STAFF_ALERT_EMAILS),
+    ...(Object.keys(alertRecipients).length ? { alertRecipients } : {}),
     devAllowlist: clean(env.EMAIL_DEV_ALLOWLIST)
       .split(/[,;\s]+/)
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
-    complianceFooter: clean(env.EMAIL_COMPLIANCE_FOOTER) || DEFAULT_COMPLIANCE_FOOTER,
-    postalAddress: clean(env.EMAIL_POSTAL_ADDRESS).replace(/\s+/g, " ") || null,
+    complianceFooter,
+    postalAddress: text("business.postal_address") || clean(env.EMAIL_POSTAL_ADDRESS).replace(/\s+/g, " ") || null,
   }
 }
 

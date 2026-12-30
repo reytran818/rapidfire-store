@@ -1,7 +1,7 @@
 /**
  * Size ("denomination") labels, ported from the original Rapid Fire store
  * (utils/formatDenomination.ts and utils/denominationMaps.ts) so output is
- * identical: flower "3.5 g / 7 g / 14 g / Oz / 2 oz", counts "1 unit / 3 units".
+ * identical: flower "3.5 g / 7 g / 14 g / 1 oz / 2 oz", counts "1 unit / 3 units".
  */
 
 const FRACTIONS: Record<string, string> = {
@@ -27,7 +27,7 @@ const GRAMS: Record<string, string> = {
   "1": "28",
 }
 
-/** Label for a denomination and unit: oz < 1 as grams, exactly 1 as "Oz", else fraction + unit. */
+/** Label for a denomination and unit: oz < 1 as grams, exactly 1 as "1 oz", else fraction + unit. */
 export function formatSize(denomination: string | number, unit: string): string {
   const denomStr = String(denomination)
   const value = Number(denomination)
@@ -36,7 +36,7 @@ export function formatSize(denomination: string | number, unit: string): string 
   const grams = GRAMS[denomStr]
 
   if (unitLower === "oz" && value < 1 && grams) return `${grams} g`
-  if (unitLower === "oz" && value === 1) return "Oz"
+  if (unitLower === "oz" && value === 1) return "1 oz"
   if (unitLower === "oz" && value > 1) return `${fraction} oz`
   if (unitLower === "unit" || unitLower === "units") {
     return `${fraction} ${value > 1 ? "units" : "unit"}`

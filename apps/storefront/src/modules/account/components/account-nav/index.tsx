@@ -26,7 +26,7 @@ export function AccountBackLink() {
   return (
     <LocalizedClientLink
       href="/account"
-      className="rf-account-back inline-flex min-h-11 w-fit items-center gap-2 text-body text-fg-muted hover:text-fg desktop:hidden"
+      className="rf-account-back min-h-11 w-fit items-center gap-2 text-body text-fg-muted hover:text-fg"
       data-testid="account-main-link"
     >
       <ChevronDown className="rotate-90" />
@@ -35,10 +35,13 @@ export function AccountBackLink() {
   )
 }
 
-const AccountNav = ({ isAffiliate, hideOnOverview }: {
+const AccountNav = ({ isAffiliate, canRefer, hideOnOverview, addressCount, nextStep }: {
   customer?: HttpTypes.StoreCustomer | null
   isAffiliate?: boolean
+  canRefer?: boolean
   hideOnOverview?: boolean
+  addressCount?: number
+  nextStep?: string | null
 }) => {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -70,214 +73,49 @@ const AccountNav = ({ isAffiliate, hideOnOverview }: {
   const isOverview = route === `/${countryCode}/account`
   if (hideOnOverview && isOverview) return null
 
+  const links = [
+    { href: "/account", label: "Overview", testId: "overview-link", icon: <User size={20} /> },
+    { href: "/account/orders", label: "Orders", testId: "orders-link", icon: <Package size={20} /> },
+    { href: "/account/addresses", label: "Addresses", testId: "addresses-link", icon: <MapPin size={20} />,
+      hint: addressCount != null && <><span data-testid="addresses-count" data-value={addressCount}>{addressCount}</span> saved</> },
+    { href: "/account/profile", label: "Profile", testId: "profile-link", icon: <User size={20} />,
+      hint: nextStep && <span data-testid="customer-profile-completion">{nextStep} (optional)</span> },
+    { href: "/account/email-preferences", label: "Email preferences", testId: "email-preferences-link",
+      icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 5h20v14H2zM2 5l10 8L22 5" /></svg> },
+    ...(canRefer ? [{ href: "/account/refer", label: "Refer a friend", testId: "refer-link", icon: <User size={20} /> }] : []),
+    ...(isAffiliate ? [{ href: "/account/affiliate", label: "Affiliate", testId: "affiliate-link", icon: <User size={20} /> }] : []),
+  ]
   return (
-    <nav
-      className={clx("original-account-nav rf-account-nav", {
-        "hidden desktop:block": !isOverview,
-      })}
-      aria-label="Account"
-    >
-      <div className="desktop:hidden" data-testid="mobile-account-nav">
-        <div className="text-base-regular">
-          <ul>
-            <li>
-              <LocalizedClientLink
-                href="/account/orders"
-                className="flex items-center justify-between gap-3 border-b border-hairline py-3"
-                data-testid="orders-link"
-              >
-                <div className="flex items-center gap-x-2">
-                  <Package size={20} />
-                  <span>Orders</span>
-                </div>
-                <ChevronDown className="transform -rotate-90" />
-              </LocalizedClientLink>
-            </li>
-            <li>
-              <LocalizedClientLink
-                href="/account/addresses"
-                className="flex items-center justify-between gap-3 border-b border-hairline py-3"
-                data-testid="addresses-link"
-              >
-                <>
-                  <div className="flex items-center gap-x-2">
-                    <MapPin size={20} />
-                    <span>Addresses</span>
-                  </div>
-                  <ChevronDown className="transform -rotate-90" />
-                </>
-              </LocalizedClientLink>
-            </li>
-            <li>
-              <LocalizedClientLink
-                href="/account/profile"
-                className="flex items-center justify-between gap-3 border-b border-hairline py-3"
-                data-testid="profile-link"
-              >
-                <>
-                  <div className="flex items-center gap-x-2">
-                    <User size={20} />
-                    <span>Profile</span>
-                  </div>
-                  <ChevronDown className="transform -rotate-90" />
-                </>
-              </LocalizedClientLink>
-            </li>
-            <li>
-              <LocalizedClientLink
-                href="/account/email-preferences"
-                className="flex items-center justify-between gap-3 border-b border-hairline py-3"
-                data-testid="email-preferences-link-mobile"
-              >
-                <div className="flex items-center gap-x-2">
-                  <User size={20} />
-                  <span>Email preferences</span>
-                </div>
-                <ChevronDown className="transform -rotate-90" />
-              </LocalizedClientLink>
-            </li>
-            {isAffiliate && (
-              <li>
-                <LocalizedClientLink
-                  href="/account/affiliate"
-                  className="flex items-center justify-between gap-3 border-b border-hairline py-3"
-                  data-testid="affiliate-link-mobile"
-                >
-                  <div className="flex items-center gap-x-2">
-                    <User size={20} />
-                    <span>Affiliate</span>
-                  </div>
-                  <ChevronDown className="transform -rotate-90" />
+    <nav className={clx("original-account-nav rf-account-nav", { "hidden desktop:block": !isOverview })} aria-label="Account tasks">
+      <div data-testid="account-nav">
+        <p className="original-account-nav-title">Account</p>
+        <ul data-testid="mobile-account-nav">
+          {links.map(({ href, label, icon, testId, hint }) => {
+            const path = `/${countryCode}${href}`
+            const active = route === path || (href === "/account/orders" && route?.startsWith(path + "/"))
+            const mobile = href === "/account/email-preferences" || href === "/account/affiliate" || href === "/account/refer"
+            return (
+              <li key={href} className={href === "/account" ? "hidden desktop:block" : ""}>
+                <LocalizedClientLink href={href} aria-current={active ? "page" : undefined} className="original-account-nav-link" data-testid={testId}>
+                  <span aria-hidden="true">{icon}</span>
+                  <span data-testid={mobile ? testId + "-mobile" : undefined}>
+                    {label}
+                    {hint && <small>{hint}</small>}
+                  </span>
                 </LocalizedClientLink>
               </li>
-            )}
-            <li>
-              <button
-                type="button"
-                className="flex items-center justify-between gap-3 border-b border-hairline py-3 w-full"
-                onClick={handleLogout}
-              disabled={pending}
-                data-testid="logout-button"
-              >
-                <div className="flex items-center gap-x-2">
-                  <ArrowRightOnRectangle />
-                  <span>Sign out</span>
-                </div>
-                <ChevronDown className="transform -rotate-90" />
-              </button>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="hidden desktop:block" data-testid="account-nav">
-        <div>
-          <div className="pb-4">
-            <p className="original-account-nav-title">Account</p>
-          </div>
-          <div className="text-base-regular">
-            <ul className="flex flex-col">
-              <li>
-                <AccountNavLink
-                  href="/account/orders"
-                  route={route!}
-                  data-testid="orders-link"
-                >
-                  Orders
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account"
-                  route={route!}
-                  data-testid="overview-link"
-                >
-                  Overview
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account/addresses"
-                  route={route!}
-                  data-testid="addresses-link"
-                >
-                  Addresses
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account/profile"
-                  route={route!}
-                  data-testid="profile-link"
-                >
-                  Profile
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account/email-preferences"
-                  route={route!}
-                  data-testid="email-preferences-link"
-                >
-                  Email preferences
-                </AccountNavLink>
-              </li>
-              {isAffiliate && (
-                <li>
-                  <AccountNavLink
-                    href="/account/affiliate"
-                    route={route!}
-                    data-testid="affiliate-link"
-                  >
-                    Affiliate
-                  </AccountNavLink>
-                </li>
-              )}
-              <li className="text-ui-fg-subtle">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={pending}
-                  data-testid="logout-button"
-                >
-                  Sign out
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
+            )
+          })}
+          <li>
+            <button type="button" onClick={handleLogout} disabled={pending} data-testid="logout-button">
+              <ArrowRightOnRectangle />
+              {pending ? "Signing out…" : "Sign out"}
+            </button>
+          </li>
+        </ul>
       </div>
       <p role="alert" className="text-danger">{error}</p>
     </nav>
-  )
-}
-
-type AccountNavLinkProps = {
-  href: string
-  route: string
-  children: React.ReactNode
-  "data-testid"?: string
-}
-
-const AccountNavLink = ({
-  href,
-  route,
-  children,
-  "data-testid": dataTestId,
-}: AccountNavLinkProps) => {
-  const { countryCode }: { countryCode: string } = useParams()
-
-  const active = route.split(countryCode)[1] === href
-  return (
-    <LocalizedClientLink
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={clx("original-account-nav-link text-ui-fg-subtle hover:text-ui-fg-base", {
-        "text-ui-fg-base font-semibold": active,
-      })}
-      data-testid={dataTestId}
-    >
-      {children}
-    </LocalizedClientLink>
   )
 }
 

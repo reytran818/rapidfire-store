@@ -22,7 +22,7 @@ describe("store conventions", () => {
     expect(variantTitle(1, "unit")).toBe("1 unit")
     expect(variantTitle(3, "unit")).toBe("3 units")
     expect(sizeLabel(0.125, "oz")).toBe("3.5 g")
-    expect(sizeLabel(1, "oz")).toBe("Oz")
+    expect(sizeLabel(1, "oz")).toBe("1 oz")
     expect(sizeLabel(2, "oz")).toBe("2 oz")
     expect(sizeLabel(5, "unit")).toBe("5 units")
   })

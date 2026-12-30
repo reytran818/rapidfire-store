@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { z } from "@medusajs/framework/zod"
 import { annotateAudit } from "../../../../lib/staff/gate"
 import { actorOf, parseOrThrow } from "../../../../lib/staff/http"
+import { emailStaffInvite } from "../../../../lib/staff/invite-email"
 import { listStaffInvites, sendStaffInvite } from "../../../../lib/staff/invites"
 import { ROLES } from "../../../../lib/staff/roles"
 
@@ -15,11 +16,12 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   res.json({ invites: await listStaffInvites(req.scope, { id: actorOf(req), type: actorType(req) }) })
 }
 
-// POST /admin/staff/invites { email, role } -> creates the invite and returns its accept token once. A manager may only
+// POST /admin/staff/invites { email, role } -> creates the invite, emails the accept link to the person (`emailed` says whether that worked) and
+// returns its accept token once. A manager may only
 // invite for roles below manager (owner decision 2026-12-04); the gate writes the activity-log row (role, never the email).
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const { email, role } = parseOrThrow(Body, req.body)
   const { invite, token } = await sendStaffInvite(req.scope, { id: actorOf(req), type: actorType(req) }, email, role)
   annotateAudit(res, { action: "staff.invite_sent", targetType: "invite", targetId: invite.id, summary: `staff invite sent for role ${role}`, changes: { role } })
-  res.status(201).json({ invite, token })
+  res.status(201).json({ invite, token, emailed: await emailStaffInvite(req.scope, invite, token) })
 }

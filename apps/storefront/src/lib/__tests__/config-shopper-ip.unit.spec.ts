@@ -71,3 +71,12 @@ it("trusts only this write's refusal marker, and never an arbitrary SDK message"
   inner.mockRejectedValueOnce(Object.assign(new Error(previous + "private"), { status: 400 }))
   expect(await request()).toBe("Retry")
 })
+
+it("carries the server's password sentence from the register route to the form", async () => {
+  const { messageOf } = await import("@lib/util/action-result")
+  inner.mockImplementationOnce(async (_url, init) => {
+    throw Object.assign(new Error((init as { headers: Record<string, string> }).headers["x-rf-refusal"] + "Use at least 8 characters."), { status: 400 })
+  })
+  const text = await sdk.client.fetch("/auth/customer/emailpass/register", { method: "POST" }).catch((err) => messageOf(err, "Retry"))
+  expect(text).toBe("Use at least 8 characters.")
+})

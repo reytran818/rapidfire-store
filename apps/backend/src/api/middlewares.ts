@@ -9,6 +9,7 @@ import { filterByValidSalesChannels } from "@medusajs/medusa/api/utils/middlewar
 import { clientIpOf, ipDigest, recordCheckoutClientIp } from "../lib/client-ip"
 import { capAwaitingCryptoPerIp } from "../lib/crypto-awaiting-cap"
 import { FixedWindowLimiter, rateLimit } from "../lib/rate-limit"
+import { uploadPhotoRoutes } from "../lib/upload-photos/routes"
 import { allowStrainProfile, publicLabResponse } from "../lib/strain-profile-fields"
 import { studioPhotoPublicRoutes } from "../lib/studio-photo-public"
 import {
@@ -18,6 +19,7 @@ import {
   requirePaidBeforeShipment,
 } from "../modules/cashapp-payment/lib/fulfillment-guard"
 import { affiliateRoutes } from "../lib/affiliate/rate-limits"
+import { friendRoutes } from "../lib/friend-rewards/rate-limits"
 import { loyaltyStoreRoutes } from "../lib/loyalty/routes"
 import { clientErrorRoutes } from "../lib/client-errors/routes"
 import { dataRequestStoreRoutes } from "../lib/data-requests/routes"
@@ -26,6 +28,7 @@ import { cryptoCartLockRoutes } from "../modules/crypto-payment/lib/cart-lock"
 import { visitorTrackingRoutes } from "../lib/visitor-tracking/routes"
 import { staffRoutes } from "../lib/staff/routes"
 import { emailLifecycleRoutes } from "../lib/email/rate-limits"
+import { passwordPolicyRoutes } from "../lib/auth/password-policy"
 import { inventoryLedgerRoutes } from "../lib/inventory/request-hooks"
 import { deliveryRoutes } from "../lib/delivery/routes"
 import { dealsRoutes } from "../lib/pricing-rules/routes"
@@ -75,6 +78,8 @@ const socialAuthRateLimit = rateLimit([
 export default defineMiddlewares({
   routes: [
     { matcher: "/store/*", middlewares: [shopperResponse] },
+    // The password rule on the auth routes is a sentence for the shopper (register, reset and claim).
+    { matcher: "/auth/*", middlewares: [shopperResponse] },
     { method: ["GET"], matcher: "/store/payment-providers", middlewares: [checkoutProviderResponse] },
     // Core skips membership when only one channel exists. Restore the validated channel filter before listing.
     {
@@ -176,6 +181,8 @@ export default defineMiddlewares({
       methods: ["POST"],
       bodyParser: { sizeLimit: "10mb" },
     },
+    // Photos staff upload are made web-ready before they are stored (src/lib/upload-photos).
+    ...uploadPhotoRoutes,
     // Inventory ledger: records who changed stock when staff use the core admin screens.
     ...inventoryLedgerRoutes,
     // Locks cart changes and new payment sessions while a crypto payment on
@@ -188,6 +195,7 @@ export default defineMiddlewares({
     ...deliveryRoutes,
     // Affiliate program: public landing / cart attribution / application routes are rate limited.
     ...affiliateRoutes,
+    ...friendRoutes,
     // Rewards: store credit on a cart (signed-in customers; reads also work signed out for the cash-back preview).
     ...loyaltyStoreRoutes,
     // Product reviews (verified purchase, moderated) and the browser error beacon sink.
@@ -203,6 +211,8 @@ export default defineMiddlewares({
     ...dataRequestStoreRoutes,
     // Lifecycle email (unsubscribe, confirm, cart restore, preferences): rate limited per client IP.
     ...emailLifecycleRoutes,
+    // New passwords: 8 to 128 characters, not blank, not the email (register, and reset/claim through the token route).
+    ...passwordPolicyRoutes,
     // No fulfillment, shipment or delivery before the payment is captured. Every route that creates one
     // is listed here; __tests__/fulfillment-routes.unit.spec.ts fails when the installed Medusa adds another.
     {

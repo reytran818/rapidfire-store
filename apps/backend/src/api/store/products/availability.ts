@@ -1,3 +1,4 @@
+import { attachSizeComparisons } from "../../../lib/pricing-rules/size-comparison-read"
 import type { MedusaStoreRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { prepareInventoryQuantityFields } from "@medusajs/medusa/api/utils/middlewares/products/variant-inventory-quantity"
@@ -34,6 +35,10 @@ export async function respondWithWholeLineStock(req: MedusaStoreRequest, res: Me
   })
   for (const variant of variants) {
     if (variant.manage_inventory) variant.inventory_quantity = availability[variant.id]?.availability ?? null
+  }
+  // Only detail reads by handle (page and sheet), after channel stock and calculated prices agree.
+  if (req.query?.handle && body.products?.length === 1) {
+    await attachSizeComparisons(req.scope, body.products[0])
   }
   return res.json(body)
 }

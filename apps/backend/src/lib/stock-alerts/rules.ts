@@ -7,6 +7,8 @@ export const DAY_MS = 86_400_000
 export const STOCK_ALERT_TTL_DAYS = 90
 /** At most this many back-in-stock emails per address per day (across all products). */
 export const STOCK_ALERT_DAILY_LIMIT = 3
+/** Back-in-stock emails one run of the job may send (every 15 minutes): the rest wait. Bounds the burst after the switch is turned back on. */
+export const STOCK_ALERT_MAX_PER_RUN = 100
 /** A customer needs at least this many purchases of a product before a reminder is estimated. */
 export const REORDER_MIN_PURCHASES = 2
 /** Gaps outside this range are not a repeat-buy rhythm: no reminder. */
