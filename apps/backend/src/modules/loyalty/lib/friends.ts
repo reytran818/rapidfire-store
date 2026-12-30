@@ -157,10 +157,11 @@ export async function settle(db: Database, adjust: Adjust, id: string, observe: 
   }
 
   // Recheck caps after a simultaneous release for a different friend, including later reversals.
+  // Only rewards still paid (state earned) use up a place: a taken-back (reversed) one frees it (owner, 2026-12-31).
   await db.execute("select pg_advisory_xact_lock(hashtextextended(?, 0))", ["friend-cap:" + row.sender_id])
   const [counts] = await db.execute<{ total: number; monthly: number }[]>(`select count(*)::int total,
     (count(*) filter (where earned_at > clock_timestamp() - interval '30 days'))::int monthly
-    from friend_reward where sender_id = ? and earned_at is not null`, [row.sender_id])
+    from friend_reward where sender_id = ? and state = 'earned'`, [row.sender_id])
   const next = decision({ ...facts, ...counts, active: true }, { ...terms, monthly: config.terms.monthly, lifetime: config.terms.lifetime }, Date.now())
   const state = earned ? "reversed" : next.state
   let credited = 0

@@ -118,6 +118,87 @@ moduleIntegrationTestRunner<LoyaltyModuleService>({
       expect(await balances()).toEqual([0, 0])
     })
 
+    describe("a taken-back friend frees the inviter's place", () => {
+      const cases = [
+        { name: "30-day limit", monthly: 1, lifetime: 50 },
+        { name: "lifetime limit", monthly: 1, lifetime: 1 },
+      ]
+      for (const { name, ...limits } of cases) {
+        it(`counts only earned rewards toward the ${name}`, async () => {
+          const { account, sql } = await fixture()
+          const terms = { ...suggestions, enabled: true, hold: 0, friend: 0, sender: 1000, ...limits }
+          await service.friendTransaction(db => save(db, terms))
+          const sender = await account("sender_" + name)
+          const friends: string[] = []
+          const claims: string[] = []
+          for (let n = 0; n < 4; n++) {
+            const friend = await account(`friend_${name}_${n}`)
+            friends.push(friend)
+            claims.push((await sql(`insert into friend_reward(sender_id,friend_id,terms,notified)
+              values (?,?,?::jsonb,true) returning id`, [sender, friend, JSON.stringify(terms)]))[0].id)
+          }
+          const act = (claim: string, canceled = false) => service.friendTransaction((db, adjust) =>
+            settle(db, adjust, claim, async () => ({
+              orderId: "order_" + claim, affiliate: false, eligible: true, conflict: null,
+              canceled, remaining: 5000, paidAt: new Date(),
+            })))
+          const state = async (claim: string) => (await sql("select state from friend_reward where id = ?", [claim]))[0].state
+          const credit = async () => (await service.retrieveLoyaltyAccount(sender)).store_credit_cents
+          await act(claims[0])
+          await act(claims[1])
+          expect([await state(claims[0]), await state(claims[1])]).toEqual(["earned", "refused"])
+          expect(await credit()).toBe(1000)
+          // The first is taken back: the place is free.
+          await act(claims[0], true)
+          expect(await state(claims[0])).toBe("reversed")
+          expect(await credit()).toBe(0)
+          await act(claims[2])
+          expect(await state(claims[2])).toBe("earned")
+          expect(await credit()).toBe(1000)
+          await act(claims[3])
+          expect(await state(claims[3])).toBe("refused")
+          // Nothing is reopened: the refused stay refused and the reversed one never earns again.
+          await act(claims[1])
+          await act(claims[0])
+          await act(claims[3])
+          expect(await Promise.all(claims.map(state))).toEqual(["reversed", "refused", "earned", "refused"])
+          expect(await credit()).toBe(1000)
+          expect(await sql("select count(*)::int n from friend_reward where sender_id = ? and state = 'earned'", [sender]))
+            .toEqual([{ n: 1 }])
+        })
+      }
+
+      it("never rewards more than the limit when a reversal and a release happen together", async () => {
+        const { account, sql } = await fixture()
+        const terms = { ...suggestions, enabled: true, hold: 0, friend: 0, sender: 1000, monthly: 1, lifetime: 1 }
+        await service.friendTransaction(db => save(db, terms))
+        const sender = await account("sender_race")
+        const claim = async (name: string) => (await sql(`insert into friend_reward(sender_id,friend_id,terms,notified)
+          values (?,?,?::jsonb,true) returning id`, [sender, await account(name), JSON.stringify(terms)]))[0].id
+        const act = (id: string, canceled = false) => service.friendTransaction((db, adjust) =>
+          settle(db, adjust, id, async () => ({
+            orderId: "order_" + id, affiliate: false, eligible: true, conflict: null,
+            canceled, remaining: 5000, paidAt: new Date(),
+          })))
+        for (let round = 0; round < 3; round++) {
+          const earnedOne = await claim(`race_a_${round}`)
+          const waiting = await claim(`race_b_${round}`)
+          await act(earnedOne)
+          await Promise.all([act(earnedOne, true), act(waiting)])
+          const rows = await sql("select id, state from friend_reward where id in (?,?)", [earnedOne, waiting])
+          const stateOf = (id: string) => rows.find((row: { id: string }) => row.id === id)?.state
+          expect(stateOf(earnedOne)).toBe("reversed")
+          const [{ n }] = await sql("select count(*)::int n from friend_reward where sender_id = ? and state = 'earned'", [sender])
+          expect(n).toBeLessThanOrEqual(1)
+          expect(["earned", "refused"]).toContain(stateOf(waiting))
+          expect((await service.retrieveLoyaltyAccount(sender)).store_credit_cents).toBe(n * 1000)
+          // Clear the round so the next one starts with an empty place.
+          if (n) await act(waiting, true)
+          expect((await service.retrieveLoyaltyAccount(sender)).store_credit_cents).toBe(0)
+        }
+      })
+    })
+
     it("excludes a transferred guest checkout", async () => {
       const { link, order, run, state } = await fixture()
       await link("guest")
